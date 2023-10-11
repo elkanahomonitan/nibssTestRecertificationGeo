@@ -1,0 +1,134 @@
+package com.mecofinder.socketapp
+
+import android.app.ActivityManager
+import android.app.Application
+import android.content.ActivityNotFoundException
+import android.content.Context
+import android.content.Intent
+import android.util.Log
+import androidx.core.content.ContextCompat.getSystemService
+import androidx.lifecycle.Observer
+import androidx.lifecycle.ViewModelProvider
+import com.elkanah.horizonpaynewvone.models.WPConvars
+import com.elkanah.horizonpaynewvone.models.WebSocketMessage
+import com.google.gson.Gson
+import org.java_websocket.WebSocket
+import org.java_websocket.client.WebSocketClient
+import org.java_websocket.enums.ReadyState
+import org.java_websocket.handshake.ClientHandshake
+import org.java_websocket.handshake.ServerHandshake
+import java.net.URI
+import java.util.*
+
+class MyWebSocketClient(
+    private val serverUri: URI,
+    private val context: Context,
+    private val messageListener: (String) -> Unit
+) : WebSocketClient(serverUri) {
+
+    private val pingTimer = Timer()
+
+    private var webSocketClient: MyWebSocketClient? = null // Declare webSocketClient here
+
+    override fun onOpen(handshakedata: ServerHandshake?) {
+        startPingTimer()
+        // Handle WebSocket connection opened
+        val sharedPrefC = context.getSharedPreferences(WPConvars.socket_connection_status, Context.MODE_PRIVATE)
+        val editor = sharedPrefC.edit()
+        editor.putString(WPConvars.socket_connection_status, "1")
+        editor.apply()
+
+        val sharedPref = context.getSharedPreferences(WPConvars.previous_amount, Context.MODE_PRIVATE)
+        val retrievedValue = sharedPref.getString(WPConvars.previous_amount, "0.00")
+        val webSocketMessage = WebSocketMessage("join", "room1", retrievedValue!!)
+        val jsonMessage = Gson().toJson(webSocketMessage)
+        sendMessage(jsonMessage)
+    }
+
+    override fun onClose(code: Int, reason: String?, remote: Boolean) {
+        // Handle WebSocket connection closed
+        stopPingTimer()
+        println("WebSocket onClose: $reason")
+        val sharedPref = context.getSharedPreferences(WPConvars.socket_connection_status, Context.MODE_PRIVATE)
+        val editor = sharedPref.edit()
+        editor.putString(WPConvars.socket_connection_status, "0")
+        editor.apply()
+        if (!remote) {
+            reconnectAfterDelay(5000)
+        }
+
+    }
+
+    override fun onMessage(message: String?) {
+        // Handle received messages
+        messageListener.invoke(message ?: "")
+
+        val sharedPref = context.getSharedPreferences(WPConvars.previous_amount, Context.MODE_PRIVATE)
+        val editor = sharedPref.edit()
+        editor.putString(WPConvars.previous_amount, message)
+        editor.apply()
+
+        // Set the received message in the ViewModel
+        val application = context.applicationContext as Application
+        val viewModel = ViewModelProvider.AndroidViewModelFactory.getInstance(application)
+            .create(MessageViewModel::class.java)
+        viewModel.setMessage(message ?: "")
+        broadCastMessage(message!!)
+    }
+
+    override fun onError(ex: Exception?) {
+        // Handle WebSocket error
+        println("WebSocket onError: ${ex?.message}")
+        broadCastMessage("WebSocket error: ${ex?.message}")
+    }
+    fun broadCastMessage(message:String){
+        // Broadcast the received message
+        val intent = Intent("com.yourapp.MESSAGE_RECEIVED")
+        intent.putExtra("amount", message)
+        context.sendBroadcast(intent)
+    }
+    fun sendMessage(message: String) {
+        try{
+            if (readyState == ReadyState.OPEN) {
+            send(message)
+            } else {
+            Log.e("MyWebSocketClient", "WebSocket is not connected. Message not sent.")
+            }
+           }
+        catch (ex:Exception){Log.e("MyWebSocketClient", "WebSocket is not connected. Message not sent.")}
+    }
+
+    private fun startPingTimer() {
+  try{
+      val pingTask = object : TimerTask() {
+          override fun run() {
+              // Send a ping message periodically to keep the connection alive
+              val webSocketMessage = WebSocketMessage("ping", "room1", "Ping")
+              val jsonMessage = Gson().toJson(webSocketMessage)
+              sendMessage(jsonMessage)
+          }
+      }
+
+      // Schedule the ping task to run every N seconds (adjust the interval as needed)
+      pingTimer.schedule(pingTask, 0, 30000) // 30 seconds
+  }catch (ex:Exception){println("Network send error...")}
+    }
+
+    private fun stopPingTimer() {
+        pingTimer.cancel()
+        pingTimer.purge()
+    }
+
+    private fun reconnectAfterDelay(delayMillis: Long) {
+        Timer().schedule(object : TimerTask() {
+            override fun run() {
+                println("Reconnecting...")
+                webSocketClient?.close() // Close the existing connection
+
+                // Create and connect a new WebSocketClient instance
+                webSocketClient = MyWebSocketClient(serverUri, context, messageListener)
+                webSocketClient?.connect()
+            }
+        }, delayMillis)
+    }
+}

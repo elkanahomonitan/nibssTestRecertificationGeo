@@ -1,0 +1,348 @@
+package com.elkanah.horizonpaynewvone.repository
+
+
+import android.content.Context
+import android.content.pm.PackageManager
+import android.os.Bundle
+import android.os.RemoteException
+import android.widget.Toast
+import com.elkanah.horizonpaynewvone.DeviceHelper
+import com.elkanah.horizonpaynewvone.bean.BackEndRequest
+import com.elkanah.horizonpaynewvone.bean.PaymentCardDetectMode
+import com.elkanah.horizonpaynewvone.callbackinterface.EmvCallbackInterface
+import com.elkanah.horizonpaynewvone.dialog.AppSelectDialog
+import com.elkanah.horizonpaynewvone.etlutil.ETLPerform
+import com.elkanah.horizonpaynewvone.models.EmvCardData
+import com.elkanah.horizonpaynewvone.models.POSTransactionResponse
+import com.elkanah.horizonpaynewvone.models.PosDeviceInitializationResult
+import com.elkanah.horizonpaynewvone.pay.*
+import com.elkanah.horizonpaynewvone.services.RequeryService
+import com.elkanah.horizonpaynewvone.services.WiderpayLocalDB
+import com.elkanah.horizonpaynewvone.services.WiderpayService
+import com.elkanah.horizonpaynewvone.viewmodels.viewModelEvent.SingleLiveEvent
+import com.elkanah.horizonpaynewvone.viewmodels.viewModelEvent.VMEvent
+import com.google.gson.Gson
+import com.horizonpay.smartpossdk.aidl.cardreader.IAidlCardReader
+import com.horizonpay.smartpossdk.aidl.emv.CandidateAID
+import com.horizonpay.smartpossdk.aidl.emv.IAidlEmvL2
+import com.horizonpay.smartpossdk.aidl.pinpad.IAidlPinpad
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.GlobalScope
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+import java.net.SocketTimeoutException
+import java.nio.charset.Charset
+
+
+class DashboardRepository(private val context: Context) {
+
+
+
+    private val mproxyRemote = WiderpayService.getInstance(context)
+    private val mproxyRequery = RequeryService.getInstance(context)
+    private val mproxyDAOR = WiderpayLocalDB.getInstance(context).widerpayDAO
+    private val pri_api_key = "" //BuildConfig.API_KEY
+
+    var mEmvL2: IAidlEmvL2? = null
+    var mPinPad: IAidlPinpad? = null
+    var mCardReader: IAidlCardReader? = null
+    private var isSupport = false
+
+    private var payProcessor: PayProcessor? = null
+
+    private lateinit var emvData: EmvCardData
+    private lateinit var _viewModelEvent: SingleLiveEvent<VMEvent>
+    private lateinit var _posInterface: EmvCallbackInterface
+
+    private  val pri_api_id = "A5GC4uuVDO6ERvWr9Kjh9A==" //"08111111112"
+    private  val api_token = "cAFZiwQmQKGc4WMIgR7gGxGdvMrqqrkK"
+
+    suspend fun submitPOSRequest(request: EmvCardData?): POSTransactionResponse? {
+        var mresponse: POSTransactionResponse? = null; request?.studentdata?.surname = pri_api_id;
+        val jsonbodyString:String = Gson().toJson(request)
+        val encbody: String? = ETLPerform.encrypt(jsonbodyString, pri_api_id, api_token!!, "", "")
+        try {
+            val mresul = mproxyRemote.submitPOSPurchased(encbody!!)
+            if (mresul != null){
+                if (mresul.isSuccessful){
+                    val mes = ETLPerform.decrypt(mresul.body().toString(), api_token!!)
+                    mresponse = Gson()?.fromJson(mes, POSTransactionResponse::class.java)
+                }else if (!mresul.isSuccessful){
+                    val mm4 = mresul.errorBody()?.source()?.buffer?.readString(Charset.defaultCharset())
+                    mresponse = if (ETLPerform.isValidJson(mm4.toString())){
+                        Gson()?.fromJson(mm4, POSTransactionResponse::class.java)
+                    }else {
+                        POSTransactionResponse(mresul.code().toString(), "Invalid OTP")
+                    }
+                }
+            }
+        }catch (e: SocketTimeoutException){
+            mresponse  =   POSTransactionResponse("P01", e.message)
+        }
+        catch (e:Exception){
+            mresponse  =   POSTransactionResponse("505", e.message)
+        }
+        return  mresponse
+    }
+
+    suspend fun initializePosDevice(): PosDeviceInitializationResult {
+        var retries = 0
+
+        while (retries < 3) { // Limit to 3 retries
+            try {
+                mCardReader = DeviceHelper.getCardReader()
+                mEmvL2 = DeviceHelper.getEmvHandler()
+                mPinPad = DeviceHelper.getPinpad()
+                isSupport = mEmvL2?.isSupport ?: false // Default to false if mEmvL2 is null
+
+                val devInfo = DeviceHelper.getSysHandle().deviceInfo
+
+                if (devInfo != null && isSupport) {
+                    // Both conditions are met, return the result
+
+                    return PosDeviceInitializationResult(isSupport, devInfo)
+                }
+
+                // Sleep for a while before trying again
+                delay(1000) // Adjust the delay duration as needed
+                retries++
+            } catch (e: Exception) {
+                // Handle any exceptions that occur during initialization here
+                // For example, you can log the exception or perform error handling
+                e.printStackTrace()
+
+                // Sleep for a while before trying again
+                delay(1000) // Adjust the delay duration as needed
+                retries++
+            }
+        }
+
+        // If we reach here, return a default result or indicate an error
+        return PosDeviceInitializationResult(false, Bundle())
+    }
+
+    fun startPOSTransaction(viewModelEvent: SingleLiveEvent<VMEvent>, _emvData: EmvCardData, posInterface: EmvCallbackInterface) {
+        payProcessor = PayProcessor(mCardReader, mEmvL2, mPinPad);
+        emvData = _emvData
+        _viewModelEvent = viewModelEvent
+        _posInterface = posInterface
+        emvData.realamount?.let { payProcessor!!.pay(it.toLong(), processorListener) }
+
+    }
+
+    private val processorListener: PayProcessor.PayProcessorListener = object : PayProcessor.PayProcessorListener {
+        override fun onRetry(retryFlag: Int) {
+            if (retryFlag == 0) {
+             _viewModelEvent.value = VMEvent.PROGRESSDIALOG("Please Insert/Tap Card ", 1)
+              //_viewModelEvent.value = VMEvent.TOASTDIALOG("Please Insert/Tap Card ")
+            } else {
+                _viewModelEvent.value = VMEvent.TOASTDIALOG("Card Inserted 1")
+            }
+        }
+
+        override fun onCardDetected(cardReadMode: CardReadMode, creditCard: CreditCard) {
+
+            when (cardReadMode) {
+               CardReadMode.SWIPE -> {
+                    val builder = StringBuilder()
+                    builder.append(
+                        """
+                        -----------
+                        Card: ${creditCard.getCardNumber()}
+                        """.trimIndent()
+                    )
+                    builder.append(
+                        """
+                        
+                        Expiry Date: ${creditCard.getExpireDate()}
+                        """.trimIndent()
+                    )
+                    builder.append(
+                        """
+                        
+                        CardholderName: ${creditCard.getHolderName()}
+                        """.trimIndent()
+                    )
+                    builder.append(
+                        """
+                        
+                        CardSequenceNumber: ${creditCard.getCardSequenceNumber()}
+                        """.trimIndent()
+                    )
+                    builder.append(
+                        """
+                        
+                        Track1: ${creditCard.getMagData().getTrack1()}
+                        """.trimIndent()
+                    )
+                    builder.append(
+                        """
+                        
+                        Track2: ${creditCard.getMagData().getTrack2()}
+                        """.trimIndent()
+                    )
+                    builder.append("-------------------\n")
+                    //showResult(textView, "" + builder.toString())
+                    payProcessor!!.magCardInputPIN(creditCard.getCardNumber())
+                }
+                CardReadMode.CONTACT, CardReadMode.CONTACTLESS -> {
+                    val getvalue = ""
+                }
+                else -> {
+                    val getvalue = ""
+                }
+            }
+        }
+
+        override fun confirmApplicationSelection(candidateList: List<CandidateAID>): CandidateAID? {
+            var selectedIndex = 0
+            try {
+                selectedIndex = AppSelectDialog(context, candidateList).call()
+            } catch (e: java.lang.Exception) {
+                e.printStackTrace()
+            }
+            /*showResult(
+                textView,
+                ">>>confirmApplicationSelection:" + candidateList[selectedIndex].aid
+            )*/
+            return candidateList[selectedIndex]
+        }
+
+        override fun onPerformOnlineProcessing(creditCard: CreditCard): OnlineRespEntitiy? {
+
+            val request = BackEndRequest.TransRequest.BankTransInfoRequest()
+            request.CardDetectMode = PaymentCardDetectMode.ICC
+            request.CardNo = creditCard.getCardNumber()
+            request.CardExpDate = creditCard.getExpireDate()
+            request.CardSN = creditCard.getCardSequenceNumber()
+            request.CardHolderName = creditCard.getHolderName()
+            request.CardFallback = false
+            emvData.cardExpiryDate = creditCard.expireDate
+            emvData.cardHolderName = creditCard.holderName
+
+
+            request.MsgCurrencyCode = "344"
+            if (creditCard.getMagData() != null) {
+//                request.msgTk1 = creditCard.getMagData().getTrack1();
+                request.msgTk2 = creditCard.getMagData().getTrack2()
+            }
+            if (creditCard.getEmvData() != null) {
+                emvData.track1 = creditCard.getEmvData().getTrack1()
+                emvData.track2 = creditCard.getEmvData().getTrack2()
+                emvData.iccData = creditCard.getEmvData().getIccData()
+
+            }
+            val entitiy = OnlineRespEntitiy()
+            entitiy.setRespCode("00")
+            entitiy.setIccData("")
+            onCompleted(TransactionResultCode.APPROVED_BY_ONLINE, creditCard)
+            /*if (response != null) {
+                entitiy.setRespCode(response.getMsgRespCode())
+                entitiy.setIccData(response.getIccData())
+            }
+            if ("00" == entitiy.getRespCode()) {
+                onCompleted(APPROVED_BY_ONLINE, creditCard)
+            } else {
+                onCompleted(DECLINED_BY_ONLINE, creditCard)
+            }*/
+            return entitiy
+        }
+
+        override fun onCompleted(result: TransactionResultCode?, creditCard: CreditCard?) {
+            GlobalScope.launch(Dispatchers.Main) {
+                if (result == TransactionResultCode.ERROR_TRANSCATION_TIMEOUT) {
+                    _viewModelEvent.value = VMEvent.PROGRESSDIALOG(">>>onRetry ", 0)
+                    _viewModelEvent.value = VMEvent.TOASTDIALOG("Pos Timeout")
+                }else if (result == TransactionResultCode.DECLINED_BY_OFFLINE){
+                    if (creditCard != null) {
+                        if (creditCard.magData != null) {
+                            emvData.track2 = creditCard.getMagData().getTrack2()
+                        }
+                    }
+                    if (creditCard != null) {
+                        if (creditCard.emvData != null) {
+                            //emvData.track1 = creditCard.emvData.track1
+                            emvData.track2 = creditCard.emvData.track2
+                            emvData.track1 = creditCard.emvData.iccData
+
+                        }
+                    }
+                }
+                if (creditCard != null) {
+                    emvData.pan = creditCard.getCardNumber()
+                }
+                if (creditCard != null) {
+                    emvData.cardSequenceNo = creditCard.getCardSequenceNumber()
+                }
+                if (creditCard != null) {
+                    emvData.cardHolderName = creditCard.getHolderName()
+                }
+
+                if (creditCard != null) {
+                    emvData.cardExpiryDate = creditCard.expireDate
+                }
+                if (creditCard != null) {
+                    emvData.cardHolderName = creditCard.holderName
+                }
+                emvData.pindata = payProcessor?.dukptDecryptPin(creditCard?.pin)
+                _viewModelEvent.value = VMEvent.PROGRESSDIALOG(">>>Completed: ", 0)
+                _posInterface.emvReceivedSucccessful(emvData)
+                stopEmvProcess()
+            }
+    }
+    private fun stopEmvProcess() {
+
+            try {
+                mEmvL2!!.stopEmvProcess()
+            } catch (e: RemoteException) {
+                e.printStackTrace()
+            } catch (e: NullPointerException) {
+                e.printStackTrace()
+            }
+        }
+    }
+
+     fun containsNumber(text: String): Boolean {
+        val regex = ".*\\d.*".toRegex()
+        return regex.matches(text)
+    }
+
+     fun isNumericOrDouble(text: String): Boolean {
+        // Use a regular expression to check if the string contains only numbers or a valid double
+        val regex = """^-?\d+(\.\d+)?$""".toRegex()
+        return regex.matches(text)
+    }
+
+    fun isNumericOrDoubleGreaterThanZero(text: String): Boolean {
+        // Use a regular expression to check if the string contains only numbers or a valid double
+        val regex = """^-?\d+(\.\d+)?$""".toRegex()
+
+        if (regex.matches(text)) {
+            // Check if the parsed value is greater than zero
+            val parsedValue = text.toDoubleOrNull()
+            return parsedValue != null && parsedValue > 0.0
+        }
+
+        return false
+    }
+
+    fun showToast(context: Context, message: String) {
+        Toast.makeText(context, message, Toast.LENGTH_SHORT).show()
+    }
+
+    fun getAppVersionCode(context: Context): Long {
+        try {
+            val packageInfo = context.packageManager.getPackageInfo(context.packageName, 0)
+            return if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.P) {
+                packageInfo.longVersionCode // Use longVersionCode for newer versions
+            } else {
+                packageInfo.versionCode.toLong() // Fallback to versionCode for older versions
+            }
+        } catch (e: PackageManager.NameNotFoundException) {
+            e.printStackTrace()
+        }
+        return 0L // Default value if the version code cannot be retrieved
+    }
+
+
+}
