@@ -1,5 +1,6 @@
 package com.elkanah.horizonpaynewvone.viewmodels
 
+import android.content.Context
 import android.os.Bundle
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
@@ -42,6 +43,8 @@ class SelectAccountViewModel(private val mproxy: DashboardRepository): ViewModel
     fun setConnectionMessage(message: String) {
         _connectionLiveData.postValue(message)
     }
+
+
 
     fun getConnectionMessage(): String? {
         return connectionLiveData.value

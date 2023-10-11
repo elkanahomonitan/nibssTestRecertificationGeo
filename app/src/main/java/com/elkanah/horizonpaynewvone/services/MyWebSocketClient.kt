@@ -29,30 +29,32 @@ class MyWebSocketClient(
     private val pingTimer = Timer()
 
     private var webSocketClient: MyWebSocketClient? = null // Declare webSocketClient here
+    val sharedPrefC = context.getSharedPreferences(WPConvars.socket_information, Context.MODE_PRIVATE)
 
     override fun onOpen(handshakedata: ServerHandshake?) {
         startPingTimer()
         // Handle WebSocket connection opened
-        val sharedPrefC = context.getSharedPreferences(WPConvars.socket_connection_status, Context.MODE_PRIVATE)
-        val editor = sharedPrefC.edit()
-        editor.putString(WPConvars.socket_connection_status, "1")
-        editor.apply()
+        val editorC = sharedPrefC.edit()
+        editorC.putBoolean(WPConvars.socket_status_status, true)
+        editorC.apply()
 
-        val sharedPref = context.getSharedPreferences(WPConvars.previous_amount, Context.MODE_PRIVATE)
-        val retrievedValue = sharedPref.getString(WPConvars.previous_amount, "0.00")
-        val webSocketMessage = WebSocketMessage("join", "room1", retrievedValue!!)
-        val jsonMessage = Gson().toJson(webSocketMessage)
-        sendMessage(jsonMessage)
+        val deviceSN = sharedPrefC.getString(WPConvars.device_serial,"")
+        if(!deviceSN.isNullOrBlank()){
+            val sharedPref = context.getSharedPreferences(WPConvars.previous_amount, Context.MODE_PRIVATE)
+            val retrievedValue = sharedPref.getString(WPConvars.previous_amount, "0")
+            val webSocketMessage = WebSocketMessage("join", deviceSN, retrievedValue!!)
+            val jsonMessage = Gson().toJson(webSocketMessage)
+            sendMessage(jsonMessage)
+        }
     }
 
     override fun onClose(code: Int, reason: String?, remote: Boolean) {
         // Handle WebSocket connection closed
         stopPingTimer()
         println("WebSocket onClose: $reason")
-        val sharedPref = context.getSharedPreferences(WPConvars.socket_connection_status, Context.MODE_PRIVATE)
-        val editor = sharedPref.edit()
-        editor.putString(WPConvars.socket_connection_status, "0")
-        editor.apply()
+        val editorC = sharedPrefC.edit()
+        editorC.putBoolean(WPConvars.socket_status_status, false)
+        editorC.apply()
         if (!remote) {
             reconnectAfterDelay(5000)
         }
@@ -102,10 +104,15 @@ class MyWebSocketClient(
   try{
       val pingTask = object : TimerTask() {
           override fun run() {
-              // Send a ping message periodically to keep the connection alive
-              val webSocketMessage = WebSocketMessage("ping", "room1", "Ping")
-              val jsonMessage = Gson().toJson(webSocketMessage)
-              sendMessage(jsonMessage)
+
+              val deviceSN = sharedPrefC.getString(WPConvars.device_serial,"")
+              if(!deviceSN.isNullOrBlank()){
+                  // Send a ping message periodically to keep the connection alive
+                  val webSocketMessage = WebSocketMessage("ping", deviceSN, "Ping")
+                  val jsonMessage = Gson().toJson(webSocketMessage)
+                  sendMessage(jsonMessage)
+              }
+
           }
       }
 

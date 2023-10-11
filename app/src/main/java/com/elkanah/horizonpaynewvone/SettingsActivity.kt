@@ -72,11 +72,12 @@ class SettingsActivity : AppCompatActivity() {
         val intentFilter = IntentFilter("com.yourapp.MESSAGE_RECEIVED")
         registerReceiver(messageReceiver, intentFilter)
 
+
     }
 
     private fun initialisedActions() {
         val versionCode = repoMaster.getAppVersionCode(this) // 'this' is the context of your application
-        biding.appVersion.setText("Version $versionCode")
+        biding.appVersion.text = "Version $versionCode"
         updateUIConnectionStatus()
         posViewModel.viewModelEvent.observe(this, Observer {
             when(it)
@@ -141,14 +142,16 @@ class SettingsActivity : AppCompatActivity() {
     }
 
     private fun updateUIConnectionStatus() {
-        val sharedPref = this.getSharedPreferences(WPConvars.socket_connection_status, Context.MODE_PRIVATE)
-        val retrievedValue = sharedPref.getString(WPConvars.socket_connection_status, "0")
+        val sharedPref = this.getSharedPreferences(WPConvars.socket_information, Context.MODE_PRIVATE)
+        val retrievedValue = sharedPref.getBoolean(WPConvars.socket_status_status, false)
+        val retrievedValueSN = sharedPref.getString(WPConvars.device_serial, "0")
         println("updateUIConnectionStatus: $retrievedValue")
 
         val connectionStatusTextView = biding.connectionStatus
         val pingStatusTextView = biding.pingStatus
+        val deviceSerialTextView = biding.deviceSerial
 
-        if (retrievedValue == "1") {
+        if (retrievedValue) {
             connectionStatusTextView.text = "Active"
             pingStatusTextView.text = "Processing"
             connectionStatusTextView.setTextColor(ContextCompat.getColor(this, android.R.color.holo_green_dark))
@@ -156,6 +159,9 @@ class SettingsActivity : AppCompatActivity() {
             connectionStatusTextView.text = "Not-Active"
             pingStatusTextView.text = "Paused"
             connectionStatusTextView.setTextColor(ContextCompat.getColor(this, android.R.color.holo_red_dark))
+        }
+        if(!retrievedValueSN.isNullOrBlank()){
+            deviceSerialTextView.text = retrievedValueSN
         }
     }
 

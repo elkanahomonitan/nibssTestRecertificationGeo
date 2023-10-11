@@ -84,13 +84,7 @@ object ETLPerform {
         }
         return "0"
     }
-    fun getWebSocketStatus(): String {
-        val cStatus = FlatFile.prefs.pull(WPConvars.socket_connection_status, "0")
-        if (!cStatus.isNullOrBlank()){
-            return  cStatus
-        }
-        return "0"
-    }
+
     fun getTrxWithMerchantID(merchantID:String) : String {
         return if (!merchantID.isNullOrBlank() && merchantID.length >= 4){
             merchantID.substring(3) + getTrx()

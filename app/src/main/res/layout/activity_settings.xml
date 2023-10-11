@@ -169,12 +169,13 @@
                                                     android:text="Device Serial:"/>
 
                                                 <TextView
+                                                    android:id="@+id/deviceSerial"
                                                     android:layout_width="wrap_content"
                                                     android:layout_height="wrap_content"
                                                     android:textColor="@color/black"
                                                     android:textStyle="bold"
                                                     android:textSize="16dp"
-                                                    android:text="11230427970824" />
+                                                    android:text="******" />
 
                                             </androidx.appcompat.widget.LinearLayoutCompat>
                                             <androidx.appcompat.widget.LinearLayoutCompat
@@ -211,7 +212,7 @@
                                         android:padding="4sp"
                                         android:elevation="10sp"
                                         android:background="@drawable/btn_purple_rounded_selector_left"
-                                        android:src="@drawable/nip_transaction" />
+                                        android:src="@drawable/info_icon" />
 
 
                                 </RelativeLayout>
@@ -286,7 +287,7 @@
                         android:focusable="true"
                         android:onClick="@{() -> vmSettings.closeApp()}"
                         android:layout_marginVertical="10dp"
-                        android:layout_marginStart="0dp"
+                        android:layout_marginStart="5dp"
                         android:layout_marginEnd="5dp"
                         app:strokeColor="@color/white"
                         app:cardCornerRadius="50dp"
@@ -296,7 +297,7 @@
                         <ImageView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:padding="8dp"
+                            android:padding="0dp"
                             android:layout_gravity="center"
                             android:adjustViewBounds="true"
                             android:scaleType="centerInside"

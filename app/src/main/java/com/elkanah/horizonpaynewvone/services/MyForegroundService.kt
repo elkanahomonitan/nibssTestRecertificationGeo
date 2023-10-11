@@ -6,10 +6,15 @@ import android.net.ConnectivityManager
 import android.os.*
 import androidx.core.app.NotificationCompat
 import androidx.lifecycle.ViewModelProvider
+import androidx.lifecycle.viewModelScope
 import com.elkanah.horizonpaynewvone.R
-import com.elkanah.horizonpaynewvone.etlutil.ETLPerform.getWebSocketStatus
+import com.elkanah.horizonpaynewvone.etlutil.FlatFile
 import com.elkanah.horizonpaynewvone.models.WPConvars
+import com.elkanah.horizonpaynewvone.repository.DashboardRepository
 import com.elkanah.horizonpaynewvone.viewmodels.viewModelEvent.VMEvent
+import com.horizonpay.smartpossdk.data.SysConst
+import kotlinx.coroutines.*
+import java.lang.Runnable
 import java.net.URI
 
 class MyForegroundService : Service() {
@@ -22,6 +27,9 @@ class MyForegroundService : Service() {
     private lateinit var reconnectRunnable: Runnable
 
     private lateinit var wakeLock: PowerManager.WakeLock
+
+    private var job: Job? = null
+    private lateinit var mproxy: DashboardRepository
 
 
     private val networkChangeListener = object : BroadcastReceiver() {
@@ -58,9 +66,9 @@ class MyForegroundService : Service() {
         handler = Handler(handlerThread.looper)
         reconnectRunnable = object : Runnable {
             override fun run() {
-                val sharedPref = applicationContext.getSharedPreferences(WPConvars.socket_connection_status, Context.MODE_PRIVATE)
-                val retrievedValue = sharedPref.getString(WPConvars.socket_connection_status, "0")
-                if(retrievedValue == "0"){
+                val sharedPref = applicationContext.getSharedPreferences(WPConvars.socket_information, Context.MODE_PRIVATE)
+                val retrievedValue = sharedPref.getBoolean(WPConvars.socket_status_status, false)
+                if(!retrievedValue){
                     isWebSocketConnected = false
                     println("getWebSocketStatus is $retrievedValue")
                 }
@@ -104,6 +112,8 @@ class MyForegroundService : Service() {
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         val notification = createNotification()
         startForeground(FOREGROUND_SERVICE_ID , notification)
+        mproxy = DashboardRepository(this)
+        getDeviceSerial()
         return START_STICKY
     }
 
@@ -173,5 +183,25 @@ class MyForegroundService : Service() {
         }
         return Pair(false, "")
     }
+
+    private fun getDeviceSerial() {
+
+        CoroutineScope(Dispatchers.IO).launch {
+            val result = withContext(Dispatchers.IO) {
+                mproxy.initializePosDevice()
+            }
+            var dSerial = result.devInfo.getString(SysConst.DeviceInfo.DEVICE_SN)
+            if(!dSerial.isNullOrBlank()){
+                val sharedPref = applicationContext.getSharedPreferences(WPConvars.socket_information, Context.MODE_PRIVATE)
+                val editor = sharedPref.edit()
+                editor.putString(WPConvars.device_serial, dSerial)
+                editor.apply()
+            }
+
+        }
+
+
+    }
+
 
 }
