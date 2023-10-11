@@ -139,7 +139,7 @@ class SettingsActivity : AppCompatActivity() {
         alertDialog.show()
 
     }
-
+     //
     private fun updateUIConnectionStatus() {
         val sharedPref = this.getSharedPreferences(WPConvars.socket_connection_status, Context.MODE_PRIVATE)
         val retrievedValue = sharedPref.getString(WPConvars.socket_connection_status, "0")
