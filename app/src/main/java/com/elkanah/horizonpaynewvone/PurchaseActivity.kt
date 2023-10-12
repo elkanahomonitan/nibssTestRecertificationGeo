@@ -29,7 +29,7 @@ import com.mecofinder.socketapp.MyForegroundService
 import com.mecofinder.socketapp.MyWebSocketClient
 
 class PurchaseActivity : AppCompatActivity() {
-    //My Comment
+    //My Comment 234
     private lateinit var posViewModel: SelectAccountViewModel
     private lateinit var biding: ActivityPurchaseBinding
     private lateinit var repoMaster: DashboardRepository
