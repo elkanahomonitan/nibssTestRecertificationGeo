@@ -3,6 +3,8 @@ package com.elkanah.horizonpaynewvone.repository
 
 import android.content.Context
 import android.content.pm.PackageManager
+import android.graphics.Bitmap
+import android.graphics.BitmapFactory
 import android.os.Bundle
 import android.os.RemoteException
 import android.widget.Toast
@@ -19,6 +21,8 @@ import com.elkanah.horizonpaynewvone.pay.*
 import com.elkanah.horizonpaynewvone.services.RequeryService
 import com.elkanah.horizonpaynewvone.services.WiderpayLocalDB
 import com.elkanah.horizonpaynewvone.services.WiderpayService
+import com.elkanah.horizonpaynewvone.utils.CombBitmap
+import com.elkanah.horizonpaynewvone.utils.GenerateBitmap
 import com.elkanah.horizonpaynewvone.viewmodels.viewModelEvent.SingleLiveEvent
 import com.elkanah.horizonpaynewvone.viewmodels.viewModelEvent.VMEvent
 import com.google.gson.Gson
@@ -30,6 +34,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.GlobalScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import java.io.IOException
 import java.net.SocketTimeoutException
 import java.nio.charset.Charset
 
@@ -344,5 +349,138 @@ class DashboardRepository(private val context: Context) {
         return 0L // Default value if the version code cannot be retrieved
     }
 
+    fun getImageFromAssetsFile(context: Context, fileName: String?): Bitmap? {
+        var image: Bitmap? = null
+        val am = context.resources.assets
+        try {
+            val `is` = am.open(fileName!!)
+            image = BitmapFactory.decodeStream(`is`)
+            `is`.close()
+        } catch (e: IOException) {
+            e.printStackTrace()
+        }
+        //AppLog.d(com.horizonpay.sample.activity.PrintActivity.TAG, "bitMap  =$image")
+        return image
+    }
+
+     fun generateTestBitmap(): Bitmap? {
+         //Print Logo
+         val combBitmap = CombBitmap()
+         val bitmap: Bitmap = getImageFromAssetsFile(context, "coral_app_icon.bmp")!!
+
+         combBitmap.addBitmap(GenerateBitmap.str2Bitmap("**** CUSTOMER COPY ****", 26, GenerateBitmap.AlignEnum.CENTER, true, false));
+         combBitmap.addBitmap(GenerateBitmap.generateGap(10)) // print row gap
+         combBitmap.addBitmap(bitmap)
+        //Title
+         combBitmap.addBitmap(GenerateBitmap.str2Bitmap("Coralpay Merchant, Lagos Nigeria", 26, GenerateBitmap.AlignEnum.CENTER, true, false));
+         combBitmap.addBitmap(GenerateBitmap.generateGap(10)) // print row gap
+         combBitmap.addBitmap(GenerateBitmap.generateLine(1)) // print one line
+         combBitmap.addBitmap(GenerateBitmap.str2Bitmap("CARD PURCHASE", 28, GenerateBitmap.AlignEnum.CENTER, true, false));
+         combBitmap.addBitmap(GenerateBitmap.generateGap(5)) // print row gap
+         combBitmap.addBitmap(GenerateBitmap.str2Bitmap("AMOUNT:", "₦ 1000.00", 30, true, false))
+         combBitmap.addBitmap(GenerateBitmap.generateGap(5)) // print row gap
+         combBitmap.addBitmap(GenerateBitmap.generateLine(1)) // print one line
+         combBitmap.addBitmap(GenerateBitmap.generateGap(10)) // print row gap
+         combBitmap.addBitmap(GenerateBitmap.str2Bitmap("TRANSACTION APPROVED", 30, GenerateBitmap.AlignEnum.CENTER, true, false));
+
+         //Content
+        combBitmap.addBitmap(GenerateBitmap.str2Bitmap("RESPONSE CODE:", "00", 26, true, false))
+        combBitmap.addBitmap(
+            GenerateBitmap.str2Bitmap(
+                "AID:",
+                "A00000000041010",
+                26,
+                true,
+                false
+            )
+        )
+        combBitmap.addBitmap(
+            GenerateBitmap.str2Bitmap(
+                "RRN",
+                "310319846578",
+                26,
+                true,
+                false
+            )
+        )
+        combBitmap.addBitmap(GenerateBitmap.str2Bitmap("ACCESS:", "PIN", 26, true, false))
+        combBitmap.addBitmap(GenerateBitmap.str2Bitmap("TRANSACTION REF:", "1234543534534", 26, true, false))
+        combBitmap.addBitmap(
+            GenerateBitmap.str2Bitmap(
+                "Card NO.",
+                26,
+                GenerateBitmap.AlignEnum.LEFT,
+                true,
+                false
+            )
+        )
+        combBitmap.addBitmap(
+            GenerateBitmap.str2Bitmap(
+                "35179380*****7645",
+                30,
+                GenerateBitmap.AlignEnum.RIGHT,
+                true,
+                false
+            )
+        )
+        combBitmap.addBitmap(GenerateBitmap.str2Bitmap("STAN:", "003117", 26, true, false))
+        combBitmap.addBitmap(GenerateBitmap.str2Bitmap("DATE&TIME:", "2023-10-12 11:06:56", 20, true, false))
+        combBitmap.addBitmap(
+            GenerateBitmap.str2Bitmap(
+                "CARD:",
+                "MASTER",
+                26,
+                true,
+                false
+            )
+        )
+        combBitmap.addBitmap(
+            GenerateBitmap.str2Bitmap(
+                "CARD EXP.:",
+                "12/26",
+                26,
+                true,
+                false
+            )
+        )
+         combBitmap.addBitmap(
+             GenerateBitmap.str2Bitmap(
+                 "AUTH CODE:",
+                 "945433",
+                 26,
+                 true,
+                 false
+             )
+         )
+         combBitmap.addBitmap(
+             GenerateBitmap.str2Bitmap(
+                 "NAME:",
+                 "JOHN/DOE",
+                 26,
+                 true,
+                 false
+             )
+         )
+
+
+        combBitmap.addBitmap(
+            GenerateBitmap.str2Bitmap(
+                "--------------------------------------",
+                20,
+                GenerateBitmap.AlignEnum.CENTER,
+                true,
+                false
+            )
+        ) // 打印一行直线
+         combBitmap.addBitmap(GenerateBitmap.str2Bitmap("**** CUSTOMER COPY ****", 26, GenerateBitmap.AlignEnum.CENTER, true, false));
+         combBitmap.addBitmap(GenerateBitmap.generateLine(1)) // print one line
+         combBitmap.addBitmap(GenerateBitmap.generateGap(10)) // print row gap
+         combBitmap.addBitmap(GenerateBitmap.str2Bitmap("Version 1.0.0 ", 23, GenerateBitmap.AlignEnum.CENTER, true, false));
+         combBitmap.addBitmap(GenerateBitmap.str2Bitmap("www.coralpay.com", 26, GenerateBitmap.AlignEnum.CENTER, true, false));
+         combBitmap.addBitmap(GenerateBitmap.str2Bitmap("Thank you ", 23, GenerateBitmap.AlignEnum.CENTER, true, false));
+
+        combBitmap.addBitmap(GenerateBitmap.generateGap(60)) // print row gap
+        return combBitmap.getCombBitmap()
+    }
 
 }

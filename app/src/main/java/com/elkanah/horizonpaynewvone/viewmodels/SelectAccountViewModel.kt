@@ -78,7 +78,8 @@ class SelectAccountViewModel(private val mproxy: DashboardRepository): ViewModel
                                        val mresposne = mproxy.submitPOSRequest(emvData)
                                        if (mresposne != null){
                                            withContext(Dispatchers.Main) {
-                                               _viewModelEvent.value = VMEvent.STOP_PROGRESSDIALOG_DISPLAYERROMSG(222, mresposne.responseDescription)
+                                              // _viewModelEvent.value = VMEvent.STOP_PROGRESSDIALOG_DISPLAYERROMSG(222, mresposne.responseDescription)
+                                               _viewModelEvent.value = VMEvent.STOP_PROGRESSDIALOG_DISPLAYRESPONSE(222, mresposne)
                                            }
                                        }else {
                                            withContext(Dispatchers.Main) {

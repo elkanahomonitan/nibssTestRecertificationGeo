@@ -1,5 +1,6 @@
 package com.elkanah.horizonpaynewvone.viewmodels.viewModelEvent
 
+import com.elkanah.horizonpaynewvone.models.POSTransactionResponse
 import com.elkanah.horizonpaynewvone.models.Transaction_History
 
 sealed class VMEvent{
@@ -12,4 +13,5 @@ sealed class VMEvent{
     data class STOP_PROGRESSDIALOG_DISPLAYERROMSG(val flagCode: Int? = 0, val textMessage:String? = null):VMEvent()
     data class SHOW_RECEIPT(val history: Transaction_History) :VMEvent()
     data class CONNECTIONSTATUS(var message: String): VMEvent()
+    data class STOP_PROGRESSDIALOG_DISPLAYRESPONSE(val flagCode: Int? = 0, var response: POSTransactionResponse): VMEvent()
 }

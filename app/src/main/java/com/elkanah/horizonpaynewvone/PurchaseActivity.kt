@@ -5,22 +5,25 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
-import androidx.appcompat.app.AppCompatActivity
 import android.os.Bundle
+import android.os.RemoteException
 import android.view.View
 import android.widget.TextView
 import android.widget.Toast
+import androidx.appcompat.app.AppCompatActivity
 import androidx.lifecycle.Observer
 import androidx.lifecycle.ViewModelProvider
 import com.elkanah.horizonpaynewvone.databinding.ActivityPurchaseBinding
 import com.elkanah.horizonpaynewvone.etlutil.CustomProgressDialog
-import com.elkanah.horizonpaynewvone.etlutil.FlatFile
 import com.elkanah.horizonpaynewvone.factory.SelectAccountFactory
-import com.elkanah.horizonpaynewvone.models.*
+import com.elkanah.horizonpaynewvone.models.Banks_entity
+import com.elkanah.horizonpaynewvone.models.POSTransactionResponse
+import com.elkanah.horizonpaynewvone.models.WPConvars
 import com.elkanah.horizonpaynewvone.repository.DashboardRepository
 import com.elkanah.horizonpaynewvone.viewmodels.SelectAccountViewModel
 import com.elkanah.horizonpaynewvone.viewmodels.viewModelEvent.VMEvent
 import com.google.android.material.snackbar.Snackbar
+import com.horizonpay.smartpossdk.aidl.printer.IAidlPrinter
 import com.mecofinder.socketapp.MessageViewModel
 import com.mecofinder.socketapp.MyForegroundService
 import com.mecofinder.socketapp.MyWebSocketClient
@@ -127,6 +130,13 @@ class PurchaseActivity : AppCompatActivity() {
             startService(serviceIntent)
         }
 
+        biding.fragmentTwo.appVersion.setOnClickListener{
+            var intent = Intent(this, PaymentReceiptActivity::class.java)
+            //intent.putExtra(WPConvars.receipt, it)
+            //intent.putExtra(WPConvars.pos_Interface_title, "com.elkanahtech.ewallet.ui.TransferActivity")
+            startActivity(intent)
+        }
+
     }
 
     private fun initialisedActions() {
@@ -140,6 +150,7 @@ class PurchaseActivity : AppCompatActivity() {
                     Toast.makeText(this, it.message, Toast.LENGTH_LONG).show() }
                 is VMEvent.PROGRESSDIALOG -> showProgressBar(it.message, it.flag)
                 is VMEvent.STOP_PROGRESSDIALOG_DISPLAYERROMSG -> stopProgressDilogAndDisplayMessage(it.flagCode, it.textMessage)
+                is VMEvent.STOP_PROGRESSDIALOG_DISPLAYRESPONSE -> stopProgressDilogAndDisplayReceipt(it.flagCode, it.response)
                 //is VMEvent.SHOW_RECEIPT -> showReceiptDialog(it.history)
                 else -> {}
             }
@@ -175,6 +186,18 @@ class PurchaseActivity : AppCompatActivity() {
                 //WPConvars.bluetooth_response_code -> displayBluetoothDevicePaired(textMessage)
                 else -> { ShowMessage(textMessage) }
             }
+        }
+    }
+
+    private fun stopProgressDilogAndDisplayReceipt(flagCode: Int?, response: POSTransactionResponse) {
+        if (progressDialog != null)  progressDialog.stop()
+
+        if(!response.responseDescription.isNullOrBlank()){
+            ShowMessage(response.responseDescription!!)
+            var intent = Intent(this, PaymentReceiptActivity::class.java)
+            intent.putExtra(WPConvars.receipt, response)
+            //intent.putExtra(WPConvars.pos_Interface_title, "com.elkanahtech.ewallet.ui.TransferActivity")
+            startActivity(intent)
         }
     }
 
