@@ -1,9 +1,12 @@
 package com.elkanah.horizonpaynewvone
 
+import android.content.ContentValues
+import android.graphics.Color
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
 import android.os.RemoteException
+import android.util.Log
 import android.view.View
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
@@ -21,6 +24,9 @@ import com.elkanah.horizonpaynewvone.viewmodels.viewModelEvent.VMEvent
 import com.horizonpay.smartpossdk.aidl.printer.AidlPrinterListener
 import com.horizonpay.smartpossdk.aidl.printer.IAidlPrinter
 import com.horizonpay.smartpossdk.data.PrinterConst
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
 
 class PaymentReceiptActivity : AppCompatActivity() {
 
@@ -49,14 +55,16 @@ class PaymentReceiptActivity : AppCompatActivity() {
         biding.vmReceipt = posViewModel
         biding.lifecycleOwner = this
 
-        initialisedActions()
-
         try {
             printer = DeviceHelper.getPrinter()
         } catch (e: RemoteException) {
             e.printStackTrace()
         }
+
         response = intent.getParcelableExtra<POSTransactionResponse>(WPConvars.receipt)
+        initialisedActions()
+        changeViewReceit(response)
+        print(response)
         ShowMessage(response?.responseDescription!!)
         biding.printBtn.setOnClickListener{
             print(response)
@@ -64,6 +72,11 @@ class PaymentReceiptActivity : AppCompatActivity() {
     }
 
     private fun initialisedActions() {
+        posViewModel.modelToshowReceipt.value = response
+        posViewModel.oberservationModel.observe(this){
+            changeViewReceit(it)
+        }
+
         posViewModel.viewModelEvent.observe(this, Observer {
             when(it)
             {
@@ -106,43 +119,69 @@ class PaymentReceiptActivity : AppCompatActivity() {
     }
 
     private fun print(it: POSTransactionResponse?) {
-        try {
-            ShowMessage(it?.responseDescription!!)
-            /*
-            printer!!.printBmp(
-                true,
-                false,
-                repoMaster.generateTestBitmap(),
-                0,
-                object : AidlPrinterListener.Stub() {
-                    @Throws(RemoteException::class)
-                    override fun onError(i: Int) {
-                        when (i) {
-                            PrinterConst.RetCode.ERROR_PRINT_NOPAPER -> ShowMessage(
-                                getString(R.string.msg_print_paper)
-                            )
-                            PrinterConst.RetCode.ERROR_DEV -> ShowMessage(
-                                getString(R.string.msg_print_device)
-                            )
-                            PrinterConst.RetCode.ERROR_DEV_IS_BUSY -> ShowMessage( getString(R.string.msg_print_busy))
-                            PrinterConst.RetCode.ERROR_OTHER -> ShowMessage(getString(R.string.msg_print_other))
-                            else ->  ShowMessage(getString(R.string.msg_print_other))
-                        }
-                    }
+        val scope = CoroutineScope(Dispatchers.IO)
+        scope.launch {
+            try {
+                //ShowMessage(it?.responseDescription!!)
 
-                    @Throws(RemoteException::class)
-                    override fun onPrintSuccess() {
-                        runOnUiThread {
-                            ShowMessage(getString(R.string.msg_print_succ))
-                        }
-                    }
-                })
+                printer!!.printBmp(
+                    true,
+                    false,
+                    repoMaster.generateTestBitmap(it!!),
+                    0,
+                    object : AidlPrinterListener.Stub() {
 
-             */
-        } catch (e: RemoteException) {
-            e.printStackTrace()
-        } finally {
-            //button.setEnabled(true)
+                        @Throws(RemoteException::class)
+                        override fun onError(i: Int) {
+                            runOnUiThread {
+                                when (i) {
+                                    PrinterConst.RetCode.ERROR_PRINT_NOPAPER -> ShowMessage(
+                                        getString(R.string.msg_print_paper)
+                                    )
+                                    PrinterConst.RetCode.ERROR_DEV -> ShowMessage(
+                                        getString(R.string.msg_print_device)
+                                    )
+                                    PrinterConst.RetCode.ERROR_DEV_IS_BUSY -> ShowMessage( getString(R.string.msg_print_busy))
+                                    PrinterConst.RetCode.ERROR_OTHER -> ShowMessage(getString(R.string.msg_print_other))
+                                    else ->  ShowMessage(getString(R.string.msg_print_other))
+                                }
+                            }
+
+                        }
+
+                        @Throws(RemoteException::class)
+                        override fun onPrintSuccess() {
+                            runOnUiThread {
+                                ShowMessage(getString(R.string.msg_print_succ))
+                            }
+
+
+                        }
+                    })
+
+
+            } catch (e: RemoteException) {
+                e.printStackTrace()
+            } finally {
+                //button.setEnabled(true)
+            }
+        }
+
+
+    }
+
+
+    private fun changeViewReceit(it: POSTransactionResponse?) {
+        try{
+            val rawResId = when (it!!.responseCode) {
+                "P01" -> R.raw.pending_ani
+                "00" -> R.raw.success
+                else -> R.raw.failed
+            }
+            biding.animationView.setAnimation(rawResId)
+
+        }catch (ex:Exception){
+            Log.d(ContentValues.TAG, ex.message.toString())
         }
     }
 

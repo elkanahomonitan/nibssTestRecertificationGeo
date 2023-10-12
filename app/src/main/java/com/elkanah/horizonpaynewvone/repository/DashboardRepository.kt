@@ -363,9 +363,14 @@ class DashboardRepository(private val context: Context) {
         return image
     }
 
-     fun generateTestBitmap(): Bitmap? {
+     fun generateTestBitmap(it:POSTransactionResponse): Bitmap? {
          //Print Logo
          val combBitmap = CombBitmap()
+         val mamount = it.amount?.let { "NGN " + String.format("%.2f", it.toDouble()) } ?: ""
+         val transTime = it.transTime?.takeIf { it.length > 8 }?.substring(0, it.transTime!!.length - 8) ?: ""
+         val dateTime = if (it.transDate != null) {
+             it.transDate + " " + transTime
+         } else { "" }
          val bitmap: Bitmap = getImageFromAssetsFile(context, "coral_app_icon.bmp")!!
 
          combBitmap.addBitmap(GenerateBitmap.str2Bitmap("**** CUSTOMER COPY ****", 26, GenerateBitmap.AlignEnum.CENTER, true, false));
@@ -377,18 +382,22 @@ class DashboardRepository(private val context: Context) {
          combBitmap.addBitmap(GenerateBitmap.generateLine(1)) // print one line
          combBitmap.addBitmap(GenerateBitmap.str2Bitmap("CARD PURCHASE", 28, GenerateBitmap.AlignEnum.CENTER, true, false));
          combBitmap.addBitmap(GenerateBitmap.generateGap(5)) // print row gap
-         combBitmap.addBitmap(GenerateBitmap.str2Bitmap("AMOUNT:", "₦ 1000.00", 30, true, false))
+         combBitmap.addBitmap(GenerateBitmap.str2Bitmap("AMOUNT:", mamount, 30, true, false))
          combBitmap.addBitmap(GenerateBitmap.generateGap(5)) // print row gap
          combBitmap.addBitmap(GenerateBitmap.generateLine(1)) // print one line
          combBitmap.addBitmap(GenerateBitmap.generateGap(10)) // print row gap
-         combBitmap.addBitmap(GenerateBitmap.str2Bitmap("TRANSACTION APPROVED", 30, GenerateBitmap.AlignEnum.CENTER, true, false));
+         combBitmap.addBitmap(GenerateBitmap.str2Bitmap( when (it.responseCode ?: "") {
+             "P01" -> "TRANSACTION PENDING"
+             "00" -> "TRANSACTION APPROVED"
+             else -> "TRANSACTION FAILED"
+         }, 30, GenerateBitmap.AlignEnum.CENTER, true, false));
 
          //Content
-        combBitmap.addBitmap(GenerateBitmap.str2Bitmap("RESPONSE CODE:", "00", 26, true, false))
+        combBitmap.addBitmap(GenerateBitmap.str2Bitmap("RESPONSE CODE:", it.responseCode ?: "", 26, true, false))
         combBitmap.addBitmap(
             GenerateBitmap.str2Bitmap(
                 "AID:",
-                "A00000000041010",
+                it.aid ?: "",
                 26,
                 true,
                 false
@@ -397,14 +406,14 @@ class DashboardRepository(private val context: Context) {
         combBitmap.addBitmap(
             GenerateBitmap.str2Bitmap(
                 "RRN",
-                "310319846578",
+                it.transRef ?: "",
                 26,
                 true,
                 false
             )
         )
         combBitmap.addBitmap(GenerateBitmap.str2Bitmap("ACCESS:", "PIN", 26, true, false))
-        combBitmap.addBitmap(GenerateBitmap.str2Bitmap("TRANSACTION REF:", "1234543534534", 26, true, false))
+        combBitmap.addBitmap(GenerateBitmap.str2Bitmap("TRANSACTION REF:", it.transRef ?: "", 26, true, false))
         combBitmap.addBitmap(
             GenerateBitmap.str2Bitmap(
                 "Card NO.",
@@ -416,19 +425,19 @@ class DashboardRepository(private val context: Context) {
         )
         combBitmap.addBitmap(
             GenerateBitmap.str2Bitmap(
-                "35179380*****7645",
+                it.pan ?: "",
                 30,
                 GenerateBitmap.AlignEnum.RIGHT,
                 true,
                 false
             )
         )
-        combBitmap.addBitmap(GenerateBitmap.str2Bitmap("STAN:", "003117", 26, true, false))
-        combBitmap.addBitmap(GenerateBitmap.str2Bitmap("DATE&TIME:", "2023-10-12 11:06:56", 20, true, false))
+        combBitmap.addBitmap(GenerateBitmap.str2Bitmap("STAN:", it.stan ?: "", 26, true, false))
+        combBitmap.addBitmap(GenerateBitmap.str2Bitmap("DATE&TIME:", dateTime, 24, true, false))
         combBitmap.addBitmap(
             GenerateBitmap.str2Bitmap(
                 "CARD:",
-                "MASTER",
+                it.cardType ?: "",
                 26,
                 true,
                 false
@@ -437,7 +446,7 @@ class DashboardRepository(private val context: Context) {
         combBitmap.addBitmap(
             GenerateBitmap.str2Bitmap(
                 "CARD EXP.:",
-                "12/26",
+                it.expireDate ?: "",
                 26,
                 true,
                 false
@@ -446,17 +455,27 @@ class DashboardRepository(private val context: Context) {
          combBitmap.addBitmap(
              GenerateBitmap.str2Bitmap(
                  "AUTH CODE:",
-                 "945433",
+                 it.authcode ?: "",
                  26,
+                 true,
+                 false
+             )
+         )
+
+         combBitmap.addBitmap(
+             GenerateBitmap.str2Bitmap(
+                 "NAME:",
+                 26,
+                 GenerateBitmap.AlignEnum.LEFT,
                  true,
                  false
              )
          )
          combBitmap.addBitmap(
              GenerateBitmap.str2Bitmap(
-                 "NAME:",
-                 "JOHN/DOE",
+                 it.cardHolderName ?: "",
                  26,
+                 GenerateBitmap.AlignEnum.RIGHT,
                  true,
                  false
              )
@@ -472,7 +491,7 @@ class DashboardRepository(private val context: Context) {
                 false
             )
         ) // 打印一行直线
-         combBitmap.addBitmap(GenerateBitmap.str2Bitmap("**** CUSTOMER COPY ****", 26, GenerateBitmap.AlignEnum.CENTER, true, false));
+         combBitmap.addBitmap(GenerateBitmap.str2Bitmap(it.responseDescription ?:"", 28, GenerateBitmap.AlignEnum.CENTER, true, false));
          combBitmap.addBitmap(GenerateBitmap.generateLine(1)) // print one line
          combBitmap.addBitmap(GenerateBitmap.generateGap(10)) // print row gap
          combBitmap.addBitmap(GenerateBitmap.str2Bitmap("Version 1.0.0 ", 23, GenerateBitmap.AlignEnum.CENTER, true, false));

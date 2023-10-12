@@ -27,7 +27,10 @@ class SelectAccountViewModel(private val mproxy: DashboardRepository): ViewModel
     val amountText = MutableLiveData<String?>()
     val posSerialNo = MutableLiveData<String?>()
     val deviceInfoHelper = MutableLiveData<Bundle?>()
-
+    val modelToshowReceipt = MutableLiveData<POSTransactionResponse>()
+    private val _observerModelReceipt = SingleLiveEvent<POSTransactionResponse?>()
+    val oberservationModel: SingleLiveEvent<POSTransactionResponse?>
+        get() = _observerModelReceipt
     private var job: Job? = null
     private val accountType = MutableLiveData<String>()
     private val _viewModelEvent = SingleLiveEvent<VMEvent>()
