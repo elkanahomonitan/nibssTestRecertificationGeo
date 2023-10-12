@@ -201,7 +201,7 @@ class PurchaseActivity : AppCompatActivity() {
         }
     }
 
-  /*  private fun updateUIWithMessage(message: String) {
+    /*  private fun updateUIWithMessage(message: String) {
         biding.fragmentOne.mainAmount.setText("\n$message")
     }*/
 
