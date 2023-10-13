@@ -128,7 +128,7 @@ class DashboardRepository(private val context: Context) {
             }
         }
 
-        // If we reach here, return a default result or indicate an error
+        /// If we reach here, return a default result or indicate an error
         return PosDeviceInitializationResult(false, Bundle())
     }
 
