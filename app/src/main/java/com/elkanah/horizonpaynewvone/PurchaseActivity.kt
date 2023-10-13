@@ -107,6 +107,7 @@ class PurchaseActivity : AppCompatActivity() {
             //posViewModel.setAmount(amount)
             updateUIWithMessage(amount)
         }else{
+            //I alway change this section inorder to test
             //posViewModel.setAmount("2")
              updateUIWithMessage("0")
         }
