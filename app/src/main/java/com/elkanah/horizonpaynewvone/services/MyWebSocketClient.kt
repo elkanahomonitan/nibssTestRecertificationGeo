@@ -121,7 +121,7 @@ class MyWebSocketClient(
                   val jsonMsgData= Gson().toJson(msgData)
                   val webSocketMessage = WebSocketMessage("ping", deviceSN, "Ping")
                   val jsonMessage = Gson().toJson(webSocketMessage)
-                  //sendMessage(jsonMessage)
+                  sendMessage(jsonMessage)
               }
 
           }
