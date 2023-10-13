@@ -104,8 +104,8 @@ public class EmvUtil {
         config.setCapability("E0F8C8");
         config.setExtCapability("E000F0A001");
         config.setTermType(0x22);
-        config.setCountryCode("0344");
-        config.setTransCurrCode("0344");
+        config.setCountryCode("0566");
+        config.setTransCurrCode("0566");
         config.setTransCurrExp(2);
         config.setMerchCateCode("0000");
         return config;
