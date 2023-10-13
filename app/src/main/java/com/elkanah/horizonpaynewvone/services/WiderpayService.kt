@@ -118,7 +118,7 @@ interface WiderpayService {
                     .build()
 
                 val retrofit = Retrofit.Builder()
-                    /*.baseUrl("http://192.168.20.205/WiderpayAPIV3/WiderpayFullJwt/")*/
+                    /*.baseUrl("http://192.168.1.109/WiderpayAPIV3/WiderpayFullJwt/")*/
                     //*val mm = ash "yes Rem Commit again yrss" yesIOOIUPPPPP2*/
                     .baseUrl("https://widerpayv6.elkanahtech.com/WiderpayFullJwt/")
                     //.baseUrl(BuildConfig.BASE_URL_MAIN)

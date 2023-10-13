@@ -116,41 +116,7 @@ class SelectAccountViewModel(private val mproxy: DashboardRepository): ViewModel
 
                    })
                }
-               /*job =  viewModelScope.launch {
 
-
-                       val emvData = preparedInizialedmodel()
-                       if (emvData != null) {
-                           withContext(Dispatchers.Main) {
-                               mproxy.startPOSTransaction(_viewModelEvent, emvData, object: EmvCallbackInterface{
-                                   override fun emvReceivedSucccessful(emvData: EmvCardData?) {
-                                       //_viewModelEvent.value = VMEvent.PROGRESSDIALOG("", 0)
-                                       var mm = emvData?.studentdata?.client_id
-                                   }
-
-                                   override fun emvReceivedFail(responseCode: Int?, responseDescription: String?) {
-
-                                   }
-
-                                   override fun emvBluetoothConnectedsuccessFul(posID: String?) {
-                                      // _viewModelEvent.value = VMEvent.TOASTDIALOG("Card detetec")
-                                   }
-
-                                   override fun emvconfigxmlLoadedSuccessfully(isSuccess: Boolean) {
-
-                                   }
-
-                               })
-                           }
-
-                       }
-
-
-
-                 }*/
-               /*_viewModelEvent.value = VMEvent.TOASTDIALOG("Insert card")
-               _viewModelEvent.value = VMEvent.PROGRESSDIALOG("Please insert card", 1)*/
-               //_viewModelEvent.value = VMEvent.STOP_PROGRESSDIALOG_DISPLAYERROMSG(222, e.message)
            }else{
                _viewModelEvent.value = VMEvent.TOASTDIALOG("Amount is not valid")
            }
@@ -172,8 +138,20 @@ class SelectAccountViewModel(private val mproxy: DashboardRepository): ViewModel
                     mproxy.initializePosDevice()
                 }
                 val isEMVsupport = result.isSupport.toString()
+
                 deviceInfoHelper.value = result.devInfo
                 posSerialNo.value = deviceInfoHelper.value?.getString(DeviceInfo.DEVICE_SN)
+                if (isEMVsupport == "true"){
+                   // mproxy.sharedPreferencesManager.removeKey(WPConvars.key_api_key)
+                    val hasPOSInjected = mproxy.sharedPreferencesManager.getString(WPConvars.key_api_key)
+                    if (hasPOSInjected.isNullOrBlank()){
+                        val mresposne:Boolean = mproxy.injectPOSWithAIDAndCaps(false)
+                        if (mresposne){
+                            mproxy.sharedPreferencesManager.saveString(WPConvars.key_api_key, "true")
+                            //_viewModelEvent.value = VMEvent.TOASTDIALOG("POS has injected successfully")
+                        }
+                    }else { val mresposne:Boolean = mproxy.injectPOSWithAIDAndCaps(true)}
+                }
                 var message = "isDeviceSupport : ${isEMVsupport} and Device serial no ${posSerialNo.value}"
                // _viewModelEvent.value = VMEvent.TOASTDIALOG(message)
              }

@@ -1,0 +1,315 @@
+Index: app/src/main/java/com/elkanah/horizonpaynewvone/repository/DashboardRepository.kt
+IDEA additional info:
+Subsystem: com.intellij.openapi.diff.impl.patch.BaseRevisionTextPatchEP
+<+>package com.elkanah.horizonpaynewvone.repository\r\n\r\n\r\nimport android.content.Context\r\nimport android.content.pm.PackageManager\r\nimport android.os.Bundle\r\nimport android.os.RemoteException\r\nimport android.widget.Toast\r\nimport com.elkanah.horizonpaynewvone.DeviceHelper\r\nimport com.elkanah.horizonpaynewvone.bean.BackEndRequest\r\nimport com.elkanah.horizonpaynewvone.bean.PaymentCardDetectMode\r\nimport com.elkanah.horizonpaynewvone.callbackinterface.EmvCallbackInterface\r\nimport com.elkanah.horizonpaynewvone.dialog.AppSelectDialog\r\nimport com.elkanah.horizonpaynewvone.etlutil.ETLPerform\r\nimport com.elkanah.horizonpaynewvone.models.EmvCardData\r\nimport com.elkanah.horizonpaynewvone.models.POSTransactionResponse\r\nimport com.elkanah.horizonpaynewvone.models.PosDeviceInitializationResult\r\nimport com.elkanah.horizonpaynewvone.pay.*\r\nimport com.elkanah.horizonpaynewvone.services.RequeryService\r\nimport com.elkanah.horizonpaynewvone.services.WiderpayLocalDB\r\nimport com.elkanah.horizonpaynewvone.services.WiderpayService\r\nimport com.elkanah.horizonpaynewvone.viewmodels.viewModelEvent.SingleLiveEvent\r\nimport com.elkanah.horizonpaynewvone.viewmodels.viewModelEvent.VMEvent\r\nimport com.google.gson.Gson\r\nimport com.horizonpay.smartpossdk.aidl.cardreader.IAidlCardReader\r\nimport com.horizonpay.smartpossdk.aidl.emv.CandidateAID\r\nimport com.horizonpay.smartpossdk.aidl.emv.IAidlEmvL2\r\nimport com.horizonpay.smartpossdk.aidl.pinpad.IAidlPinpad\r\nimport kotlinx.coroutines.Dispatchers\r\nimport kotlinx.coroutines.GlobalScope\r\nimport kotlinx.coroutines.delay\r\nimport kotlinx.coroutines.launch\r\nimport java.net.SocketTimeoutException\r\nimport java.nio.charset.Charset\r\n\r\n\r\nclass DashboardRepository(private val context: Context) {\r\n\r\n\r\n\r\n    private val mproxyRemote = WiderpayService.getInstance(context)\r\n    private val mproxyRequery = RequeryService.getInstance(context)\r\n    private val mproxyDAOR = WiderpayLocalDB.getInstance(context).widerpayDAO\r\n    private val pri_api_key = \"\" //BuildConfig.API_KEY\r\n\r\n    var mEmvL2: IAidlEmvL2? = null\r\n    var mPinPad: IAidlPinpad? = null\r\n    var mCardReader: IAidlCardReader? = null\r\n    private var isSupport = false\r\n\r\n    private var payProcessor: PayProcessor? = null\r\n\r\n    private lateinit var emvData: EmvCardData\r\n    private lateinit var _viewModelEvent: SingleLiveEvent<VMEvent>\r\n    private lateinit var _posInterface: EmvCallbackInterface\r\n\r\n    private  val pri_api_id = \"A5GC4uuVDO6ERvWr9Kjh9A==\" //\"08111111112\"\r\n    private  val api_token = \"cAFZiwQmQKGc4WMIgR7gGxGdvMrqqrkK\"\r\n\r\n    suspend fun submitPOSRequest(request: EmvCardData?): POSTransactionResponse? {\r\n        var mresponse: POSTransactionResponse? = null; request?.studentdata?.surname = pri_api_id;\r\n        val jsonbodyString:String = Gson().toJson(request)\r\n        val encbody: String? = ETLPerform.encrypt(jsonbodyString, pri_api_id, api_token!!, \"\", \"\")\r\n        try {\r\n            val mresul = mproxyRemote.submitPOSPurchased(encbody!!)\r\n            if (mresul != null){\r\n                if (mresul.isSuccessful){\r\n                    val mes = ETLPerform.decrypt(mresul.body().toString(), api_token!!)\r\n                    mresponse = Gson()?.fromJson(mes, POSTransactionResponse::class.java)\r\n                }else if (!mresul.isSuccessful){\r\n                    val mm4 = mresul.errorBody()?.source()?.buffer?.readString(Charset.defaultCharset())\r\n                    mresponse = if (ETLPerform.isValidJson(mm4.toString())){\r\n                        Gson()?.fromJson(mm4, POSTransactionResponse::class.java)\r\n                    }else {\r\n                        POSTransactionResponse(mresul.code().toString(), \"Invalid OTP\")\r\n                    }\r\n                }\r\n            }\r\n        }catch (e: SocketTimeoutException){\r\n            mresponse  =   POSTransactionResponse(\"P01\", e.message)\r\n        }\r\n        catch (e:Exception){\r\n            mresponse  =   POSTransactionResponse(\"505\", e.message)\r\n        }\r\n        return  mresponse\r\n    }\r\n\r\n    suspend fun initializePosDevice(): PosDeviceInitializationResult {\r\n        var retries = 0\r\n\r\n        while (retries < 3) { // Limit to 3 retries\r\n            try {\r\n                mCardReader = DeviceHelper.getCardReader()\r\n                mEmvL2 = DeviceHelper.getEmvHandler()\r\n                mPinPad = DeviceHelper.getPinpad()\r\n                isSupport = mEmvL2?.isSupport ?: false // Default to false if mEmvL2 is null\r\n\r\n                val devInfo = DeviceHelper.getSysHandle().deviceInfo\r\n\r\n                if (devInfo != null && isSupport) {\r\n                    // Both conditions are met, return the result\r\n\r\n                    return PosDeviceInitializationResult(isSupport, devInfo)\r\n                }\r\n\r\n                // Sleep for a while before trying again\r\n                delay(1000) // Adjust the delay duration as needed\r\n                retries++\r\n            } catch (e: Exception) {\r\n                // Handle any exceptions that occur during initialization here\r\n                // For example, you can log the exception or perform error handling\r\n                e.printStackTrace()\r\n\r\n                // Sleep for a while before trying again\r\n                delay(1000) // Adjust the delay duration as needed\r\n                retries++\r\n            }\r\n        }\r\n\r\n        // If we reach here, return a default result or indicate an error\r\n        return PosDeviceInitializationResult(false, Bundle())\r\n    }\r\n\r\n    fun startPOSTransaction(viewModelEvent: SingleLiveEvent<VMEvent>, _emvData: EmvCardData, posInterface: EmvCallbackInterface) {\r\n        payProcessor = PayProcessor(mCardReader, mEmvL2, mPinPad);\r\n        emvData = _emvData\r\n        _viewModelEvent = viewModelEvent\r\n        _posInterface = posInterface\r\n        emvData.realamount?.let { payProcessor!!.pay(it.toLong(), processorListener) }\r\n\r\n    }\r\n\r\n    private val processorListener: PayProcessor.PayProcessorListener = object : PayProcessor.PayProcessorListener {\r\n        override fun onRetry(retryFlag: Int) {\r\n            if (retryFlag == 0) {\r\n             _viewModelEvent.value = VMEvent.PROGRESSDIALOG(\"Please Insert/Tap Card \", 1)\r\n              //_viewModelEvent.value = VMEvent.TOASTDIALOG(\"Please Insert/Tap Card \")\r\n            } else {\r\n                _viewModelEvent.value = VMEvent.TOASTDIALOG(\"Card Inserted 1\")\r\n            }\r\n        }\r\n\r\n        override fun onCardDetected(cardReadMode: CardReadMode, creditCard: CreditCard) {\r\n\r\n            when (cardReadMode) {\r\n               CardReadMode.SWIPE -> {\r\n                    val builder = StringBuilder()\r\n                    builder.append(\r\n                        \"\"\"\r\n                        -----------\r\n                        Card: ${creditCard.getCardNumber()}\r\n                        \"\"\".trimIndent()\r\n                    )\r\n                    builder.append(\r\n                        \"\"\"\r\n                        \r\n                        Expiry Date: ${creditCard.getExpireDate()}\r\n                        \"\"\".trimIndent()\r\n                    )\r\n                    builder.append(\r\n                        \"\"\"\r\n                        \r\n                        CardholderName: ${creditCard.getHolderName()}\r\n                        \"\"\".trimIndent()\r\n                    )\r\n                    builder.append(\r\n                        \"\"\"\r\n                        \r\n                        CardSequenceNumber: ${creditCard.getCardSequenceNumber()}\r\n                        \"\"\".trimIndent()\r\n                    )\r\n                    builder.append(\r\n                        \"\"\"\r\n                        \r\n                        Track1: ${creditCard.getMagData().getTrack1()}\r\n                        \"\"\".trimIndent()\r\n                    )\r\n                    builder.append(\r\n                        \"\"\"\r\n                        \r\n                        Track2: ${creditCard.getMagData().getTrack2()}\r\n                        \"\"\".trimIndent()\r\n                    )\r\n                    builder.append(\"-------------------\\n\")\r\n                    //showResult(textView, \"\" + builder.toString())\r\n                    payProcessor!!.magCardInputPIN(creditCard.getCardNumber())\r\n                }\r\n                CardReadMode.CONTACT, CardReadMode.CONTACTLESS -> {\r\n                    val getvalue = \"\"\r\n                }\r\n                else -> {\r\n                    val getvalue = \"\"\r\n                }\r\n            }\r\n        }\r\n\r\n        override fun confirmApplicationSelection(candidateList: List<CandidateAID>): CandidateAID? {\r\n            var selectedIndex = 0\r\n            try {\r\n                selectedIndex = AppSelectDialog(context, candidateList).call()\r\n            } catch (e: java.lang.Exception) {\r\n                e.printStackTrace()\r\n            }\r\n            /*showResult(\r\n                textView,\r\n                \">>>confirmApplicationSelection:\" + candidateList[selectedIndex].aid\r\n            )*/\r\n            return candidateList[selectedIndex]\r\n        }\r\n\r\n        override fun onPerformOnlineProcessing(creditCard: CreditCard): OnlineRespEntitiy? {\r\n\r\n            val request = BackEndRequest.TransRequest.BankTransInfoRequest()\r\n            request.CardDetectMode = PaymentCardDetectMode.ICC\r\n            request.CardNo = creditCard.getCardNumber()\r\n            request.CardExpDate = creditCard.getExpireDate()\r\n            request.CardSN = creditCard.getCardSequenceNumber()\r\n            request.CardHolderName = creditCard.getHolderName()\r\n            request.CardFallback = false\r\n            emvData.cardExpiryDate = creditCard.expireDate\r\n            emvData.cardHolderName = creditCard.holderName\r\n\r\n\r\n            request.MsgCurrencyCode = \"344\"\r\n            if (creditCard.getMagData() != null) {\r\n//                request.msgTk1 = creditCard.getMagData().getTrack1();\r\n                request.msgTk2 = creditCard.getMagData().getTrack2()\r\n            }\r\n            if (creditCard.getEmvData() != null) {\r\n                emvData.track1 = creditCard.getEmvData().getTrack1()\r\n                emvData.track2 = creditCard.getEmvData().getTrack2()\r\n                emvData.iccData = creditCard.getEmvData().getIccData()\r\n\r\n            }\r\n            val entitiy = OnlineRespEntitiy()\r\n            entitiy.setRespCode(\"00\")\r\n            entitiy.setIccData(\"\")\r\n            onCompleted(TransactionResultCode.APPROVED_BY_ONLINE, creditCard)\r\n            /*if (response != null) {\r\n                entitiy.setRespCode(response.getMsgRespCode())\r\n                entitiy.setIccData(response.getIccData())\r\n            }\r\n            if (\"00\" == entitiy.getRespCode()) {\r\n                onCompleted(APPROVED_BY_ONLINE, creditCard)\r\n            } else {\r\n                onCompleted(DECLINED_BY_ONLINE, creditCard)\r\n            }*/\r\n            return entitiy\r\n        }\r\n\r\n        override fun onCompleted(result: TransactionResultCode?, creditCard: CreditCard?) {\r\n            GlobalScope.launch(Dispatchers.Main) {\r\n                if (result == TransactionResultCode.ERROR_TRANSCATION_TIMEOUT) {\r\n                    _viewModelEvent.value = VMEvent.PROGRESSDIALOG(\">>>onRetry \", 0)\r\n                    _viewModelEvent.value = VMEvent.TOASTDIALOG(\"Pos Timeout\")\r\n                }else if (result == TransactionResultCode.DECLINED_BY_OFFLINE){\r\n                    if (creditCard != null) {\r\n                        if (creditCard.magData != null) {\r\n                            emvData.track2 = creditCard.getMagData().getTrack2()\r\n                        }\r\n                    }\r\n                    if (creditCard != null) {\r\n                        if (creditCard.emvData != null) {\r\n                            //emvData.track1 = creditCard.emvData.track1\r\n                            emvData.track2 = creditCard.emvData.track2\r\n                            emvData.track1 = creditCard.emvData.iccData\r\n\r\n                        }\r\n                    }\r\n                }\r\n                if (creditCard != null) {\r\n                    emvData.pan = creditCard.getCardNumber()\r\n                }\r\n                if (creditCard != null) {\r\n                    emvData.cardSequenceNo = creditCard.getCardSequenceNumber()\r\n                }\r\n                if (creditCard != null) {\r\n                    emvData.cardHolderName = creditCard.getHolderName()\r\n                }\r\n\r\n                if (creditCard != null) {\r\n                    emvData.cardExpiryDate = creditCard.expireDate\r\n                }\r\n                if (creditCard != null) {\r\n                    emvData.cardHolderName = creditCard.holderName\r\n                }\r\n                emvData.pindata = payProcessor?.dukptDecryptPin(creditCard?.pin)\r\n                _viewModelEvent.value = VMEvent.PROGRESSDIALOG(\">>>Completed: \", 0)\r\n                _posInterface.emvReceivedSucccessful(emvData)\r\n                stopEmvProcess()\r\n            }\r\n    }\r\n    private fun stopEmvProcess() {\r\n\r\n            try {\r\n                mEmvL2!!.stopEmvProcess()\r\n            } catch (e: RemoteException) {\r\n                e.printStackTrace()\r\n            } catch (e: NullPointerException) {\r\n                e.printStackTrace()\r\n            }\r\n        }\r\n    }\r\n\r\n     fun containsNumber(text: String): Boolean {\r\n        val regex = \".*\\\\d.*\".toRegex()\r\n        return regex.matches(text)\r\n    }\r\n\r\n     fun isNumericOrDouble(text: String): Boolean {\r\n        // Use a regular expression to check if the string contains only numbers or a valid double\r\n        val regex = \"\"\"^-?\\d+(\\.\\d+)?$\"\"\".toRegex()\r\n        return regex.matches(text)\r\n    }\r\n\r\n    fun isNumericOrDoubleGreaterThanZero(text: String): Boolean {\r\n        // Use a regular expression to check if the string contains only numbers or a valid double\r\n        val regex = \"\"\"^-?\\d+(\\.\\d+)?$\"\"\".toRegex()\r\n\r\n        if (regex.matches(text)) {\r\n            // Check if the parsed value is greater than zero\r\n            val parsedValue = text.toDoubleOrNull()\r\n            return parsedValue != null && parsedValue > 0.0\r\n        }\r\n\r\n        return false\r\n    }\r\n\r\n    fun showToast(context: Context, message: String) {\r\n        Toast.makeText(context, message, Toast.LENGTH_SHORT).show()\r\n    }\r\n\r\n    fun getAppVersionCode(context: Context): Long {\r\n        try {\r\n            val packageInfo = context.packageManager.getPackageInfo(context.packageName, 0)\r\n            return if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.P) {\r\n                packageInfo.longVersionCode // Use longVersionCode for newer versions\r\n            } else {\r\n                packageInfo.versionCode.toLong() // Fallback to versionCode for older versions\r\n            }\r\n        } catch (e: PackageManager.NameNotFoundException) {\r\n            e.printStackTrace()\r\n        }\r\n        return 0L // Default value if the version code cannot be retrieved\r\n    }\r\n\r\n\r\n}
+Subsystem: com.intellij.openapi.diff.impl.patch.CharsetEP
+<+>UTF-8
+===================================================================
+diff --git a/app/src/main/java/com/elkanah/horizonpaynewvone/repository/DashboardRepository.kt b/app/src/main/java/com/elkanah/horizonpaynewvone/repository/DashboardRepository.kt
+--- a/app/src/main/java/com/elkanah/horizonpaynewvone/repository/DashboardRepository.kt	
++++ b/app/src/main/java/com/elkanah/horizonpaynewvone/repository/DashboardRepository.kt	
+@@ -12,6 +12,8 @@
+ import com.elkanah.horizonpaynewvone.callbackinterface.EmvCallbackInterface
+ import com.elkanah.horizonpaynewvone.dialog.AppSelectDialog
+ import com.elkanah.horizonpaynewvone.etlutil.ETLPerform
++import com.elkanah.horizonpaynewvone.etlutil.SharedPreferencesManager
++
+ import com.elkanah.horizonpaynewvone.models.EmvCardData
+ import com.elkanah.horizonpaynewvone.models.POSTransactionResponse
+ import com.elkanah.horizonpaynewvone.models.PosDeviceInitializationResult
+@@ -19,13 +21,18 @@
+ import com.elkanah.horizonpaynewvone.services.RequeryService
+ import com.elkanah.horizonpaynewvone.services.WiderpayLocalDB
+ import com.elkanah.horizonpaynewvone.services.WiderpayService
++import com.elkanah.horizonpaynewvone.utils.AidsUtil
+ import com.elkanah.horizonpaynewvone.viewmodels.viewModelEvent.SingleLiveEvent
+ import com.elkanah.horizonpaynewvone.viewmodels.viewModelEvent.VMEvent
+ import com.google.gson.Gson
+ import com.horizonpay.smartpossdk.aidl.cardreader.IAidlCardReader
++import com.horizonpay.smartpossdk.aidl.emv.AidEntity
+ import com.horizonpay.smartpossdk.aidl.emv.CandidateAID
++import com.horizonpay.smartpossdk.aidl.emv.CapkEntity
+ import com.horizonpay.smartpossdk.aidl.emv.IAidlEmvL2
++import com.horizonpay.smartpossdk.aidl.pinpad.DukptObj
+ import com.horizonpay.smartpossdk.aidl.pinpad.IAidlPinpad
++import com.horizonpay.smartpossdk.data.PinpadConst
+ import kotlinx.coroutines.Dispatchers
+ import kotlinx.coroutines.GlobalScope
+ import kotlinx.coroutines.delay
+@@ -46,6 +53,7 @@
+     var mEmvL2: IAidlEmvL2? = null
+     var mPinPad: IAidlPinpad? = null
+     var mCardReader: IAidlCardReader? = null
++
+     private var isSupport = false
+ 
+     private var payProcessor: PayProcessor? = null
+@@ -53,6 +61,7 @@
+     private lateinit var emvData: EmvCardData
+     private lateinit var _viewModelEvent: SingleLiveEvent<VMEvent>
+     private lateinit var _posInterface: EmvCallbackInterface
++    val sharedPreferencesManager = SharedPreferencesManager(context)
+ 
+     private  val pri_api_id = "A5GC4uuVDO6ERvWr9Kjh9A==" //"08111111112"
+     private  val api_token = "cAFZiwQmQKGc4WMIgR7gGxGdvMrqqrkK"
+@@ -201,11 +210,7 @@
+             } catch (e: java.lang.Exception) {
+                 e.printStackTrace()
+             }
+-            /*showResult(
+-                textView,
+-                ">>>confirmApplicationSelection:" + candidateList[selectedIndex].aid
+-            )*/
+-            return candidateList[selectedIndex]
++           return candidateList[selectedIndex]
+         }
+ 
+         override fun onPerformOnlineProcessing(creditCard: CreditCard): OnlineRespEntitiy? {
+@@ -216,6 +221,9 @@
+             request.CardExpDate = creditCard.getExpireDate()
+             request.CardSN = creditCard.getCardSequenceNumber()
+             request.CardHolderName = creditCard.getHolderName()
++
++
++
+             request.CardFallback = false
+             emvData.cardExpiryDate = creditCard.expireDate
+             emvData.cardHolderName = creditCard.holderName
+@@ -227,9 +235,9 @@
+                 request.msgTk2 = creditCard.getMagData().getTrack2()
+             }
+             if (creditCard.getEmvData() != null) {
+-                emvData.track1 = creditCard.getEmvData().getTrack1()
++                emvData.track1 = creditCard.getEmvData().getIccData()
+                 emvData.track2 = creditCard.getEmvData().getTrack2()
+-                emvData.iccData = creditCard.getEmvData().getIccData()
++                //emvData.iccData = creditCard.getEmvData().getIccData()
+ 
+             }
+             val entitiy = OnlineRespEntitiy()
+@@ -260,45 +268,59 @@
+                         }
+                     }
+                     if (creditCard != null) {
+-                        if (creditCard.emvData != null) {
+-                            //emvData.track1 = creditCard.emvData.track1
+-                            emvData.track2 = creditCard.emvData.track2
+-                            emvData.track1 = creditCard.emvData.iccData
+-
+-                        }
++
++                    }
++                }
++                if (creditCard != null) {
++                    emvData.pan = creditCard.getCardNumber()
++                    emvData.cardSequenceNo = creditCard.getCardSequenceNumber()
++                    emvData.cardHolderName = convertHexToString(creditCard.getHolderName())
++                    emvData.cardExpiryDate = creditCard.expireDate
++                    if (creditCard.emvData != null) {
++                        //emvData.track1 = creditCard.emvData.track1
++                        val rawTrack2 = creditCard.emvData.track2
++                        emvData.track2 = creditCard.emvData.track2
++                        //emvData.track2 =  payProcessor?.dukptDecryptTrack2(creditCard.emvData.track2)
++                        //tes
++                        emvData.track1 = creditCard.emvData.iccData
+                     }
+                 }
+-                if (creditCard != null) {
+-                    emvData.pan = creditCard.getCardNumber()
+-                }
+-                if (creditCard != null) {
+-                    emvData.cardSequenceNo = creditCard.getCardSequenceNumber()
+-                }
+-                if (creditCard != null) {
+-                    emvData.cardHolderName = creditCard.getHolderName()
+-                }
+-
+-                if (creditCard != null) {
+-                    emvData.cardExpiryDate = creditCard.expireDate
+-                }
+-                if (creditCard != null) {
+-                    emvData.cardHolderName = creditCard.holderName
+-                }
+-                emvData.pindata = payProcessor?.dukptDecryptPin(creditCard?.pin)
++                 emvData.pindata = payProcessor?.dukptDecryptPin(creditCard?.pin)
+                 _viewModelEvent.value = VMEvent.PROGRESSDIALOG(">>>Completed: ", 0)
+                 _posInterface.emvReceivedSucccessful(emvData)
+                 stopEmvProcess()
+             }
+     }
++
++    }
++    fun convertHexToString(hex: String): String? {
++        val sb = java.lang.StringBuilder()
++        val temp = java.lang.StringBuilder()
++
++        //49204c6f7665204a617661 split into two characters 49, 20, 4c...
++        var i = 0
++        while (i < hex.length - 1) {
++
++
++            //grab the hex in pairs
++            val output = hex.substring(i, i + 2)
++            //convert hex to decimal
++            val decimal = output.toInt(16)
++            //convert the decimal to character
++            sb.append(decimal.toChar())
++            temp.append(decimal)
++            i += 2
++        }
++        return sb.toString()
++    }
+     private fun stopEmvProcess() {
+ 
+-            try {
+-                mEmvL2!!.stopEmvProcess()
+-            } catch (e: RemoteException) {
+-                e.printStackTrace()
+-            } catch (e: NullPointerException) {
+-                e.printStackTrace()
+-            }
++        try {
++            mEmvL2!!.stopEmvProcess()
++        } catch (e: RemoteException) {
++            e.printStackTrace()
++        } catch (e: NullPointerException) {
++            e.printStackTrace()
+         }
+     }
+ 
+@@ -344,5 +366,34 @@
+         return 0L // Default value if the version code cannot be retrieved
+     }
+ 
++    fun injectPOSWithAIDAndCaps(): Boolean {
++        try {
++            val aidEntityList: List<AidEntity> = AidsUtil.getAllAids()
++            val capksEntityList: List<CapkEntity> = AidsUtil.getAllCapks()
++            //val ret = mEmvL2!!.addAids(aidEntityList)
++            //val retCapks = mEmvL2!!.addCapks(capksEntityList)
++
++            val key = "E63739B6C0068B7EB8C71F8562DC3813"
++            val ksn = "FFFF9876543210E00000"
++
++            mPinPad?.setKeyAlgorithm(PinpadConst.KeyAlgorithm.DUKPT_2)
++
++            val dukptObj = DukptObj(
++                key,
++                ksn,
++                PinpadConst.DukptKeyType.DUKPT_IPEK_PLAINTEXT,
++                PinpadConst.DukptKeyIndex.DUKPT_KEY_INDEX_0
++            )
++            val ret2: Int? = mPinPad?.dukptKeyLoad(dukptObj)
++            //if (ret && retCapks && ret2 == 0) {
++            if (ret2 == 0){
++                return true
++            }
++        } catch (e: RemoteException) {
++            e.printStackTrace()
++        }
++        return false
++    }
++
+ 
+ }
+\ No newline at end of file
+Index: app/src/main/java/com/elkanah/horizonpaynewvone/PurchaseActivity.kt
+IDEA additional info:
+Subsystem: com.intellij.openapi.diff.impl.patch.BaseRevisionTextPatchEP
+<+>package com.elkanah.horizonpaynewvone\r\n\r\nimport android.app.ActivityManager\r\nimport android.content.BroadcastReceiver\r\nimport android.content.Context\r\nimport android.content.Intent\r\nimport android.content.IntentFilter\r\nimport androidx.appcompat.app.AppCompatActivity\r\nimport android.os.Bundle\r\nimport android.view.View\r\nimport android.widget.TextView\r\nimport android.widget.Toast\r\nimport androidx.lifecycle.Observer\r\nimport androidx.lifecycle.ViewModelProvider\r\nimport com.elkanah.horizonpaynewvone.databinding.ActivityPurchaseBinding\r\nimport com.elkanah.horizonpaynewvone.etlutil.CustomProgressDialog\r\nimport com.elkanah.horizonpaynewvone.etlutil.FlatFile\r\nimport com.elkanah.horizonpaynewvone.factory.SelectAccountFactory\r\nimport com.elkanah.horizonpaynewvone.models.*\r\nimport com.elkanah.horizonpaynewvone.repository.DashboardRepository\r\nimport com.elkanah.horizonpaynewvone.viewmodels.SelectAccountViewModel\r\nimport com.elkanah.horizonpaynewvone.viewmodels.viewModelEvent.VMEvent\r\nimport com.google.android.material.snackbar.Snackbar\r\nimport com.mecofinder.socketapp.MessageViewModel\r\nimport com.mecofinder.socketapp.MyForegroundService\r\nimport com.mecofinder.socketapp.MyWebSocketClient\r\n\r\nclass PurchaseActivity : AppCompatActivity() {\r\n    //My Comment\r\n    private lateinit var posViewModel: SelectAccountViewModel\r\n    private lateinit var biding: ActivityPurchaseBinding\r\n    private lateinit var repoMaster: DashboardRepository\r\n    private lateinit var root: View\r\n    private lateinit var textView: TextView\r\n    private lateinit var banks: List<Banks_entity>\r\n\r\n    private val progressDialog by lazy { CustomProgressDialog(this) }\r\n\r\n    private lateinit var webSocketClient: MyWebSocketClient\r\n    private var AL: ArrayList<HashMap<String, Any>> = ArrayList()\r\n    private lateinit var messageViewModel: MessageViewModel\r\n    private var msg: String = \"\"\r\n\r\n    private val messageReceiver = object : BroadcastReceiver() {\r\n        override fun onReceive(context: Context?, intent: Intent?) {\r\n            if (intent?.action == \"com.yourapp.MESSAGE_RECEIVED\") {\r\n                // Launch the activity when a message is received\r\n                val extraMessage = intent.getStringExtra(\"amount\")\r\n                updateUIWithMessage(extraMessage!!)\r\n\r\n                val packageName = context?.packageName\r\n                val activityManager = context?.getSystemService(Context.ACTIVITY_SERVICE) as ActivityManager\r\n\r\n                // Check if the target activity is already in the foreground\r\n                val tasks = activityManager.appTasks\r\n                for (task in tasks) {\r\n                    val taskInfo = task.taskInfo\r\n                    if (taskInfo.baseActivity?.packageName == packageName &&\r\n                        taskInfo.baseActivity?.className == PurchaseActivity::class.java.name\r\n                    ) {\r\n                        // The target activity is already running, do nothing\r\n                        updateUIWithMessage(extraMessage ?: \"0\")\r\n                        return\r\n                    }\r\n                }\r\n\r\n                val targetActivityClass = if (extraMessage == \"137137137\") {\r\n                    SettingsActivity::class.java\r\n                } else {\r\n                    PurchaseActivity::class.java\r\n                }\r\n\r\n                // If not in the foreground, start the target activity\r\n                val intent = Intent(context, targetActivityClass)\r\n                intent.flags = Intent.FLAG_ACTIVITY_CLEAR_TASK or Intent.FLAG_ACTIVITY_NEW_TASK\r\n\r\n                // Put the message as an extra in the intent\r\n                intent.putExtra(\"amount\", extraMessage ?: \"0\")\r\n                if(repoMaster.isNumericOrDouble(extraMessage)){\r\n                    context?.startActivity(intent)\r\n                }\r\n\r\n            }\r\n        }\r\n    }\r\n\r\n    override fun onCreate(savedInstanceState: Bundle?) {\r\n        super.onCreate(savedInstanceState)\r\n        //setContentView(R.layout.activity_purchase)\r\n\r\n        biding = ActivityPurchaseBinding.inflate(layoutInflater)\r\n        setContentView(biding.root)\r\n\r\n        root = biding.root\r\n        repoMaster = DashboardRepository(this)\r\n        posViewModel = ViewModelProvider(this, SelectAccountFactory(repoMaster)).get(SelectAccountViewModel::class.java)\r\n\r\n        //textView = biding.fragmentOne.mainAmount\r\n        biding.vmSelectAccount = posViewModel\r\n        biding.lifecycleOwner = this\r\n\r\n\r\n\r\n        val amount = intent.getStringExtra(\"amount\")\r\n        if (amount != null) {\r\n            //posViewModel.setAmount(amount)\r\n            updateUIWithMessage(amount)\r\n        }else{\r\n            //posViewModel.setAmount(\"2\")\r\n            updateUIWithMessage(\"0\")\r\n        }\r\n\r\n        val intentFilter = IntentFilter(\"com.yourapp.MESSAGE_RECEIVED\")\r\n        registerReceiver(messageReceiver, intentFilter)\r\n\r\n\r\n       messageViewModel = ViewModelProvider(this).get(MessageViewModel::class.java)\r\n        messageViewModel.messageLiveData.observe(this, Observer { message ->\r\n           updateUIWithMessage(message)\r\n        })\r\n\r\n        initialisedActions()\r\n\r\n        if (!isServiceRunning(MyForegroundService::class.java)) {\r\n            val serviceIntent = Intent(this, MyForegroundService::class.java)\r\n            serviceIntent.putExtra(\"message\", msg)\r\n            startService(serviceIntent)\r\n        }\r\n\r\n    }\r\n\r\n    private fun initialisedActions() {\r\n        val versionCode = repoMaster.getAppVersionCode(this) // 'this' is the context of your application\r\n        biding.fragmentTwo.appVersion.setText(\"Version $versionCode\")\r\n        posViewModel.viewModelEvent.observe(this, Observer {\r\n            when(it)\r\n            {\r\n                is VMEvent.NAVIGATETOACTIVITY -> showNextScreen(it.activityName, it.flag)\r\n                is VMEvent.TOASTDIALOG -> {\r\n                    Toast.makeText(this, it.message, Toast.LENGTH_LONG).show() }\r\n                is VMEvent.PROGRESSDIALOG -> showProgressBar(it.message, it.flag)\r\n                is VMEvent.STOP_PROGRESSDIALOG_DISPLAYERROMSG -> stopProgressDilogAndDisplayMessage(it.flagCode, it.textMessage)\r\n                //is VMEvent.SHOW_RECEIPT -> showReceiptDialog(it.history)\r\n                else -> {}\r\n            }\r\n        })\r\n    }\r\n\r\n    private fun ShowMessage(message: String){\r\n        Toast.makeText(this, message, Toast.LENGTH_SHORT).show()\r\n    }\r\n    private fun showNextScreen(activityName: String?, flag: Int?) {\r\n        when(flag){\r\n            1 -> {\r\n                val intent = Intent(this, SettingsActivity::class.java)\r\n                intent.flags = Intent.FLAG_ACTIVITY_CLEAR_TASK or Intent.FLAG_ACTIVITY_NEW_TASK\r\n                startActivity(intent)\r\n            }\r\n            2 -> {}\r\n            else -> {}\r\n        }\r\n    }\r\n\r\n    private fun showProgressBar(message: String, flag: Int?) {\r\n        when(flag){\r\n            1 -> {progressDialog.start(message)}\r\n            0 -> {progressDialog.stop()}\r\n            else -> {}\r\n        }\r\n    }\r\n    private fun stopProgressDilogAndDisplayMessage(flagCode: Int?, textMessage: String?) {\r\n        if (progressDialog != null)  progressDialog.stop()\r\n        if (textMessage != null) {\r\n            when(flagCode){\r\n                //WPConvars.bluetooth_response_code -> displayBluetoothDevicePaired(textMessage)\r\n                else -> { ShowMessage(textMessage) }\r\n            }\r\n        }\r\n    }\r\n\r\n  /*  private fun updateUIWithMessage(message: String) {\r\n        biding.fragmentOne.mainAmount.setText(\"\\n$message\")\r\n    }*/\r\n\r\n    private fun isServiceRunning(serviceClass: Class<*>): Boolean {\r\n        val manager = getSystemService(Context.ACTIVITY_SERVICE) as ActivityManager\r\n        val runningServices = manager.getRunningServices(Integer.MAX_VALUE)\r\n        for (service in runningServices) {\r\n            if (serviceClass.name == service.service.className) {\r\n                return true\r\n            }\r\n        }\r\n        return false\r\n    }\r\n\r\n\r\n\r\n    override fun onDestroy() {\r\n        super.onDestroy()\r\n        // Unregister the BroadcastReceiver when the activity is destroyed\r\n        //unregisterReceiver(messageReceiver)\r\n    }\r\n\r\n    fun showSnack(view: View, msg: String) {\r\n        val duration = Snackbar.LENGTH_SHORT\r\n        Snackbar.make(view, msg, duration).show()\r\n    }\r\n\r\n    private fun updateUIWithMessage(message: String) {\r\n      if (repoMaster.isNumericOrDouble(message)) {\r\n            posViewModel.setAmount(message)\r\n        } else {\r\n            showSnack(biding.mainme, message)\r\n        }\r\n    }\r\n\r\n\r\n\r\n\r\n\r\n\r\n}
+Subsystem: com.intellij.openapi.diff.impl.patch.CharsetEP
+<+>UTF-8
+===================================================================
+diff --git a/app/src/main/java/com/elkanah/horizonpaynewvone/PurchaseActivity.kt b/app/src/main/java/com/elkanah/horizonpaynewvone/PurchaseActivity.kt
+--- a/app/src/main/java/com/elkanah/horizonpaynewvone/PurchaseActivity.kt	
++++ b/app/src/main/java/com/elkanah/horizonpaynewvone/PurchaseActivity.kt	
+@@ -106,8 +106,8 @@
+             //posViewModel.setAmount(amount)
+             updateUIWithMessage(amount)
+         }else{
+-            //posViewModel.setAmount("2")
+-            updateUIWithMessage("0")
++            posViewModel.setAmount("2")
++            //updateUIWithMessage("0")
+         }
+ 
+         val intentFilter = IntentFilter("com.yourapp.MESSAGE_RECEIVED")
+@@ -136,8 +136,7 @@
+             when(it)
+             {
+                 is VMEvent.NAVIGATETOACTIVITY -> showNextScreen(it.activityName, it.flag)
+-                is VMEvent.TOASTDIALOG -> {
+-                    Toast.makeText(this, it.message, Toast.LENGTH_LONG).show() }
++                is VMEvent.TOASTDIALOG -> { Toast.makeText(this, it.message, Toast.LENGTH_LONG).show() }
+                 is VMEvent.PROGRESSDIALOG -> showProgressBar(it.message, it.flag)
+                 is VMEvent.STOP_PROGRESSDIALOG_DISPLAYERROMSG -> stopProgressDilogAndDisplayMessage(it.flagCode, it.textMessage)
+                 //is VMEvent.SHOW_RECEIPT -> showReceiptDialog(it.history)
+@@ -195,11 +194,7 @@
+ 
+ 
+ 
+-    override fun onDestroy() {
+-        super.onDestroy()
+-        // Unregister the BroadcastReceiver when the activity is destroyed
+-        //unregisterReceiver(messageReceiver)
+-    }
++
+ 
+     fun showSnack(view: View, msg: String) {
+         val duration = Snackbar.LENGTH_SHORT
+Index: app/src/main/java/com/elkanah/horizonpaynewvone/etlutil/SharedPreferencesManager.kt
+IDEA additional info:
+Subsystem: com.intellij.openapi.diff.impl.patch.CharsetEP
+<+>UTF-8
+===================================================================
+diff --git a/app/src/main/java/com/elkanah/horizonpaynewvone/etlutil/SharedPreferencesManager.kt b/app/src/main/java/com/elkanah/horizonpaynewvone/etlutil/SharedPreferencesManager.kt
+new file mode 100644
+--- /dev/null	
++++ b/app/src/main/java/com/elkanah/horizonpaynewvone/etlutil/SharedPreferencesManager.kt	
+@@ -0,0 +1,26 @@
++package com.elkanah.horizonpaynewvone.etlutil
++
++import android.content.Context
++import android.content.SharedPreferences
++
++class SharedPreferencesManager(context: Context) {
++    private val sharedPreferences: SharedPreferences = context.getSharedPreferences("MySharedPreferences", Context.MODE_PRIVATE)
++    private val editor: SharedPreferences.Editor = sharedPreferences.edit()
++
++    // Save a string value with a specified key
++    fun saveString(key: String, value: String) {
++        editor.putString(key, value)
++        editor.apply()
++    }
++
++    // Get a string value using the key, or a default value if the key doesn't exist
++    fun getString(key: String, defaultValue: String = ""): String {
++        return sharedPreferences.getString(key, defaultValue) ?: defaultValue
++    }
++
++    // Remove a value associated with a key
++    fun removeKey(key: String) {
++        editor.remove(key)
++        editor.apply()
++    }
++}
+\ No newline at end of file
+Index: app/src/main/java/com/elkanah/horizonpaynewvone/etlutil/FlatFile.kt
+IDEA additional info:
+Subsystem: com.intellij.openapi.diff.impl.patch.BaseRevisionTextPatchEP
+<+>package com.elkanah.horizonpaynewvone.etlutil\r\n\r\nimport android.app.Application\r\nimport android.content.Context\r\nimport com.cioccarellia.ksprefs.KsPrefs\r\nimport com.cioccarellia.ksprefs.config.EncryptionType\r\nimport com.cioccarellia.ksprefs.config.model.AutoSavePolicy\r\nimport com.cioccarellia.ksprefs.config.model.CommitStrategy\r\nimport com.cioccarellia.ksprefs.config.model.KeySize\r\n\r\nclass FlatFile : Application() {\r\n    companion object {\r\n        lateinit var appContext: Context\r\n        //private val aes = EncryptionType.AesEcb(BuildConfig.API_KEY, KeySize.SIZE_256_BITS)\r\n        private val aes = EncryptionType.AesEcb(\"\", KeySize.SIZE_256_BITS)\r\n        val prefs by lazy { KsPrefs(appContext)\r\n        {\r\n            // Configuration Parameters Lambda\r\n            encryptionType = aes\r\n            autoSave = AutoSavePolicy.AUTOMATIC\r\n            mode = MODE_PRIVATE\r\n            commitStrategy = CommitStrategy.COMMIT\r\n        }\r\n        }\r\n    }\r\n\r\n    override fun onCreate() {\r\n        super.onCreate()\r\n        appContext = this\r\n    }\r\n}
+Subsystem: com.intellij.openapi.diff.impl.patch.CharsetEP
+<+>UTF-8
+===================================================================
+diff --git a/app/src/main/java/com/elkanah/horizonpaynewvone/etlutil/FlatFile.kt b/app/src/main/java/com/elkanah/horizonpaynewvone/etlutil/FlatFile.kt
+--- a/app/src/main/java/com/elkanah/horizonpaynewvone/etlutil/FlatFile.kt	
++++ b/app/src/main/java/com/elkanah/horizonpaynewvone/etlutil/FlatFile.kt	
+@@ -12,7 +12,7 @@
+     companion object {
+         lateinit var appContext: Context
+         //private val aes = EncryptionType.AesEcb(BuildConfig.API_KEY, KeySize.SIZE_256_BITS)
+-        private val aes = EncryptionType.AesEcb("", KeySize.SIZE_256_BITS)
++        private val aes = EncryptionType.AesEcb("v5sdDjB+DLY/rEspqiks+sFUbEpUl9Ol", KeySize.SIZE_256_BITS)
+         val prefs by lazy { KsPrefs(appContext)
+         {
+             // Configuration Parameters Lambda

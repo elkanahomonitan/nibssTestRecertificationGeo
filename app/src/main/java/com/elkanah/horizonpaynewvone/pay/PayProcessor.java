@@ -693,7 +693,7 @@ public class PayProcessor {
     private void setEmvTransDataExt() {
         Bundle config = new Bundle();
         config.putInt(EmvConstant.EmvTransDataConstants.KERNEL_MODE, 0x01);
-        config.putByte(EmvConstant.EmvTransDataConstants.TRANS_TYPE, (byte) 0x30);
+        config.putByte(EmvConstant.EmvTransDataConstants.TRANS_TYPE, (byte) 0x50);
 
         config.putStringArrayList(EmvConstant.EmvTerminalConstraints.CONFIG, createArrayList("DF81180170", "DF81190118", "DF811B0130"));
         try {
@@ -732,6 +732,41 @@ public class PayProcessor {
             DukptEncryptObj dukptEncryptObj = new DukptEncryptObj(type, oper, alg, data);
             Bundle bundle = mPinPad.dukptCalcDes(dukptEncryptObj);
             plainText =  bundle.getString(DukptEncryptObj.DUKPT_DATA);
+
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+        return plainText;
+    }
+    public String dukptDecryptTrack2(String track2) {
+        String plainText = "";
+        try {
+            String data = track2;
+
+            int type = PinpadConst.DukptType.DUKPT_DES_KEY_DATA1;
+            int alg = PinpadConst.AlgoMode.ALG_CBC;
+            int oper = PinpadConst.EncryptMode.MODE_DECRYPT;
+            DukptEncryptObj dukptEncryptObj = new DukptEncryptObj(type, oper, alg, data);
+            Bundle bundle = mPinPad.dukptCalcDes(dukptEncryptObj);
+            plainText =  bundle.getString(DukptEncryptObj.DUKPT_DATA);
+
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+        return plainText;
+    }
+    public String dukptDecryptData(String encPIN) {
+        String plainText = "";
+        try {
+            String data = encPIN;
+
+            int type =  PinpadConst.DukptType.DUKPT_DES_KEY_DATA2;
+            int alg = PinpadConst.AlgoMode.ALG_ECB;
+            int oper = PinpadConst.EncryptMode.MODE_DECRYPT;
+
+            com.horizonpay.smartpossdk.aidl.pinpad.DukptEncryptObj dukptEncryptObj = new com.horizonpay.smartpossdk.aidl.pinpad.DukptEncryptObj(type, oper, alg, data);
+            Bundle bundle = mPinPad.dukptCalcDes(dukptEncryptObj);
+            plainText =  bundle.getString(com.horizonpay.smartpossdk.aidl.pinpad.DukptEncryptObj.DUKPT_DATA);
 
         } catch (Exception e) {
             e.printStackTrace();

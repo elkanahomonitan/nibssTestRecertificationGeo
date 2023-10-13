@@ -14,6 +14,7 @@ import com.elkanah.horizonpaynewvone.bean.PaymentCardDetectMode
 import com.elkanah.horizonpaynewvone.callbackinterface.EmvCallbackInterface
 import com.elkanah.horizonpaynewvone.dialog.AppSelectDialog
 import com.elkanah.horizonpaynewvone.etlutil.ETLPerform
+import com.elkanah.horizonpaynewvone.etlutil.SharedPreferencesManager
 import com.elkanah.horizonpaynewvone.models.EmvCardData
 import com.elkanah.horizonpaynewvone.models.POSTransactionResponse
 import com.elkanah.horizonpaynewvone.models.PosDeviceInitializationResult
@@ -21,15 +22,20 @@ import com.elkanah.horizonpaynewvone.pay.*
 import com.elkanah.horizonpaynewvone.services.RequeryService
 import com.elkanah.horizonpaynewvone.services.WiderpayLocalDB
 import com.elkanah.horizonpaynewvone.services.WiderpayService
+import com.elkanah.horizonpaynewvone.utils.AidsUtil
 import com.elkanah.horizonpaynewvone.utils.CombBitmap
 import com.elkanah.horizonpaynewvone.utils.GenerateBitmap
 import com.elkanah.horizonpaynewvone.viewmodels.viewModelEvent.SingleLiveEvent
 import com.elkanah.horizonpaynewvone.viewmodels.viewModelEvent.VMEvent
 import com.google.gson.Gson
 import com.horizonpay.smartpossdk.aidl.cardreader.IAidlCardReader
+import com.horizonpay.smartpossdk.aidl.emv.AidEntity
 import com.horizonpay.smartpossdk.aidl.emv.CandidateAID
+import com.horizonpay.smartpossdk.aidl.emv.CapkEntity
 import com.horizonpay.smartpossdk.aidl.emv.IAidlEmvL2
+import com.horizonpay.smartpossdk.aidl.pinpad.DukptObj
 import com.horizonpay.smartpossdk.aidl.pinpad.IAidlPinpad
+import com.horizonpay.smartpossdk.data.PinpadConst
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.GlobalScope
 import kotlinx.coroutines.delay
@@ -42,7 +48,7 @@ import java.nio.charset.Charset
 class DashboardRepository(private val context: Context) {
 
 
-
+    var sharedPreferencesManager: SharedPreferencesManager = SharedPreferencesManager(context)
     private val mproxyRemote = WiderpayService.getInstance(context)
     private val mproxyRequery = RequeryService.getInstance(context)
     private val mproxyDAOR = WiderpayLocalDB.getInstance(context).widerpayDAO
@@ -255,9 +261,10 @@ class DashboardRepository(private val context: Context) {
 
         override fun onCompleted(result: TransactionResultCode?, creditCard: CreditCard?) {
             GlobalScope.launch(Dispatchers.Main) {
-                if (result == TransactionResultCode.ERROR_TRANSCATION_TIMEOUT) {
-                    _viewModelEvent.value = VMEvent.PROGRESSDIALOG(">>>onRetry ", 0)
-                    _viewModelEvent.value = VMEvent.TOASTDIALOG("Pos Timeout")
+                if (result == TransactionResultCode.ERROR_TRANSCATION_TIMEOUT || result == TransactionResultCode.ERROR_TRANSCATION_CANCEL) {
+                    _viewModelEvent.value = VMEvent.STOP_PROGRESSDIALOG_DISPLAYERROMSG(0, "Transaction timeout or cancel")
+                    _posInterface.emvReceivedFail(-1, "Transaction timeout or cancel")
+                    stopEmvProcess()
                 }else if (result == TransactionResultCode.DECLINED_BY_OFFLINE){
                     if (creditCard != null) {
                         if (creditCard.magData != null) {
@@ -266,33 +273,21 @@ class DashboardRepository(private val context: Context) {
                     }
                     if (creditCard != null) {
                         if (creditCard.emvData != null) {
-                            //emvData.track1 = creditCard.emvData.track1
                             emvData.track2 = creditCard.emvData.track2
                             emvData.track1 = creditCard.emvData.iccData
-
                         }
+                        emvData.pan = creditCard.cardNumber
+                        emvData.cardSequenceNo = creditCard.cardSequenceNumber
+                        emvData.cardHolderName = convertHexToString(creditCard.holderName)
+                        emvData.cardExpiryDate = creditCard.expireDate
+                        emvData.pindata = payProcessor?.dukptDecryptPin(creditCard?.pin)
                     }
-                }
-                if (creditCard != null) {
-                    emvData.pan = creditCard.getCardNumber()
-                }
-                if (creditCard != null) {
-                    emvData.cardSequenceNo = creditCard.getCardSequenceNumber()
-                }
-                if (creditCard != null) {
-                    emvData.cardHolderName = creditCard.getHolderName()
+
+                    _viewModelEvent.value = VMEvent.PROGRESSDIALOG(">>>Completed: ", 0)
+                    _posInterface.emvReceivedSucccessful(emvData)
+                    stopEmvProcess()
                 }
 
-                if (creditCard != null) {
-                    emvData.cardExpiryDate = creditCard.expireDate
-                }
-                if (creditCard != null) {
-                    emvData.cardHolderName = creditCard.holderName
-                }
-                emvData.pindata = payProcessor?.dukptDecryptPin(creditCard?.pin)
-                _viewModelEvent.value = VMEvent.PROGRESSDIALOG(">>>Completed: ", 0)
-                _posInterface.emvReceivedSucccessful(emvData)
-                stopEmvProcess()
             }
     }
     private fun stopEmvProcess() {
@@ -500,6 +495,57 @@ class DashboardRepository(private val context: Context) {
 
         combBitmap.addBitmap(GenerateBitmap.generateGap(60)) // print row gap
         return combBitmap.getCombBitmap()
+    }
+
+    fun convertHexToString(hex: String): String? {
+        val sb = java.lang.StringBuilder()
+        val temp = java.lang.StringBuilder()
+
+        //49204c6f7665204a617661 split into two characters 49, 20, 4c...
+        var i = 0
+        while (i < hex.length - 1) {
+
+
+            //grab the hex in pairs
+            val output = hex.substring(i, i + 2)
+            //convert hex to decimal
+            val decimal = output.toInt(16)
+            //convert the decimal to character
+            sb.append(decimal.toChar())
+            temp.append(decimal)
+            i += 2
+        }
+        return sb.toString()
+    }
+
+    fun injectPOSWithAIDAndCaps(mflag : Boolean = false): Boolean {
+        val capkEntityList: List<CapkEntity> = AidsUtil.getAllCapks()
+        val aidEntityList: List<AidEntity> = AidsUtil.getAllAids()
+        try {
+            if (!mflag){
+                val caps =  mEmvL2!!.addCapks(capkEntityList)
+                val aid =  mEmvL2!!.addAids(aidEntityList)
+            }
+            val key = "C1D0F8FB4958670DBA40AB1F3752EF0D"
+            val ksn = "FFFF9876543210" + "000000"
+
+            mPinPad?.setKeyAlgorithm(PinpadConst.KeyAlgorithm.DUKPT_2)
+
+            val dukptObj = DukptObj(
+                key,
+                ksn,
+                PinpadConst.DukptKeyType.DUKPT_IPEK_PLAINTEXT,
+                PinpadConst.DukptKeyIndex.DUKPT_KEY_INDEX_0
+            )
+            val ret: Int? = mPinPad?.dukptKeyLoad(dukptObj)
+            if (ret == 0){
+                return true
+            }
+
+        } catch (e: RemoteException) {
+            e.printStackTrace()
+        }
+        return false
     }
 
 }

@@ -6,7 +6,6 @@ import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
 import android.os.Bundle
-import android.os.RemoteException
 import android.view.View
 import android.widget.TextView
 import android.widget.Toast
@@ -23,7 +22,6 @@ import com.elkanah.horizonpaynewvone.repository.DashboardRepository
 import com.elkanah.horizonpaynewvone.viewmodels.SelectAccountViewModel
 import com.elkanah.horizonpaynewvone.viewmodels.viewModelEvent.VMEvent
 import com.google.android.material.snackbar.Snackbar
-import com.horizonpay.smartpossdk.aidl.printer.IAidlPrinter
 import com.mecofinder.socketapp.MessageViewModel
 import com.mecofinder.socketapp.MyForegroundService
 import com.mecofinder.socketapp.MyWebSocketClient
@@ -109,8 +107,9 @@ class PurchaseActivity : AppCompatActivity() {
             //posViewModel.setAmount(amount)
             updateUIWithMessage(amount)
         }else{
+            //I alway change this section inorder to test
             //posViewModel.setAmount("2")
-            updateUIWithMessage("0")
+             updateUIWithMessage("0")
         }
 
         val intentFilter = IntentFilter("com.yourapp.MESSAGE_RECEIVED")
@@ -157,7 +156,7 @@ class PurchaseActivity : AppCompatActivity() {
         })
     }
 
-    private fun ShowMessage(message: String){
+    private fun showMessage(message: String){
         Toast.makeText(this, message, Toast.LENGTH_SHORT).show()
     }
     private fun showNextScreen(activityName: String?, flag: Int?) {
@@ -182,10 +181,11 @@ class PurchaseActivity : AppCompatActivity() {
     private fun stopProgressDilogAndDisplayMessage(flagCode: Int?, textMessage: String?) {
         if (progressDialog != null)  progressDialog.stop()
         if (textMessage != null) {
-            when(flagCode){
+            showMessage(textMessage)
+            /*when(flagCode){
                 //WPConvars.bluetooth_response_code -> displayBluetoothDevicePaired(textMessage)
                 else -> { ShowMessage(textMessage) }
-            }
+            }*/
         }
     }
 
@@ -193,7 +193,7 @@ class PurchaseActivity : AppCompatActivity() {
         if (progressDialog != null)  progressDialog.stop()
 
         if(!response.responseDescription.isNullOrBlank()){
-            ShowMessage(response.responseDescription!!)
+            showMessage(response.responseDescription!!)
             var intent = Intent(this, PaymentReceiptActivity::class.java)
             intent.putExtra(WPConvars.receipt, response)
             //intent.putExtra(WPConvars.pos_Interface_title, "com.elkanahtech.ewallet.ui.TransferActivity")
