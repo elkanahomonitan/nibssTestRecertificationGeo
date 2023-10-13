@@ -261,9 +261,10 @@ class DashboardRepository(private val context: Context) {
 
         override fun onCompleted(result: TransactionResultCode?, creditCard: CreditCard?) {
             GlobalScope.launch(Dispatchers.Main) {
-                if (result == TransactionResultCode.ERROR_TRANSCATION_TIMEOUT) {
-                    _viewModelEvent.value = VMEvent.PROGRESSDIALOG(">>>onRetry ", 0)
-                    _viewModelEvent.value = VMEvent.TOASTDIALOG("Pos Timeout")
+                if (result == TransactionResultCode.ERROR_TRANSCATION_TIMEOUT || result == TransactionResultCode.ERROR_TRANSCATION_CANCEL) {
+                    _viewModelEvent.value = VMEvent.STOP_PROGRESSDIALOG_DISPLAYERROMSG(0, "Transaction timeout or cancel")
+                    _posInterface.emvReceivedFail(-1, "Transaction timeout or cancel")
+                    stopEmvProcess()
                 }else if (result == TransactionResultCode.DECLINED_BY_OFFLINE){
                     if (creditCard != null) {
                         if (creditCard.magData != null) {
@@ -271,24 +272,22 @@ class DashboardRepository(private val context: Context) {
                         }
                     }
                     if (creditCard != null) {
-
+                        if (creditCard.emvData != null) {
+                            emvData.track2 = creditCard.emvData.track2
+                            emvData.track1 = creditCard.emvData.iccData
+                        }
+                        emvData.pan = creditCard.cardNumber
+                        emvData.cardSequenceNo = creditCard.cardSequenceNumber
+                        emvData.cardHolderName = convertHexToString(creditCard.holderName)
+                        emvData.cardExpiryDate = creditCard.expireDate
+                        emvData.pindata = payProcessor?.dukptDecryptPin(creditCard?.pin)
                     }
-                }
-                if (creditCard != null) {
-                    if (creditCard.emvData != null) {
-                        emvData.track2 = creditCard.emvData.track2
-                        emvData.track1 = creditCard.emvData.iccData
-                    }
-                    emvData.pan = creditCard.cardNumber
-                    emvData.cardSequenceNo = creditCard.cardSequenceNumber
-                    emvData.cardHolderName = convertHexToString(creditCard.holderName)
-                    emvData.cardExpiryDate = creditCard.expireDate
-                    emvData.pindata = payProcessor?.dukptDecryptPin(creditCard?.pin)
+
+                    _viewModelEvent.value = VMEvent.PROGRESSDIALOG(">>>Completed: ", 0)
+                    _posInterface.emvReceivedSucccessful(emvData)
+                    stopEmvProcess()
                 }
 
-                _viewModelEvent.value = VMEvent.PROGRESSDIALOG(">>>Completed: ", 0)
-                _posInterface.emvReceivedSucccessful(emvData)
-                stopEmvProcess()
             }
     }
     private fun stopEmvProcess() {
@@ -519,13 +518,14 @@ class DashboardRepository(private val context: Context) {
         return sb.toString()
     }
 
-    fun injectPOSWithAIDAndCaps(): Boolean {
+    fun injectPOSWithAIDAndCaps(mflag : Boolean = false): Boolean {
         val capkEntityList: List<CapkEntity> = AidsUtil.getAllCapks()
         val aidEntityList: List<AidEntity> = AidsUtil.getAllAids()
         try {
-            mEmvL2!!.addCapks(capkEntityList)
-            mEmvL2!!.addAids(aidEntityList)
-
+            if (!mflag){
+                val caps =  mEmvL2!!.addCapks(capkEntityList)
+                val aid =  mEmvL2!!.addAids(aidEntityList)
+            }
             val key = "C1D0F8FB4958670DBA40AB1F3752EF0D"
             val ksn = "FFFF9876543210" + "000000"
 
