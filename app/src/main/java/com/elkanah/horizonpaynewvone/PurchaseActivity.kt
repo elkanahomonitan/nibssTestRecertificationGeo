@@ -107,8 +107,8 @@ class PurchaseActivity : AppCompatActivity() {
             //posViewModel.setAmount(amount)
             updateUIWithMessage(amount)
         }else{
-            posViewModel.setAmount("2")
-            //updateUIWithMessage("0")
+            //posViewModel.setAmount("2")
+             updateUIWithMessage("0")
         }
 
         val intentFilter = IntentFilter("com.yourapp.MESSAGE_RECEIVED")
