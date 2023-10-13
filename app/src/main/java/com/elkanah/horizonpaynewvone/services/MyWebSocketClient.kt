@@ -9,6 +9,8 @@ import android.util.Log
 import androidx.core.content.ContextCompat.getSystemService
 import androidx.lifecycle.Observer
 import androidx.lifecycle.ViewModelProvider
+import com.airbnb.lottie.LottieCompositionFactory.fromJson
+import com.elkanah.horizonpaynewvone.models.MessageData
 import com.elkanah.horizonpaynewvone.models.WPConvars
 import com.elkanah.horizonpaynewvone.models.WebSocketMessage
 import com.google.gson.Gson
@@ -42,7 +44,9 @@ class MyWebSocketClient(
         if(!deviceSN.isNullOrBlank()){
             val sharedPref = context.getSharedPreferences(WPConvars.previous_amount, Context.MODE_PRIVATE)
             val retrievedValue = sharedPref.getString(WPConvars.previous_amount, "0")
-            val webSocketMessage = WebSocketMessage("join", deviceSN, retrievedValue!!)
+            val msgData = MessageData(retrievedValue!!, "0",deviceSN)
+            val jsonMsgData= Gson().toJson(msgData)
+            val webSocketMessage = WebSocketMessage("join", deviceSN, jsonMsgData)
             val jsonMessage = Gson().toJson(webSocketMessage)
             sendMessage(jsonMessage)
         }
@@ -65,17 +69,22 @@ class MyWebSocketClient(
         // Handle received messages
         messageListener.invoke(message ?: "")
 
+        val messageData = Gson()?.fromJson(message, MessageData::class.java)
+        val amtValue = messageData!!.amount
+        val transactionRef = messageData!!.paymentRef
+        val seriaValue = messageData.terminalSerial
+
         val sharedPref = context.getSharedPreferences(WPConvars.previous_amount, Context.MODE_PRIVATE)
         val editor = sharedPref.edit()
-        editor.putString(WPConvars.previous_amount, message)
+        editor.putString(WPConvars.previous_amount, amtValue)
         editor.apply()
 
         // Set the received message in the ViewModel
         val application = context.applicationContext as Application
         val viewModel = ViewModelProvider.AndroidViewModelFactory.getInstance(application)
             .create(MessageViewModel::class.java)
-        viewModel.setMessage(message ?: "")
-        broadCastMessage(message!!)
+        viewModel.setMessage(amtValue ?: "")
+        broadCastMessage(amtValue!!)
     }
 
     override fun onError(ex: Exception?) {
@@ -108,9 +117,11 @@ class MyWebSocketClient(
               val deviceSN = sharedPrefC.getString(WPConvars.device_serial,"")
               if(!deviceSN.isNullOrBlank()){
                   // Send a ping message periodically to keep the connection alive
+                  val msgData = MessageData("0", "0",deviceSN)
+                  val jsonMsgData= Gson().toJson(msgData)
                   val webSocketMessage = WebSocketMessage("ping", deviceSN, "Ping")
                   val jsonMessage = Gson().toJson(webSocketMessage)
-                  sendMessage(jsonMessage)
+                  //sendMessage(jsonMessage)
               }
 
           }

@@ -128,7 +128,8 @@ class SettingsActivity : AppCompatActivity() {
         alertDialogBuilder.setMessage("Do you want to reconnect?")
         alertDialogBuilder.setPositiveButton("Yes") { dialog, which ->
             dialog.dismiss()
-            WebSocketManager.reconnectWebSocket()
+            val webSocketManager = WebSocketManager.getInstance()
+            webSocketManager.reconnectWebSocket()
             ShowMessage("Reconnecting...")
         }
         alertDialogBuilder.setNegativeButton("No") { dialog, which ->
@@ -146,7 +147,9 @@ class SettingsActivity : AppCompatActivity() {
         val retrievedValue = sharedPref.getBoolean(WPConvars.socket_status_status, false)
         val retrievedValueSN = sharedPref.getString(WPConvars.device_serial, "0")
         println("updateUIConnectionStatus: $retrievedValue")
-
+        val networkStatus = repoMaster.sharedPreferencesManager.getString(WPConvars.network_status)
+        val networkType = repoMaster.sharedPreferencesManager.getString(WPConvars.network_type)
+            biding.networkStatus.text = networkStatus; biding.networkType.text = networkType
         val connectionStatusTextView = biding.connectionStatus
         val pingStatusTextView = biding.pingStatus
         val deviceSerialTextView = biding.deviceSerial

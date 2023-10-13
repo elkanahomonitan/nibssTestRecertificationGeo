@@ -200,6 +200,50 @@
                                                     android:text="" />
 
                                             </androidx.appcompat.widget.LinearLayoutCompat>
+                                            <androidx.appcompat.widget.LinearLayoutCompat
+                                                android:layout_width="match_parent"
+                                                android:layout_height="wrap_content"
+                                                android:paddingVertical="5sp"
+                                                android:orientation="horizontal">
+                                                <TextView
+                                                    android:layout_width="0dp"
+                                                    android:layout_height="wrap_content"
+                                                    android:layout_weight="1"
+                                                    android:textColor="@color/purple_900"
+                                                    android:text="Network Status"/>
+
+                                                <TextView
+                                                    android:id="@+id/networkStatus"
+                                                    android:layout_width="wrap_content"
+                                                    android:layout_height="wrap_content"
+                                                    android:textColor="@color/black"
+                                                    android:textStyle="bold"
+                                                    android:textSize="16dp"
+                                                    android:text="" />
+
+                                            </androidx.appcompat.widget.LinearLayoutCompat>
+                                            <androidx.appcompat.widget.LinearLayoutCompat
+                                                android:layout_width="match_parent"
+                                                android:layout_height="wrap_content"
+                                                android:paddingVertical="5sp"
+                                                android:orientation="horizontal">
+                                                <TextView
+                                                    android:layout_width="0dp"
+                                                    android:layout_height="wrap_content"
+                                                    android:layout_weight="1"
+                                                    android:textColor="@color/purple_900"
+                                                    android:text="Network Type"/>
+
+                                                <TextView
+                                                    android:id="@+id/networkType"
+                                                    android:layout_width="wrap_content"
+                                                    android:layout_height="wrap_content"
+                                                    android:textColor="@color/black"
+                                                    android:textStyle="bold"
+                                                    android:textSize="16dp"
+                                                    android:text="" />
+
+                                            </androidx.appcompat.widget.LinearLayoutCompat>
 
                                         </androidx.appcompat.widget.LinearLayoutCompat>
 
@@ -247,9 +291,23 @@
                     android:layout_alignParentBottom="true"
                     app:layout_constraintBottom_toBottomOf="parent">
 
-
-                    <androidx.cardview.widget.CardView
+                    <androidx.appcompat.widget.AppCompatButton
+                        android:layout_margin="0sp"
                         android:id="@+id/share_btn"
+                        android:layout_gravity="center"
+                        android:textColor="@color/black"
+                        android:paddingHorizontal="10sp"
+                        android:layout_width="match_parent"
+                        android:elevation="20sp"
+                        android:layout_height="40sp"
+                        android:layout_weight="1"
+                        android:onClick="@{() -> vmSettings.reconnectSocket()}"
+                        android:drawableStart="@drawable/refresh_icon"
+                        android:background="@drawable/curved_effects_one"
+                        android:text="Reconnect"
+                        android:textSize="13sp"/>
+                    <androidx.cardview.widget.CardView
+                        android:visibility="gone"
                         android:layout_width="50dp"
                         android:layout_height="50dp"
                         app:strokeWidth="1dp"

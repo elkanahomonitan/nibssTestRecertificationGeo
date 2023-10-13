@@ -32,6 +32,7 @@ class MyForegroundService : Service() {
     private lateinit var mproxy: DashboardRepository
 
 
+
     private val networkChangeListener = object : BroadcastReceiver() {
         override fun onReceive(context: Context?, intent: Intent?) {
             val connectivityManager = context?.getSystemService(Context.CONNECTIVITY_SERVICE) as ConnectivityManager
@@ -47,7 +48,7 @@ class MyForegroundService : Service() {
 
     override fun onCreate() {
         super.onCreate()
-
+        mproxy = DashboardRepository(this)
         // Register the network connectivity listener
         val filter = IntentFilter(ConnectivityManager.CONNECTIVITY_ACTION)
         registerReceiver(networkChangeListener, filter)
@@ -81,10 +82,14 @@ class MyForegroundService : Service() {
                 if (isConnected) {
                     // Network is connected, and connectionType contains the type (e.g., "Wi-Fi", "Mobile Data", "Unknown")
                     println("Network is $connectionType and Socket $isWebSocketConnected")
+                    mproxy.sharedPreferencesManager.saveString(WPConvars.network_status, "Connected")
+                    mproxy.sharedPreferencesManager.saveString(WPConvars.network_type, connectionType)
                 } else {
                     // Network is not connected
                     println("Network is not connected and Socket $isWebSocketConnected")
                     isWebSocketConnected = false
+                    mproxy.sharedPreferencesManager.saveString(WPConvars.network_status, "Not-Connected")
+                    mproxy.sharedPreferencesManager.saveString(WPConvars.network_type, "")
                 }
 
 
@@ -93,6 +98,7 @@ class MyForegroundService : Service() {
             }
         }
         handler.post(reconnectRunnable)
+
         /*
         if (!isWebSocketConnected) {
             webSocketClient = MyWebSocketClient(serverUri, this) { message ->
@@ -112,8 +118,8 @@ class MyForegroundService : Service() {
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         val notification = createNotification()
         startForeground(FOREGROUND_SERVICE_ID , notification)
-        mproxy = DashboardRepository(this)
         getDeviceSerial()
+
         return START_STICKY
     }
 
@@ -165,6 +171,11 @@ class MyForegroundService : Service() {
             }
             // Set the connection flag to true when the WebSocket is connected
             webSocketClient.connect()
+
+
+            val webSocketManager = WebSocketManager.getInstance()
+            webSocketManager.setWebSocketClient(webSocketClient)
+
         }
 
         println("connectWebSocket()...")

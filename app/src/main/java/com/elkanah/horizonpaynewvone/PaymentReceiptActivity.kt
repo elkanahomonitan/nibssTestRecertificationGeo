@@ -73,6 +73,10 @@ class PaymentReceiptActivity : AppCompatActivity() {
 
     private fun initialisedActions() {
         posViewModel.modelToshowReceipt.value = response
+        val amount = response!!.amount!!.toDouble()
+        posViewModel.modelToshowReceipt.value!!.amount = String.format("%.2f", amount)
+
+        //posViewModel.modelToshowReceipt.value!!.amount =  String.format("%.2f", response!!.amount)
         posViewModel.oberservationModel.observe(this){
             changeViewReceit(it)
         }

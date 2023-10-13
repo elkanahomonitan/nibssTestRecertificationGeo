@@ -7,6 +7,7 @@ import androidx.room.Entity
 import androidx.room.ForeignKey
 import androidx.room.Index
 import androidx.room.PrimaryKey
+import com.google.gson.JsonObject
 import kotlinx.parcelize.Parcelize
 
 data class JsonResponse(var code:String? = "", var msg:String? = "", val jsonMessage:String? = "", val jsonMessage2:String? = "", val aPi_token:String? = "")
@@ -134,7 +135,10 @@ data class RequeryReponseModel(val billerName: String, val customer: RequeryCust
 data class RequeryCustomer(val customerName: String, val meterNumber: String, val accountNumber: String, val canVend: String)
 
 data class PackagesModel(val id: Int, val name: String, val slug: String, val amount: Double?, val billerId: Int)
-data class WebSocketMessage( val type: String, val roomId: String,val message: String)
+data class MessageData(val amount: String, val paymentRef: String, val terminalSerial: String)
+data class WebSocketMessage( val type: String, val terminalSerial: String,val message: String)
+
+
 
 object  WPConvars {
 
@@ -181,6 +185,8 @@ object  WPConvars {
     const val socket_information:String = "socket_information"
     const val socket_status_status:String = "socket_status_status"
     const val device_serial:String = "device_serial"
+    const val network_status:String = "network_status"
+    const val network_type:String = "network_type"
 }
 
 

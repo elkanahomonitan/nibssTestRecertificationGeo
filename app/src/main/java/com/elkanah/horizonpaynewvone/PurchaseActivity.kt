@@ -6,6 +6,9 @@ import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
 import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
+import android.provider.Settings.Global.getString
 import android.view.View
 import android.widget.TextView
 import android.widget.Toast
@@ -14,17 +17,18 @@ import androidx.lifecycle.Observer
 import androidx.lifecycle.ViewModelProvider
 import com.elkanah.horizonpaynewvone.databinding.ActivityPurchaseBinding
 import com.elkanah.horizonpaynewvone.etlutil.CustomProgressDialog
+import com.elkanah.horizonpaynewvone.etlutil.SharedPreferencesManager
 import com.elkanah.horizonpaynewvone.factory.SelectAccountFactory
-import com.elkanah.horizonpaynewvone.models.Banks_entity
-import com.elkanah.horizonpaynewvone.models.POSTransactionResponse
-import com.elkanah.horizonpaynewvone.models.WPConvars
+import com.elkanah.horizonpaynewvone.models.*
 import com.elkanah.horizonpaynewvone.repository.DashboardRepository
 import com.elkanah.horizonpaynewvone.viewmodels.SelectAccountViewModel
 import com.elkanah.horizonpaynewvone.viewmodels.viewModelEvent.VMEvent
 import com.google.android.material.snackbar.Snackbar
+import com.google.gson.Gson
 import com.mecofinder.socketapp.MessageViewModel
 import com.mecofinder.socketapp.MyForegroundService
 import com.mecofinder.socketapp.MyWebSocketClient
+import com.mecofinder.socketapp.WebSocketManager
 
 class PurchaseActivity : AppCompatActivity() {
     //My Comment 234
@@ -193,11 +197,35 @@ class PurchaseActivity : AppCompatActivity() {
         if (progressDialog != null)  progressDialog.stop()
 
         if(!response.responseDescription.isNullOrBlank()){
-            showMessage(response.responseDescription!!)
+            runOnUiThread {
+                //showMessage(response.responseDescription!!)
+
+                val webSocketManager = WebSocketManager.getInstance()
+                //Send to web
+
+                if(webSocketManager.isWebSocketConnected()){
+                    val deviceSN = repoMaster.sharedPreferencesManager.getStringSocket(WPConvars.device_serial,"")
+                    val jsonMsgData= Gson().toJson(response)
+                    val webSocketMessage = WebSocketMessage("join", deviceSN, jsonMsgData)
+                    val jsonMessage = Gson().toJson(webSocketMessage)
+                    webSocketManager.sendMessage(jsonMessage)
+                    println("Response to Web: $jsonMessage")
+                }else{showSnack(biding.mainme, "Not connected to server.") }
+
+                var intent = Intent(this, PaymentReceiptActivity::class.java)
+                intent.putExtra(WPConvars.receipt, response)
+                startActivity(intent)
+            }
+
+
+            /*
+
             var intent = Intent(this, PaymentReceiptActivity::class.java)
             intent.putExtra(WPConvars.receipt, response)
             //intent.putExtra(WPConvars.pos_Interface_title, "com.elkanahtech.ewallet.ui.TransferActivity")
             startActivity(intent)
+
+             */
         }
     }
 
@@ -240,6 +268,9 @@ class PurchaseActivity : AppCompatActivity() {
 
 
 
+    private fun runOnUiThread(action: () -> Unit) {
+        Handler(Looper.getMainLooper()).post(action)
+    }
 
 
 }
