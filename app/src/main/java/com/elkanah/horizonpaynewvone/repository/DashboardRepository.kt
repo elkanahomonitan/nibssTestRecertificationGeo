@@ -364,7 +364,7 @@ class DashboardRepository(private val context: Context) {
     }
 
      fun generateTestBitmap(it:POSTransactionResponse): Bitmap? {
-         //Print Logo
+         ///Print Logo
          val combBitmap = CombBitmap()
          val mamount = it.amount?.let { "NGN " + String.format("%.2f", it.toDouble()) } ?: ""
          val transTime = it.transTime?.takeIf { it.length > 8 }?.substring(0, it.transTime!!.length - 8) ?: ""
