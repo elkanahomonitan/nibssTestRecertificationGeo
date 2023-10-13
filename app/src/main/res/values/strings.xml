@@ -15,7 +15,10 @@
         <item name="android:windowBackground">@android:color/transparent</item>
     </style>
 
-    <string name="server_url">ws://192.168.10.23:8787/coral</string>
+    <string name="server_url_local">ws://192.168.10.23:8787/coral</string>
+    <string name="server_url">ws://96.127.155.74:5010/coral</string>
+
+
 
     <string name="msg_printing">Printing</string>
     <string name="msg_nopaper">Printer out of paper, please load paper</string>

@@ -22,7 +22,8 @@ class MyForegroundService : Service() {
     private lateinit var webSocketClient: MyWebSocketClient
 
     private var isWebSocketConnected = false
-    val serverUri = URI("ws://192.168.10.23:8787/coral")
+    //val serverUri = URI("ws://192.168.10.23:8787/coral")
+    val serverUri = URI("ws://96.127.155.74:5010/coral")
     private lateinit var handler: Handler
     private lateinit var reconnectRunnable: Runnable
 
