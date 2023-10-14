@@ -182,6 +182,7 @@ object  WPConvars {
     const val bluetooth_printer_address_value:String = "bluetooth_printer_address_value_location"
     const val merchant_name:String = "widerpay_merchant_name"
     const val previous_amount:String = "0"
+    const val payment_ref:String = ""
     const val socket_information:String = "socket_information"
     const val socket_status_status:String = "socket_status_status"
     const val device_serial:String = "device_serial"

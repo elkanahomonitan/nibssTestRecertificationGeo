@@ -42,7 +42,7 @@ class MyWebSocketClient(
 
         val deviceSN = sharedPrefC.getString(WPConvars.device_serial,"")
         if(!deviceSN.isNullOrBlank()){
-            val sharedPref = context.getSharedPreferences(WPConvars.previous_amount, Context.MODE_PRIVATE)
+            val sharedPref = context.getSharedPreferences(WPConvars.socket_information, Context.MODE_PRIVATE)
             val retrievedValue = sharedPref.getString(WPConvars.previous_amount, "0")
             val msgData = MessageData(retrievedValue!!, "0",deviceSN)
             val jsonMsgData= Gson().toJson(msgData)
@@ -71,12 +71,13 @@ class MyWebSocketClient(
 
         val messageData = Gson()?.fromJson(message, MessageData::class.java)
         val amtValue = messageData!!.amount
-        val transactionRef = messageData!!.paymentRef
-        val seriaValue = messageData.terminalSerial
+        val paymentRef = messageData!!.paymentRef
+        val serialValue = messageData.terminalSerial
 
-        val sharedPref = context.getSharedPreferences(WPConvars.previous_amount, Context.MODE_PRIVATE)
+        val sharedPref = context.getSharedPreferences(WPConvars.socket_information, Context.MODE_PRIVATE)
         val editor = sharedPref.edit()
         editor.putString(WPConvars.previous_amount, amtValue)
+        editor.putString(WPConvars.payment_ref, paymentRef)
         editor.apply()
 
         // Set the received message in the ViewModel

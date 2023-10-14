@@ -133,13 +133,6 @@ class PurchaseActivity : AppCompatActivity() {
             startService(serviceIntent)
         }
 
-        biding.fragmentTwo.appVersion.setOnClickListener{
-            var intent = Intent(this, PaymentReceiptActivity::class.java)
-            //intent.putExtra(WPConvars.receipt, it)
-            //intent.putExtra(WPConvars.pos_Interface_title, "com.elkanahtech.ewallet.ui.TransferActivity")
-            startActivity(intent)
-        }
-
     }
 
     private fun initialisedActions() {
@@ -259,7 +252,10 @@ class PurchaseActivity : AppCompatActivity() {
 
     private fun updateUIWithMessage(message: String) {
       if (repoMaster.isNumericOrDouble(message)) {
-            posViewModel.setAmount(message)
+          val sharedPref = this.getSharedPreferences(WPConvars.socket_information, Context.MODE_PRIVATE)
+          val paymentRef = sharedPref.getString(WPConvars.payment_ref, "0")
+
+            posViewModel.setAmount(message,paymentRef)
         } else {
             showSnack(biding.mainme, message)
         }

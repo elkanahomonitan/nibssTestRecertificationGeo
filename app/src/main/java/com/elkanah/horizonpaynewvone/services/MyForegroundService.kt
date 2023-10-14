@@ -22,8 +22,7 @@ class MyForegroundService : Service() {
     private lateinit var webSocketClient: MyWebSocketClient
 
     private var isWebSocketConnected = false
-    //val serverUri = URI("ws://192.168.10.23:8787/coral")
-    val serverUri = URI("ws://96.127.155.74:5010/coral")
+    private lateinit var serverUri : URI
     private lateinit var handler: Handler
     private lateinit var reconnectRunnable: Runnable
 
@@ -50,6 +49,10 @@ class MyForegroundService : Service() {
     override fun onCreate() {
         super.onCreate()
         mproxy = DashboardRepository(this)
+        val context = applicationContext
+        val serverUriString = context.getString(R.string.server_url)
+        serverUri = URI(serverUriString)
+
         // Register the network connectivity listener
         val filter = IntentFilter(ConnectivityManager.CONNECTIVITY_ACTION)
         registerReceiver(networkChangeListener, filter)
@@ -164,7 +167,7 @@ class MyForegroundService : Service() {
     private fun connectWebSocket() {
         if (!isWebSocketConnected) {
             webSocketClient = MyWebSocketClient(serverUri, this) { message ->
-                val sharedPref = applicationContext.getSharedPreferences(WPConvars.previous_amount, Context.MODE_PRIVATE)
+                val sharedPref = applicationContext.getSharedPreferences(WPConvars.socket_information, Context.MODE_PRIVATE)
                 val editor = sharedPref.edit()
                 editor.putString(WPConvars.previous_amount, message)
                 editor.apply()

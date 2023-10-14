@@ -23,6 +23,7 @@ import kotlinx.coroutines.withContext
 class SelectAccountViewModel(private val mproxy: DashboardRepository): ViewModel()  {
 
     private val amount = MutableLiveData<Double?>()
+    private val paymentref = MutableLiveData<String?>()
     val bankName = MutableLiveData<String?>()
     val amountText = MutableLiveData<String?>()
     val posSerialNo = MutableLiveData<String?>()
@@ -70,7 +71,12 @@ class SelectAccountViewModel(private val mproxy: DashboardRepository): ViewModel
                    mproxy.startPOSTransaction(_viewModelEvent, emvData, object: EmvCallbackInterface{
                        override fun emvReceivedSucccessful(emvData: EmvCardData?) {
                            if (emvData != null){
-                               emvData.studentdata?.client_trans_id = ETLPerform.getTrx(); emvData.accType = accountType.value;  emvData.transactiontype = "00"
+                               if(paymentref.value.isNullOrBlank()){
+                                   emvData.studentdata?.client_trans_id = ETLPerform.getTrx()
+                               }else{
+                                   emvData.studentdata?.client_trans_id = paymentref.value
+                               }
+                               emvData.accType = accountType.value;  emvData.transactiontype = "00"
                                emvData.studentdata?.macAddress = posSerialNo.value
                                job = viewModelScope.launch {
                                    withContext(Dispatchers.Main) {
@@ -128,9 +134,10 @@ class SelectAccountViewModel(private val mproxy: DashboardRepository): ViewModel
 
 
 
-    fun setAmount(vamountText: String?){
+    fun setAmount(vamountText: String?, paymentRef: String?){
         try {
             amount.value = vamountText?.toDoubleOrNull()
+            paymentref.value = paymentRef
             val mamount = String.format("%.2f", amount.value)
             amount.value.let { amountText.value = "₦${mamount}" }
             job = viewModelScope.launch {
