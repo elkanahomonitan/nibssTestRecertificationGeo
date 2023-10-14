@@ -261,6 +261,75 @@
 
                                 </RelativeLayout>
 
+                                <androidx.appcompat.widget.LinearLayoutCompat
+                                    android:id="@+id/home_three"
+                                    android:layout_width="match_parent"
+                                    android:layout_height="wrap_content"
+                                    app:layout_constraintLeft_toLeftOf="parent"
+                                    app:layout_constraintRight_toRightOf="parent"
+                                    android:orientation="horizontal"
+                                    android:gravity="center"
+                                    android:paddingStart="5sp"
+                                    android:paddingEnd="5sp"
+                                    android:layout_marginTop="5sp"
+                                    android:paddingBottom="6sp"
+                                    android:paddingTop="6sp"
+                                    android:weightSum="2"
+                                    android:elevation="10sp"
+                                    android:layout_marginHorizontal="20sp"
+                                    app:layout_constraintTop_toTopOf="parent">
+
+                                    <androidx.appcompat.widget.AppCompatButton
+                                        android:id="@+id/deposit_btn"
+                                        android:layout_width="0dp"
+                                        android:layout_weight="1"
+                                        android:layout_height="wrap_content"
+                                        android:background="@drawable/curved_effects_one"
+                                        android:drawableTop="@drawable/withdrawal_icon_new"
+                                        android:drawablePadding="10sp"
+                                        android:paddingTop="15sp"
+                                        android:paddingBottom="10sp"
+                                        android:paddingHorizontal="20sp"
+                                        android:layout_margin="3sp"
+                                        android:textSize="11sp"
+                                        android:text="TRANSACTION HISTORY"
+                                        />
+                                    <androidx.appcompat.widget.AppCompatButton
+                                        android:id="@+id/transaction_btn"
+                                        android:layout_width="0dp"
+                                        android:layout_weight="1"
+                                        android:layout_height="wrap_content"
+                                        android:background="@drawable/curved_effects_one"
+                                        android:drawableTop="@drawable/pos_terminal_two"
+                                        android:drawablePadding="10sp"
+                                        android:paddingTop="15sp"
+                                        android:paddingBottom="10sp"
+                                        android:paddingHorizontal="20dp"
+                                        android:layout_marginStart="10sp"
+                                        android:textSize="11sp"
+                                        android:text="POS TRANSACTION"
+
+                                        />
+
+                                    <androidx.appcompat.widget.AppCompatButton
+                                        android:visibility="gone"
+                                        android:id="@+id/more_btn"
+                                        android:layout_width="0dp"
+                                        android:layout_weight="1"
+                                        android:layout_height="wrap_content"
+                                        android:background="@drawable/curved_effects_one"
+                                        android:drawableTop="@drawable/more_icon"
+                                        android:drawablePadding="10sp"
+                                        android:paddingTop="15sp"
+                                        android:paddingBottom="10sp"
+                                        android:paddingHorizontal="20dp"
+                                        android:layout_marginStart="10sp"
+                                        android:textSize="11sp"
+                                        android:text="More"
+                                        />
+
+                                </androidx.appcompat.widget.LinearLayoutCompat>
+
 
                                 <View
                                     android:visibility="gone"
