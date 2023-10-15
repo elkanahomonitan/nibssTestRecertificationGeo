@@ -1,6 +1,7 @@
 package com.elkanah.horizonpaynewvone
 
 import android.content.ContentValues
+import android.content.Intent
 import android.graphics.Color
 import android.os.Bundle
 import android.os.Handler
@@ -39,6 +40,7 @@ class PaymentReceiptActivity : AppCompatActivity() {
     private var msg: String = ""
     var printer: IAidlPrinter? = null
     private var response: POSTransactionResponse? = null
+    private var pageName: String? = ""
 
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -62,6 +64,8 @@ class PaymentReceiptActivity : AppCompatActivity() {
             e.printStackTrace()
         }
 
+        pageName = intent.getStringExtra(WPConvars.pos_Interface_title)
+
         response = intent.getParcelableExtra<POSTransactionResponse>(WPConvars.receipt)
         initialisedActions()
         changeViewReceit(response)
@@ -69,6 +73,10 @@ class PaymentReceiptActivity : AppCompatActivity() {
         ShowMessage(response?.responseDescription!!)
         biding.printBtn.setOnClickListener{
             print(response)
+        }
+
+        biding.backBtn.setOnClickListener {
+            goActivity()
         }
     }
 
@@ -192,5 +200,18 @@ class PaymentReceiptActivity : AppCompatActivity() {
 
     private fun runOnUiThread(action: () -> Unit) {
         Handler(Looper.getMainLooper()).post(action)
+    }
+
+    private fun goActivity(){
+        try{
+            if(!pageName.isNullOrBlank()){
+                pageName.let {
+                    val intent = Intent(this, Class.forName(pageName))
+                    intent.flags = Intent.FLAG_ACTIVITY_CLEAR_TOP
+                    startActivity(intent)
+                    finish()
+                }
+            }else{finish()}
+        }catch (ex:Exception){}
     }
 }
