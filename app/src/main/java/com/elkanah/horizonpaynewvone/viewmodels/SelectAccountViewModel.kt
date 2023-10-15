@@ -71,7 +71,7 @@ class SelectAccountViewModel(private val mproxy: DashboardRepository): ViewModel
                    mproxy.startPOSTransaction(_viewModelEvent, emvData, object: EmvCallbackInterface{
                        override fun emvReceivedSucccessful(emvData: EmvCardData?) {
                            if (emvData != null){
-                               if(paymentref.value.isNullOrBlank()){
+                               if(paymentref.value.isNullOrEmpty() || paymentref.value.equals("0")){
                                    emvData.studentdata?.client_trans_id = ETLPerform.getTrx()
                                }else{
                                    emvData.studentdata?.client_trans_id = paymentref.value
@@ -84,17 +84,30 @@ class SelectAccountViewModel(private val mproxy: DashboardRepository): ViewModel
                                    }
 
                                    try {
-                                       val mresposne = mproxy.submitPOSRequest(emvData)
-                                       if (mresposne != null){
-                                           withContext(Dispatchers.Main) {
-                                              // _viewModelEvent.value = VMEvent.STOP_PROGRESSDIALOG_DISPLAYERROMSG(222, mresposne.responseDescription)
-                                               _viewModelEvent.value = VMEvent.STOP_PROGRESSDIALOG_DISPLAYRESPONSE(222, mresposne)
+
+                                       emvData?.studentdata?.client_id = posSerialNo.value
+                                       val logHistory = LogTransaction(emvData)
+                                       if (logHistory != null){
+                                           val mresposne = mproxy.submitPOSRequest(emvData)
+                                           if (mresposne != null){
+                                               withContext(Dispatchers.Main) {
+                                                   val mresult2 =  saveHistoryLog(emvData, mresposne)
+                                                   mresposne.rrn = mresposne.transRef
+                                                   mresposne.transRef = emvData.studentdata?.client_trans_id
+                                                   // _viewModelEvent.value = VMEvent.STOP_PROGRESSDIALOG_DISPLAYERROMSG(222, mresposne.responseDescription)
+                                                   _viewModelEvent.value = VMEvent.STOP_PROGRESSDIALOG_DISPLAYRESPONSE(222, mresposne)
+                                               }
+                                           }else {
+                                               withContext(Dispatchers.Main) {
+                                                   _viewModelEvent.value = VMEvent.STOP_PROGRESSDIALOG_DISPLAYERROMSG(222, "Unable to received response")
+                                               }
                                            }
-                                       }else {
+                                       }else{
                                            withContext(Dispatchers.Main) {
-                                               _viewModelEvent.value = VMEvent.STOP_PROGRESSDIALOG_DISPLAYERROMSG(222, "Unable to received response")
+                                               _viewModelEvent.value = VMEvent.STOP_PROGRESSDIALOG_DISPLAYERROMSG(222, "Unable to log transaction")
                                            }
                                        }
+
                                    }catch (e : Exception){
                                        withContext(Dispatchers.Main) {
                                            e.message.let { _viewModelEvent.value = VMEvent.STOP_PROGRESSDIALOG_DISPLAYERROMSG(222, it.toString()) }
@@ -132,7 +145,33 @@ class SelectAccountViewModel(private val mproxy: DashboardRepository): ViewModel
     }
 
 
+    private suspend fun saveHistoryLog(emvModel: EmvCardData?, posRes: POSTransactionResponse): Boolean {
+        var mresponse:Boolean = false
+        var his = emvModel?.studentdata?.client_trans_id?.let { mproxy.getTransactionHistoryByLocalref(it) };
+        try {
+            his?.aid = posRes.aid; his?.responseCode = posRes.responseCode; his?.responseMessage = posRes.responseDescription; his?.cardHolderName = posRes.cardHolderName
+            his?.transactionType = posRes.transactionType; his?.expireDate = posRes.expireDate; his?.accountType = posRes.accountType; his?.cardType = posRes.cardType; his?.terminalId = posRes.terminalId; his?.transTime = posRes.transTime; his?.transDate = posRes.transDate; his?.customerName = posRes.merchantName
+            his?.rrn = posRes.transRef; his?.authCode = posRes.authcode; his?.stan = posRes.stan; his?.pan = posRes.pan; his?.remote_reference = posRes.transRef; his?.amount = if (!posRes.amount.toString().isNullOrBlank() && !posRes.amount.toString().contains("null")) { posRes.amount?.toDoubleOrNull() } else { amount.value }
+            _viewModelEvent.value = his?.let { VMEvent.SHOW_RECEIPT(it) }
+            val mresult = his?.let { mproxy.logTransactionHistory(it) }
+        }catch (e:Exception){
+            _viewModelEvent.value = VMEvent.STOP_PROGRESSDIALOG_DISPLAYERROMSG(222, e.message)
+        }
+        return  mresponse
+    }
 
+    private suspend fun LogTransaction(emvModel: EmvCardData?): Transaction_History? {
+        var mresponse:Transaction_History? = null;
+        try {
+            val history = Transaction_History(0, emvModel?.studentdata?.client_trans_id, emvModel?.studentdata?.macAddress, 4, emvModel?.studentdata?.client_trans_id, amount.value?.toDouble(), "POS Transaction", "", "P01"
+                , "Pending...", emvModel?.transactiontype, emvModel?.cardExpiryDate, emvModel?.accType)
+            val mresult = mproxy.logTransactionHistory(history)
+            if (mresult == true) mresponse = history
+        }catch (e:Exception){
+            _viewModelEvent.value = VMEvent.STOP_PROGRESSDIALOG_DISPLAYERROMSG(222, e.message)
+        }
+        return mresponse
+    }
 
     fun setAmount(vamountText: String?, paymentRef: String?){
         try {
@@ -176,6 +215,9 @@ class SelectAccountViewModel(private val mproxy: DashboardRepository): ViewModel
     }
     fun reconnectSocket(){
         _viewModelEvent.value = VMEvent.NAVIGATETOACTIVITY("reconnect", 3)
+    }
+    fun transactionHistory(){
+        _viewModelEvent.value = VMEvent.NAVIGATETOACTIVITY("transactions", 4)
     }
     override fun onCleared() {
         super.onCleared()

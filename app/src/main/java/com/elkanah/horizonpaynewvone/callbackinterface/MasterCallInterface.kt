@@ -22,7 +22,7 @@ interface BluetoothCallBackInterface {
     fun ItemClick(bluetoothModel : BluetoothPairedDevice)
 }
 interface HistoryItemCallBackInterface{
-    fun ItemClick(transHistory: ViewTransactionHistory)
+    fun ItemClick(transHistory: POSTransactionResponse)
 }
 interface DialogOkBoxCallBackInterface {
     fun onOkClick()

@@ -276,6 +276,7 @@
                                     android:paddingTop="6sp"
                                     android:weightSum="2"
                                     android:elevation="10sp"
+                                    android:onClick="@{() -> vmSettings.transactionHistory()}"
                                     android:layout_marginHorizontal="20sp"
                                     app:layout_constraintTop_toTopOf="parent">
 
@@ -293,8 +294,11 @@
                                         android:layout_margin="3sp"
                                         android:textSize="11sp"
                                         android:text="TRANSACTION HISTORY"
+                                        android:onClick="@{() -> vmSettings.transactionHistory()}"
+
                                         />
                                     <androidx.appcompat.widget.AppCompatButton
+                                        android:visibility="gone"
                                         android:id="@+id/transaction_btn"
                                         android:layout_width="0dp"
                                         android:layout_weight="1"

@@ -14,6 +14,6 @@ data class PosRequestStatus(val  reference: String? = null, val tnx: String? = n
 data class UssdRequestStatus(val userInfo: String? = null, val posRequest: PosRequestStatus? = null)
 
 @Parcelize
-data class UssdResponseGetRef(var responseCode:String? = null, val reference:String? = null, val amount:Double? = null, var responsemessage:String? = null, val tnx: String? = null, var shortName:String? = null, val shortcode:String? = null, val customer_mobile:String? = null, var transacDate:String? = null, var transTime:String? = null, var remark:String? = null, var customer_name:String? = null, var cardType:String? = null, var aid: String? = null, var terminalId: String? = null, var MerchantName: String? = null, var authCode: String? = null, var stan: String? = null, var pan: String? = null, var rrn: String? = null):
+data class UssdResponseGetRef(var responseCode:String? = null, val reference:String? = null, val amount:Double? = null, var responsemessage:String? = null, val tnx: String? = null, var shortName:String? = null, val shortcode:String? = null, val customer_mobile:String? = null, var transacDate:String? = null, var transTime:String? = null, var remark:String? = null, var customer_name:String? = null, var cardType:String? = null, var aid: String? = null, var terminalId: String? = null, var MerchantName: String? = null, var authCode: String? = null, var stan: String? = null, var pan: String? = null, var rrn: String? = null, var expireDate: String? = null):
     Parcelable
 

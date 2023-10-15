@@ -98,6 +98,10 @@ class SettingsActivity : AppCompatActivity() {
             1 -> {}
             2 -> {finish()}
             3 -> {reConnect()}
+            4 -> {
+                val intent = Intent(this, TransactionHistoryActivity::class.java)
+                startActivity(intent)
+            }
             else -> {}
         }
     }

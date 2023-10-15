@@ -64,7 +64,7 @@
                         android:layout_height="23sp"
                         android:layout_gravity="center"
 
-                        android:src="@drawable/settings_icon"/>
+                        android:src="@drawable/more_icon"/>
 
                 </androidx.appcompat.widget.LinearLayoutCompat>
 

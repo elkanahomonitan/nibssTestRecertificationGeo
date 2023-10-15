@@ -322,6 +322,7 @@
     <color name="teal_200">#80107D</color>
     <color name="teal_700">#80107D</color>
     <color name="teal_900">#430939</color>
+    <color name="teal_1000">#4E0463</color>
 
     <color name="gray_dark">#736D6D</color>
     <color name="gray_light">#EDEDED</color>

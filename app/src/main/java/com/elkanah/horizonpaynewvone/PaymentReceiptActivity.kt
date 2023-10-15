@@ -17,6 +17,7 @@ import com.elkanah.horizonpaynewvone.databinding.ActivitySettingsBinding
 import com.elkanah.horizonpaynewvone.etlutil.CustomProgressDialog
 import com.elkanah.horizonpaynewvone.factory.SelectAccountFactory
 import com.elkanah.horizonpaynewvone.models.POSTransactionResponse
+import com.elkanah.horizonpaynewvone.models.UssdResponseGetRef
 import com.elkanah.horizonpaynewvone.models.WPConvars
 import com.elkanah.horizonpaynewvone.repository.DashboardRepository
 import com.elkanah.horizonpaynewvone.viewmodels.SelectAccountViewModel

@@ -15,9 +15,7 @@ import com.elkanah.horizonpaynewvone.callbackinterface.EmvCallbackInterface
 import com.elkanah.horizonpaynewvone.dialog.AppSelectDialog
 import com.elkanah.horizonpaynewvone.etlutil.ETLPerform
 import com.elkanah.horizonpaynewvone.etlutil.SharedPreferencesManager
-import com.elkanah.horizonpaynewvone.models.EmvCardData
-import com.elkanah.horizonpaynewvone.models.POSTransactionResponse
-import com.elkanah.horizonpaynewvone.models.PosDeviceInitializationResult
+import com.elkanah.horizonpaynewvone.models.*
 import com.elkanah.horizonpaynewvone.pay.*
 import com.elkanah.horizonpaynewvone.services.RequeryService
 import com.elkanah.horizonpaynewvone.services.WiderpayLocalDB
@@ -401,7 +399,7 @@ class DashboardRepository(private val context: Context) {
         combBitmap.addBitmap(
             GenerateBitmap.str2Bitmap(
                 "RRN",
-                it.transRef ?: "",
+                it.rrn ?: "",
                 26,
                 true,
                 false
@@ -548,4 +546,24 @@ class DashboardRepository(private val context: Context) {
         return false
     }
 
+
+    suspend fun getTransactionHistoryByLocalref(vlocal_ref : String): Transaction_History? {
+        return mproxyDAOR.getUssdTransactionResponseByLocalRef(vlocal_ref)
+    }
+    suspend fun logTransactionHistory(request: Transaction_History): Boolean {
+        var vresult = false
+        try {
+            request.api_id = pri_api_id
+            val mm = mproxyDAOR.addTransactionHistory(request)
+            mm.let { vresult = true }
+        }catch (e:Exception){
+            val mm = e.message
+        }
+        return  vresult
+    }
+
+    suspend fun getViewTransactionHistoryLimitedFivethy() : List<POSTransactionResponse>? {
+        /*val mm = mproxyDAOR.deleteAllTransactionHistory()*/
+        return mproxyDAOR.getTransactionHistoryAllLimitTwenty(pri_api_id)
+    }
 }
