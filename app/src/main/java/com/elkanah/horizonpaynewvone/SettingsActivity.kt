@@ -5,9 +5,11 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
+import android.content.SharedPreferences
 import androidx.appcompat.app.AppCompatActivity
 import android.os.Bundle
 import android.view.View
+import android.widget.Switch
 import android.widget.Toast
 import androidx.appcompat.app.AlertDialog
 import androidx.core.content.ContextCompat
@@ -36,12 +38,13 @@ class SettingsActivity : AppCompatActivity() {
     private lateinit var root: View
     private val progressDialog by lazy { CustomProgressDialog(this) }
     private var msg: String = ""
+    private lateinit var sharedPrefC: SharedPreferences
 
     private val messageReceiver = object : BroadcastReceiver() {
         override fun onReceive(context: Context?, intent: Intent?) {
             if (intent?.action == "com.yourapp.MESSAGE_RECEIVED") {
                 val extraMessage = intent.getStringExtra("amount")
-
+                println("SettingsActivity messageReceiver is $extraMessage")
                 if(!repoMaster.isNumericOrDouble(extraMessage!!)){
                     showMsg(extraMessage)
                     updateUIConnectionStatus()
@@ -66,6 +69,8 @@ class SettingsActivity : AppCompatActivity() {
         //textView = biding.fragmentOne.mainAmount
         biding.vmSettings = posViewModel
         biding.lifecycleOwner = this
+
+        sharedPrefC = this.getSharedPreferences(WPConvars.socket_information, Context.MODE_PRIVATE)
 
         initialisedActions()
 
@@ -127,14 +132,23 @@ class SettingsActivity : AppCompatActivity() {
     }
 
     private fun reConnect(){
+        val socketStatus = sharedPrefC.getBoolean(WPConvars.socket_status_status, false)
+        val networkStatus = sharedPrefC.getBoolean(WPConvars.network_status, false)
 
+        if(!networkStatus){
+            showAlert("Network Error!", "Please check your network connection.")
+            return
+        }
+        setNetworkText()
         val alertDialogBuilder = AlertDialog.Builder(this)
         alertDialogBuilder.setMessage("Do you want to reconnect?")
         alertDialogBuilder.setPositiveButton("Yes") { dialog, which ->
             dialog.dismiss()
+            showProgressBar("Reconnecting, please wait...", 1)
             val webSocketManager = WebSocketManager.getInstance()
             webSocketManager.reconnectWebSocket()
             ShowMessage("Reconnecting...")
+            //showProgressBar("Reconnecting, please wait...", 0)
         }
         alertDialogBuilder.setNegativeButton("No") { dialog, which ->
 
@@ -151,9 +165,7 @@ class SettingsActivity : AppCompatActivity() {
         val retrievedValue = sharedPref.getBoolean(WPConvars.socket_status_status, false)
         val retrievedValueSN = sharedPref.getString(WPConvars.device_serial, "0")
         println("updateUIConnectionStatus: $retrievedValue")
-        val networkStatus = repoMaster.sharedPreferencesManager.getString(WPConvars.network_status)
-        val networkType = repoMaster.sharedPreferencesManager.getString(WPConvars.network_type)
-            biding.networkStatus.text = networkStatus; biding.networkType.text = networkType
+        setNetworkText()
         val connectionStatusTextView = biding.connectionStatus
         val pingStatusTextView = biding.pingStatus
         val deviceSerialTextView = biding.deviceSerial
@@ -182,5 +194,29 @@ class SettingsActivity : AppCompatActivity() {
         Snackbar.make(view, msg, duration).show()
     }
 
+    private fun showAlert(title:String,msg: String) {
+        val alertDialogBuilder = AlertDialog.Builder(this)
+
+        alertDialogBuilder.setTitle(title)
+        alertDialogBuilder.setMessage(msg)
+        alertDialogBuilder.setCancelable(false)
+
+        alertDialogBuilder.setPositiveButton("OK") { dialog, which ->
+            // Handle the "OK" button click
+            // You can perform some action here
+
+        }
+
+        val alertDialog = alertDialogBuilder.create()
+        alertDialog.show()
+    }
+
+    fun setNetworkText(){
+        val networkStatus = repoMaster.sharedPreferencesManager.getBoolean(WPConvars.network_status)
+        val networkType = repoMaster.sharedPreferencesManager.getString(WPConvars.network_type)
+        if(networkStatus){biding.networkStatus.text = "Connected"}else{biding.networkStatus.text = "Not-Connected"}
+        biding.networkType.text = networkType
+
+    }
 
 }

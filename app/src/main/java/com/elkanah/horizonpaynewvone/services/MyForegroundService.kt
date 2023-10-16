@@ -40,6 +40,9 @@ class MyForegroundService : Service() {
             val networkInfo = connectivityManager.activeNetworkInfo
             val isConnected = networkInfo != null && networkInfo.isConnected
 
+            println("networkChangeListener is $isConnected")
+            mproxy.sharedPreferencesManager.saveBoolean(WPConvars.network_status, isConnected)
+
             val retrievedValue = sharedPref.getBoolean(WPConvars.socket_status_status, false)
             if (isConnected && !retrievedValue) {
                 // Network is available, and WebSocket is not connected, so attempt reconnection
@@ -93,13 +96,13 @@ class MyForegroundService : Service() {
                 if (isConnected) {
                     // Network is connected, and connectionType contains the type (e.g., "Wi-Fi", "Mobile Data", "Unknown")
                     println("Network is $connectionType and Socket $retrievedValue")
-                    mproxy.sharedPreferencesManager.saveString(WPConvars.network_status, "Connected")
+                    mproxy.sharedPreferencesManager.saveBoolean(WPConvars.network_status, isConnected)
                     mproxy.sharedPreferencesManager.saveString(WPConvars.network_type, connectionType)
                 } else {
                     // Network is not connected
                     println("Network is not connected and Socket $retrievedValue")
                     //isWebSocketConnected = false
-                    mproxy.sharedPreferencesManager.saveString(WPConvars.network_status, "Not-Connected")
+                    mproxy.sharedPreferencesManager.saveBoolean(WPConvars.network_status, false)
                     mproxy.sharedPreferencesManager.saveString(WPConvars.network_type, "")
                 }
 
