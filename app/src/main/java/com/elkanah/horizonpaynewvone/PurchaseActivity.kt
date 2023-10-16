@@ -108,7 +108,7 @@ class PurchaseActivity : AppCompatActivity() {
 
         val amount = intent.getStringExtra("amount")
         if (amount != null) {
-            //posViewModel.setAmount(amount)
+            ///posViewModel.setAmount(amount)
             updateUIWithMessage(amount)
         }else{
             //I alway change this section inorder to test
