@@ -504,7 +504,7 @@ class DashboardRepository(private val context: Context) {
         while (i < hex.length - 1) {
 
 
-            //grab the hex in pairs
+            ///grab the hex in pairs
             val output = hex.substring(i, i + 2)
             //convert hex to decimal
             val decimal = output.toInt(16)
