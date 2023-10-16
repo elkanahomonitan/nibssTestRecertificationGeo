@@ -333,7 +333,7 @@ public class AidsUtil {
                 .build();
         aidEntityList.add(appelkanahCredit9);
 
-        AidEntity appelkanahCredit10 = new AidEntity.Builder()
+       /* AidEntity appelkanahCredit10 = new AidEntity.Builder()
                 .AID("A0000000031010")
                 .build();
         aidEntityList.add(appelkanahCredit10);
@@ -376,7 +376,7 @@ public class AidsUtil {
         AidEntity appelkanahCredit18 = new AidEntity.Builder()
                 .AID("A0000003330101")
                 .build();
-        aidEntityList.add(appelkanahCredit18);
+        aidEntityList.add(appelkanahCredit18);*/
         return aidEntityList;
 
 
