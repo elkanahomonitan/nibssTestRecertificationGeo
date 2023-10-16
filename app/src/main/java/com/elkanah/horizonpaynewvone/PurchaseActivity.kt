@@ -64,7 +64,7 @@ class PurchaseActivity : AppCompatActivity() {
                         taskInfo.baseActivity?.className == PurchaseActivity::class.java.name
                     ) {
                         // The target activity is already running, do nothing
-                        updateUIWithMessage(extraMessage ?: "0")
+                        //updateUIWithMessage(extraMessage ?: "0")
                         return
                     }
                 }
@@ -100,7 +100,7 @@ class PurchaseActivity : AppCompatActivity() {
         repoMaster = DashboardRepository(this)
         posViewModel = ViewModelProvider(this, SelectAccountFactory(repoMaster)).get(SelectAccountViewModel::class.java)
 
-        //textView = biding.fragmentOne.mainAmount
+        ///textView = biding.fragmentOne.mainAmount
         biding.vmSelectAccount = posViewModel
         biding.lifecycleOwner = this
 
@@ -221,10 +221,6 @@ class PurchaseActivity : AppCompatActivity() {
              */
         }
     }
-
-    /*  private fun updateUIWithMessage(message: String) {
-        biding.fragmentOne.mainAmount.setText("\n$message")
-    }*/
 
     private fun isServiceRunning(serviceClass: Class<*>): Boolean {
         val manager = getSystemService(Context.ACTIVITY_SERVICE) as ActivityManager

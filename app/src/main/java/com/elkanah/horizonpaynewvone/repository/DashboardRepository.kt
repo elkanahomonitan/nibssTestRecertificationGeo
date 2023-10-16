@@ -406,7 +406,7 @@ class DashboardRepository(private val context: Context) {
             )
         )
         combBitmap.addBitmap(GenerateBitmap.str2Bitmap("ACCESS:", "PIN", 26, true, false))
-        combBitmap.addBitmap(GenerateBitmap.str2Bitmap("TRANSACTION REF:", it.transRef ?: "", 26, true, false))
+        combBitmap.addBitmap(GenerateBitmap.str2Bitmap("TRAN. REF:", it.transRef ?: "", 26, true, false))
         combBitmap.addBitmap(
             GenerateBitmap.str2Bitmap(
                 "Card NO.",

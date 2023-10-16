@@ -32,24 +32,31 @@ class MyWebSocketClient(
 
     private var webSocketClient: MyWebSocketClient? = null // Declare webSocketClient here
     val sharedPrefC = context.getSharedPreferences(WPConvars.socket_information, Context.MODE_PRIVATE)
-
+    val editor = sharedPrefC.edit()
     override fun onOpen(handshakedata: ServerHandshake?) {
         startPingTimer()
         // Handle WebSocket connection opened
-        val editorC = sharedPrefC.edit()
-        editorC.putBoolean(WPConvars.socket_status_status, true)
-        editorC.apply()
-
         val deviceSN = sharedPrefC.getString(WPConvars.device_serial,"")
         if(!deviceSN.isNullOrBlank()){
             val sharedPref = context.getSharedPreferences(WPConvars.socket_information, Context.MODE_PRIVATE)
             val retrievedValue = sharedPref.getString(WPConvars.previous_amount, "0")
-            val msgData = MessageData(retrievedValue!!, "0",deviceSN)
+            val msgData = MessageData("Ping", "0",deviceSN)
             val jsonMsgData= Gson().toJson(msgData)
             val webSocketMessage = WebSocketMessage("join", deviceSN, jsonMsgData)
             val jsonMessage = Gson().toJson(webSocketMessage)
             sendMessage(jsonMessage)
+            println("onOpen(handshakedata: ServerHandshake?) NetworkOpen...A")
         }
+        println("onOpen(handshakedata: ServerHandshake?) NetworkOpen...B")
+
+        editor.putBoolean(WPConvars.socket_status_status, true)
+        println("connectedWebSocket().")
+
+      /*
+        val editorC = sharedPrefC.edit()
+        editorC.putBoolean(WPConvars.socket_status_status, false)
+        editorC.apply()
+       */
     }
 
     override fun onClose(code: Int, reason: String?, remote: Boolean) {
@@ -69,23 +76,29 @@ class MyWebSocketClient(
         // Handle received messages
         messageListener.invoke(message ?: "")
 
+
         val messageData = Gson()?.fromJson(message, MessageData::class.java)
         val amtValue = messageData!!.amount
         val paymentRef = messageData!!.paymentRef
         val serialValue = messageData.terminalSerial
 
-        val sharedPref = context.getSharedPreferences(WPConvars.socket_information, Context.MODE_PRIVATE)
-        val editor = sharedPref.edit()
-        editor.putString(WPConvars.previous_amount, amtValue)
-        editor.putString(WPConvars.payment_ref, paymentRef)
-        editor.apply()
 
-        // Set the received message in the ViewModel
-        val application = context.applicationContext as Application
-        val viewModel = ViewModelProvider.AndroidViewModelFactory.getInstance(application)
-            .create(MessageViewModel::class.java)
-        viewModel.setMessage(amtValue ?: "")
-        broadCastMessage(amtValue!!)
+        if(!amtValue.isNullOrBlank() && amtValue != "Ping"){
+            val sharedPref = context.getSharedPreferences(WPConvars.socket_information, Context.MODE_PRIVATE)
+            val editor = sharedPref.edit()
+            editor.putString(WPConvars.previous_amount, amtValue)
+            editor.putString(WPConvars.payment_ref, paymentRef)
+            editor.apply()
+
+            // Set the received message in the ViewModel
+            val application = context.applicationContext as Application
+            val viewModel = ViewModelProvider.AndroidViewModelFactory.getInstance(application)
+                .create(MessageViewModel::class.java)
+            viewModel.setMessage(amtValue ?: "")
+            broadCastMessage(amtValue!!)
+        }
+
+
     }
 
     override fun onError(ex: Exception?) {
@@ -102,7 +115,12 @@ class MyWebSocketClient(
     fun sendMessage(message: String) {
         try{
             if (readyState == ReadyState.OPEN) {
-            send(message)
+                val socketStatus = sharedPrefC.getBoolean(WPConvars.socket_status_status, false)
+                if(socketStatus && message.contains("Ping")){
+                  var f = ""
+                }else{
+                    send(message)
+                }
             } else {
             Log.e("MyWebSocketClient", "WebSocket is not connected. Message not sent.")
             }
@@ -122,7 +140,7 @@ class MyWebSocketClient(
                   val jsonMsgData= Gson().toJson(msgData)
                   val webSocketMessage = WebSocketMessage("ping", deviceSN, "Ping")
                   val jsonMessage = Gson().toJson(webSocketMessage)
-                  sendMessage(jsonMessage)
+                  //sendMessage(jsonMessage)
               }
 
           }
