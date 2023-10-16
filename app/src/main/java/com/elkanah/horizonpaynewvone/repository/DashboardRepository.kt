@@ -522,27 +522,29 @@ class DashboardRepository(private val context: Context) {
         val capkEntityList: List<CapkEntity> = AidsUtil.getAllCapks()
         val aidEntityList: List<AidEntity> = AidsUtil.getAllAids()
         try {
-            //if (!mflag){
+           // if (!mflag){
                 val mAid = mEmvL2!!.deleteAllAids()
                 val mCap = mEmvL2!!.deleteAllCapks()
                 val caps =  mEmvL2!!.addCapks(capkEntityList)
                 val aid =  mEmvL2!!.addAids(aidEntityList)
-            //}
-            val key = "C1D0F8FB4958670DBA40AB1F3752EF0D"
-            val ksn = "FFFF9876543210" + "000000"
 
-            mPinPad?.setKeyAlgorithm(PinpadConst.KeyAlgorithm.DUKPT_2)
+                val key = "C1D0F8FB4958670DBA40AB1F3752EF0D"
+                val ksn = "FFFF9876543210" + "000000"
 
-            val dukptObj = DukptObj(
-                key,
-                ksn,
-                PinpadConst.DukptKeyType.DUKPT_IPEK_PLAINTEXT,
-                PinpadConst.DukptKeyIndex.DUKPT_KEY_INDEX_0
-            )
-            val ret: Int? = mPinPad?.dukptKeyLoad(dukptObj)
-            if (ret == 0){
-                return true
-            }
+                mPinPad?.setKeyAlgorithm(PinpadConst.KeyAlgorithm.DUKPT_2)
+
+                val dukptObj = DukptObj(
+                    key,
+                    ksn,
+                    PinpadConst.DukptKeyType.DUKPT_IPEK_PLAINTEXT,
+                    PinpadConst.DukptKeyIndex.DUKPT_KEY_INDEX_0
+                )
+                val ret: Int? = mPinPad?.dukptKeyLoad(dukptObj)
+                if (ret == 0){
+                    return true
+                }
+          //  }
+
 
         } catch (e: RemoteException) {
             e.printStackTrace()
