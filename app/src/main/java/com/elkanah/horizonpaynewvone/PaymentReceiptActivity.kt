@@ -54,7 +54,7 @@ class PaymentReceiptActivity : AppCompatActivity() {
         posViewModel = ViewModelProvider(this, SelectAccountFactory(repoMaster)).get(
             SelectAccountViewModel::class.java)
 
-        ///textView = biding.fragmentOne.mainAmount
+        //textView = biding.fragmentOne.mainAmount
         biding.vmReceipt = posViewModel
         biding.lifecycleOwner = this
 
