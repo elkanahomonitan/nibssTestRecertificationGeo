@@ -50,6 +50,7 @@ class MyWebSocketClient(
         println("onOpen(handshakedata: ServerHandshake?) NetworkOpen...B")
 
         editor.putBoolean(WPConvars.socket_status_status, true)
+        editor.apply()
         println("connectedWebSocket().")
 
       /*
