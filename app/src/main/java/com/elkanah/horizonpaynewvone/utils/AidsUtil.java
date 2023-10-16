@@ -24,18 +24,21 @@ public class AidsUtil {
     public static List<CapkEntity> getAllCapks(){
         List<CapkEntity> capkEntityList =new ArrayList<>();
 
-        capkEntityList.addAll(generateAmexTestCapks());
+
         capkEntityList.addAll(generateAmexProductionCapks());
 
-        capkEntityList.addAll(generateMasterTestCapks());
+
         capkEntityList.addAll(generateMasterProductionCapks());
 
-        capkEntityList.addAll(generateVisaTestCapks());
+
         capkEntityList.addAll(generateVisaProductionCapks());
 
-        capkEntityList.addAll(generateJcbTestCapks());
+
         capkEntityList.addAll(generateJcbLiveCapks());
-        capkEntityList.addAll(generateCupTestCapks());
+
+
+
+
         return capkEntityList;
     }
 
@@ -203,50 +206,180 @@ public class AidsUtil {
                 .build();
         aidEntityList.add(appCupQuasiCredit);
 
+
+        //Addition AID from elkanah
+        AidEntity appelkanahCredit1 = new AidEntity.Builder()
+                .AID("A000000333010102")
+                .selFlag(0)
+                .appVersion("0020")
+                .DDOL("9F3704")
+                .tacDefault("FC78FCF8F0")
+                .tacOnline("FC78FCF8F0")
+                .tacDenial("0010000000")
+                .rdCtlsFloorLimit(0)
+                .rdCtlsCvmLimit(0)
+                .floorLimit(5)
+                .build();
+        aidEntityList.add(appelkanahCredit1);
+
+        AidEntity appelkanahCredit2 = new AidEntity.Builder()
+                .AID("A000000333010101")
+                .selFlag(0)
+                .appVersion("0020")
+                .DDOL("9F3704")
+                .tacDefault("FC78FCF8F0")
+                .tacOnline("FC78FCF8F0")
+                .tacDenial("0010000000")
+                .rdCtlsFloorLimit(0)
+                .rdCtlsCvmLimit(0)
+                .floorLimit(5)
+                .build();
+        aidEntityList.add(appelkanahCredit2);
+
+        AidEntity appelkanahCredit3 = new AidEntity.Builder()
+                .AID("A000000333010103")
+                .selFlag(0)
+                .appVersion("0020")
+                .DDOL("9F3704")
+                .tacDefault("FC78FCF8F0")
+                .tacOnline("FC78FCF8F0")
+                .tacDenial("0010000000")
+                .rdCtlsFloorLimit(0)
+                .rdCtlsCvmLimit(0)
+                .floorLimit(5)
+                .build();
+        aidEntityList.add(appelkanahCredit3);
+
+        AidEntity appelkanahCredit4 = new AidEntity.Builder()
+                .AID("A000000333010106")
+                .selFlag(0)
+                .appVersion("0020")
+                .DDOL("9F3704")
+                .tacDefault("FC78FCF8F0")
+                .tacOnline("FC78FCF8F0")
+                .tacDenial("0010000000")
+                .rdCtlsFloorLimit(0)
+                .rdCtlsCvmLimit(0)
+                .floorLimit(5)
+                .build();
+        aidEntityList.add(appelkanahCredit4);
+
+        AidEntity appelkanahCredit5 = new AidEntity.Builder()
+                .AID("A0000003710001")
+                .selFlag(0)
+                .appVersion("0020")
+                .DDOL("9f3704")
+                .tacDefault("DC4000A800")
+                .tacOnline("DC4004F800")
+                .tacDenial("0000000000")
+                .rdCtlsFloorLimit(0)
+                .rdCtlsCvmLimit(0)
+                .floorLimit(0)
+                .build();
+        aidEntityList.add(appelkanahCredit5);
+
+
+        AidEntity appelkanahCredit6 = new AidEntity.Builder()
+                .AID("A0000000043060")
+                .selFlag(0)
+                .appVersion("0020")
+                .DDOL("9f3704")
+                .tacDefault("FC50ACA000")
+                .tacOnline("FC50ACF800")
+                .tacDenial("0000000000")
+                .rdCtlsFloorLimit(0)
+                .rdCtlsCvmLimit(0)
+                .floorLimit(0)
+                .build();
+        aidEntityList.add(appelkanahCredit6);
+
+        AidEntity appelkanahCredit7 = new AidEntity.Builder()
+                .AID("A0000000041010")
+                .selFlag(0)
+                .appVersion("0020")
+                .DDOL("9f3704")
+                .tacDefault("FC50ACA000")
+                .tacOnline("FC50ACF800")
+                .tacDenial("0000000000")
+                .rdCtlsFloorLimit(0)
+                .rdCtlsCvmLimit(0)
+                .floorLimit(0)
+                .build();
+        aidEntityList.add(appelkanahCredit7);
+
+        AidEntity appelkanahCredit8 = new AidEntity.Builder()
+                .AID("A0000000046000")
+                .selFlag(0)
+                .appVersion("0020")
+                .DDOL("9f3704")
+                .tacDefault("FC50ACA000")
+                .tacOnline("FC50ACF800")
+                .tacDenial("0000000000")
+                .rdCtlsFloorLimit(0)
+                .rdCtlsCvmLimit(0)
+                .floorLimit(0)
+                .build();
+        aidEntityList.add(appelkanahCredit8);
+
+
+        AidEntity appelkanahCredit9 = new AidEntity.Builder()
+                .AID("A0000000031010")
+                .selFlag(0)
+                .appVersion("008C")
+                .DDOL("9f3704")
+                .tacDefault("DC4000A800")
+                .tacOnline("DC4004F800")
+                .tacDenial("0010000000")
+                .build();
+        aidEntityList.add(appelkanahCredit9);
+
+        AidEntity appelkanahCredit10 = new AidEntity.Builder()
+                .AID("A0000000031010")
+                .build();
+        aidEntityList.add(appelkanahCredit10);
+
+        AidEntity appelkanahCredit11 = new AidEntity.Builder()
+                .AID("A0000000032010")
+                .build();
+        aidEntityList.add(appelkanahCredit11);
+
+        AidEntity appelkanahCredit12 = new AidEntity.Builder()
+                .AID("A0000000032020")
+                .build();
+        aidEntityList.add(appelkanahCredit12);
+
+        AidEntity appelkanahCredit13 = new AidEntity.Builder()
+                .AID("A000000003101001")
+                .build();
+        aidEntityList.add(appelkanahCredit13);
+
+        AidEntity appelkanahCredit14 = new AidEntity.Builder()
+                .AID("A000000003101002")
+                .build();
+        aidEntityList.add(appelkanahCredit14);
+
+        AidEntity appelkanahCredit15 = new AidEntity.Builder()
+                .AID("A000000003101003")
+                .build();
+        aidEntityList.add(appelkanahCredit15);
+
+        AidEntity appelkanahCredit16 = new AidEntity.Builder()
+                .AID("A000000003101004")
+                .build();
+        aidEntityList.add(appelkanahCredit16);
+
+        AidEntity appelkanahCredit17 = new AidEntity.Builder()
+                .AID("A000000003101005")
+                .build();
+        aidEntityList.add(appelkanahCredit17);
+
+        AidEntity appelkanahCredit18 = new AidEntity.Builder()
+                .AID("A0000003330101")
+                .build();
+        aidEntityList.add(appelkanahCredit18);
         return aidEntityList;
 
 
-    }
-
-    private static List<CapkEntity> generateAmexTestCapks(){
-        List<CapkEntity> capkEntityList =new ArrayList<>();
-        //  Amex Test Capk
-        CapkEntity capkAmex0xc8 = CapkEntity.builder()
-                .RID("A000000025")
-                .capkIndex(0xc8)
-                .arithInd(0x01)
-                .hashInd(0x01)
-                .expDate("211231")
-                .modul("BF0CFCED708FB6B048E3014336EA24AA007D7967B8AA4E613D26D015C4FE7805D9DB131CED0D2A8ED504C3B5CCD48C33199E5A5BF644DA043B54DBF60276F05B1750FAB39098C7511D04BABC649482DDCF7CC42C8C435BAB8DD0EB1A620C31111D1AAAF9AF6571EEBD4CF5A08496D57E7ABDBB5180E0A42DA869AB95FB620EFF2641C3702AF3BE0B0C138EAEF202E21D")
-                .exponent("03")
-                .checkSum("33BD7A059FAB094939B90A8F35845C9DC779BD50")
-                .build();
-        capkEntityList.add(capkAmex0xc8);
-
-        CapkEntity capkAmex0xc9 = CapkEntity.builder()
-                .RID("A000000025")
-                .capkIndex(0xc9)
-                .arithInd(0x01)
-                .hashInd(0x01)
-                .expDate("211231")
-                .modul("B362DB5733C15B8797B8ECEE55CB1A371F760E0BEDD3715BB270424FD4EA26062C38C3F4AAA3732A83D36EA8E9602F6683EECC6BAFF63DD2D49014BDE4D6D603CD744206B05B4BAD0C64C63AB3976B5C8CAAF8539549F5921C0B700D5B0F83C4E7E946068BAAAB5463544DB18C63801118F2182EFCC8A1E85E53C2A7AE839A5C6A3CABE73762B70D170AB64AFC6CA482944902611FB0061E09A67ACB77E493D998A0CCF93D81A4F6C0DC6B7DF22E62DB")
-                .exponent("03")
-                .checkSum("8E8DFF443D78CD91DE88821D70C98F0638E51E49")
-                .build();
-        capkEntityList.add(capkAmex0xc9);
-
-        CapkEntity capkAmex0xca = CapkEntity.builder()
-                .RID("A000000025")
-                .capkIndex(0xca)
-                .arithInd(0x01)
-                .hashInd(0x01)
-                .expDate("211231")
-                .modul("C23ECBD7119F479C2EE546C123A585D697A7D10B55C2D28BEF0D299C01DC65420A03FE5227ECDECB8025FBC86EEBC1935298C1753AB849936749719591758C315FA150400789BB14FADD6EAE2AD617DA38163199D1BAD5D3F8F6A7A20AEF420ADFE2404D30B219359C6A4952565CCCA6F11EC5BE564B49B0EA5BF5B3DC8C5C6401208D0029C3957A8C5922CBDE39D3A564C6DEBB6BD2AEF91FC27BB3D3892BEB9646DCE2E1EF8581EFFA712158AAEC541C0BBB4B3E279D7DA54E45A0ACC3570E712C9F7CDF985CFAFD382AE13A3B214A9E8E1E71AB1EA707895112ABC3A97D0FCB0AE2EE5C85492B6CFD54885CDD6337E895CC70FB3255E3")
-                .exponent("03")
-                .checkSum("6BDA32B1AA171444C7E8F88075A74FBFE845765F")
-                .build();
-        capkEntityList.add(capkAmex0xca);
-        return capkEntityList;
     }
 
     private static List<CapkEntity> generateAmexProductionCapks(){
@@ -292,59 +425,7 @@ public class AidsUtil {
 
 
     }
-    private static List<CapkEntity> generateMasterTestCapks(){
-        List<CapkEntity> capkEntityList =new ArrayList<>();
-        // MasterCard Test Capk
-        CapkEntity capkMaster0xfe = CapkEntity.builder()
-                .RID("A000000004")
-                .capkIndex(0xfe)
-                .arithInd(0x01)
-                .hashInd(0x01)
-                .expDate("211231")
-                .modul("A90FCD55AA2D5D9963E35ED0F440177699832F49C6BAB15CDAE5794BE93F934D4462D5D12762E48C38BA83D8445DEAA74195A301A102B2F114EADA0D180EE5E7A5C73E0C4E11F67A43DDAB5D55683B1474CC0627F44B8D3088A492FFAADAD4F42422D0E7013536C3C49AD3D0FAE96459B0F6B1B6056538A3D6D44640F94467B108867DEC40FAAECD740C00E2B7A8852D")
-                .exponent("03")
-                .checkSum("95D0A75BB4A9789F1297942D7DF929B1994E9550")
-                .build();
-        capkEntityList.add(capkMaster0xfe);
 
-        CapkEntity capkMaster0xf1 = CapkEntity.builder()
-                .RID("A000000004")
-                .capkIndex(0xf1)
-                .arithInd(0x01)
-                .hashInd(0x01)
-                .expDate("211231")
-                .modul("A0DCF4BDE19C3546B4B6F0414D174DDE294AABBB828C5A834D73AAE27C99B0B053A90278007239B6459FF0BBCD7B4B9C6C50AC02CE91368DA1BD21AAEADBC65347337D89B68F5C99A09D05BE02DD1F8C5BA20E2F13FB2A27C41D3F85CAD5CF6668E75851EC66EDBF98851FD4E42C44C1D59F5984703B27D5B9F21B8FA0D93279FBBF69E090642909C9EA27F898959541AA6757F5F624104F6E1D3A9532F2A6E51515AEAD1B43B3D7835088A2FAFA7BE7")
-                .exponent("03")
-                .checkSum("D8E68DA167AB5A85D8C3D55ECB9B0517A1A5B4BB")
-                .build();
-        capkEntityList.add(capkMaster0xf1);
-
-        CapkEntity capkMaster0xef = CapkEntity.builder()
-                .RID("A000000004")
-                .capkIndex(0xef)
-                .arithInd(0x01)
-                .hashInd(0x01)
-                .expDate("211231")
-                .modul("A191CB87473F29349B5D60A88B3EAEE0973AA6F1A082F358D849FDDFF9C091F899EDA9792CAF09EF28F5D22404B88A2293EEBBC1949C43BEA4D60CFD879A1539544E09E0F09F60F065B2BF2A13ECC705F3D468B9D33AE77AD9D3F19CA40F23DCF5EB7C04DC8F69EBA565B1EBCB4686CD274785530FF6F6E9EE43AA43FDB02CE00DAEC15C7B8FD6A9B394BABA419D3F6DC85E16569BE8E76989688EFEA2DF22FF7D35C043338DEAA982A02B866DE5328519EBBCD6F03CDD686673847F84DB651AB86C28CF1462562C577B853564A290C8556D818531268D25CC98A4CC6A0BDFFFDA2DCCA3A94C998559E307FDDF915006D9A987B07DDAEB3B")
-                .exponent("03")
-                .checkSum("21766EBB0EE122AFB65D7845B73DB46BAB65427A")
-                .build();
-        capkEntityList.add(capkMaster0xef);
-
-        CapkEntity capkMaster0xf8 = CapkEntity.builder()
-                .RID("A000000004")
-                .capkIndex(0xf8)
-                .arithInd(0x01)
-                .hashInd(0x01)
-                .expDate("211231")
-                .modul("A1F5E1C9BD8650BD43AB6EE56B891EF7459C0A24FA84F9127D1A6C79D4930F6DB1852E2510F18B61CD354DB83A356BD190B88AB8DF04284D02A4204A7B6CB7C5551977A9B36379CA3DE1A08E69F301C95CC1C20506959275F41723DD5D2925290579E5A95B0DF6323FC8E9273D6F849198C4996209166D9BFC973C361CC826E1")
-                .exponent("03")
-                .checkSum("F06ECC6D2AAEBF259B7E755A38D9A9B24E2FF3DD")
-                .build();
-        capkEntityList.add(capkMaster0xf8);
-
-        return capkEntityList;
-    }
 
     private static List<CapkEntity> generateMasterProductionCapks() {
         List<CapkEntity> capkEntityList =new ArrayList<>();
@@ -436,50 +517,7 @@ public class AidsUtil {
 
         return capkEntityList;
     }
-    private static List<CapkEntity> generateVisaTestCapks(){
-        List<CapkEntity> capkEntityList =new ArrayList<>();
-        // Visa Test Capk
 
-        CapkEntity capkVisa0x95 = CapkEntity.builder()
-                .RID("A000000003")
-                .capkIndex(0x95)
-                .arithInd(0x01)
-                .hashInd(0x01)
-                .expDate("211231")
-                .modul("BE9E1FA5E9A803852999C4AB432DB28600DCD9DAB76DFAAA47355A0FE37B1508AC6BF38860D3C6C2E5B12A3CAAF2A7005A7241EBAA7771112C74CF9A0634652FBCA0E5980C54A64761EA101A114E0F0B5572ADD57D010B7C9C887E104CA4EE1272DA66D997B9A90B5A6D624AB6C57E73C8F919000EB5F684898EF8C3DBEFB330C62660BED88EA78E909AFF05F6DA627B")
-                .exponent("03")
-                .checkSum("EE1511CEC71020A9B90443B37B1D5F6E703030F6")
-                .build();
-        capkEntityList.add(capkVisa0x95);
-
-        CapkEntity capkVisa0x92 = CapkEntity.builder()
-                .RID("A000000003")
-                .capkIndex(0x92)
-                .arithInd(0x01)
-                .hashInd(0x01)
-                .expDate("211231")
-                .modul("996AF56F569187D09293C14810450ED8EE3357397B18A2458EFAA92DA3B6DF6514EC060195318FD43BE9B8F0CC669E3F844057CBDDF8BDA191BB64473BC8DC9A730DB8F6B4EDE3924186FFD9B8C7735789C23A36BA0B8AF65372EB57EA5D89E7D14E9C7B6B557460F10885DA16AC923F15AF3758F0F03EBD3C5C2C949CBA306DB44E6A2C076C5F67E281D7EF56785DC4D75945E491F01918800A9E2DC66F60080566CE0DAF8D17EAD46AD8E30A247C9F")
-                .exponent("03")
-                .checkSum("429C954A3859CEF91295F663C963E582ED6EB253")
-                .build();
-        capkEntityList.add(capkVisa0x92);
-
-        CapkEntity capkVisa0x94 = CapkEntity.builder()
-                .RID("A000000003")
-                .capkIndex(0x94)
-                .arithInd(0x01)
-                .hashInd(0x01)
-                .expDate("211231")
-                .modul("ACD2B12302EE644F3F835ABD1FC7A6F62CCE48FFEC622AA8EF062BEF6FB8BA8BC68BBF6AB5870EED579BC3973E121303D34841A796D6DCBC41DBF9E52C4609795C0CCF7EE86FA1D5CB041071ED2C51D2202F63F1156C58A92D38BC60BDF424E1776E2BC9648078A03B36FB554375FC53D57C73F5160EA59F3AFC5398EC7B67758D65C9BFF7828B6B82D4BE124A416AB7301914311EA462C19F771F31B3B57336000DFF732D3B83DE07052D730354D297BEC72871DCCF0E193F171ABA27EE464C6A97690943D59BDABB2A27EB71CEEBDAFA1176046478FD62FEC452D5CA393296530AA3F41927ADFE434A2DF2AE3054F8840657A26E0FC617")
-                .exponent("03")
-                .checkSum("C4A3C43CCF87327D136B804160E47D43B60E6E0F")
-                .build();
-        capkEntityList.add(capkVisa0x94);
-
-        return capkEntityList;
-
-
-    }
     private static List<CapkEntity> generateVisaProductionCapks() {
         List<CapkEntity> capkEntityList =new ArrayList<>();
         // Visa Production Capk
@@ -531,51 +569,84 @@ public class AidsUtil {
                 .build();
         capkEntityList.add(capkVisa0x09);
 
+        //Additional caps from elkanah
+
+        CapkEntity capkVisa0x10 = CapkEntity.builder()
+                .RID("A000000003")
+                .capkIndex(0x08)
+                .modul("D9FD6ED75D51D0E30664BD157023EAA1FFA871E4DA65672B863D255E81E137A51DE4F72BCC9E44ACE12127F87E263D3AF9DD9CF35CA4A7B01E907000BA85D24954C2FCA3074825DDD4C0C8F186CB020F683E02F2DEAD3969133F06F7845166ACEB57CA0FC2603445469811D293BFEFBAFAB57631B3DD91E796BF850A25012F1AE38F05AA5C4D6D03B1DC2E568612785938BBC9B3CD3A910C1DA55A5A9218ACE0F7A21287752682F15832A678D6E1ED0B")
+                .exponent("03")
+                .checkSum("20D213126955DE205ADC2FD2822BD22DE21CF9A8")
+                .build();
+        capkEntityList.add(capkVisa0x10);
+
+        CapkEntity capkVisa0x11 = CapkEntity.builder()
+                .RID("A000000003")
+                .capkIndex(0x09)
+                .modul("9D912248DE0A4E39C1A7DDE3F6D2588992C1A4095AFBD1824D1BA74847F2BC4926D2EFD904B4B54954CD189A54C5D1179654F8F9B0D2AB5F0357EB642FEDA95D3912C6576945FAB897E7062CAA44A4AA06B8FE6E3DBA18AF6AE3738E30429EE9BE03427C9D64F695FA8CAB4BFE376853EA34AD1D76BFCAD15908C077FFE6DC5521ECEF5D278A96E26F57359FFAEDA19434B937F1AD999DC5C41EB11935B44C18100E857F431A4A5A6BB65114F174C2D7B59FDF237D6BB1DD0916E644D709DED56481477C75D95CDD68254615F7740EC07F330AC5D67BCD75BF23D28A140826C026DBDE971A37CD3EF9B8DF644AC385010501EFC6509D7A41")
+                .exponent("03")
+                .checkSum("1FF80A40173F52D7D27E0F26A146A1C8CCB29046")
+                .build();
+        capkEntityList.add(capkVisa0x11);
+
+        CapkEntity capkVisa0x12 = CapkEntity.builder()
+                .RID("A000000003")
+                .capkIndex(0x99)
+                .modul("AB79FCC9520896967E776E64444E5DCDD6E13611874F3985722520425295EEA4BD0C2781DE7F31CD3D041F565F747306EED62954B17EDABA3A6C5B85A1DE1BEB9A34141AF38FCF8279C9DEA0D5A6710D08DB4124F041945587E20359BAB47B7575AD94262D4B25F264AF33DEDCF28E09615E937DE32EDC03C54445FE7E382777")
+                .exponent("03")
+                .checkSum("4ABFFD6B1C51212D05552E431C5B17007D2F5E6D")
+                .build();
+        capkEntityList.add(capkVisa0x12);
+
+        CapkEntity capkVisa0x13 = CapkEntity.builder()
+                .RID("A000000004")
+                .capkIndex(0x05)
+                .modul("B8048ABC30C90D976336543E3FD7091C8FE4800DF820ED55E7E94813ED00555B573FECA3D84AF6131A651D66CFF4284FB13B635EDD0EE40176D8BF04B7FD1C7BACF9AC7327DFAA8AA72D10DB3B8E70B2DDD811CB4196525EA386ACC33C0D9D4575916469C4E4F53E8E1C912CC618CB22DDE7C3568E90022E6BBA770202E4522A2DD623D180E215BD1D1507FE3DC90CA310D27B3EFCCD8F83DE3052CAD1E48938C68D095AAC91B5F37E28BB49EC7ED597")
+                .exponent("03")
+                .checkSum("EBFA0D5D06D8CE702DA3EAE890701D45E274C845")
+                .build();
+        capkEntityList.add(capkVisa0x13);
+
+        CapkEntity capkVisa0x14 = CapkEntity.builder()
+                .RID("A000000004")
+                .capkIndex(0x06)
+                .modul("CB26FC830B43785B2BCE37C81ED334622F9622F4C89AAE641046B2353433883F307FB7C974162DA72F7A4EC75D9D657336865B8D3023D3D645667625C9A07A6B7A137CF0C64198AE38FC238006FB2603F41F4F3BB9DA1347270F2F5D8C606E420958C5F7D50A71DE30142F70DE468889B5E3A08695B938A50FC980393A9CBCE44AD2D64F630BB33AD3F5F5FD495D31F37818C1D94071342E07F1BEC2194F6035BA5DED3936500EB82DFDA6E8AFB655B1EF3D0D7EBF86B66DD9F29F6B1D324FE8B26CE38AB2013DD13F611E7A594D675C4432350EA244CC34F3873CBA06592987A1D7E852ADC22EF5A2EE28132031E48F74037E3B34AB747F")
+                .exponent("03")
+                .checkSum("F910A1504D5FFB793D94F3B500765E1ABCAD72D9")
+                .build();
+        capkEntityList.add(capkVisa0x14);
+
+        CapkEntity capkVisa0x15 = CapkEntity.builder()
+                .RID("A000000004")
+                .capkIndex(0x00)
+                .modul("9C6BE5ADB10B4BE3DCE2099B4B210672B89656EBA091204F613ECC623BEDC9C6D77B660E8BAEEA7F7CE30F1B153879A4E36459343D1FE47ACDBD41FCD710030C2BA1D9461597982C6E1BDD08554B726F5EFF7913CE59E79E357295C321E26D0B8BE270A9442345C753E2AA2ACFC9D30850602FE6CAC00C6DDF6B8D9D9B4879B2826B042A07F0E5AE526A3D3C4D22C72B9EAA52EED8893866F866387AC05A1399")
+                .exponent("03")
+                .checkSum("EC0A59D35D19F031E9E8CBEC56DB80E22B1DE130")
+                .build();
+        capkEntityList.add(capkVisa0x15);
+
+        CapkEntity capkVisa0x16 = CapkEntity.builder()
+                .RID("A000000004")
+                .capkIndex(0x02)
+                .modul("A99A6D3E071889ED9E3A0C391C69B0B804FC160B2B4BDD570C92DD5A0F45F53E8621F7C96C40224266735E1EE1B3C06238AE35046320FD8E81F8CEB3F8B4C97B940930A3AC5E790086DAD41A6A4F5117BA1CE2438A51AC053EB002AED866D2C458FD73359021A12029A0C043045C11664FE0219EC63C10BF2155BB2784609A106421D45163799738C1C30909BB6C6FE52BBB76397B9740CE064A613FF8411185F08842A423EAD20EDFFBFF1CD6C3FE0C9821479199C26D8572CC8AFFF087A9C3")
+                .exponent("03")
+                .checkSum("33408B96C814742AD73536C72F0926E4471E8E47")
+                .build();
+        capkEntityList.add(capkVisa0x16);
+
+        CapkEntity capkVisa0x17 = CapkEntity.builder()
+                .RID("A000000004")
+                .capkIndex(0x04)
+                .modul("A6DA428387A502D7DDFB7A74D3F412BE762627197B25435B7A81716A700157DDD06F7CC99D6CA28C2470527E2C03616B9C59217357C2674F583B3BA5C7DCF2838692D023E3562420B4615C439CA97C44DC9A249CFCE7B3BFB22F68228C3AF13329AA4A613CF8DD853502373D62E49AB256D2BC17120E54AEDCED6D96A4287ACC5C04677D4A5A320DB8BEE2F775E5FEC5")
+                .exponent("03")
+                .checkSum("381A035DA58B482EE2AF75F4C3F2CA469BA4AA6C")
+                .build();
+        capkEntityList.add(capkVisa0x17);
+
         return capkEntityList;
     }
 
-    private static List<CapkEntity> generateJcbTestCapks(){
-        List<CapkEntity> capkEntityList =new ArrayList<>();
 
-        CapkEntity capkJcb0x0f = CapkEntity.builder()
-                .RID("A000000065")
-                .capkIndex(0x0f)
-                .arithInd(0x01)
-                .hashInd(0x01)
-                .expDate("211231")
-                .modul("9EFBADDE4071D4EF98C969EB32AF854864602E515D6501FDE576B310964A4F7C2CE842ABEFAFC5DC9E26A619BCF2614FE07375B9249BEFA09CFEE70232E75FFD647571280C76FFCA87511AD255B98A6B577591AF01D003BD6BF7E1FCE4DFD20D0D0297ED5ECA25DE261F37EFE9E175FB5F12D2503D8CFB060A63138511FE0E125CF3A643AFD7D66DCF9682BD246DDEA1")
-                .exponent("03")
-                .checkSum("2A1B82DE00F5F0C401760ADF528228D3EDE0F403")
-                .build();
-        capkEntityList.add(capkJcb0x0f);
-
-        CapkEntity capkJcb0x11 = CapkEntity.builder()
-                .RID("A000000065")
-                .capkIndex(0x11)
-                .arithInd(0x01)
-                .hashInd(0x01)
-                .expDate("211231")
-                .modul("A2583AA40746E3A63C22478F576D1EFC5FB046135A6FC739E82B55035F71B09BEB566EDB9968DD649B94B6DEDC033899884E908C27BE1CD291E5436F762553297763DAA3B890D778C0F01E3344CECDFB3BA70D7E055B8C760D0179A403D6B55F2B3B083912B183ADB7927441BED3395A199EEFE0DEBD1F5FC3264033DA856F4A8B93916885BD42F9C1F456AAB8CFA83AC574833EB5E87BB9D4C006A4B5346BD9E17E139AB6552D9C58BC041195336485")
-                .exponent("03")
-                .checkSum("D9FD62C9DD4E6DE7741E9A17FB1FF2C5DB948BCB")
-                .build();
-        capkEntityList.add(capkJcb0x11);
-
-        CapkEntity capkJcb0x13 = CapkEntity.builder()
-                .RID("A000000065")
-                .capkIndex(0x13)
-                .arithInd(0x01)
-                .hashInd(0x01)
-                .expDate("211231")
-                .modul("A3270868367E6E29349FC2743EE545AC53BD3029782488997650108524FD051E3B6EACA6A9A6C1441D28889A5F46413C8F62F3645AAEB30A1521EEF41FD4F3445BFA1AB29F9AC1A74D9A16B93293296CB09162B149BAC22F88AD8F322D684D6B49A12413FC1B6AC70EDEDB18EC1585519A89B50B3D03E14063C2CA58B7C2BA7FB22799A33BCDE6AFCBEB4A7D64911D08D18C47F9BD14A9FAD8805A15DE5A38945A97919B7AB88EFA11A88C0CD92C6EE7DC352AB0746ABF13585913C8A4E04464B77909C6BD94341A8976C4769EA6C0D30A60F4EE8FA19E767B170DF4FA80312DBA61DB645D5D1560873E2674E1F620083F30180BD96CA589")
-                .exponent("03")
-                .checkSum("54CFAE617150DFA09D3F901C9123524523EBEDF3")
-                .build();
-        capkEntityList.add(capkJcb0x13);
-
-        return capkEntityList;
-
-    }
 
     private static List<CapkEntity> generateJcbLiveCapks(){
         List<CapkEntity> capkEntityList =new ArrayList<>();
@@ -620,60 +691,7 @@ public class AidsUtil {
 
     }
 
-    private static List<CapkEntity> generateCupTestCapks(){
-        List<CapkEntity> capkEntityList =new ArrayList<>();
 
-        CapkEntity capkCup0x0A = CapkEntity.builder()
-                .RID("A000000333")
-                .capkIndex(0x0A)
-                .arithInd(0x01)
-                .hashInd(0x01)
-                .expDate("211231")
-                .modul("B2AB1B6E9AC55A75ADFD5BBC34490E53C4C3381F34E60E7FAC21CC2B26DD34462B64A6FAE2495ED1DD383B8138BEA100FF9B7A111817E7B9869A9742B19E5C9DAC56F8B8827F11B05A08ECCF9E8D5E85B0F7CFA644EFF3E9B796688F38E006DEB21E101C01028903A06023AC5AAB8635F8E307A53AC742BDCE6A283F585F48EF")
-                .exponent("03")
-                .checkSum("C88BE6B2417C4F941C9371EA35A377158767E4E3")
-                .build();
-        capkEntityList.add(capkCup0x0A);
-
-        CapkEntity capkCup0x08 = CapkEntity.builder()
-                .RID("A000000333")
-                .capkIndex(0x08)
-                .arithInd(0x01)
-                .hashInd(0x01)
-                .expDate("211231")
-                .modul("B61645EDFD5498FB246444037A0FA18C0F101EBD8EFA54573CE6E6A7FBF63ED21D66340852B0211CF5EEF6A1CD989F66AF21A8EB19DBD8DBC3706D135363A0D683D046304F5A836BC1BC632821AFE7A2F75DA3C50AC74C545A754562204137169663CFCC0B06E67E2109EBA41BC67FF20CC8AC80D7B6EE1A95465B3B2657533EA56D92D539E5064360EA4850FED2D1BF")
-                .exponent("03")
-                .checkSum("EE23B616C95C02652AD18860E48787C079E8E85A")
-                .build();
-        capkEntityList.add(capkCup0x08);
-
-
-        CapkEntity capkCup0x09 = CapkEntity.builder()
-                .RID("A000000333")
-                .capkIndex(0x09)
-                .arithInd(0x01)
-                .hashInd(0x01)
-                .expDate("211231")
-                .modul("EB374DFC5A96B71D2863875EDA2EAFB96B1B439D3ECE0B1826A2672EEEFA7990286776F8BD989A15141A75C384DFC14FEF9243AAB32707659BE9E4797A247C2F0B6D99372F384AF62FE23BC54BCDC57A9ACD1D5585C303F201EF4E8B806AFB809DB1A3DB1CD112AC884F164A67B99C7D6E5A8A6DF1D3CAE6D7ED3D5BE725B2DE4ADE23FA679BF4EB15A93D8A6E29C7FFA1A70DE2E54F593D908A3BF9EBBD760BBFDC8DB8B54497E6C5BE0E4A4DAC29E5")
-                .exponent("03")
-                .checkSum("A075306EAB0045BAF72CDD33B3B678779DE1F527")
-                .build();
-        capkEntityList.add(capkCup0x09);
-
-        CapkEntity capkCup0x0B = CapkEntity.builder()
-                .RID("A000000333")
-                .capkIndex(0x0B)
-                .arithInd(0x01)
-                .hashInd(0x01)
-                .expDate("211231")
-                .modul("CF9FDF46B356378E9AF311B0F981B21A1F22F250FB11F55C958709E3C7241918293483289EAE688A094C02C344E2999F315A72841F489E24B1BA0056CFAB3B479D0E826452375DCDBB67E97EC2AA66F4601D774FEAEF775ACCC621BFEB65FB0053FC5F392AA5E1D4C41A4DE9FFDFDF1327C4BB874F1F63A599EE3902FE95E729FD78D4234DC7E6CF1ABABAA3F6DB29B7F05D1D901D2E76A606A8CBFFFFECBD918FA2D278BDB43B0434F5D45134BE1C2781D157D501FF43E5F1C470967CD57CE53B64D82974C8275937C5D8502A1252A8A5D6088A259B694F98648D9AF2CB0EFD9D943C69F896D49FA39702162ACB5AF29B90BADE005BC157")
-                .exponent("03")
-                .checkSum("BD331F9996A490B33C13441066A09AD3FEB5F66C")
-                .build();
-        capkEntityList.add(capkCup0x0B);
-
-        return capkEntityList;
-    }
 
 
 }
