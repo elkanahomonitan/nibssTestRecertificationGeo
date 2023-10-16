@@ -517,10 +517,14 @@ class DashboardRepository(private val context: Context) {
     }
 
     fun injectPOSWithAIDAndCaps(mflag : Boolean = false): Boolean {
+
+        //see the update here in this section  Get another push check
         val capkEntityList: List<CapkEntity> = AidsUtil.getAllCapks()
         val aidEntityList: List<AidEntity> = AidsUtil.getAllAids()
         try {
             if (!mflag){
+                val mAid = mEmvL2!!.deleteAllAids()
+                val mCap = mEmvL2!!.deleteAllCapks()
                 val caps =  mEmvL2!!.addCapks(capkEntityList)
                 val aid =  mEmvL2!!.addAids(aidEntityList)
             }
