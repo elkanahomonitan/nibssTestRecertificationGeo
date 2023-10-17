@@ -202,9 +202,10 @@ class PurchaseActivity : AppCompatActivity() {
                     val webSocketMessage = WebSocketMessage("join", deviceSN, jsonMsgData)
                     val jsonMessage = Gson().toJson(webSocketMessage)
                     webSocketManager.sendMessage(jsonMessage)
-                    println("Response to Web: $jsonMessage")
                 }else{showSnack(biding.mainme, "Not connected to server.") }
 
+                updateUIWithMessage("0")
+                repoMaster.sharedPreferencesManager.saveString(WPConvars.previous_amount, "0")
                 var intent = Intent(this, PaymentReceiptActivity::class.java)
                 intent.putExtra(WPConvars.receipt, response)
                 startActivity(intent)

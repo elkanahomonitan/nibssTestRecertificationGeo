@@ -135,7 +135,7 @@ data class RequeryReponseModel(val billerName: String, val customer: RequeryCust
 data class RequeryCustomer(val customerName: String, val meterNumber: String, val accountNumber: String, val canVend: String)
 
 data class PackagesModel(val id: Int, val name: String, val slug: String, val amount: Double?, val billerId: Int)
-data class MessageData(val amount: String, val paymentRef: String, val terminalSerial: String)
+data class MessageData(val amount: String, val paymentRef: String, val terminalSerial: String, val accountType: String)
 data class WebSocketMessage( val type: String, val terminalSerial: String,val message: String)
 
 

@@ -40,7 +40,7 @@ class MyWebSocketClient(
         if(!deviceSN.isNullOrBlank()){
             val sharedPref = context.getSharedPreferences(WPConvars.socket_information, Context.MODE_PRIVATE)
             val retrievedValue = sharedPref.getString(WPConvars.previous_amount, "0")
-            val msgData = MessageData("Ping", "0",deviceSN)
+            val msgData = MessageData("Ping", "0",deviceSN, "0")
             val jsonMsgData= Gson().toJson(msgData)
             val webSocketMessage = WebSocketMessage("join", deviceSN, jsonMsgData)
             val jsonMessage = Gson().toJson(webSocketMessage)
@@ -82,9 +82,10 @@ class MyWebSocketClient(
         val amtValue = messageData!!.amount
         val paymentRef = messageData!!.paymentRef
         val serialValue = messageData.terminalSerial
+        val accountType = messageData.accountType
 
 
-        if(!amtValue.isNullOrBlank() && amtValue != "Ping"){
+        if(!amtValue.isNullOrBlank() && amtValue != "Ping" && accountType.isNullOrEmpty()){
             val sharedPref = context.getSharedPreferences(WPConvars.socket_information, Context.MODE_PRIVATE)
             val editor = sharedPref.edit()
             editor.putString(WPConvars.previous_amount, amtValue)
@@ -137,7 +138,7 @@ class MyWebSocketClient(
               val deviceSN = sharedPrefC.getString(WPConvars.device_serial,"")
               if(!deviceSN.isNullOrBlank()){
                   // Send a ping message periodically to keep the connection alive
-                  val msgData = MessageData("0", "0",deviceSN)
+                  val msgData = MessageData("0", "0",deviceSN, "0")
                   val jsonMsgData= Gson().toJson(msgData)
                   val webSocketMessage = WebSocketMessage("ping", deviceSN, "Ping")
                   val jsonMessage = Gson().toJson(webSocketMessage)
