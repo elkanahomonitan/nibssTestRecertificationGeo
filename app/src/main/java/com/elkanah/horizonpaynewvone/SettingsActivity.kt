@@ -77,6 +77,10 @@ class SettingsActivity : AppCompatActivity() {
         val intentFilter = IntentFilter("com.yourapp.MESSAGE_RECEIVED")
         registerReceiver(messageReceiver, intentFilter)
 
+        biding.info.setOnClickListener {
+            val intent = Intent(this, CheckUpdateActivity::class.java)
+            startActivity(intent)
+        }
 
     }
 
@@ -148,7 +152,7 @@ class SettingsActivity : AppCompatActivity() {
             val webSocketManager = WebSocketManager.getInstance()
             webSocketManager.reconnectWebSocket()
             ShowMessage("Reconnecting...")
-            //showProgressBar("Reconnecting, please wait...", 0)
+            showProgressBar("Reconnecting, please wait...", 0)
         }
         alertDialogBuilder.setNegativeButton("No") { dialog, which ->
 
