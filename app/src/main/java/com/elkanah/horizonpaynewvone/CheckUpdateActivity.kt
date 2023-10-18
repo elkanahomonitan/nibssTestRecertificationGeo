@@ -147,7 +147,7 @@ class CheckUpdateActivity : AppCompatActivity() {
                 showProgressBar("onResponse", 0)
                 updateInfo = response.body()
                 if (updateInfo != null && updateInfo!!.versionCode > getAppVersionCode()) {
-                    // Display a dialog to ask the user to accept the update
+                    /// Display a dialog to ask the user to accept the update
                     showUpdateDialog()
                 }else{
                     showAlert("Your app is up to date!", "Coralpay App Version ${updateInfo!!.versionCode} is currently the newest version available.")
