@@ -525,6 +525,8 @@ class DashboardRepository(private val context: Context) {
            // if (!mflag){
                 val mAid = mEmvL2!!.deleteAllAids()
                 val mCap = mEmvL2!!.deleteAllCapks()
+
+                val mm = mPinPad?.setKeyAlgorithm(PinpadConst.KeyAlgorithm.DUKPT_2)
                 val caps =  mEmvL2!!.addCapks(capkEntityList)
                 val aid =  mEmvL2!!.addAids(aidEntityList)
 

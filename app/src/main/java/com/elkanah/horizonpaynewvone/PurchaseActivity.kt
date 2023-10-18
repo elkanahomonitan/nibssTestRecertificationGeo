@@ -108,12 +108,12 @@ class PurchaseActivity : AppCompatActivity() {
 
         val amount = intent.getStringExtra("amount")
         if (amount != null) {
-            //posViewModel.setAmount(amount)
-            updateUIWithMessage(amount)
+            posViewModel.setAmount("200", "63463646346364")
+            //updateUIWithMessage(amount)
         }else{
             //I alway change this section inorder to test
-            //posViewModel.setAmount("2")
-             updateUIWithMessage("0")
+            posViewModel.setAmount("200", "63463646346364")
+            // updateUIWithMessage("0")
         }
 
         val intentFilter = IntentFilter("com.yourapp.MESSAGE_RECEIVED")
