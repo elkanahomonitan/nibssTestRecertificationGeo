@@ -26,6 +26,14 @@
         android:usesCleartextTraffic="true"
         tools:targetApi="31">
         <activity
+            android:name=".CheckUpdateActivity"
+            android:exported="false"
+            android:theme="@style/Theme.HorizonpayNewVOne.NoActionBar">
+            <meta-data
+                android:name="android.app.lib_name"
+                android:value="" />
+        </activity>
+        <activity
             android:name=".TransactionHistoryActivity"
             android:exported="false"
             android:label="@string/history_title"
@@ -82,7 +90,7 @@
         </activity>
 
         <receiver
-            android:name=".BootCompletedReceiver"
+            android:name="com.elkanah.horizonpaynewvone.services.BootCompletedReceiver"
             android:enabled="true"
             android:exported="false"
             android:permission="android.permission.RECEIVE_BOOT_COMPLETED">
@@ -93,6 +101,16 @@
                 <category android:name="android.intent.category.DEFAULT" />
             </intent-filter>
         </receiver>
+
+        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="com.elkanah.horizonpaynewvone.fileprovider"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/file_paths" />
+        </provider>
     </application>
 
 </manifest>

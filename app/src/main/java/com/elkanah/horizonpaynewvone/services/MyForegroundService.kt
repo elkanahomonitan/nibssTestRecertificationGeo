@@ -31,6 +31,7 @@ class MyForegroundService : Service() {
     private var job: Job? = null
     private lateinit var mproxy: DashboardRepository
 
+    private lateinit var sharedPref : SharedPreferences
 
 
     private val networkChangeListener = object : BroadcastReceiver() {
@@ -39,7 +40,11 @@ class MyForegroundService : Service() {
             val networkInfo = connectivityManager.activeNetworkInfo
             val isConnected = networkInfo != null && networkInfo.isConnected
 
-            if (isConnected && !isWebSocketConnected) {
+            println("networkChangeListener is $isConnected")
+            mproxy.sharedPreferencesManager.saveBoolean(WPConvars.network_status, isConnected)
+
+            val retrievedValue = sharedPref.getBoolean(WPConvars.socket_status_status, false)
+            if (isConnected && !retrievedValue) {
                 // Network is available, and WebSocket is not connected, so attempt reconnection
                 connectWebSocket()
             }
@@ -53,6 +58,12 @@ class MyForegroundService : Service() {
         val serverUriString = context.getString(R.string.server_url)
         serverUri = URI(serverUriString)
 
+        sharedPref = applicationContext.getSharedPreferences(WPConvars.socket_information, Context.MODE_PRIVATE)
+
+        val editor = sharedPref.edit()
+        editor.putBoolean(WPConvars.socket_status_status, false)
+        editor.apply()
+
         // Register the network connectivity listener
         val filter = IntentFilter(ConnectivityManager.CONNECTIVITY_ACTION)
         registerReceiver(networkChangeListener, filter)
@@ -60,10 +71,13 @@ class MyForegroundService : Service() {
         // Perform any initialization here.
         //connectWebSocket()
 
+        /*
         // Acquire a WakeLock to prevent the device from sleeping
         val powerManager = getSystemService(Context.POWER_SERVICE) as PowerManager
         wakeLock = powerManager.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "MyForegroundService:WakeLock")
         wakeLock.acquire()
+
+         */
 
 
         val handlerThread = HandlerThread("ReconnectThread")
@@ -71,28 +85,24 @@ class MyForegroundService : Service() {
         handler = Handler(handlerThread.looper)
         reconnectRunnable = object : Runnable {
             override fun run() {
-                val sharedPref = applicationContext.getSharedPreferences(WPConvars.socket_information, Context.MODE_PRIVATE)
                 val retrievedValue = sharedPref.getBoolean(WPConvars.socket_status_status, false)
                 if(!retrievedValue){
-                    isWebSocketConnected = false
+                    //isWebSocketConnected = false
                     println("getWebSocketStatus is $retrievedValue")
-                }
-
-                if (!isWebSocketConnected) {
                     connectWebSocket()
                 }
 
                 val (isConnected, connectionType) = isNetworkConnected()
                 if (isConnected) {
                     // Network is connected, and connectionType contains the type (e.g., "Wi-Fi", "Mobile Data", "Unknown")
-                    println("Network is $connectionType and Socket $isWebSocketConnected")
-                    mproxy.sharedPreferencesManager.saveString(WPConvars.network_status, "Connected")
+                    println("Network is $connectionType and Socket $retrievedValue")
+                    mproxy.sharedPreferencesManager.saveBoolean(WPConvars.network_status, isConnected)
                     mproxy.sharedPreferencesManager.saveString(WPConvars.network_type, connectionType)
                 } else {
                     // Network is not connected
-                    println("Network is not connected and Socket $isWebSocketConnected")
-                    isWebSocketConnected = false
-                    mproxy.sharedPreferencesManager.saveString(WPConvars.network_status, "Not-Connected")
+                    println("Network is not connected and Socket $retrievedValue")
+                    //isWebSocketConnected = false
+                    mproxy.sharedPreferencesManager.saveBoolean(WPConvars.network_status, false)
                     mproxy.sharedPreferencesManager.saveString(WPConvars.network_type, "")
                 }
 
@@ -103,20 +113,6 @@ class MyForegroundService : Service() {
         }
         handler.post(reconnectRunnable)
 
-        /*
-        if (!isWebSocketConnected) {
-            webSocketClient = MyWebSocketClient(serverUri, this) { message ->
-                val sharedPref = applicationContext.getSharedPreferences("MyPrefs", Context.MODE_PRIVATE)
-                val editor = sharedPref.edit()
-                editor.putString("amount", message)
-                editor.apply()
-
-            }
-            // Set the connection flag to true when the WebSocket is connected
-            webSocketClient.connect()
-            isWebSocketConnected = true
-        }
-         */
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
@@ -133,6 +129,7 @@ class MyForegroundService : Service() {
 
     override fun onDestroy() {
         super.onDestroy()
+        println("onDestroy() ForegroundService")
         webSocketClient.close()
         unregisterReceiver(networkChangeListener)
         // Remove the reconnectRunnable callbacks when the service is destroyed
@@ -165,24 +162,26 @@ class MyForegroundService : Service() {
     }
 
     private fun connectWebSocket() {
-        if (!isWebSocketConnected) {
+        val retrievedValue = sharedPref.getBoolean(WPConvars.socket_status_status, false)
+        val editor = sharedPref.edit()
+        if (!retrievedValue) {
             webSocketClient = MyWebSocketClient(serverUri, this) { message ->
-                val sharedPref = applicationContext.getSharedPreferences(WPConvars.socket_information, Context.MODE_PRIVATE)
-                val editor = sharedPref.edit()
                 editor.putString(WPConvars.previous_amount, message)
                 editor.apply()
-                isWebSocketConnected = true
             }
+            //isWebSocketConnected = true
+            //editor.putBoolean(WPConvars.socket_status_status, true)
+            //println("connectedWebSocket().")
             // Set the connection flag to true when the WebSocket is connected
             webSocketClient.connect()
 
-
             val webSocketManager = WebSocketManager.getInstance()
             webSocketManager.setWebSocketClient(webSocketClient)
-
+            isWebSocketConnected = true
+            println("connectWebSocket()...")
         }
 
-        println("connectWebSocket()...")
+
     }
 
     private fun isNetworkConnected(): Pair<Boolean, String> {
@@ -207,7 +206,6 @@ class MyForegroundService : Service() {
             }
             var dSerial = result.devInfo.getString(SysConst.DeviceInfo.DEVICE_SN)
             if(!dSerial.isNullOrBlank()){
-                val sharedPref = applicationContext.getSharedPreferences(WPConvars.socket_information, Context.MODE_PRIVATE)
                 val editor = sharedPref.edit()
                 editor.putString(WPConvars.device_serial, dSerial)
                 editor.apply()

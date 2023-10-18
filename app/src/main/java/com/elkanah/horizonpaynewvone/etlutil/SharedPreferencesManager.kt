@@ -20,6 +20,11 @@ class SharedPreferencesManager(context: Context) {
         editorSocket.apply()
     }
 
+    fun saveBoolean(key: String, value: Boolean) {
+        editorSocket.putBoolean(key, value)
+        editorSocket.apply()
+    }
+
     // Get a string value using the key, or a default value if the key doesn't exist
     fun getString(key: String, defaultValue: String = ""): String {
         return sharedPreferences.getString(key, defaultValue) ?: defaultValue
@@ -27,6 +32,10 @@ class SharedPreferencesManager(context: Context) {
 
     fun getStringSocket(key: String, defaultValue: String = ""): String {
         return sharedPreferencesSocket.getString(key, defaultValue) ?: defaultValue
+    }
+
+    fun getBoolean(key: String, defaultValue: Boolean = false): Boolean {
+        return sharedPreferencesSocket.getBoolean(key, defaultValue) ?: defaultValue
     }
 
     // Remove a value associated with a key
@@ -38,4 +47,5 @@ class SharedPreferencesManager(context: Context) {
         editorSocket.remove(key)
         editorSocket.apply()
     }
+
 }
