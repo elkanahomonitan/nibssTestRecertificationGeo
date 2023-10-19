@@ -109,7 +109,7 @@ class MyForegroundService : Service() {
         super.onCreate()
         mproxy = DashboardRepository(this)
         val context = applicationContext
-        val serverUriString = context.getString(R.string.server_url_local)
+        val serverUriString = context.getString(R.string.server_url)
         serverUri = URI(serverUriString)
 
         sharedPref = applicationContext.getSharedPreferences(WPConvars.socket_information, Context.MODE_PRIVATE)
