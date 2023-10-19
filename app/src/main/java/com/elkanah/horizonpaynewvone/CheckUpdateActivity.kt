@@ -76,13 +76,16 @@ class CheckUpdateActivity : AppCompatActivity() {
         downloadManager = getSystemService(Context.DOWNLOAD_SERVICE) as DownloadManager
         notificationManager = NotificationManagerCompat.from(this)
 
-        // Replace with your server URL
+
         val serverUrl = "http://192.168.10.23/"
-        val versionCode = repoMaster.getAppVersionCode(this) // 'this' is the context of your application
+        val versionCode = repoMaster.getAppVersionCode(this)
         biding.shareBtn.text = "Version $versionCode"
 
 
         checkForUpdate(serverUrl)
+        biding.updateBtn.setOnClickListener {
+            checkForUpdate(serverUrl)
+        }
 
     }
 

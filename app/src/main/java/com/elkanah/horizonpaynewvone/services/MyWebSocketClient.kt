@@ -5,14 +5,17 @@ import android.app.Application
 import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
+import android.content.IntentFilter
 import android.util.Log
 import androidx.core.content.ContextCompat.getSystemService
+import androidx.core.content.ContextCompat.registerReceiver
 import androidx.lifecycle.Observer
 import androidx.lifecycle.ViewModelProvider
 import com.airbnb.lottie.LottieCompositionFactory.fromJson
 import com.elkanah.horizonpaynewvone.models.MessageData
 import com.elkanah.horizonpaynewvone.models.WPConvars
 import com.elkanah.horizonpaynewvone.models.WebSocketMessage
+import com.elkanah.horizonpaynewvone.services.BroadcastReceiverManager
 import com.google.gson.Gson
 import org.java_websocket.WebSocket
 import org.java_websocket.client.WebSocketClient
@@ -33,6 +36,9 @@ class MyWebSocketClient(
     private var webSocketClient: MyWebSocketClient? = null // Declare webSocketClient here
     val sharedPrefC = context.getSharedPreferences(WPConvars.socket_information, Context.MODE_PRIVATE)
     val editor = sharedPrefC.edit()
+
+    var reconnectingStatus = false
+
     override fun onOpen(handshakedata: ServerHandshake?) {
         startPingTimer()
         // Handle WebSocket connection opened
@@ -40,7 +46,7 @@ class MyWebSocketClient(
         if(!deviceSN.isNullOrBlank()){
             val sharedPref = context.getSharedPreferences(WPConvars.socket_information, Context.MODE_PRIVATE)
             val retrievedValue = sharedPref.getString(WPConvars.previous_amount, "0")
-            val msgData = MessageData("Ping", "0",deviceSN, "0")
+            val msgData = MessageData("Ping", "0",deviceSN, "")
             val jsonMsgData= Gson().toJson(msgData)
             val webSocketMessage = WebSocketMessage("join", deviceSN, jsonMsgData)
             val jsonMessage = Gson().toJson(webSocketMessage)
@@ -48,6 +54,7 @@ class MyWebSocketClient(
             println("onOpen(handshakedata: ServerHandshake?) NetworkOpen...A")
         }
         println("onOpen(handshakedata: ServerHandshake?) NetworkOpen...B")
+
 
         editor.putBoolean(WPConvars.socket_status_status, true)
         editor.apply()
@@ -61,6 +68,7 @@ class MyWebSocketClient(
     }
 
     override fun onClose(code: Int, reason: String?, remote: Boolean) {
+        reconnectingStatus = false
         // Handle WebSocket connection closed
         stopPingTimer()
         println("WebSocket onClose: $reason")
@@ -104,6 +112,7 @@ class MyWebSocketClient(
     }
 
     override fun onError(ex: Exception?) {
+        reconnectingStatus = false
         // Handle WebSocket error
         println("WebSocket onError: ${ex?.message}")
         broadCastMessage("WebSocket error: ${ex?.message}")
@@ -138,7 +147,7 @@ class MyWebSocketClient(
               val deviceSN = sharedPrefC.getString(WPConvars.device_serial,"")
               if(!deviceSN.isNullOrBlank()){
                   // Send a ping message periodically to keep the connection alive
-                  val msgData = MessageData("0", "0",deviceSN, "0")
+                  val msgData = MessageData("0", "0",deviceSN, "")
                   val jsonMsgData= Gson().toJson(msgData)
                   val webSocketMessage = WebSocketMessage("ping", deviceSN, "Ping")
                   val jsonMessage = Gson().toJson(webSocketMessage)
@@ -159,15 +168,18 @@ class MyWebSocketClient(
     }
 
     private fun reconnectAfterDelay(delayMillis: Long) {
-        Timer().schedule(object : TimerTask() {
-            override fun run() {
-                println("Reconnecting...")
-                webSocketClient?.close() // Close the existing connection
+   if(!reconnectingStatus){
+       reconnectingStatus = true
+       Timer().schedule(object : TimerTask() {
+           override fun run() {
+               println("Reconnecting...")
+               webSocketClient?.close() // Close the existing connection
 
-                // Create and connect a new WebSocketClient instance
-                webSocketClient = MyWebSocketClient(serverUri, context, messageListener)
-                webSocketClient?.connect()
-            }
-        }, delayMillis)
+               // Create and connect a new WebSocketClient instance
+               webSocketClient = MyWebSocketClient(serverUri, context, messageListener)
+               webSocketClient?.connect()
+           }
+       }, delayMillis)
+   }
     }
 }

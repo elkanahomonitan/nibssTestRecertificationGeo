@@ -7,10 +7,13 @@ import android.os.*
 import androidx.core.app.NotificationCompat
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
+import com.elkanah.horizonpaynewvone.PurchaseActivity
 import com.elkanah.horizonpaynewvone.R
+import com.elkanah.horizonpaynewvone.SettingsActivity
 import com.elkanah.horizonpaynewvone.etlutil.FlatFile
 import com.elkanah.horizonpaynewvone.models.WPConvars
 import com.elkanah.horizonpaynewvone.repository.DashboardRepository
+import com.elkanah.horizonpaynewvone.services.BroadcastReceiverManager
 import com.elkanah.horizonpaynewvone.viewmodels.viewModelEvent.VMEvent
 import com.horizonpay.smartpossdk.data.SysConst
 import kotlinx.coroutines.*
@@ -33,6 +36,53 @@ class MyForegroundService : Service() {
 
     private lateinit var sharedPref : SharedPreferences
 
+    private val messageReceiver = object : BroadcastReceiver() {
+        override fun onReceive(context: Context?, intent: Intent?) {
+            if (intent?.action == "com.yourapp.MESSAGE_RECEIVED") {
+                ///mediaPlayer = MediaPlayer.create(context, R.raw.click_sound)
+
+                // Launch the activity when a message is received
+                val extraMessage = intent.getStringExtra("amount")
+                ///updateUIWithMessage(extraMessage!!)
+
+                val packageName = context?.packageName
+                val activityManager = context?.getSystemService(Context.ACTIVITY_SERVICE) as ActivityManager
+
+                /*
+                // Check if the target activity is already in the foreground
+                val tasks = activityManager.appTasks
+                for (task in tasks) {
+                    val taskInfo = task.taskInfo
+                    if (taskInfo.baseActivity?.packageName == packageName &&
+                        taskInfo.baseActivity?.className == PurchaseActivity::class.java.name
+                    ) {
+                        // The target activity is already running, do nothing
+                        //updateUIWithMessage(extraMessage ?: "0")
+                        return
+                    }
+                }
+
+                 */
+
+                val targetActivityClass = if (extraMessage == "137137137") {
+                    SettingsActivity::class.java
+                } else {
+                    PurchaseActivity::class.java
+                }
+
+                // If not in the foreground, start the target activity
+                val intent = Intent(context, targetActivityClass)
+                intent.flags = Intent.FLAG_ACTIVITY_CLEAR_TASK or Intent.FLAG_ACTIVITY_NEW_TASK
+
+                // Put the message as an extra in the intent
+                intent.putExtra("amount", extraMessage ?: "0")
+                if(mproxy.isNumericOrDouble(extraMessage!!)){
+                    context?.startActivity(intent)
+                }
+
+            }
+        }
+    }
 
     private val networkChangeListener = object : BroadcastReceiver() {
         override fun onReceive(context: Context?, intent: Intent?) {
@@ -55,7 +105,7 @@ class MyForegroundService : Service() {
         super.onCreate()
         mproxy = DashboardRepository(this)
         val context = applicationContext
-        val serverUriString = context.getString(R.string.server_url)
+        val serverUriString = context.getString(R.string.server_url_local)
         serverUri = URI(serverUriString)
 
         sharedPref = applicationContext.getSharedPreferences(WPConvars.socket_information, Context.MODE_PRIVATE)
@@ -67,6 +117,12 @@ class MyForegroundService : Service() {
         // Register the network connectivity listener
         val filter = IntentFilter(ConnectivityManager.CONNECTIVITY_ACTION)
         registerReceiver(networkChangeListener, filter)
+
+        if (!BroadcastReceiverManager.isReceiverRegistered()) {
+            val intentFilter = IntentFilter("com.yourapp.MESSAGE_RECEIVED")
+            registerReceiver(messageReceiver, intentFilter)
+            BroadcastReceiverManager.setReceiverRegistered(true)
+        }
 
         // Perform any initialization here.
         //connectWebSocket()
@@ -134,6 +190,7 @@ class MyForegroundService : Service() {
         unregisterReceiver(networkChangeListener)
         // Remove the reconnectRunnable callbacks when the service is destroyed
         handler.removeCallbacks(reconnectRunnable)
+        BroadcastReceiverManager.setReceiverRegistered(false)
     }
 
     private fun createNotification(): Notification {

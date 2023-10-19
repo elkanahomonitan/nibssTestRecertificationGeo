@@ -175,10 +175,10 @@ class SelectAccountViewModel(private val mproxy: DashboardRepository): ViewModel
 
     fun setAmount(vamountText: String?, paymentRef: String?){
         try {
-            //amount.value = vamountText?.toDoubleOrNull()
-            //paymentref.value = paymentRef
-            amount.value = 2.00
-            paymentref.value = "23823823"
+            amount.value = vamountText?.toDoubleOrNull()
+            paymentref.value = paymentRef
+            //amount.value = 2.00
+            //paymentref.value = "23823823"
 
             val mamount = String.format("%.2f", amount.value)
             amount.value.let { amountText.value = "₦${mamount}" }
@@ -191,7 +191,7 @@ class SelectAccountViewModel(private val mproxy: DashboardRepository): ViewModel
                 deviceInfoHelper.value = result.devInfo
                 posSerialNo.value = deviceInfoHelper.value?.getString(DeviceInfo.DEVICE_SN)
                 if (isEMVsupport == "true"){
-                    //mproxy.sharedPreferencesManager.removeKey(WPConvars.key_api_key)
+                    mproxy.sharedPreferencesManager.removeKey(WPConvars.key_api_key)
                     val hasPOSInjected = mproxy.sharedPreferencesManager.getString(WPConvars.key_api_key)
                     if (hasPOSInjected.isNullOrBlank()){
                         val mresposne:Boolean = mproxy.injectPOSWithAIDAndCaps(false)

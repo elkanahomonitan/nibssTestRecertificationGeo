@@ -23,6 +23,7 @@ import com.elkanah.horizonpaynewvone.factory.SelectAccountFactory
 import com.elkanah.horizonpaynewvone.models.WPConvars
 import com.elkanah.horizonpaynewvone.models.WebSocketMessage
 import com.elkanah.horizonpaynewvone.repository.DashboardRepository
+import com.elkanah.horizonpaynewvone.services.BroadcastReceiverManager
 import com.elkanah.horizonpaynewvone.viewmodels.SelectAccountViewModel
 import com.elkanah.horizonpaynewvone.viewmodels.viewModelEvent.VMEvent
 import com.google.android.material.snackbar.Snackbar
@@ -74,8 +75,11 @@ class SettingsActivity : AppCompatActivity() {
 
         initialisedActions()
 
-        val intentFilter = IntentFilter("com.yourapp.MESSAGE_RECEIVED")
-        registerReceiver(messageReceiver, intentFilter)
+        if (!BroadcastReceiverManager.isReceiverRegistered()) {
+            val intentFilter = IntentFilter("com.yourapp.MESSAGE_RECEIVED")
+            registerReceiver(messageReceiver, intentFilter)
+            BroadcastReceiverManager.setReceiverRegistered(true)
+        }
 
         biding.info.setOnClickListener {
             val intent = Intent(this, CheckUpdateActivity::class.java)
