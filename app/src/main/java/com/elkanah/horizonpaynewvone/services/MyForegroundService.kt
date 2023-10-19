@@ -90,6 +90,10 @@ class MyForegroundService : Service() {
             val networkInfo = connectivityManager.activeNetworkInfo
             val isConnected = networkInfo != null && networkInfo.isConnected
 
+            val intentS = Intent("com.settings.MESSAGE_RECEIVED")
+            intentS.putExtra("amount", "$isConnected")
+            context.sendBroadcast(intentS)
+
             println("networkChangeListener is $isConnected")
             mproxy.sharedPreferencesManager.saveBoolean(WPConvars.network_status, isConnected)
 

@@ -122,6 +122,9 @@ class MyWebSocketClient(
         val intent = Intent("com.yourapp.MESSAGE_RECEIVED")
         intent.putExtra("amount", message)
         context.sendBroadcast(intent)
+        val intentS = Intent("com.settings.MESSAGE_RECEIVED")
+        intentS.putExtra("amount", message)
+        context.sendBroadcast(intentS)
     }
     fun sendMessage(message: String) {
         try{

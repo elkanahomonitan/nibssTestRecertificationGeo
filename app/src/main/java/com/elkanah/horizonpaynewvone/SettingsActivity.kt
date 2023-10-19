@@ -41,9 +41,9 @@ class SettingsActivity : AppCompatActivity() {
     private var msg: String = ""
     private lateinit var sharedPrefC: SharedPreferences
 
-    private val messageReceiver = object : BroadcastReceiver() {
+    private val messageReceiverSettings = object : BroadcastReceiver() {
         override fun onReceive(context: Context?, intent: Intent?) {
-            if (intent?.action == "com.yourapp.MESSAGE_RECEIVED") {
+            if (intent?.action == "com.settings.MESSAGE_RECEIVED") {
                 val extraMessage = intent.getStringExtra("amount")
                 println("SettingsActivity messageReceiver is $extraMessage")
                 if(!repoMaster.isNumericOrDouble(extraMessage!!)){
@@ -75,10 +75,10 @@ class SettingsActivity : AppCompatActivity() {
 
         initialisedActions()
 
-        if (!BroadcastReceiverManager.isReceiverRegistered()) {
-            val intentFilter = IntentFilter("com.yourapp.MESSAGE_RECEIVED")
-            registerReceiver(messageReceiver, intentFilter)
-            BroadcastReceiverManager.setReceiverRegistered(true)
+        if (!BroadcastReceiverManager.isReceiverSettings()) {
+            val intentFilter = IntentFilter("com.settings.MESSAGE_RECEIVED")
+            registerReceiver(messageReceiverSettings, intentFilter)
+            BroadcastReceiverManager.setReceiverSettings(true)
         }
 
         biding.info.setOnClickListener {
@@ -227,4 +227,9 @@ class SettingsActivity : AppCompatActivity() {
 
     }
 
+    override fun onDestroy() {
+        super.onDestroy()
+        unregisterReceiver(messageReceiverSettings)
+        BroadcastReceiverManager.setReceiverSettings(false)
+    }
 }

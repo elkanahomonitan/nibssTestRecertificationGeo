@@ -135,7 +135,8 @@ class PurchaseActivity : AppCompatActivity() {
         mediaPlayer = MediaPlayer.create(this, R.raw.click_sound)
         if (mediaPlayer?.isPlaying == true) {
             //mediaPlayer?.stop() //mediaPlayer?.prepare()
-        }else{ mediaPlayer?.start() }
+        }else{ //mediaPlayer?.start()
+        }
 
         if (!isServiceRunning(MyForegroundService::class.java)) {
             val serviceIntent = Intent(this, MyForegroundService::class.java)
