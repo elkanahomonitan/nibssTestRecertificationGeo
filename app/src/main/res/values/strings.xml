@@ -28,5 +28,13 @@
     <string name="msg_print_busy">Print Failed (Device is busy)</string>
     <string name="msg_print_succ">Print Success</string>
     <string name="transaction_receipt"><u><b><i>Transaction Receipt</i></b></u></string>
-
+    <string name="vendorInfo">Vendor: </string>
+    <string name="model">MODEL: </string>
+    <string name="systemVer">System version: </string>
+    <string name="serialNo">Serail No: </string>
+    <string name="basechip">Basechip:</string>
+    <string name="firmware">Firmware:</string>
+    <string name="hl">HL version:</string>
+    <string name="sdkv">SDK Version:</string>
+    <string name="demo_ver">Version:</string>
 </resources>

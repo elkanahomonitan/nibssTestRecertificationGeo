@@ -112,15 +112,13 @@ class PurchaseActivity : AppCompatActivity() {
         biding.vmSelectAccount = posViewModel
         biding.lifecycleOwner = this
 
-
-
         val amount = intent.getStringExtra("amount")
         if (amount != null) {
             //posViewModel.setAmount("200", "63463646346364")
             updateUIWithMessage(amount)
         }else{
             //I alway change this section inorder to test
-            //posViewModel.setAmount("200", "63463646346364")
+             //posViewModel.setAmount("2", "63463646346364")
              updateUIWithMessage("0")
         }
 
@@ -259,7 +257,7 @@ class PurchaseActivity : AppCompatActivity() {
           val sharedPref = this.getSharedPreferences(WPConvars.socket_information, Context.MODE_PRIVATE)
           val paymentRef = sharedPref.getString(WPConvars.payment_ref, "0")
             posViewModel.setAmount(message,paymentRef)
-          println("updateUIWithMessage Setting amount ${message + "--" + paymentRef}")
+          //println("updateUIWithMessage Setting amount ${message + "--" + paymentRef}")
         } else {
             showSnack(biding.mainme, message)
         }

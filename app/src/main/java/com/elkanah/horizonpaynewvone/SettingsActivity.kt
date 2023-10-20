@@ -1,35 +1,27 @@
 package com.elkanah.horizonpaynewvone
 
-import android.app.ActivityManager
-import android.content.BroadcastReceiver
-import android.content.Context
-import android.content.Intent
-import android.content.IntentFilter
-import android.content.SharedPreferences
-import androidx.appcompat.app.AppCompatActivity
+import android.content.*
 import android.os.Bundle
+import android.os.RemoteException
 import android.view.View
-import android.widget.Switch
+import android.widget.TextView
 import android.widget.Toast
 import androidx.appcompat.app.AlertDialog
+import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.Observer
 import androidx.lifecycle.ViewModelProvider
-import com.elkanah.horizonpaynewvone.databinding.ActivityPurchaseBinding
 import com.elkanah.horizonpaynewvone.databinding.ActivitySettingsBinding
 import com.elkanah.horizonpaynewvone.etlutil.CustomProgressDialog
-import com.elkanah.horizonpaynewvone.etlutil.ETLPerform
 import com.elkanah.horizonpaynewvone.factory.SelectAccountFactory
 import com.elkanah.horizonpaynewvone.models.WPConvars
-import com.elkanah.horizonpaynewvone.models.WebSocketMessage
 import com.elkanah.horizonpaynewvone.repository.DashboardRepository
 import com.elkanah.horizonpaynewvone.services.BroadcastReceiverManager
 import com.elkanah.horizonpaynewvone.viewmodels.SelectAccountViewModel
 import com.elkanah.horizonpaynewvone.viewmodels.viewModelEvent.VMEvent
 import com.google.android.material.snackbar.Snackbar
-import com.google.gson.Gson
-import com.mecofinder.socketapp.MessageViewModel
-import com.mecofinder.socketapp.MyWebSocketClient
+import com.horizonpay.smartpossdk.data.SysConst.DeviceInfo
+import com.horizonpay.utils.ToastUtils
 import com.mecofinder.socketapp.WebSocketManager
 
 class SettingsActivity : AppCompatActivity() {
@@ -45,7 +37,7 @@ class SettingsActivity : AppCompatActivity() {
         override fun onReceive(context: Context?, intent: Intent?) {
             if (intent?.action == "com.settings.MESSAGE_RECEIVED") {
                 val extraMessage = intent.getStringExtra("amount")
-                println("SettingsActivity messageReceiver is $extraMessage")
+                //println("SettingsActivity messageReceiver is $extraMessage")
                 if(!repoMaster.isNumericOrDouble(extraMessage!!)){
                     showMsg(extraMessage)
                     updateUIConnectionStatus()
@@ -85,6 +77,8 @@ class SettingsActivity : AppCompatActivity() {
             val intent = Intent(this, CheckUpdateActivity::class.java)
             startActivity(intent)
         }
+
+        getDeviceInfo()
 
     }
 
@@ -172,7 +166,7 @@ class SettingsActivity : AppCompatActivity() {
         val sharedPref = this.getSharedPreferences(WPConvars.socket_information, Context.MODE_PRIVATE)
         val retrievedValue = sharedPref.getBoolean(WPConvars.socket_status_status, false)
         val retrievedValueSN = sharedPref.getString(WPConvars.device_serial, "0")
-        println("updateUIConnectionStatus: $retrievedValue")
+        //println("updateUIConnectionStatus: $retrievedValue")
         setNetworkText()
         val connectionStatusTextView = biding.connectionStatus
         val pingStatusTextView = biding.pingStatus
@@ -225,6 +219,69 @@ class SettingsActivity : AppCompatActivity() {
         if(networkStatus){biding.networkStatus.text = "Connected"}else{biding.networkStatus.text = "Not-Connected"}
         biding.networkType.text = networkType
 
+    }
+
+
+    private fun getDeviceInfo() {
+        try {
+            val devInfo = DeviceHelper.getSysHandle().deviceInfo
+            val vendor = devInfo.getString(DeviceInfo.DEVICE_VENDOR)
+            val model = devInfo.getString(DeviceInfo.DEVICE_MODEL)
+            val os_ver = devInfo.getString(DeviceInfo.DEVICE_OS_VER)
+            val sn = devInfo.getString(DeviceInfo.DEVICE_SN)
+            val sdk_version = devInfo.getString(DeviceInfo.DEVICE_SDK_VER)
+            val firmware = devInfo.getString(DeviceInfo.DEVICE_FIRMWARE_VER)
+            val hl = devInfo.getString(DeviceInfo.DEVICE_HL_VERSION)
+            val builder = StringBuilder()
+
+            builder.append(
+                """
+                ${getString(R.string.model)} $model
+                
+                """.trimIndent()
+            )
+            builder.append(
+                """
+                ${getString(R.string.systemVer)} $os_ver
+                
+                """.trimIndent()
+            )
+
+            builder.append(
+                """
+                ${getString(R.string.sdkv)} $sdk_version
+                
+                """.trimIndent()
+            )
+            builder.append(
+                """
+                ${getString(R.string.firmware)} $firmware
+                
+                """.trimIndent()
+            )
+            builder.append(
+                """
+                ${getString(R.string.hl)} $hl
+                
+                """.trimIndent()
+            )
+
+            showResult(biding.textView, builder.toString())
+        } catch (e: RemoteException) {
+            ToastUtils.showShort(e.message)
+            showResult(biding.textView, e.message!!)
+        }
+    }
+
+    protected fun showResult(textView: TextView, text: String) {
+        runOnUiThread {
+            textView.append(
+                """
+            $text
+ 
+            """.trimIndent()
+            )
+        }
     }
 
     override fun onDestroy() {

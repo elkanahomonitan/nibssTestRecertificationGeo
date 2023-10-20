@@ -51,14 +51,14 @@ class MyWebSocketClient(
             val webSocketMessage = WebSocketMessage("join", deviceSN, jsonMsgData)
             val jsonMessage = Gson().toJson(webSocketMessage)
             sendMessage(jsonMessage)
-            println("onOpen(handshakedata: ServerHandshake?) NetworkOpen...A")
+            //println("onOpen(handshakedata: ServerHandshake?) NetworkOpen...A")
         }
-        println("onOpen(handshakedata: ServerHandshake?) NetworkOpen...B")
+        //println("onOpen(handshakedata: ServerHandshake?) NetworkOpen...B")
 
 
         editor.putBoolean(WPConvars.socket_status_status, true)
         editor.apply()
-        println("connectedWebSocket().")
+        //println("connectedWebSocket().")
 
       /*
         val editorC = sharedPrefC.edit()
@@ -71,7 +71,7 @@ class MyWebSocketClient(
         reconnectingStatus = false
         // Handle WebSocket connection closed
         stopPingTimer()
-        println("WebSocket onClose: $reason")
+        //println("WebSocket onClose: $reason")
         val editorC = sharedPrefC.edit()
         editorC.putBoolean(WPConvars.socket_status_status, false)
         editorC.apply()
@@ -114,7 +114,7 @@ class MyWebSocketClient(
     override fun onError(ex: Exception?) {
         reconnectingStatus = false
         // Handle WebSocket error
-        println("WebSocket onError: ${ex?.message}")
+        //println("WebSocket onError: ${ex?.message}")
         broadCastMessage("WebSocket error: ${ex?.message}")
     }
     fun broadCastMessage(message:String){
@@ -162,7 +162,9 @@ class MyWebSocketClient(
 
       // Schedule the ping task to run every N seconds (adjust the interval as needed)
       pingTimer.schedule(pingTask, 0, 30000) // 30 seconds
-  }catch (ex:Exception){println("Network send error...")}
+  }catch (ex:Exception){
+      //println("Network send error...")
+  }
     }
 
     private fun stopPingTimer() {
@@ -175,7 +177,7 @@ class MyWebSocketClient(
        reconnectingStatus = true
        Timer().schedule(object : TimerTask() {
            override fun run() {
-               println("Reconnecting...")
+               //println("Reconnecting...")
                webSocketClient?.close() // Close the existing connection
 
                // Create and connect a new WebSocketClient instance

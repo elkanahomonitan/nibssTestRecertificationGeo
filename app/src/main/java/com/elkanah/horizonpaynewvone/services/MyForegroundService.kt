@@ -94,7 +94,7 @@ class MyForegroundService : Service() {
             intentS.putExtra("amount", "$isConnected")
             context.sendBroadcast(intentS)
 
-            println("networkChangeListener is $isConnected")
+            //println("networkChangeListener is $isConnected")
             mproxy.sharedPreferencesManager.saveBoolean(WPConvars.network_status, isConnected)
 
             val retrievedValue = sharedPref.getBoolean(WPConvars.socket_status_status, false)
@@ -148,19 +148,19 @@ class MyForegroundService : Service() {
                 val retrievedValue = sharedPref.getBoolean(WPConvars.socket_status_status, false)
                 if(!retrievedValue){
                     //isWebSocketConnected = false
-                    println("getWebSocketStatus is $retrievedValue")
+                    //println("getWebSocketStatus is $retrievedValue")
                     connectWebSocket()
                 }
 
                 val (isConnected, connectionType) = isNetworkConnected()
                 if (isConnected) {
                     // Network is connected, and connectionType contains the type (e.g., "Wi-Fi", "Mobile Data", "Unknown")
-                    println("Network is $connectionType and Socket $retrievedValue")
+                    //println("Network is $connectionType and Socket $retrievedValue")
                     mproxy.sharedPreferencesManager.saveBoolean(WPConvars.network_status, isConnected)
                     mproxy.sharedPreferencesManager.saveString(WPConvars.network_type, connectionType)
                 } else {
                     // Network is not connected
-                    println("Network is not connected and Socket $retrievedValue")
+                    //println("Network is not connected and Socket $retrievedValue")
                     //isWebSocketConnected = false
                     mproxy.sharedPreferencesManager.saveBoolean(WPConvars.network_status, false)
                     mproxy.sharedPreferencesManager.saveString(WPConvars.network_type, "")
@@ -189,7 +189,7 @@ class MyForegroundService : Service() {
 
     override fun onDestroy() {
         super.onDestroy()
-        println("onDestroy() ForegroundService")
+        //println("onDestroy() ForegroundService")
         webSocketClient.close()
         unregisterReceiver(networkChangeListener)
         // Remove the reconnectRunnable callbacks when the service is destroyed
@@ -239,7 +239,7 @@ class MyForegroundService : Service() {
             val webSocketManager = WebSocketManager.getInstance()
             webSocketManager.setWebSocketClient(webSocketClient)
             isWebSocketConnected = true
-            println("connectWebSocket()...")
+            //println("connectWebSocket()...")
         }
 
 
