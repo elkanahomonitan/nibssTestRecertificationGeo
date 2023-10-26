@@ -16,21 +16,25 @@ import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 import androidx.lifecycle.Observer
 import androidx.lifecycle.ViewModelProvider
+import com.elkanah.horizonpaynewvone.callbackinterface.DialogBoxCallBackInterface
+import com.elkanah.horizonpaynewvone.callbackinterface.DialogOkBoxCallBackInterface
 import com.elkanah.horizonpaynewvone.databinding.ActivityPurchaseBinding
 import com.elkanah.horizonpaynewvone.etlutil.CustomProgressDialog
 import com.elkanah.horizonpaynewvone.etlutil.SharedPreferencesManager
 import com.elkanah.horizonpaynewvone.factory.SelectAccountFactory
+import com.elkanah.horizonpaynewvone.modalsheet.OkDialog
 import com.elkanah.horizonpaynewvone.models.*
 import com.elkanah.horizonpaynewvone.repository.DashboardRepository
 import com.elkanah.horizonpaynewvone.services.BroadcastReceiverManager
+import com.elkanah.horizonpaynewvone.services.MyForegroundService
+import com.elkanah.horizonpaynewvone.services.MyWebSocketClient
+import com.elkanah.horizonpaynewvone.services.WebSocketManager
+import com.elkanah.horizonpaynewvone.viewmodels.MessageViewModel
 import com.elkanah.horizonpaynewvone.viewmodels.SelectAccountViewModel
 import com.elkanah.horizonpaynewvone.viewmodels.viewModelEvent.VMEvent
 import com.google.android.material.snackbar.Snackbar
 import com.google.gson.Gson
-import com.mecofinder.socketapp.MessageViewModel
-import com.mecofinder.socketapp.MyForegroundService
-import com.mecofinder.socketapp.MyWebSocketClient
-import com.mecofinder.socketapp.WebSocketManager
+
 
 class PurchaseActivity : AppCompatActivity() {
     //My Comment 234
@@ -48,7 +52,6 @@ class PurchaseActivity : AppCompatActivity() {
     private lateinit var messageViewModel: MessageViewModel
     private var msg: String = ""
     private var mediaPlayer: MediaPlayer? = null
-
     /*
     private val messageReceiver = object : BroadcastReceiver() {
         override fun onReceive(context: Context?, intent: Intent?) {
@@ -188,6 +191,7 @@ class PurchaseActivity : AppCompatActivity() {
         if (progressDialog != null)  progressDialog.stop()
         if (textMessage != null) {
             showMessage(textMessage)
+            showDialog(textMessage)
             /*when(flagCode){
                 //WPConvars.bluetooth_response_code -> displayBluetoothDevicePaired(textMessage)
                 else -> { ShowMessage(textMessage) }
@@ -198,7 +202,7 @@ class PurchaseActivity : AppCompatActivity() {
     private fun stopProgressDilogAndDisplayReceipt(flagCode: Int?, response: POSTransactionResponse) {
         if (progressDialog != null)  progressDialog.stop()
 
-        if(!response.responseDescription.isNullOrBlank()){
+        if(!response.responseDescription.isNullOrBlank() && !response.amount.isNullOrBlank()){
             runOnUiThread {
                 //showMessage(response.responseDescription!!)
 
@@ -226,7 +230,7 @@ class PurchaseActivity : AppCompatActivity() {
             //intent.putExtra(WPConvars.pos_Interface_title, "com.elkanahtech.ewallet.ui.TransferActivity")
             startActivity(intent)
              */
-        }
+        }else{showSnack(biding.mainme, "Please check connection, try again.")}
     }
 
     private fun isServiceRunning(serviceClass: Class<*>): Boolean {
@@ -263,9 +267,38 @@ class PurchaseActivity : AppCompatActivity() {
         }
     }
 
+    private fun showDialog(msg:String) {
+
+        try{
+            val alert = OkDialog()
+            val boxImage = R.drawable.failed_trx
+            val title = "Information"
+            alert.showDialog(this,boxImage, msg, title, object :
+                DialogOkBoxCallBackInterface {
+                override fun onOkClick() {
+                    //showDashboard(activityName)
+                }
+
+            })
+            progressDialog.stop()
+        }catch (ex:Exception){}
+
+    }
 
     private fun runOnUiThread(action: () -> Unit) {
         Handler(Looper.getMainLooper()).post(action)
+    }
+
+    var doubleBackToExitPressedOnce = false
+    override fun onBackPressed() {
+        if (doubleBackToExitPressedOnce) {
+            //super.onBackPressed();
+            moveTaskToBack(true)
+            //return;
+        }
+        doubleBackToExitPressedOnce = true
+        showMessage("Please click BACK again to exit")
+        Handler(Looper.getMainLooper()).postDelayed({ doubleBackToExitPressedOnce = false }, 2000)
     }
 
 

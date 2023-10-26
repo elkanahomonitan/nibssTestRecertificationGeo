@@ -11,6 +11,8 @@
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <uses-permission android:name="android.permission.WAKE_LOCK" />
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+    <uses-permission android:name="android.permission.RECEIVE_RECOGNIZED_ACTIVITY" />
+
 
     <application
         android:name=".MyApplication"
@@ -25,6 +27,7 @@
         android:theme="@style/Theme.HorizonpayNewVOne"
         android:usesCleartextTraffic="true"
         tools:targetApi="31">
+
         <activity
             android:name=".CheckUpdateActivity"
             android:exported="false"
@@ -61,7 +64,7 @@
         </activity>
 
         <service
-            android:name="com.mecofinder.socketapp.MyForegroundService"
+            android:name=".services.MyForegroundService"
             android:enabled="true"
             android:exported="false" />
 
@@ -90,15 +93,15 @@
         </activity>
 
         <receiver
-            android:name="com.elkanah.horizonpaynewvone.services.BootCompletedReceiver"
+            android:name=".services.BootCompletedReceiver"
             android:enabled="true"
-            android:exported="false"
-            android:permission="android.permission.RECEIVE_BOOT_COMPLETED">
+            android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.RECOGNIZE_ACTIVITY_STARTING_ON_BOOT" />
                 <action android:name="android.intent.action.QUICKBOOT_POWERON" />
-
-                <category android:name="android.intent.category.DEFAULT" />
+                <action android:name="android.intent.action.BOOT"/>
+                <action android:name="android.intent.action.LOCKED_BOOT_COMPLETED"/>
             </intent-filter>
         </receiver>
 
@@ -111,6 +114,8 @@
                 android:name="android.support.FILE_PROVIDER_PATHS"
                 android:resource="@xml/file_paths" />
         </provider>
+
+
     </application>
 
 </manifest>
