@@ -153,7 +153,7 @@ class DashboardRepository(private val context: Context) {
         }
 
         override fun onCardDetected(cardReadMode: CardReadMode, creditCard: CreditCard) {
-
+            val mcard = cardReadMode
             when (cardReadMode) {
                CardReadMode.SWIPE -> {
                     val builder = StringBuilder()
@@ -198,7 +198,7 @@ class DashboardRepository(private val context: Context) {
                     payProcessor!!.magCardInputPIN(creditCard.getCardNumber())
                 }
                 CardReadMode.CONTACT, CardReadMode.CONTACTLESS -> {
-                    val getvalue = ""
+                    payProcessor!!.magCardInputPIN(creditCard.getCardNumber())
                 }
                 else -> {
                     val getvalue = ""
@@ -230,7 +230,7 @@ class DashboardRepository(private val context: Context) {
             emvData.cardHolderName = creditCard.holderName
 
 
-            request.MsgCurrencyCode = "344"
+            request.MsgCurrencyCode = "566"
             if (creditCard.getMagData() != null) {
 //                request.msgTk1 = creditCard.getMagData().getTrack1();
                 request.msgTk2 = creditCard.getMagData().getTrack2()
@@ -283,6 +283,14 @@ class DashboardRepository(private val context: Context) {
 
                     _viewModelEvent.value = VMEvent.PROGRESSDIALOG(">>>Completed: ", 0)
                     _posInterface.emvReceivedSucccessful(emvData)
+                    stopEmvProcess()
+                }else if (result == TransactionResultCode.ERROR_UNKNOWN){
+                    _viewModelEvent.value = VMEvent.STOP_PROGRESSDIALOG_DISPLAYERROMSG(0, "Error Unknow or cancel")
+                    _posInterface.emvReceivedFail(-1, "Error Unknow or cancel")
+                    stopEmvProcess()
+                }else{
+                    _viewModelEvent.value = VMEvent.STOP_PROGRESSDIALOG_DISPLAYERROMSG(0, "Error Unknow or cancel")
+                    _posInterface.emvReceivedFail(-1, "Transaction timeout or cancel")
                     stopEmvProcess()
                 }
 
