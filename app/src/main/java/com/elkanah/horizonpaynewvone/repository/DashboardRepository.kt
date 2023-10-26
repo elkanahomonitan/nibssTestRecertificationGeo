@@ -210,10 +210,7 @@ class DashboardRepository(private val context: Context) {
             } catch (e: java.lang.Exception) {
                 e.printStackTrace()
             }
-            /*showResult(
-                textView,
-                ">>>confirmApplicationSelection:" + candidateList[selectedIndex].aid
-            )*/
+
             return candidateList[selectedIndex]
         }
 
@@ -521,12 +518,14 @@ class DashboardRepository(private val context: Context) {
         ///see the update here in this section  Get another push check  v9
         val capkEntityList: List<CapkEntity> = AidsUtil.getAllCapks()
         val aidEntityList: List<AidEntity> = AidsUtil.getAllAids()
+
         try {
            // if (!mflag){
-                val mAid = mEmvL2!!.deleteAllAids()
-                val mCap = mEmvL2!!.deleteAllCapks()
+//                val mAid = mEmvL2!!.deleteAllAids()
+//                val mCap = mEmvL2!!.deleteAllCapks()
 
                 val mm = mPinPad?.setKeyAlgorithm(PinpadConst.KeyAlgorithm.DUKPT_2)
+
                 val caps =  mEmvL2!!.addCapks(capkEntityList)
                 val aid =  mEmvL2!!.addAids(aidEntityList)
 
