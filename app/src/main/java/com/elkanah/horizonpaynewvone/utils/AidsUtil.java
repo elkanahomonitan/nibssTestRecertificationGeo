@@ -298,6 +298,168 @@ public class AidsUtil {
                 .build();
         aidEntityList.add(verveCredit);
 
+
+        //load section
+        AidEntity aid1 = new AidEntity.Builder()
+                .AID("A0000000041010")
+                .selFlag(0)
+                .appVersion("0001")
+                .DDOL("9F3704")
+                .tacDefault("FCF0E40800")
+                .tacOnline("D84004F800")
+                .tacDenial("0010000000")
+                .rdCtlsFloorLimit(0)
+                .rdCtlsCvmLimit(0)
+                .rdCtlsTransLimit(10000)
+                .rdVisaTransLimit(10000)
+                .floorLimit(0)
+                .onlinePinCap(true)
+                .maxTargetPer(80)
+                .targetPer(80)
+                .threshold(100)
+                .build();
+        aidEntityList.add(aid1);
+
+        AidEntity  aid2 = new AidEntity.Builder()
+                .AID("A0000000044010")
+                .selFlag(0)
+                .appVersion("0001")
+                .DDOL("9F3704")
+                .tacDefault("FCF0E40800")
+                .tacOnline("D84004F800")
+                .tacDenial("0010000000")
+                .rdCtlsFloorLimit(0)
+                .rdCtlsCvmLimit(0)
+                .rdCtlsTransLimit(10000)
+                .rdVisaTransLimit(10000)
+                .floorLimit(0)
+                .onlinePinCap(true)
+                .maxTargetPer(80)
+                .targetPer(80)
+                .threshold(100)
+                .build();
+        aidEntityList.add(aid2);
+
+        AidEntity  aid3 = new AidEntity.Builder()
+                .AID("A0000000043060")
+                .selFlag(0)
+                .appVersion("0001")
+                .DDOL("9F3704")
+                .tacDefault("FCF0E40800")
+                .tacOnline("D84004F800")
+                .tacDenial("0010000000")
+                .rdCtlsFloorLimit(0)
+                .rdCtlsCvmLimit(0)
+                .rdCtlsTransLimit(10000)
+                .rdVisaTransLimit(10000)
+                .floorLimit(0)
+                .onlinePinCap(true)
+                .maxTargetPer(80)
+                .targetPer(80)
+                .threshold(100)
+                .build();
+        aidEntityList.add(aid3);
+
+        AidEntity  aid4 = new AidEntity.Builder()
+                .AID("A0000000031010")
+                .selFlag(0)
+                .appVersion("0001")
+                .DDOL("9F3704")
+                .tacDefault("FCF0E40800")
+                .tacOnline("D84004F800")
+                .tacDenial("0010000000")
+                .rdCtlsFloorLimit(0)
+                .rdCtlsCvmLimit(0)
+                .rdCtlsTransLimit(10000)
+                .rdVisaTransLimit(10000)
+                .floorLimit(0)
+                .onlinePinCap(true)
+                .maxTargetPer(80)
+                .targetPer(80)
+                .threshold(100)
+                .build();
+        aidEntityList.add(aid4);
+
+        AidEntity  aid5 = new AidEntity.Builder()
+                .AID("A0000000032010")
+                .selFlag(0)
+                .appVersion("0001")
+                .DDOL("9F3704")
+                .tacDefault("FCF0E40800")
+                .tacOnline("D84004F800")
+                .tacDenial("0010000000")
+                .rdCtlsFloorLimit(0)
+                .rdCtlsCvmLimit(0)
+                .rdCtlsTransLimit(10000)
+                .rdVisaTransLimit(10000)
+                .floorLimit(0)
+                .onlinePinCap(true)
+                .maxTargetPer(80)
+                .targetPer(80)
+                .threshold(100)
+                .build();
+        aidEntityList.add(aid5);
+
+        AidEntity  aid6 = new AidEntity.Builder()
+                .AID("A0000000033010")
+                .selFlag(0)
+                .appVersion("0001")
+                .DDOL("9F3704")
+                .tacDefault("FCF0E40800")
+                .tacOnline("D84004F800")
+                .tacDenial("0010000000")
+                .rdCtlsFloorLimit(0)
+                .rdCtlsCvmLimit(0)
+                .rdCtlsTransLimit(10000)
+                .rdVisaTransLimit(10000)
+                .floorLimit(0)
+                .onlinePinCap(true)
+                .maxTargetPer(80)
+                .targetPer(80)
+                .threshold(100)
+                .build();
+        aidEntityList.add(aid6);
+
+        AidEntity  aid7 = new AidEntity.Builder()
+                .AID("A0000000038010")
+                .selFlag(0)
+                .appVersion("0001")
+                .DDOL("9F3704")
+                .tacDefault("FCF0E40800")
+                .tacOnline("D84004F800")
+                .tacDenial("0010000000")
+                .rdCtlsFloorLimit(0)
+                .rdCtlsCvmLimit(0)
+                .rdCtlsTransLimit(10000)
+                .rdVisaTransLimit(10000)
+                .floorLimit(0)
+                .onlinePinCap(true)
+                .maxTargetPer(80)
+                .targetPer(80)
+                .threshold(100)
+                .build();
+        aidEntityList.add(aid7);
+
+        AidEntity  aid8 = new AidEntity.Builder()
+                .AID("A0000003710001")
+                .selFlag(0)
+                .appVersion("0001")
+                .DDOL("9F3704")
+                .tacDefault("FCF0E40800")
+                .tacOnline("D84004F800")
+                .tacDenial("0010000000")
+                .rdCtlsFloorLimit(0)
+                .rdCtlsCvmLimit(0)
+                .rdCtlsTransLimit(10000)
+                .rdVisaTransLimit(10000)
+                .floorLimit(0)
+                .onlinePinCap(true)
+                .maxTargetPer(80)
+                .targetPer(80)
+                .threshold(100)
+                .build();
+        aidEntityList.add(aid8);
+
         return aidEntityList;
 
 
