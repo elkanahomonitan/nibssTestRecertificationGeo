@@ -74,7 +74,7 @@
                         android:layout_height="40sp"
                         android:layout_marginBottom="20dp"
                         android:elevation="10sp"
-                        android:background="@drawable/curved_effects_btn_two"
+                        android:background="@drawable/curved_effects_btn_one"
                         android:gravity="center"
                         android:padding="0sp"
                         android:text="OK"

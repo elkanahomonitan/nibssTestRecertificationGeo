@@ -1,4 +1,4 @@
-package com.mecofinder.socketapp
+package com.elkanah.horizonpaynewvone.services
 
 import android.app.ActivityManager
 import android.app.Application
@@ -16,6 +16,7 @@ import com.elkanah.horizonpaynewvone.models.MessageData
 import com.elkanah.horizonpaynewvone.models.WPConvars
 import com.elkanah.horizonpaynewvone.models.WebSocketMessage
 import com.elkanah.horizonpaynewvone.services.BroadcastReceiverManager
+import com.elkanah.horizonpaynewvone.viewmodels.MessageViewModel
 import com.google.gson.Gson
 import org.java_websocket.WebSocket
 import org.java_websocket.client.WebSocketClient

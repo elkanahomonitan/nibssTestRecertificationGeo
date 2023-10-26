@@ -17,12 +17,12 @@ import com.elkanah.horizonpaynewvone.factory.SelectAccountFactory
 import com.elkanah.horizonpaynewvone.models.WPConvars
 import com.elkanah.horizonpaynewvone.repository.DashboardRepository
 import com.elkanah.horizonpaynewvone.services.BroadcastReceiverManager
+import com.elkanah.horizonpaynewvone.services.WebSocketManager
 import com.elkanah.horizonpaynewvone.viewmodels.SelectAccountViewModel
 import com.elkanah.horizonpaynewvone.viewmodels.viewModelEvent.VMEvent
 import com.google.android.material.snackbar.Snackbar
 import com.horizonpay.smartpossdk.data.SysConst.DeviceInfo
 import com.horizonpay.utils.ToastUtils
-import com.mecofinder.socketapp.WebSocketManager
 
 class SettingsActivity : AppCompatActivity() {
     private lateinit var posViewModel: SelectAccountViewModel

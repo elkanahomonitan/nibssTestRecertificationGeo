@@ -7,9 +7,10 @@ import android.graphics.drawable.ColorDrawable
 import android.view.LayoutInflater
 import android.view.Window
 import com.elkanah.horizonpaynewvone.callbackinterface.DialogOkBoxCallBackInterface
+import com.elkanah.horizonpaynewvone.databinding.OkDialogBinding
 
 class OkDialog {
-    /*
+
     var dialog: Dialog? = null
     fun showDialog(activity: Activity?, boxImage:Int, message:String?, title:String?, callback: DialogOkBoxCallBackInterface?) {
         dialog = Dialog(activity!!)
@@ -37,5 +38,5 @@ class OkDialog {
     }
 
 
-     */
+
 }

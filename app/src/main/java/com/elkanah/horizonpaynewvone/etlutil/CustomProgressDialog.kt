@@ -53,6 +53,7 @@ class CustomProgressDialog(context: Context) {
 
         // Custom Dialog initialization
         dialog = CustomDialog(context)
+        dialog.setCancelable(false)
         dialog.setContentView(view)
     }
 

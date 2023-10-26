@@ -92,7 +92,7 @@
                                     android:paddingStart="5sp"
                                     android:paddingEnd="5sp"
                                     android:layout_marginTop="0sp"
-                                    android:paddingBottom="6sp"
+                                    android:paddingBottom="0sp"
                                     android:paddingTop="6sp"
                                     android:weightSum="2"
                                     android:elevation="10sp"
