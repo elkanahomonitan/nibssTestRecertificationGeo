@@ -15,7 +15,10 @@ import com.elkanah.horizonpaynewvone.callbackinterface.EmvCallbackInterface
 import com.elkanah.horizonpaynewvone.dialog.AppSelectDialog
 import com.elkanah.horizonpaynewvone.etlutil.ETLPerform
 import com.elkanah.horizonpaynewvone.etlutil.SharedPreferencesManager
-import com.elkanah.horizonpaynewvone.models.*
+import com.elkanah.horizonpaynewvone.models.EmvCardData
+import com.elkanah.horizonpaynewvone.models.POSTransactionResponse
+import com.elkanah.horizonpaynewvone.models.PosDeviceInitializationResult
+import com.elkanah.horizonpaynewvone.models.Transaction_History
 import com.elkanah.horizonpaynewvone.pay.*
 import com.elkanah.horizonpaynewvone.services.RequeryService
 import com.elkanah.horizonpaynewvone.services.WiderpayLocalDB
@@ -531,6 +534,7 @@ class DashboardRepository(private val context: Context) {
 
                 val key = "C1D0F8FB4958670DBA40AB1F3752EF0D"
                 val ksn = "FFFF9876543210" + "000000"
+
 
                 mPinPad?.setKeyAlgorithm(PinpadConst.KeyAlgorithm.DUKPT_2)
 

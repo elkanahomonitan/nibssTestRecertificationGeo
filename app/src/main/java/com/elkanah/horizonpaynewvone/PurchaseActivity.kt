@@ -5,6 +5,7 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
+import android.media.MediaPlayer
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
@@ -21,6 +22,7 @@ import com.elkanah.horizonpaynewvone.etlutil.SharedPreferencesManager
 import com.elkanah.horizonpaynewvone.factory.SelectAccountFactory
 import com.elkanah.horizonpaynewvone.models.*
 import com.elkanah.horizonpaynewvone.repository.DashboardRepository
+import com.elkanah.horizonpaynewvone.services.BroadcastReceiverManager
 import com.elkanah.horizonpaynewvone.viewmodels.SelectAccountViewModel
 import com.elkanah.horizonpaynewvone.viewmodels.viewModelEvent.VMEvent
 import com.google.android.material.snackbar.Snackbar
@@ -45,10 +47,14 @@ class PurchaseActivity : AppCompatActivity() {
     private var AL: ArrayList<HashMap<String, Any>> = ArrayList()
     private lateinit var messageViewModel: MessageViewModel
     private var msg: String = ""
+    private var mediaPlayer: MediaPlayer? = null
 
+    /*
     private val messageReceiver = object : BroadcastReceiver() {
         override fun onReceive(context: Context?, intent: Intent?) {
             if (intent?.action == "com.yourapp.MESSAGE_RECEIVED") {
+                mediaPlayer = MediaPlayer.create(context, R.raw.click_sound)
+
                 // Launch the activity when a message is received
                 val extraMessage = intent.getStringExtra("amount")
                 updateUIWithMessage(extraMessage!!)
@@ -89,6 +95,8 @@ class PurchaseActivity : AppCompatActivity() {
         }
     }
 
+     */
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         //setContentView(R.layout.activity_purchase)
@@ -104,20 +112,15 @@ class PurchaseActivity : AppCompatActivity() {
         biding.vmSelectAccount = posViewModel
         biding.lifecycleOwner = this
 
-
-
         val amount = intent.getStringExtra("amount")
         if (amount != null) {
-            posViewModel.setAmount("200", "63463646346364")
-            //updateUIWithMessage(amount)
+            //posViewModel.setAmount("200", "63463646346364")
+            updateUIWithMessage(amount)
         }else{
             //I alway change this section inorder to test
-            posViewModel.setAmount("200", "63463646346364")
-            // updateUIWithMessage("0")
+             //posViewModel.setAmount("2", "63463646346364")
+             updateUIWithMessage("0")
         }
-
-        val intentFilter = IntentFilter("com.yourapp.MESSAGE_RECEIVED")
-        registerReceiver(messageReceiver, intentFilter)
 
 
        messageViewModel = ViewModelProvider(this).get(MessageViewModel::class.java)
@@ -126,6 +129,12 @@ class PurchaseActivity : AppCompatActivity() {
         })
 
         initialisedActions()
+
+        mediaPlayer = MediaPlayer.create(this, R.raw.click_sound)
+        if (mediaPlayer?.isPlaying == true) {
+            //mediaPlayer?.stop() //mediaPlayer?.prepare()
+        }else{ //mediaPlayer?.start()
+        }
 
         if (!isServiceRunning(MyForegroundService::class.java)) {
             val serviceIntent = Intent(this, MyForegroundService::class.java)
@@ -211,14 +220,11 @@ class PurchaseActivity : AppCompatActivity() {
                 startActivity(intent)
             }
 
-
             /*
-
             var intent = Intent(this, PaymentReceiptActivity::class.java)
             intent.putExtra(WPConvars.receipt, response)
             //intent.putExtra(WPConvars.pos_Interface_title, "com.elkanahtech.ewallet.ui.TransferActivity")
             startActivity(intent)
-
              */
         }
     }
@@ -234,11 +240,10 @@ class PurchaseActivity : AppCompatActivity() {
         return false
     }
 
-
-
     override fun onDestroy() {
+        mediaPlayer?.release()
         super.onDestroy()
-        // Unregister the BroadcastReceiver when the activity is destroyed
+        //Unregister the BroadcastReceiver when the activity is destroyed
         //unregisterReceiver(messageReceiver)
     }
 
@@ -251,14 +256,12 @@ class PurchaseActivity : AppCompatActivity() {
       if (repoMaster.isNumericOrDouble(message)) {
           val sharedPref = this.getSharedPreferences(WPConvars.socket_information, Context.MODE_PRIVATE)
           val paymentRef = sharedPref.getString(WPConvars.payment_ref, "0")
-
             posViewModel.setAmount(message,paymentRef)
+          //println("updateUIWithMessage Setting amount ${message + "--" + paymentRef}")
         } else {
             showSnack(biding.mainme, message)
         }
     }
-
-
 
 
     private fun runOnUiThread(action: () -> Unit) {

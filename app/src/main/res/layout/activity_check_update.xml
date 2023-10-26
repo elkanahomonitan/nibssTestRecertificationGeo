@@ -84,8 +84,8 @@
 
                                 <com.airbnb.lottie.LottieAnimationView
                                     android:id="@+id/animationView"
-                                    android:layout_width="140sp"
-                                    android:layout_height="140sp"
+                                    android:layout_width="150sp"
+                                    android:layout_height="150sp"
                                     android:layout_marginTop="20sp"
                                     android:layout_marginBottom="10sp"
                                     android:layout_gravity="center"
@@ -113,7 +113,7 @@
                                     app:layout_constraintTop_toTopOf="parent">
 
                                     <androidx.appcompat.widget.AppCompatButton
-                                        android:id="@+id/deposit_btn"
+                                        android:id="@+id/update_btn"
                                         android:layout_width="0dp"
                                         android:layout_weight="1"
                                         android:layout_height="wrap_content"

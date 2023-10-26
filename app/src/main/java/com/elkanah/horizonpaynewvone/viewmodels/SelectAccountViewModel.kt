@@ -175,10 +175,10 @@ class SelectAccountViewModel(private val mproxy: DashboardRepository): ViewModel
 
     fun setAmount(vamountText: String?, paymentRef: String?){
         try {
-            //amount.value = vamountText?.toDoubleOrNull()
-            //paymentref.value = paymentRef
-            amount.value = 2.00
-            paymentref.value = "23823823"
+            amount.value = vamountText?.toDoubleOrNull()
+            paymentref.value = paymentRef
+            //amount.value = 2.00
+            //paymentref.value = "23823823"
 
             val mamount = String.format("%.2f", amount.value)
             amount.value.let { amountText.value = "₦${mamount}" }
