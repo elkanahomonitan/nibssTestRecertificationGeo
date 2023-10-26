@@ -3,6 +3,7 @@ package com.elkanah.horizonpaynewvone.services
 object BroadcastReceiverManager {
     private var isReceiverRegistered = false
     private var isReceiverSettings = false
+    private var isProcessing = false
 
     fun isReceiverRegistered(): Boolean {
         return isReceiverRegistered
@@ -17,5 +18,12 @@ object BroadcastReceiverManager {
 
     fun setReceiverSettings(registered: Boolean) {
         isReceiverSettings = registered
+    }
+    fun isProcessing(): Boolean {
+        return isProcessing
+    }
+
+    fun setIsProcessing(registered: Boolean) {
+        isProcessing = registered
     }
 }

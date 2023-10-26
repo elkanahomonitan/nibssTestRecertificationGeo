@@ -188,7 +188,8 @@ class PurchaseActivity : AppCompatActivity() {
         }
     }
     private fun stopProgressDilogAndDisplayMessage(flagCode: Int?, textMessage: String?) {
-        if (progressDialog != null)  progressDialog.stop()
+        if (progressDialog != null){progressDialog.stop()}
+        //BroadcastReceiverManager.setIsProcessing(false)
         if (textMessage != null) {
             showMessage(textMessage)
             showDialog(textMessage)
@@ -200,8 +201,8 @@ class PurchaseActivity : AppCompatActivity() {
     }
 
     private fun stopProgressDilogAndDisplayReceipt(flagCode: Int?, response: POSTransactionResponse) {
-        if (progressDialog != null)  progressDialog.stop()
-
+        if (progressDialog != null){progressDialog.stop()}
+        //BroadcastReceiverManager.setIsProcessing(false)
         if(!response.responseDescription.isNullOrBlank() && !response.amount.isNullOrBlank()){
             runOnUiThread {
                 //showMessage(response.responseDescription!!)
