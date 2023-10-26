@@ -198,7 +198,7 @@ class DashboardRepository(private val context: Context) {
                     payProcessor!!.magCardInputPIN(creditCard.getCardNumber())
                 }
                 CardReadMode.CONTACT, CardReadMode.CONTACTLESS -> {
-                    payProcessor!!.magCardInputPIN(creditCard.getCardNumber())
+                    //payProcessor!!.magCardInputPIN(creditCard.getCardNumber())
                 }
                 else -> {
                     val getvalue = ""

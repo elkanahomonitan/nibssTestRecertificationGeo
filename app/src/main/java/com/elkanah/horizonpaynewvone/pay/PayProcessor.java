@@ -264,7 +264,7 @@ public class PayProcessor {
             }
             AppLog.d(LOG_TAG, "resp Code: " + respCode);
             AppLog.d(LOG_TAG, "iccData: " + iccData);
-             mEmvL2.requestOnlineResp(respCode, iccData);
+            mEmvL2.requestOnlineResp(respCode, iccData);
         }
 
         @Override
