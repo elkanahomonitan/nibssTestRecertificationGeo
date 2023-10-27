@@ -76,8 +76,7 @@ class MyForegroundService : Service() {
 
                 // Put the message as an extra in the intent
                 intent.putExtra("amount", extraMessage ?: "0")
-                if(mproxy.isNumericOrDouble(extraMessage!!)){
-                //if(mproxy.isNumericOrDouble(extraMessage!!) && !BroadcastReceiverManager.isProcessing()){
+                if(mproxy.isNumericOrDouble(extraMessage!!) && !BroadcastReceiverManager.isProcessing()){
                     context?.startActivity(intent)
                 }else{
 
