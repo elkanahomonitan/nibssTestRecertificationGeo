@@ -276,7 +276,7 @@ class DashboardRepository(private val context: Context) {
                         }
                         emvData.pan = creditCard.cardNumber
                         emvData.cardSequenceNo = creditCard.cardSequenceNumber
-                        emvData.cardHolderName = convertHexToString(creditCard.holderName)
+                        if(creditCard.holderName != null) emvData.cardHolderName = convertHexToString(creditCard.holderName)
                         emvData.cardExpiryDate = creditCard.expireDate
                         emvData.pindata = payProcessor?.dukptDecryptPin(creditCard?.pin)
                     }
