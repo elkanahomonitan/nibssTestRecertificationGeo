@@ -29,9 +29,9 @@ class NetworkConnectionInterceptor(
 
     private fun isInternetAvailable(): Boolean {
         return try {
-            val timeoutMs = 1500
+            val timeoutMs = 6500
             val sock = Socket()
-            val sockaddr = InetSocketAddress("8.8.8.8", 53)
+            val sockaddr = InetSocketAddress("96.127.155.74", 80)
             sock.connect(sockaddr, timeoutMs)
             sock.close()
 
