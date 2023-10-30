@@ -190,6 +190,8 @@ class PurchaseActivity : AppCompatActivity() {
         if (progressDialog != null){progressDialog.stop()}
         BroadcastReceiverManager.setIsProcessing(false)
         if (textMessage != null) {
+            failedResponse(POSTransactionResponse(), textMessage)
+            /*
             val amt = sharedPref.getString(WPConvars.previous_amount, "0")
             val payref = sharedPref.getString(WPConvars.payment_ref, "0")
             val failedResponse = POSTransactionResponse()
@@ -203,6 +205,7 @@ class PurchaseActivity : AppCompatActivity() {
             showMessage(textMessage)
             showDialog(textMessage)
             updateUIWithMessage("0")
+             */
             /*when(flagCode){
                 //WPConvars.bluetooth_response_code -> displayBluetoothDevicePaired(textMessage)
                 else -> { ShowMessage(textMessage) }
@@ -230,28 +233,8 @@ class PurchaseActivity : AppCompatActivity() {
                     startActivity(intent)
                 }
 
-                /*
-                var intent = Intent(this, PaymentReceiptActivity::class.java)
-                intent.putExtra(WPConvars.receipt, response)
-                //intent.putExtra(WPConvars.pos_Interface_title, "com.elkanahtech.ewallet.ui.TransferActivity")
-                startActivity(intent)
-                 */
             }else{
-                val amt = sharedPref.getString(WPConvars.previous_amount, "0")
-                val payref = sharedPref.getString(WPConvars.payment_ref, "0")
-                val textMessage = response.responseDescription
-                val failedResponse = POSTransactionResponse()
-                failedResponse.accountType = "00"
-                failedResponse.responseCode = response.responseCode
-                failedResponse.responseDescription = response.responseDescription
-                failedResponse.rrn = "000000000000"
-                failedResponse.amount = amt
-                failedResponse.transRef = payref
-                sendToWeb(failedResponse, textMessage!!,false)
-                showMessage(textMessage!!)
-                showDialog(textMessage!!)
-                updateUIWithMessage("0")
-                showSnack(biding.mainme, textMessage)
+                failedResponse(response, "")
             }
         }catch (ex:Exception){}
     }
@@ -307,6 +290,24 @@ class PurchaseActivity : AppCompatActivity() {
 
     }
 
+    private fun failedResponse(response:POSTransactionResponse, textMsg:String){
+        val amt = sharedPref.getString(WPConvars.previous_amount, "0")
+        val payref = sharedPref.getString(WPConvars.payment_ref, "0")
+        val textMessage = response.responseDescription ?: textMsg
+        val failedResponse = POSTransactionResponse()
+        failedResponse.accountType = response.accountType ?: "00"
+        failedResponse.responseCode = response.responseCode ?: "X01"
+        failedResponse.responseDescription = response.responseDescription ?: textMsg
+        failedResponse.rrn = response.rrn ?: "000000000000"
+        failedResponse.amount = amt
+        failedResponse.transRef = payref
+
+        sendToWeb(failedResponse, textMessage!!,false)
+        showMessage(textMessage!!)
+        showDialog(textMessage!!)
+        updateUIWithMessage("0")
+        showSnack(biding.mainme, textMessage)
+    }
     private fun sendToWeb(response: POSTransactionResponse?, msg:String, flag:Boolean){
         val webSocketManager = WebSocketManager.getInstance()
         //Send to web

@@ -541,8 +541,8 @@ class DashboardRepository(private val context: Context) {
                 val caps =  mEmvL2!!.addCapks(capkEntityList)
                 val aid =  mEmvL2!!.addAids(aidEntityList)
 
-
           }
+
             val key = "C1D0F8FB4958670DBA40AB1F3752EF0D"
             val ksn = "FFFF9876543210" + "000000"
             mPinPad?.setKeyAlgorithm(PinpadConst.KeyAlgorithm.DUKPT_2)
