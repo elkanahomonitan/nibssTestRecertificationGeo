@@ -211,31 +211,49 @@ class PurchaseActivity : AppCompatActivity() {
     }
 
     private fun stopProgressDilogAndDisplayReceipt(flagCode: Int?, response: POSTransactionResponse) {
-        if (progressDialog != null){progressDialog.stop()}
-        BroadcastReceiverManager.setIsProcessing(false)
-        if(response.amount.isNullOrBlank()) response.amount = "0"
-        if (progressDialog != null)  progressDialog.stop()
-        if(response.amount.isNullOrBlank()) response.amount = "0"
-        if(!response.responseDescription.isNullOrBlank() && !response.amount.isNullOrBlank()){
-            runOnUiThread {
-                //showMessage(response.responseDescription!!)
+        try{
+            if (progressDialog != null){progressDialog.stop()}
+            BroadcastReceiverManager.setIsProcessing(false)
+            if(response.amount.isNullOrBlank()) response.amount = "0"
+            if (progressDialog != null)  progressDialog.stop()
+            if(response.amount.isNullOrBlank()) response.amount = "0"
+            if(!response.responseDescription.isNullOrBlank() && !response.amount.isNullOrBlank() && !response.rrn.isNullOrBlank()){
+                runOnUiThread {
+                    //showMessage(response.responseDescription!!)
 
-               //send to web
-                sendToWeb(response, "",true)
-                updateUIWithMessage("0")
-                repoMaster.sharedPreferencesManager.saveString(WPConvars.previous_amount, "0")
+                    //send to web
+                    sendToWeb(response, "",true)
+                    updateUIWithMessage("0")
+                    repoMaster.sharedPreferencesManager.saveString(WPConvars.previous_amount, "0")
+                    var intent = Intent(this, PaymentReceiptActivity::class.java)
+                    intent.putExtra(WPConvars.receipt, response)
+                    startActivity(intent)
+                }
+
+                /*
                 var intent = Intent(this, PaymentReceiptActivity::class.java)
                 intent.putExtra(WPConvars.receipt, response)
+                //intent.putExtra(WPConvars.pos_Interface_title, "com.elkanahtech.ewallet.ui.TransferActivity")
                 startActivity(intent)
+                 */
+            }else{
+                val amt = sharedPref.getString(WPConvars.previous_amount, "0")
+                val payref = sharedPref.getString(WPConvars.payment_ref, "0")
+                val textMessage = response.responseDescription
+                val failedResponse = POSTransactionResponse()
+                failedResponse.accountType = "00"
+                failedResponse.responseCode = response.responseCode
+                failedResponse.responseDescription = response.responseDescription
+                failedResponse.rrn = "000000000000"
+                failedResponse.amount = amt
+                failedResponse.transRef = payref
+                sendToWeb(failedResponse, textMessage!!,false)
+                showMessage(textMessage!!)
+                showDialog(textMessage!!)
+                updateUIWithMessage("0")
+                showSnack(biding.mainme, textMessage)
             }
-
-            /*
-            var intent = Intent(this, PaymentReceiptActivity::class.java)
-            intent.putExtra(WPConvars.receipt, response)
-            //intent.putExtra(WPConvars.pos_Interface_title, "com.elkanahtech.ewallet.ui.TransferActivity")
-            startActivity(intent)
-             */
-        }else{showSnack(biding.mainme, "Please check connection, try again.")}
+        }catch (ex:Exception){}
     }
 
     private fun isServiceRunning(serviceClass: Class<*>): Boolean {
