@@ -214,6 +214,8 @@ class PurchaseActivity : AppCompatActivity() {
         if (progressDialog != null){progressDialog.stop()}
         BroadcastReceiverManager.setIsProcessing(false)
         if(response.amount.isNullOrBlank()) response.amount = "0"
+        if (progressDialog != null)  progressDialog.stop()
+        if(response.amount.isNullOrBlank()) response.amount = "0"
         if(!response.responseDescription.isNullOrBlank() && !response.amount.isNullOrBlank()){
             runOnUiThread {
                 //showMessage(response.responseDescription!!)
