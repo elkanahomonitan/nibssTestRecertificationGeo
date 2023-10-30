@@ -1,26 +1,22 @@
 package com.elkanah.horizonpaynewvone
 
 import android.app.ActivityManager
-import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
-import android.content.IntentFilter
+import android.content.SharedPreferences
 import android.media.MediaPlayer
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
-import android.provider.Settings.Global.getString
 import android.view.View
 import android.widget.TextView
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 import androidx.lifecycle.Observer
 import androidx.lifecycle.ViewModelProvider
-import com.elkanah.horizonpaynewvone.callbackinterface.DialogBoxCallBackInterface
 import com.elkanah.horizonpaynewvone.callbackinterface.DialogOkBoxCallBackInterface
 import com.elkanah.horizonpaynewvone.databinding.ActivityPurchaseBinding
 import com.elkanah.horizonpaynewvone.etlutil.CustomProgressDialog
-import com.elkanah.horizonpaynewvone.etlutil.SharedPreferencesManager
 import com.elkanah.horizonpaynewvone.factory.SelectAccountFactory
 import com.elkanah.horizonpaynewvone.modalsheet.OkDialog
 import com.elkanah.horizonpaynewvone.models.*
@@ -52,6 +48,7 @@ class PurchaseActivity : AppCompatActivity() {
     private lateinit var messageViewModel: MessageViewModel
     private var msg: String = ""
     private var mediaPlayer: MediaPlayer? = null
+    private lateinit var sharedPref: SharedPreferences
     /*
     private val messageReceiver = object : BroadcastReceiver() {
         override fun onReceive(context: Context?, intent: Intent?) {
@@ -114,6 +111,8 @@ class PurchaseActivity : AppCompatActivity() {
         ///textView = biding.fragmentOne.mainAmount
         biding.vmSelectAccount = posViewModel
         biding.lifecycleOwner = this
+
+        sharedPref = this.getSharedPreferences(WPConvars.socket_information, Context.MODE_PRIVATE)
 
         val amount = intent.getStringExtra("amount")
         if (amount != null) {
@@ -182,16 +181,28 @@ class PurchaseActivity : AppCompatActivity() {
 
     private fun showProgressBar(message: String, flag: Int?) {
         when(flag){
-            1 -> {progressDialog.start(message)}
-            0 -> {progressDialog.stop()}
+            1 -> {progressDialog.start(message); BroadcastReceiverManager.setIsProcessing(true)}
+            0 -> {progressDialog.stop(); BroadcastReceiverManager.setIsProcessing(false)}
             else -> {}
         }
     }
     private fun stopProgressDilogAndDisplayMessage(flagCode: Int?, textMessage: String?) {
-        if (progressDialog != null)  progressDialog.stop()
+        if (progressDialog != null){progressDialog.stop()}
+        BroadcastReceiverManager.setIsProcessing(false)
         if (textMessage != null) {
+            val amt = sharedPref.getString(WPConvars.previous_amount, "0")
+            val payref = sharedPref.getString(WPConvars.payment_ref, "0")
+            val failedResponse = POSTransactionResponse()
+            failedResponse.accountType = "00"
+            failedResponse.responseCode = "X01"
+            failedResponse.responseDescription = textMessage
+            failedResponse.rrn = "000000000000"
+            failedResponse.amount = amt
+            failedResponse.transRef = payref
+            sendToWeb(failedResponse, textMessage,false)
             showMessage(textMessage)
             showDialog(textMessage)
+            updateUIWithMessage("0")
             /*when(flagCode){
                 //WPConvars.bluetooth_response_code -> displayBluetoothDevicePaired(textMessage)
                 else -> { ShowMessage(textMessage) }
@@ -200,23 +211,17 @@ class PurchaseActivity : AppCompatActivity() {
     }
 
     private fun stopProgressDilogAndDisplayReceipt(flagCode: Int?, response: POSTransactionResponse) {
+        if (progressDialog != null){progressDialog.stop()}
+        BroadcastReceiverManager.setIsProcessing(false)
+        if(response.amount.isNullOrBlank()) response.amount = "0"
         if (progressDialog != null)  progressDialog.stop()
         if(response.amount.isNullOrBlank()) response.amount = "0"
         if(!response.responseDescription.isNullOrBlank() && !response.amount.isNullOrBlank()){
             runOnUiThread {
                 //showMessage(response.responseDescription!!)
 
-                val webSocketManager = WebSocketManager.getInstance()
-                //Send to web
-
-                if(webSocketManager.isWebSocketConnected()){
-                    val deviceSN = repoMaster.sharedPreferencesManager.getStringSocket(WPConvars.device_serial,"")
-                    val jsonMsgData= Gson().toJson(response)
-                    val webSocketMessage = WebSocketMessage("join", deviceSN, jsonMsgData)
-                    val jsonMessage = Gson().toJson(webSocketMessage)
-                    webSocketManager.sendMessage(jsonMessage)
-                }else{showSnack(biding.mainme, "Not connected to server.") }
-
+               //send to web
+                sendToWeb(response, "",true)
                 updateUIWithMessage("0")
                 repoMaster.sharedPreferencesManager.saveString(WPConvars.previous_amount, "0")
                 var intent = Intent(this, PaymentReceiptActivity::class.java)
@@ -258,7 +263,6 @@ class PurchaseActivity : AppCompatActivity() {
 
     private fun updateUIWithMessage(message: String) {
       if (repoMaster.isNumericOrDouble(message)) {
-          val sharedPref = this.getSharedPreferences(WPConvars.socket_information, Context.MODE_PRIVATE)
           val paymentRef = sharedPref.getString(WPConvars.payment_ref, "0")
             posViewModel.setAmount(message,paymentRef)
           //println("updateUIWithMessage Setting amount ${message + "--" + paymentRef}")
@@ -283,6 +287,20 @@ class PurchaseActivity : AppCompatActivity() {
             progressDialog.stop()
         }catch (ex:Exception){}
 
+    }
+
+    private fun sendToWeb(response: POSTransactionResponse?, msg:String, flag:Boolean){
+        val webSocketManager = WebSocketManager.getInstance()
+        //Send to web
+        if(webSocketManager.isWebSocketConnected()){
+
+                val deviceSN = repoMaster.sharedPreferencesManager.getStringSocket(WPConvars.device_serial,"")
+                val jsonMsgData= Gson().toJson(response)
+                val webSocketMessage = WebSocketMessage("join", deviceSN, jsonMsgData)
+                val jsonMessage = Gson().toJson(webSocketMessage)
+                webSocketManager.sendMessage(jsonMessage)
+
+        }else{showSnack(biding.mainme, "Not connected to server.") }
     }
 
     private fun runOnUiThread(action: () -> Unit) {

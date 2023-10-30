@@ -259,8 +259,8 @@ class DashboardRepository(private val context: Context) {
         override fun onCompleted(result: TransactionResultCode?, creditCard: CreditCard?) {
             GlobalScope.launch(Dispatchers.Main) {
                 if (result == TransactionResultCode.ERROR_TRANSCATION_TIMEOUT || result == TransactionResultCode.ERROR_TRANSCATION_CANCEL) {
-                    _viewModelEvent.value = VMEvent.STOP_PROGRESSDIALOG_DISPLAYERROMSG(0, "Transaction timeout or cancel")
-                    _posInterface.emvReceivedFail(-1, "Transaction timeout or cancel")
+                    _viewModelEvent.value = VMEvent.STOP_PROGRESSDIALOG_DISPLAYERROMSG(0, "Transaction timeout or canceled")
+                    _posInterface.emvReceivedFail(-1, "Transaction timeout or canceled")
                     stopEmvProcess()
                 }else if (result == TransactionResultCode.DECLINED_BY_OFFLINE){
                     if (creditCard != null) {
@@ -276,6 +276,7 @@ class DashboardRepository(private val context: Context) {
                         emvData.pan = creditCard.cardNumber
                         emvData.cardSequenceNo = creditCard.cardSequenceNumber
                         if (creditCard.holderName != null) emvData.cardHolderName = convertHexToString(creditCard.holderName)
+                        if(creditCard.holderName != null) emvData.cardHolderName = convertHexToString(creditCard.holderName)
                         emvData.cardExpiryDate = creditCard.expireDate
                         //emvData.pindata =   creditCard?.pin
                         emvData.pindata = payProcessor?.dukptDecryptPin(creditCard?.pin)
@@ -285,12 +286,12 @@ class DashboardRepository(private val context: Context) {
                     _posInterface.emvReceivedSucccessful(emvData)
                     stopEmvProcess()
                 }else if (result == TransactionResultCode.ERROR_UNKNOWN){
-                    _viewModelEvent.value = VMEvent.STOP_PROGRESSDIALOG_DISPLAYERROMSG(0, "Error Unknow or cancel")
-                    _posInterface.emvReceivedFail(-1, "Error Unknow or cancel")
+                    _viewModelEvent.value = VMEvent.STOP_PROGRESSDIALOG_DISPLAYERROMSG(0, "Error Unknown or canceled")
+                    _posInterface.emvReceivedFail(-1, "Error Unknown or canceled")
                     stopEmvProcess()
                 }else{
-                    _viewModelEvent.value = VMEvent.STOP_PROGRESSDIALOG_DISPLAYERROMSG(0, "Error Unknow or cancel")
-                    _posInterface.emvReceivedFail(-1, "Transaction timeout or cancel")
+                    _viewModelEvent.value = VMEvent.STOP_PROGRESSDIALOG_DISPLAYERROMSG(0, "Error Unknown or canceled")
+                    _posInterface.emvReceivedFail(-1, "Transaction timeout or canceled")
                     stopEmvProcess()
                 }
 
