@@ -191,7 +191,7 @@ class SelectAccountViewModel(private val mproxy: DashboardRepository): ViewModel
                 deviceInfoHelper.value = result.devInfo
                 posSerialNo.value = deviceInfoHelper.value?.getString(DeviceInfo.DEVICE_SN)
                 if (isEMVsupport == "true"){
-                    mproxy.sharedPreferencesManager.removeKey(WPConvars.key_api_key)
+                    //mproxy.sharedPreferencesManager.removeKey(WPConvars.key_api_key)
                     val hasPOSInjected = mproxy.sharedPreferencesManager.getString(WPConvars.key_api_key)
                     if (hasPOSInjected.isNullOrBlank()){
                         val mresposne:Boolean = mproxy.injectPOSWithAIDAndCaps(false)
@@ -199,7 +199,7 @@ class SelectAccountViewModel(private val mproxy: DashboardRepository): ViewModel
                             mproxy.sharedPreferencesManager.saveString(WPConvars.key_api_key, "true")
                             //_viewModelEvent.value = VMEvent.TOASTDIALOG("POS has injected successfully")
                         }
-                    }else { //val mresposne:Boolean = mproxy.injectPOSWithAIDAndCaps(true)
+                    }else { val mresposne:Boolean = mproxy.injectPOSWithAIDAndCaps(true)
                      }
                 }
                 var message = "isDeviceSupport : ${isEMVsupport} and Device serial no ${posSerialNo.value}"

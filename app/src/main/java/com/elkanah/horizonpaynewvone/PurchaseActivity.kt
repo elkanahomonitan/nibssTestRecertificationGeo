@@ -201,7 +201,7 @@ class PurchaseActivity : AppCompatActivity() {
 
     private fun stopProgressDilogAndDisplayReceipt(flagCode: Int?, response: POSTransactionResponse) {
         if (progressDialog != null)  progressDialog.stop()
-
+        if(response.amount.isNullOrBlank()) response.amount = "0"
         if(!response.responseDescription.isNullOrBlank() && !response.amount.isNullOrBlank()){
             runOnUiThread {
                 //showMessage(response.responseDescription!!)
