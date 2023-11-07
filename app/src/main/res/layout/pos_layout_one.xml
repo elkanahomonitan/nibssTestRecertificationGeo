@@ -1,0 +1,118 @@
+<?xml version="1.0" encoding="utf-8"?>
+<layout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+
+    <data>
+        <variable
+            name="vmPos"
+            type="com.elkanah.horizonpayintellifin.viewmodels.PosViewModel" />
+    </data>
+
+    <FrameLayout xmlns:tools="http://schemas.android.com/tools"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="@drawable/gradient_background">
+
+        <RelativeLayout
+            android:id="@+id/resetPasswordViewOne"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:layout_gravity="center"
+            android:gravity="center"
+            android:layout_weight="18"
+            app:layout_constraintLeft_toLeftOf="parent"
+            app:layout_constraintRight_toRightOf="parent"
+            app:layout_constraintTop_toTopOf="parent">
+
+            <ImageView
+                android:id="@+id/myImageView"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:alpha="0.3"
+                android:rotation="180"
+                android:adjustViewBounds="true"
+                android:scaleType="centerCrop"
+                android:src="@drawable/floral_bottom" />
+
+
+            <LinearLayout
+                android:id="@+id/tpm"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center"
+                android:orientation="vertical"
+                android:layout_gravity="center"
+                android:layout_alignStart="@id/myImageView"
+                android:layout_alignTop="@id/myImageView"
+                android:layout_alignEnd="@id/myImageView"
+                android:layout_alignBottom="@id/myImageView">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text='0.00'
+                    android:layout_marginHorizontal="20sp"
+                    android:textColor="@color/white"
+                    android:layout_gravity="end"
+                    android:textStyle="bold"
+                    android:padding="5sp"
+                    android:textSize="18sp"/>
+
+                <androidx.appcompat.widget.LinearLayoutCompat
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginHorizontal="10sp"
+                    android:elevation="20sp"
+                    android:padding="10sp"
+                    android:background="@drawable/curved_effects_one"
+                    android:orientation="horizontal">
+                    <androidx.appcompat.widget.AppCompatButton
+                        android:layout_width="40dp"
+                        android:layout_height="40dp"
+                        android:background="?android:attr/selectableItemBackground"
+                        android:drawableBottom="@drawable/ic_naira"
+                        android:layout_gravity="center"
+                        android:paddingBottom="10dp"
+                        android:stateListAnimator="@null"
+                        android:textSize="22dp" />
+
+                    <EditText
+                        android:id="@+id/main_amount"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:background="@null"
+                        android:focusable="false"
+                        android:hint="0.00"
+                        android:inputType="numberDecimal"
+                        android:longClickable="false"
+                        android:text="@={vmPos.amountText}"
+                        android:onTextChanged="@{(text, start, before, count) -> vmPos.onTextChanged(text, start, before, count)}"
+                        android:maxLength="8"
+                        android:textColorHint="@color/black"
+                        android:textColor="@color/black"
+                        android:textSize="40dp" />
+
+                    <androidx.appcompat.widget.AppCompatButton
+                        android:id="@+id/btnDelete"
+                        android:layout_width="40dp"
+                        android:layout_height="40dp"
+                        android:layout_gravity="center_vertical"
+                        android:elevation="10sp"
+                        android:paddingTop="8sp"
+                        android:background="@drawable/curved_effects_btn_one"
+                        android:drawableTop="@drawable/ic_cancel"
+                        android:stateListAnimator="@null"
+                        android:onClick="@{() -> vmPos.btnOne(13)}"
+                        android:textSize="0sp" />
+                </androidx.appcompat.widget.LinearLayoutCompat>
+
+
+            </LinearLayout>
+
+        </RelativeLayout>
+
+    </FrameLayout>
+
+</layout>

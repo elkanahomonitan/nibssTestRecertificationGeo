@@ -1,0 +1,119 @@
+package com.elkanah.horizonpayintellifin
+
+import android.content.Intent
+import androidx.appcompat.app.AppCompatActivity
+import android.os.Bundle
+import android.view.View
+import android.widget.TextView
+import android.widget.Toast
+import androidx.lifecycle.Observer
+import androidx.lifecycle.ViewModelProvider
+import com.elkanah.horizonpayintellifin.databinding.ActivityHomeBinding
+import com.elkanah.horizonpayintellifin.databinding.ActivityPosBinding
+import com.elkanah.horizonpayintellifin.etlutil.CustomProgressDialog
+import com.elkanah.horizonpayintellifin.factory.PosFactory
+import com.elkanah.horizonpayintellifin.factory.SelectAccountFactory
+import com.elkanah.horizonpayintellifin.models.WPConvars
+import com.elkanah.horizonpayintellifin.repository.DashboardRepository
+import com.elkanah.horizonpayintellifin.viewmodels.PosViewModel
+import com.elkanah.horizonpayintellifin.viewmodels.SelectAccountViewModel
+import com.elkanah.horizonpayintellifin.viewmodels.viewModelEvent.VMEvent
+
+class PosActivity : AppCompatActivity() {
+    private lateinit var posViewModel: PosViewModel
+    private lateinit var biding: ActivityPosBinding
+    private lateinit var repoMaster: DashboardRepository
+    private lateinit var root: View
+    private lateinit var textView: TextView
+
+    private val progressDialog by lazy { CustomProgressDialog(this) }
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        biding = ActivityPosBinding.inflate(layoutInflater)
+        setContentView(biding.root)
+
+        root = biding.root
+        repoMaster = DashboardRepository(this)
+        posViewModel = ViewModelProvider(this, PosFactory(repoMaster)).get(PosViewModel::class.java)
+
+        textView = biding.fragmentOne.mainAmount
+        biding.vmPos = posViewModel
+        biding.lifecycleOwner = this
+
+        initialisedActions()
+    }
+
+    private fun initialisedActions() {
+        //posViewModel.getChargesOftransactionType()
+        posViewModel.viewModelEvent.observe(this, Observer {
+            when(it)
+            {
+                is VMEvent.NAVIGATETOACTIVITY -> showNextScreen(it.activityName, it.flag)
+                is VMEvent.TOASTDIALOG -> {
+                    Toast.makeText(this, it.message, Toast.LENGTH_SHORT).show() }
+                is VMEvent.PROGRESSDIALOG -> showProgressBar(it.message, it.flag)
+                else -> {}
+            }
+        })
+    }
+
+    private fun showNextScreen(activityName: String?, flag: Int?) {
+        try{
+            when(flag){
+                10 -> {
+                    doAppendValue(".")
+                }
+                11 -> {
+                    doAppendValue("0")
+                }
+                12 -> {
+                    val text: String = textView.text.toString()
+                    if (text.isNotEmpty()) {
+                        textView.text = text.substring(0,text.length - 1)
+                    }
+                }
+                13 -> {
+                    textView.text = ""
+                }
+                14 -> goToNextActivity(activityName)
+                15 -> {showMessage("Go to Select Account Type")}
+                else -> {
+                    doAppendValue(flag.toString())
+                }
+            }
+        }catch(e:Exception) { }
+    }
+    private fun goToNextActivity(activityName: String?) {
+        try{
+            showProgressBar("Stop", 0)
+            when(activityName){
+                "USSD" -> {
+
+                }
+                "POS" -> {
+                    val intent = Intent(this, PurchaseActivity::class.java)
+                    intent.putExtra("amount", posViewModel.amountText.value)
+                    startActivity(intent)
+                }
+                else -> {}
+            }
+        }catch (ex:Exception){}
+    }
+
+    private fun showProgressBar(message: String, flag: Int?) {
+        when(flag){
+            1 -> {progressDialog.start(message)}
+            0 -> {progressDialog.stop()}
+            else -> {}
+        }
+    }
+    fun doAppendValue(btnValue: String?) {
+        textView.append(btnValue)
+    }
+
+    private fun showMessage(message: String){
+        Toast.makeText(this, message, Toast.LENGTH_SHORT).show()
+    }
+
+}

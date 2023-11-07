@@ -45,6 +45,10 @@ class HomeActivity : AppCompatActivity() {
             val intent = Intent(this, SetupProfileActivity::class.java)
             startActivity(intent)
         }
+        biding.homeLayoutTwo.posBtn.setOnClickListener {
+            val intent = Intent(this, PosActivity::class.java)
+            startActivity(intent)
+        }
 
     }
 }

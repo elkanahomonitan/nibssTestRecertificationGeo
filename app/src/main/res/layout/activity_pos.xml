@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="utf-8"?>
+<layout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    tools:context=".PosActivity">
+    <data>
+        <variable
+            name="vmPos"
+            type="com.elkanah.horizonpayintellifin.viewmodels.PosViewModel" />
+    </data>
+
+    <androidx.constraintlayout.widget.ConstraintLayout
+        android:id="@+id/main_pos"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent">
+
+
+        <LinearLayout
+            android:id="@+id/mainme"
+            android:layout_width="fill_parent"
+            android:layout_height="match_parent"
+            android:orientation="vertical"
+            android:background="@color/gray_light"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintLeft_toLeftOf="parent"
+            app:layout_constraintRight_toRightOf="parent"
+            app:layout_constraintTop_toTopOf="parent">
+
+
+            <include
+                android:id="@+id/fragment_one"
+                layout="@layout/pos_layout_one"
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                app:vmPos="@{vmPos}"
+                android:layout_weight="1.2" />
+
+            <include
+                android:id="@+id/fragment_two"
+                layout="@layout/pos_layout_two"
+                android:layout_marginTop="-10sp"
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                app:vmPos="@{vmPos}"
+                android:layout_weight="3"/>
+
+            <include
+                android:id="@+id/fragment_three"
+                layout="@layout/pos_layout_three"
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                app:vmPos="@{vmPos}"
+                android:layout_weight="0.7"/>
+
+
+        </LinearLayout>
+
+
+
+    </androidx.constraintlayout.widget.ConstraintLayout>
+</layout>

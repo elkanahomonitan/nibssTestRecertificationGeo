@@ -1,0 +1,143 @@
+<?xml version="1.0" encoding="utf-8"?>
+<layout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+
+    <data>
+        <variable
+            name="vmPos"
+            type="com.elkanah.horizonpayintellifin.viewmodels.PosViewModel" />
+    </data>
+
+    <FrameLayout android:layout_width="match_parent"
+        android:layout_height="match_parent">
+
+        <LinearLayout
+            android:id="@+id/bottom"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:orientation="vertical"
+            android:background="@drawable/curved_effects_round_top"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintLeft_toLeftOf="parent"
+            app:layout_constraintRight_toRightOf="parent"
+            app:layout_constraintTop_toTopOf="parent">
+
+
+
+            <LinearLayout style="@style/num_pad_number_strip_style">
+                <FrameLayout
+                    android:id="@+id/btn1"
+                    android:onClick="@{() -> vmPos.btnOne(1)}"
+                    style="@style/num_pad_button_style">
+                    <TextView
+                        android:text="1"
+                        style="@style/num_pad_text_style" />
+                </FrameLayout>
+
+                <FrameLayout
+                    android:id="@+id/btn2"
+                    android:onClick="@{() -> vmPos.btnOne(2)}"
+                    style="@style/num_pad_button_style">
+                    <TextView
+                        android:text="2"
+                        style="@style/num_pad_text_style"/>
+                </FrameLayout>
+                <FrameLayout
+                    android:id="@+id/btn3"
+                    android:onClick="@{() -> vmPos.btnOne(3)}"
+                    style="@style/num_pad_button_style">
+                    <TextView
+                        android:text="3"
+                        style="@style/num_pad_text_style"/>
+                </FrameLayout>
+            </LinearLayout>
+            <LinearLayout style="@style/num_pad_number_strip_style">
+                <FrameLayout
+                    android:id="@+id/btn4"
+                    android:onClick="@{() -> vmPos.btnOne(4)}"
+                    style="@style/num_pad_button_style">
+                    <TextView
+                        android:text="4"
+                        style="@style/num_pad_text_style" />
+                </FrameLayout>
+
+                <FrameLayout
+                    android:id="@+id/btn5"
+                    android:onClick="@{() -> vmPos.btnOne(5)}"
+                    style="@style/num_pad_button_style">
+                    <TextView
+                        android:text="5"
+                        style="@style/num_pad_text_style" />
+                </FrameLayout>
+                <FrameLayout
+                    android:id="@+id/btn6"
+                    android:onClick="@{() -> vmPos.btnOne(6)}"
+                    style="@style/num_pad_button_style">
+                    <TextView
+                        android:text="6"
+                        style="@style/num_pad_text_style"/>
+                </FrameLayout>
+            </LinearLayout>
+            <LinearLayout style="@style/num_pad_number_strip_style">
+                <FrameLayout
+                    android:id="@+id/btn7"
+                    android:onClick="@{() -> vmPos.btnOne(7)}"
+                    style="@style/num_pad_button_style">
+                    <TextView
+                        android:text="7"
+                        style="@style/num_pad_text_style" />
+                </FrameLayout>
+
+                <FrameLayout
+                    android:id="@+id/btn8"
+                    android:onClick="@{() -> vmPos.btnOne(8)}"
+                    style="@style/num_pad_button_style">
+                    <TextView
+                        android:text="8"
+                        style="@style/num_pad_text_style" />
+                </FrameLayout>
+                <FrameLayout
+                    android:id="@+id/btn9"
+                    android:onClick="@{() -> vmPos.btnOne(9)}"
+                    style="@style/num_pad_button_style">
+                    <TextView
+                        android:text="9"
+                        style="@style/num_pad_text_style"/>
+                </FrameLayout>
+            </LinearLayout>
+            <LinearLayout style="@style/num_pad_number_strip_style">
+                <FrameLayout
+                    android:id="@+id/btnDot"
+                    android:onClick="@{() -> vmPos.btnOne(10)}"
+                    style="@style/num_pad_button_style">
+                    <TextView
+                        android:text="."
+                        style="@style/num_pad_text_style" />
+                </FrameLayout>
+
+                <FrameLayout
+                    android:id="@+id/btn0"
+                    android:onClick="@{() -> vmPos.btnOne(11)}"
+                    style="@style/num_pad_button_style">
+                    <TextView
+                        android:text="0"
+                        style="@style/num_pad_text_style" />
+                </FrameLayout>
+                <FrameLayout
+                    android:id="@+id/btnBack"
+                    android:onClick="@{() -> vmPos.btnOne(12)}"
+                    style="@style/num_pad_button_style">
+                    <ImageView
+                        android:src="@drawable/ic_backspace_arrow"
+                        android:layout_height="wrap_content"
+                        android:layout_width="wrap_content"
+                        android:layout_gravity="center"
+                        />
+                </FrameLayout>
+            </LinearLayout>
+
+
+        </LinearLayout>
+
+    </FrameLayout>
+</layout>

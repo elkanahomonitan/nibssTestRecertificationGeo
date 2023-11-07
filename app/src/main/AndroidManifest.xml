@@ -27,6 +27,15 @@
         android:usesCleartextTraffic="true"
         tools:targetApi="31">
         <activity
+            android:name=".PosActivity"
+            android:exported="false"
+            android:label="@string/pos_label"
+            android:parentActivityName=".HomeActivity">
+            <meta-data
+                android:name="android.app.lib_name"
+                android:value="" />
+        </activity>
+        <activity
             android:name=".SetupProfileActivity"
             android:exported="false"
             android:label="@string/setup_profile"
