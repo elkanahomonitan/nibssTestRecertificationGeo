@@ -32,49 +32,7 @@ class PosViewModel(private val mproxy: DashboardRepository): ViewModel() {
     init {
         chargesDisplay.value = "0.00"
     }
-    fun getChargesOftransactionType(){
-        if (nextActivityName.value == "POS" || nextActivityName.value.isNullOrBlank()){
-            getPOSValues()
-        }else if (nextActivityName.value == "WEB")
-            getWebValue()
-        else if (nextActivityName.value == "USSD"){
-            getUSSDValue()
-        }
-        else {
-            chargesDisplay.value = "0.00"; chargesAmount.value = 0.0; chargesCapAmount.value =  0.0
-        }
-    }
 
-    private fun getUSSDValue() {
-        if (getRegistrationFile() == true) {
-            if (registration.value?.posCharges?.isNaN() == false) {
-                chargesDisplay.value = "0.00"; chargesAmount.value = registration.value?.posCharges; chargesCapAmount.value =  0.0
-            } else {
-                quitPOSActivity("POS charges has not been setup, please contact support@elkanahtech.com")
-            }
-        } else {  quitPOSActivity("Merchant profile cannot be null")   }
-    }
-
-
-    private fun getWebValue() {
-        if (getRegistrationFile() == true) {
-            if (registration.value?.webChanges?.isNaN() == false) {
-                chargesDisplay.value = "0.00"; chargesAmount.value = registration.value?.webChanges; chargesCapAmount.value =  3000.00
-            } else {
-                quitPOSActivity("POS charges has not been setup, please contact support@elkanahtech.com")
-            }
-        } else {  quitPOSActivity("Merchant profile cannot be null")   }
-    }
-
-    private fun getPOSValues() {
-        if (getRegistrationFile() == true) {
-            if (registration.value?.posCharges?.isNaN() == false) {
-                chargesDisplay.value = "0.00"; chargesAmount.value = registration.value?.posCharges; chargesCapAmount.value =  registration.value?.posCapAmount
-            } else {
-                quitPOSActivity("POS charges has not been setup, please contact support@elkanahtech.com")
-            }
-        } else {  quitPOSActivity("Merchant profile cannot be null")   }
-    }
 
     fun onTextChanged(text: CharSequence, start: Int, before: Int, count: Int) {
         if (text.isNullOrBlank()){
@@ -104,14 +62,6 @@ class PosViewModel(private val mproxy: DashboardRepository): ViewModel() {
         )
     }
 
-    private fun getRegistrationFile(): Boolean {
-        val jsonRegistration:String = FlatFile.prefs.pull(WPConvars.widerpay_user_profile, "")
-        if (!jsonRegistration.isNullOrBlank()){
-            registration.value = Gson().fromJson(jsonRegistration, Registration::class.java)
-            return true
-        }
-        return false
-    }
 
     fun getTransactionRef(): String? {
         val simpleDateFormat = SimpleDateFormat("yyyy-MM-dd HH:mm:ss:SSSS")
@@ -124,15 +74,8 @@ class PosViewModel(private val mproxy: DashboardRepository): ViewModel() {
     fun goClick(){
         try{
             if (amountText.value != null && amountText.value.toString().toDoubleOrNull() != null &&  amountText.value.toString().toDoubleOrNull()!! >= 1)  {
-                if(getRegistrationFile() && registration.value?.accountLevel!! <= 1 && amountText.value.toString().toDouble() > 20000.00) { _viewModelEvent.value = VMEvent.NAVIGATETOACTIVITY(
-                    registration.value?.accountLevel!!.toString(), 15) ; return}
                 val flag = nextActivityName.value; if(flag.isNullOrEmpty()){ nextActivityName.value = "POS"}
-                if (nextActivityName.value.equals("WEB")){
-                    //logThisToRoomAndAPIBeforeProceed()
-                }else{
                     _viewModelEvent.value = VMEvent.NAVIGATETOACTIVITY(nextActivityName.value!!, 14)
-                }
-
             }else {
                 _viewModelEvent.value = VMEvent.TOASTDIALOG("Enter valid amount")
             }

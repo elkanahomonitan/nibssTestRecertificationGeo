@@ -5,8 +5,11 @@ import android.content.SharedPreferences
 import android.media.MediaPlayer
 import androidx.appcompat.app.AppCompatActivity
 import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
 import android.view.View
 import android.widget.TextView
+import android.widget.Toast
 import androidx.lifecycle.ViewModelProvider
 import com.elkanah.horizonpayintellifin.databinding.ActivityHomeBinding
 import com.elkanah.horizonpayintellifin.databinding.ActivityPurchaseBinding
@@ -50,5 +53,21 @@ class HomeActivity : AppCompatActivity() {
             startActivity(intent)
         }
 
+    }
+
+    private fun showMessage(message: String){
+        Toast.makeText(this, message, Toast.LENGTH_SHORT).show()
+    }
+
+    var doubleBackToExitPressedOnce = false
+    override fun onBackPressed() {
+        if (doubleBackToExitPressedOnce) {
+            //super.onBackPressed();
+            moveTaskToBack(true)
+            //return;
+        }
+        doubleBackToExitPressedOnce = true
+        showMessage("Please click BACK again to exit")
+        Handler(Looper.getMainLooper()).postDelayed({ doubleBackToExitPressedOnce = false }, 2000)
     }
 }

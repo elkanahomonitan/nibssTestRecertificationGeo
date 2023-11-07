@@ -326,17 +326,6 @@ class PurchaseActivity : AppCompatActivity() {
         Handler(Looper.getMainLooper()).post(action)
     }
 
-    var doubleBackToExitPressedOnce = false
-    override fun onBackPressed() {
-        if (doubleBackToExitPressedOnce) {
-            //super.onBackPressed();
-            moveTaskToBack(true)
-            //return;
-        }
-        doubleBackToExitPressedOnce = true
-        showMessage("Please click BACK again to exit")
-        Handler(Looper.getMainLooper()).postDelayed({ doubleBackToExitPressedOnce = false }, 2000)
-    }
 
 
 }

@@ -101,7 +101,8 @@
         <activity
             android:name=".PurchaseActivity"
             android:exported="true"
-            android:theme="@style/Theme.HorizonpayNewVOne.NoActionBar">
+            android:theme="@style/Theme.HorizonpayNewVOne.NoActionBar"
+            android:parentActivityName=".PosActivity">
             <meta-data
                 android:name="android.app.lib_name"
                 android:value="" />

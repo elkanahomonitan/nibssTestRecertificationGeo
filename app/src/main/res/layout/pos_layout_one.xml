@@ -49,6 +49,7 @@
                 android:layout_alignBottom="@id/myImageView">
 
                 <TextView
+                    android:visibility="gone"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text='0.00'
@@ -88,7 +89,6 @@
                         android:inputType="numberDecimal"
                         android:longClickable="false"
                         android:text="@={vmPos.amountText}"
-                        android:onTextChanged="@{(text, start, before, count) -> vmPos.onTextChanged(text, start, before, count)}"
                         android:maxLength="8"
                         android:textColorHint="@color/black"
                         android:textColor="@color/black"

@@ -49,6 +49,7 @@
                 android:layout_alignEnd="@id/myImageView"
                 android:layout_alignBottom="@id/myImageView">
                 <androidx.appcompat.widget.LinearLayoutCompat
+                    android:visibility="gone"
                     android:id="@+id/refresh_btn"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
