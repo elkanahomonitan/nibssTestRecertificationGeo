@@ -52,6 +52,10 @@ class HomeActivity : AppCompatActivity() {
             val intent = Intent(this, PosActivity::class.java)
             startActivity(intent)
         }
+        biding.homeLayoutTwo.transactionBtn.setOnClickListener {
+            val intent = Intent(this, PurchaseActivity::class.java)
+            startActivity(intent)
+        }
 
     }
 

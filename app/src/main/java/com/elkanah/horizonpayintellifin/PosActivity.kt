@@ -76,7 +76,14 @@ class PosActivity : AppCompatActivity() {
                 13 -> {
                     textView.text = ""
                 }
-                14 -> goToNextActivity(activityName)
+                14 -> {
+
+                    val intent = Intent(this, PurchaseActivity::class.java)
+                    intent.putExtra("amount", posViewModel.amountText.value)
+                    startActivity(intent)
+
+
+                }
                 15 -> {showMessage("Go to Select Account Type")}
                 else -> {
                     doAppendValue(flag.toString())
