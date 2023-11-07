@@ -19,3 +19,60 @@
 # If you keep the line number information, uncomment this to
 # hide the original source file name.
 #-renamesourcefileattribute SourceFile
+
+-keep class net.sqlcipher.database.SQLiteDatabase { *; }
+
+-keep class com.google.gson.** { *; }
+
+-keep class net.sqlcipher.** { *; }
+
+-keep class net.sqlcipher.database.** { *; }
+
+# POS SDK
+-keep class com.elkanah.horizonpayintellifin.pay.** { *; }
+
+-libraryjars libs/horizon_utils_V1.9.jar
+-libraryjars libs/horizonpay_smartpossdk_V1.9.211112.jar
+
+-keep class com.horizonpay.** { *; }
+
+
+# Broadcast Receiver
+-keep class android.widget.Toast { public *; }
+
+# Websckt
+# -keep class com.elkanah.horizonpaynewvone.services.** { *; }
+
+
+
+# Retrofit
+-keepattributes Signature
+-keepattributes Exceptions
+-keepattributes *Annotation*
+-dontwarn retrofit2.**
+-keep class retrofit2.** { *; }
+-keepclasseswithmembers class * {
+    @retrofit2.http.* <methods>;
+}
+-keepclasseswithmembers interface * {
+    @retrofit2.* <methods>;
+}
+
+
+# OkHttp
+-dontwarn okhttp3.**
+-keep class okhttp3.** { *; }
+-keep interface okhttp3.** { *; }
+
+# Okio
+-dontwarn okio.**
+-keep class okio.** { *; }
+
+-keep class com.google.gson.** { *; }
+
+-keep class com.nimbusds.jose.** {
+    *;
+}
+-keep class org.json.** {
+    *;
+}

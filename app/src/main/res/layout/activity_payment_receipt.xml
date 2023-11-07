@@ -9,7 +9,7 @@
             <import type="android.view.View" />
             <variable
                 name="vmReceipt"
-                type="com.elkanah.horizonpaynewvone.viewmodels.SelectAccountViewModel" />
+                type="com.elkanah.horizonpayintellifin.viewmodels.SelectAccountViewModel" />
         </data>
 
         <androidx.constraintlayout.widget.ConstraintLayout

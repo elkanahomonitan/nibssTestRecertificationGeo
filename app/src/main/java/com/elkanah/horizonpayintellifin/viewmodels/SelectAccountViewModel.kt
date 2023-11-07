@@ -1,0 +1,228 @@
+package com.elkanah.horizonpayintellifin.viewmodels
+
+import android.os.Bundle
+import androidx.lifecycle.LiveData
+import androidx.lifecycle.MutableLiveData
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import com.elkanah.horizonpayintellifin.callbackinterface.EmvCallbackInterface
+import com.elkanah.horizonpayintellifin.etlutil.ETLPerform
+import com.elkanah.horizonpayintellifin.models.*
+import com.elkanah.horizonpayintellifin.repository.DashboardRepository
+import com.elkanah.horizonpayintellifin.viewmodels.viewModelEvent.SingleLiveEvent
+import com.elkanah.horizonpayintellifin.viewmodels.viewModelEvent.VMEvent
+import com.horizonpay.smartpossdk.data.SysConst.DeviceInfo
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+
+class SelectAccountViewModel(private val mproxy: DashboardRepository): ViewModel()  {
+
+    private val amount = MutableLiveData<Double?>()
+    private val paymentref = MutableLiveData<String?>()
+    val bankName = MutableLiveData<String?>()
+    val amountText = MutableLiveData<String?>()
+    val posSerialNo = MutableLiveData<String?>()
+    val deviceInfoHelper = MutableLiveData<Bundle?>()
+    val modelToshowReceipt = MutableLiveData<POSTransactionResponse>()
+    private val _observerModelReceipt = SingleLiveEvent<POSTransactionResponse?>()
+    val oberservationModel: SingleLiveEvent<POSTransactionResponse?>
+        get() = _observerModelReceipt
+    private var job: Job? = null
+    private val accountType = MutableLiveData<String>()
+    private val _viewModelEvent = SingleLiveEvent<VMEvent>()
+    val viewModelEvent: SingleLiveEvent<VMEvent>
+        get() = _viewModelEvent
+    init {
+        accountType.value = "00"
+    }
+
+    private val _connectionLiveData = MutableLiveData<String>()
+    val connectionLiveData: LiveData<String> = _connectionLiveData
+
+    fun setConnectionMessage(message: String) {
+        _connectionLiveData.postValue(message)
+    }
+
+
+
+    fun getConnectionMessage(): String? {
+        return connectionLiveData.value
+    }
+
+    fun getSelectValue(selectValue :String){
+        accountType.value = selectValue
+    }
+    private fun preparedInizialedmodel(): EmvCardData? {
+        val student = StudentData("", "", "", "", "", "", "", "",ETLPerform.getTrx())
+        val emv = EmvCardData(""); emv.studentdata = student; emv.realamount = amountText.value.toString().replace("₦", "").replace(".", "").replace(",", "")
+        emv.bluetoothmacAddress = posSerialNo.value
+        return emv
+    }
+    fun  startPOSTransaction(){
+       try {
+           if(mproxy.isNumericOrDoubleGreaterThanZero(amount.value.toString())){
+               val emvData = preparedInizialedmodel()
+               if (emvData != null) {
+                   mproxy.startPOSTransaction(_viewModelEvent, emvData, object: EmvCallbackInterface{
+                       override fun emvReceivedSucccessful(emvData: EmvCardData?) {
+                           if (emvData != null){
+                               if(paymentref.value.isNullOrEmpty() || paymentref.value.equals("0")){
+                                   emvData.studentdata?.client_trans_id = ETLPerform.getTrx()
+                               }else{
+                                   emvData.studentdata?.client_trans_id = paymentref.value
+                               }
+                               emvData.accType = accountType.value;  emvData.transactiontype = "00"
+                               emvData.studentdata?.macAddress = posSerialNo.value
+                               job = viewModelScope.launch {
+                                   withContext(Dispatchers.Main) {
+                                       _viewModelEvent.value = VMEvent.PROGRESSDIALOG("Transaction online processing", 1)    // Perform UI-related operations here
+                                   }
+
+                                   try {
+
+                                       emvData?.studentdata?.client_id = posSerialNo.value
+                                       val logHistory = LogTransaction(emvData)
+                                       if (logHistory != null){
+                                           val mresposne = mproxy.submitPOSRequest(emvData)
+                                           if (mresposne != null){
+                                               withContext(Dispatchers.Main) {
+                                                   val mresult2 =  saveHistoryLog(emvData, mresposne)
+                                                   mresposne.rrn = mresposne.transRef
+                                                   mresposne.transRef = emvData.studentdata?.client_trans_id
+                                                   // _viewModelEvent.value = VMEvent.STOP_PROGRESSDIALOG_DISPLAYERROMSG(222, mresposne.responseDescription)
+                                                   _viewModelEvent.value = VMEvent.STOP_PROGRESSDIALOG_DISPLAYRESPONSE(222, mresposne)
+                                               }
+                                           }else {
+                                               withContext(Dispatchers.Main) {
+                                                   _viewModelEvent.value = VMEvent.STOP_PROGRESSDIALOG_DISPLAYERROMSG(222, "Unable to received response")
+                                               }
+                                           }
+                                       }else{
+                                           withContext(Dispatchers.Main) {
+                                               _viewModelEvent.value = VMEvent.STOP_PROGRESSDIALOG_DISPLAYERROMSG(222, "Unable to log transaction")
+                                           }
+                                       }
+
+                                   }catch (e : Exception){
+                                       withContext(Dispatchers.Main) {
+                                           e.message.let { _viewModelEvent.value = VMEvent.STOP_PROGRESSDIALOG_DISPLAYERROMSG(222, it.toString()) }
+                                       }
+                                   }
+                                   withContext(Dispatchers.Main) {
+                                       _viewModelEvent.value = VMEvent.PROGRESSDIALOG("Transaction online processing", 0)
+                                   }
+
+                               }
+                           }
+                       }
+
+                       override fun emvReceivedFail(responseCode: Int?, responseDescription: String?) {
+
+                       }
+
+                       override fun emvBluetoothConnectedsuccessFul(posID: String?) {
+                           // _viewModelEvent.value = VMEvent.TOASTDIALOG("Card detetec")
+                       }
+
+                       override fun emvconfigxmlLoadedSuccessfully(isSuccess: Boolean) {
+
+                       }
+
+                   })
+               }
+
+           }else{
+               _viewModelEvent.value = VMEvent.TOASTDIALOG("Amount is not valid")
+           }
+       }catch (ex:Exception){
+           _viewModelEvent.value = VMEvent.TOASTDIALOG("Please check network connection.")
+       }
+    }
+
+
+    private suspend fun saveHistoryLog(emvModel: EmvCardData?, posRes: POSTransactionResponse): Boolean {
+        var mresponse:Boolean = false
+        var his = emvModel?.studentdata?.client_trans_id?.let { mproxy.getTransactionHistoryByLocalref(it) };
+        try {
+            his?.aid = posRes.aid; his?.responseCode = posRes.responseCode; his?.responseMessage = posRes.responseDescription; his?.cardHolderName = posRes.cardHolderName
+            his?.transactionType = posRes.transactionType; his?.expireDate = posRes.expireDate; his?.accountType = posRes.accountType; his?.cardType = posRes.cardType; his?.terminalId = posRes.terminalId; his?.transTime = posRes.transTime; his?.transDate = posRes.transDate; his?.customerName = posRes.merchantName
+            his?.rrn = posRes.transRef; his?.authCode = posRes.authcode; his?.stan = posRes.stan; his?.pan = posRes.pan; his?.remote_reference = posRes.transRef; his?.amount = if (!posRes.amount.toString().isNullOrBlank() && !posRes.amount.toString().contains("null")) { posRes.amount?.toDoubleOrNull() } else { amount.value }
+            _viewModelEvent.value = his?.let { VMEvent.SHOW_RECEIPT(it) }
+            val mresult = his?.let { mproxy.logTransactionHistory(it) }
+        }catch (e:Exception){
+            _viewModelEvent.value = VMEvent.STOP_PROGRESSDIALOG_DISPLAYERROMSG(222, e.message)
+        }
+        return  mresponse
+    }
+
+    private suspend fun LogTransaction(emvModel: EmvCardData?): Transaction_History? {
+        var mresponse:Transaction_History? = null;
+        try {
+            val history = Transaction_History(0, emvModel?.studentdata?.client_trans_id, emvModel?.studentdata?.macAddress, 4, emvModel?.studentdata?.client_trans_id, amount.value?.toDouble(), "POS Transaction", "", "P01"
+                , "Pending...", emvModel?.transactiontype, emvModel?.cardExpiryDate, emvModel?.accType)
+            val mresult = mproxy.logTransactionHistory(history)
+            if (mresult == true) mresponse = history
+        }catch (e:Exception){
+            _viewModelEvent.value = VMEvent.STOP_PROGRESSDIALOG_DISPLAYERROMSG(222, e.message)
+        }
+        return mresponse
+    }
+
+    fun setAmount(vamountText: String?, paymentRef: String?){
+        try {
+            amount.value = vamountText?.toDoubleOrNull()
+            paymentref.value = paymentRef
+            //amount.value = 2.00
+            //paymentref.value = "23823823"
+
+            val mamount = String.format("%.2f", amount.value)
+            amount.value.let { amountText.value = "₦${mamount}" }
+            job = viewModelScope.launch {
+                val result = withContext(Dispatchers.IO) {
+                    mproxy.initializePosDevice()
+                }
+                val isEMVsupport = result.isSupport.toString()
+
+                deviceInfoHelper.value = result.devInfo
+                posSerialNo.value = deviceInfoHelper.value?.getString(DeviceInfo.DEVICE_SN)
+                if (isEMVsupport == "true"){
+                    mproxy.sharedPreferencesManager.removeKey(WPConvars.key_api_key)
+                    val hasPOSInjected = mproxy.sharedPreferencesManager.getString(WPConvars.key_api_key)
+                    if (hasPOSInjected.isNullOrBlank()){
+                        val mresposne:Boolean = mproxy.injectPOSWithAIDAndCaps(false)
+                        if (mresposne){
+                            mproxy.sharedPreferencesManager.saveString(WPConvars.key_api_key, "true")
+                            //_viewModelEvent.value = VMEvent.TOASTDIALOG("POS has injected successfully")
+                        }
+                    }else { val mresposne:Boolean = mproxy.injectPOSWithAIDAndCaps(true)
+                     }
+                }
+                var message = "isDeviceSupport : ${isEMVsupport} and Device serial no ${posSerialNo.value}"
+               // _viewModelEvent.value = VMEvent.TOASTDIALOG(message)
+             }
+        }catch (e:Exception){
+            _viewModelEvent.value = VMEvent.TOASTDIALOG(e.message!!)
+        }
+
+    }
+
+    fun goToSettings(){
+        _viewModelEvent.value = VMEvent.NAVIGATETOACTIVITY("settings", 1)
+    }
+    fun closeApp(){
+        _viewModelEvent.value = VMEvent.NAVIGATETOACTIVITY("close", 2)
+    }
+    fun reconnectSocket(){
+        _viewModelEvent.value = VMEvent.NAVIGATETOACTIVITY("reconnect", 3)
+    }
+    fun transactionHistory(){
+        _viewModelEvent.value = VMEvent.NAVIGATETOACTIVITY("transactions", 4)
+    }
+    override fun onCleared() {
+        super.onCleared()
+        job?.cancel()
+    }
+
+}

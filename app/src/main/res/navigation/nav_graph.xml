@@ -7,7 +7,7 @@
 
     <fragment
         android:id="@+id/FirstFragment"
-        android:name="com.elkanah.horizonpaynewvone.FirstFragment"
+        android:name="com.elkanah.horizonpayintellifin.FirstFragment"
         android:label="@string/first_fragment_label"
         tools:layout="@layout/fragment_first">
 
@@ -17,7 +17,7 @@
     </fragment>
     <fragment
         android:id="@+id/SecondFragment"
-        android:name="com.elkanah.horizonpaynewvone.SecondFragment"
+        android:name="com.elkanah.horizonpayintellifin.SecondFragment"
         android:label="@string/second_fragment_label"
         tools:layout="@layout/fragment_second">
 

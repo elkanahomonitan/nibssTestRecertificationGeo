@@ -1,0 +1,192 @@
+package com.elkanah.horizonpayintellifin.models
+
+import android.os.Bundle
+import android.os.Parcelable
+import androidx.annotation.NonNull
+import androidx.room.Entity
+import androidx.room.ForeignKey
+import androidx.room.Index
+import androidx.room.PrimaryKey
+import kotlinx.parcelize.Parcelize
+
+data class JsonResponse(var code:String? = "", var msg:String? = "", val jsonMessage:String? = "", val jsonMessage2:String? = "", val aPi_token:String? = "")
+data class UserAccount(var username:String? = "", var userpassword:String? = "", var mobile_mac:String? = "")
+data class Balance(var Cus_ID:String? = null, var Balance:Double? = 0.00, var Bonus:Double? = 0.00, var Charges:Double? = 0.00, var percentage:Double? = 0.00)
+
+data class ViewTransactionHistory(var local_reference:String? = null,var transDate:String? = null, var transTime:String? = null, var narration: String? = null, var gatewayID: Int? = null, var amount: Double? = null, var remote_reference: String? = null, var responseCode:String? = null, var responseMessage:String? = null, var additionalinfo:String? = null, var customerName: String? = null, var customerPhoneNo:String? = null, var cardType:String? = null, var cardHolderName: String? = null, var terminalId:String? = null, var pan:String? = null, var authCode:String? = null, var stan:String? = null, var aid: String? = null)
+
+data class FlutterResponse(val status:String? = null, val message:String? = null, val data:FlutterData? = null, val meta:List<FlutterMeta>? = null, val flwMeta:FlutterMeta? = null)
+
+data class FlutterData(val  id:String? = null, val txRef:String? = null, val orderRef:String? = null, val flwRef:String? = null, val redirectUrl:String? = null, val device_fingerprint:String? = null, val settlement_token:String? = null, val cycle:String? = null, val amount:Double? = null, val charged_amount:Double? = null, val appfee:String? = null, val merchantfee:String? = null, val merchantbearsfee:String? = null, val chargeResponseCode:String? = null, val raveRef:String? = null, val chargeResponseMessage:String? = null, val authModelUsed:String? = null, val currency:String? = null, val IP:String? = null, val narration:String? = null, val status:String? = null, val modalauditid:String? = null, val vbvrespmessage:String? = null, val authurl:String? = null, val vbvrespcode:String? = null, val acctvalrespmsg:String? = null, val acctvalrespcode:String? = null, val paymentType:String? = null, val paymentPlan:String? = null, val paymentPage:String? = null, val paymentId:String? = null, val fraud_status:String? = null, val charge_type:String? = null, val is_live:String? = null, val retry_attempt:String? = null, val getpaidBatchId:String? = null, val createdAt:String? = null, val updatedAt:String? = null, val deletedAt:String? = null, val customerId:String? = null, val AccountId:String? = null)
+data class FlutterMeta(val name:String? = null, val value:String? = null)
+
+data class Web_Transaction_entity(val TRRN:String? = null, val OrderID:String? = null, val MerchanID:String? = null, val amount:Double? = null, val urlresponse:String? = null, val client_id:String? = null, val CustomerName:String? = null, val CustomerLastName:String? = null, val CustomerPhoneNo:String? = null, val CustomerEmail:String? = null, val subscription_list:String? = null, val mflag: String? = null, var tranDate:String? = null, var TranTime:String? = null)
+
+data class ParameterID(val id:String?, val trx_ref:String?)
+data class POSParameterRequery(val transacDate: String, val client_trans_id: String)
+
+data class BVN_entity(var cus_ID:String? = null, var bvn:String? = null, var merchant_img_base64:String? = null, var utility_bill_base64: String? = null, var id_card_base64: String? = null, var idCardTypeTile: String? = null)
+
+data class NameEnquiry(val cbnCode:String, val accountId: String)
+data class  TransferModel(val useraccount:String, val amount: Double, val customerId:String, val customerName: String, val usercbnCode:String, val rechargePIN: String, val requestReference:String, val userNarration:String, var ipAddress: String? = "", var payment_method:String? = "")
+data class  FCMAccountToAccount(val useraccount:String, val amount: Double, val customerId:String, val customerName: String, val usercbnCode:String, val rechargePIN: String, val requestReference:String, val userNarration:String, var ipAddress: String? = "", var transacDate:String? = "", var transTime:String? = "")
+
+data class TransactionDateAndTimeModel(val transacDate:String, val  transTime:String)
+
+data class BluetoothPairedDevice(val name:String, val address:String)
+
+data class app_version(val mversion:Double, val mType:Int)
+
+data class PosDeviceInitializationResult(val isSupport: Boolean, val devInfo: Bundle)
+/*
+@Parcelize
+data class FCM_NotificationResponse(val body:String? = null, val title:String? = null, val jsonMessage:String? = null, val actionName:String? = null):
+    Parcelable
+*/
+
+@Entity(tableName = "Registration")
+data class Registration(@PrimaryKey @NonNull var id:Int = 1, var cus_ID:String? = null, var cothername:String? = null, var csurname:String? = null, var msex:String? = null, var cdateofbirth:String? = null, var cemail:String? = null, var cphoneno:String? = null, var caddress:String? = null, var clocation:String? = null, var username:String? = null, var user_password:String? = null, var cpin:String? = null, var mobile_mac:String? = null, var cpasswordConfirmd:String? = null, var cpinConfirmed:String? = "", var api_token: String? = null, var bvn: String? = null, var accountLevel: Int? = 0, var posCharges:Double? = null, var webChanges: Double? = null, var posCapAmount:Double? = null, var transferCharges:Double? = null)
+@Entity(tableName = "Banks_entity")
+data class Banks_entity(@PrimaryKey @NonNull var sortcode:String, var bankname:String, var ussdcode:String? = null, var bankurl:String? = null)
+@Entity(tableName = "Transaction_History", indices = [Index(value = ["local_reference", "remote_reference"], unique = true)])
+data class Transaction_History(@PrimaryKey(autoGenerate = true) var id: Int = 0, var local_reference:String? = null, var api_id:String? = null, var gatewayID:Int? = null, var remote_reference:String? = null, var amount:Double? = null, var narration: String? = null, var additionalinfo:String? = null, var responseCode:String? = "", var responseMessage:String? = null, var aid:String? = null, var cardHolderName: String? = null, var cardType:String? = null, var terminalId:String? = null, var transDate:String? = null, var transTime:String? = null, var pan:String? = null, var customerName: String? = null, var authCode:String? = null, var stan:String? = null, var customerPhoneNo:String? = null, var transactionType:String? = null, var expireDate:String? = null, var accountType:String? = null, var rrn:String? = null  )
+@Entity(tableName = "CustomerAccountDetail")
+data class CustomerAccountDetail(@PrimaryKey @NonNull var accountNoAndSortcodeID: String, var accountNo:String?, var sortCode:String?, var accountName: String?)
+
+
+@Entity(tableName = "VasBillerGroup")
+data class VasBillerGroup(@PrimaryKey @NonNull val groupID:Int, val groupName:String)
+
+@Entity(tableName = "VasBillerFromGroup", foreignKeys = [ForeignKey(entity = VasBillerGroup::class, parentColumns = ["groupID"], childColumns = ["groupID"], onDelete = ForeignKey.CASCADE, onUpdate = ForeignKey.CASCADE )])
+data class VasBillerFromGroup(@PrimaryKey @NonNull val billerID:Int, val billername:String, val billerSlug:String, val groupID:Int)
+
+@Entity(tableName = "VasProductFromBiller", foreignKeys = [ForeignKey(entity = VasBillerFromGroup::class, parentColumns = ["billerID"], childColumns = ["billerID"], onDelete = ForeignKey.CASCADE, onUpdate = ForeignKey.CASCADE )] )
+data class VasProductFromBiller(@PrimaryKey @NonNull val productID:Int, val productName:String, val productSlug:String, val billerID:Int, val amount:Double?)
+
+@Entity(tableName = "VasCustomerBase")
+data class VasCustomerBase(@PrimaryKey @NonNull val billerIDAndCusID:String, val billerID:Int, val customerID:String, val customerName: String, val address:String? = null, val phoneNumber: String? = null, val emailAddress:String? = null)
+
+
+//Vas model
+data class BillerGroupsModel(val id:Int, val name:String, val slug:String, val logoUrl:String)
+data class BillersModel(val id: Int, val name : String, val slug:String, val groupId: Int, val skipValidation: Boolean, val handleWithProductCode: Boolean, val isRestricted: Boolean, val hideInstitution: Boolean )
+data class ParameterIDOnly(val ID:String)
+
+//POS section model
+data class Subscriptions(var id:String? = null, val name:String? = null, var amount:Double? = null)
+
+data class StudentData(var surname:String? = null, var otherName:String? = null, var email:String? = null, var phoneNo:String? = null, var status:String? = null, var macAddress: String? = null, var mobileMAC:String? = null, var client_id: String? = null, var client_trans_id:String? = null)
+
+data class EmvCardData(var aid: String? = null, var iad: String? = null, var appLabel: String? = null, var pan: String? = null, var cardHolderName: String? = null, var cardSequenceNo:String? = null, var track2: String? = null, var cardExpiryDate: String? = null, var pindata: String? = null, var terminalCapabilities: String? = null, var unpredictablenumber: String? = null, var issuerapplicationdiscretionarydata: String? = null, var cryptograminformationdata: String? = null, var apptransactioncounter: String? = null, var transactiontype: String? = null, var terminalcountrycode: String? = null, var transactiondate: String? = null, var transactionamount:String? = null, var otheramount:String? = null, var cardholdervmresult: String? = null, var termialtype:String? = null, var currencycode: String? = null, var accType: String? = null, var iccData:String? = null, var Cryptogram: String? = null, var atc: String? = null, var tvr: String? = null, var aip: String? = null, var studentdata: StudentData? = null, var RRN: String? = null, var stan: String? = null, var realamount: String? = null, var iin:String? = null, var track1: String? = null, var terminalID: String? = null, var sub: Subscriptions? = null, var processorID: String? = null, var cardAcceptorNameLoc: String? = null, var bluetoothmacAddress:String? = null, var C1:String? = null, var C7:String? = null)
+
+@Parcelize
+data class POSTransactionResponse(var responseCode: String? = null, var responseDescription: String? = null, var transactionType: String? = null, var aid: String? = null, var expireDate: String? = null, var cardHolderName: String? = null, var cardType: String? = null, var accountType: String? = null, var terminalId: String? = null, var transDate: String? = null, var transTime: String? = null, var transRef: String? = null, var pan: String? = null, var amount: String? = null, var customerName: String? = null, var authcode: String? = null, var stan: String? = null, var customerPhoneNo: String? = null, var merchantName: String? = null, var narration: String? = null, var rrn: String? = null ): Parcelable
+
+//VAS
+enum class Vas_Home_ButtonClick(val id:Int) {
+    TOP(6), PAY_TV(3), ELECTRIC_DISCO(2), COLLECTION(5), AIRTIME_AND_DATA(6), BETTING_AND_LOTTERY(7), CHURCH_COLLECTION(8), TRANSPORT_TOLL_PAYMENT(4)
+}
+enum class Top_Data_BillerID(val id:Int){
+    MTN(2331), AIRTEL(2332), GLO(2333), NINEMOBILE(2334), SMILE(2337), IPNX(2345)
+}
+enum class Vas_VTU{
+    MTN, GLO, AIRTEL, NINE_MOBILE
+}
+
+enum class Payment_Method(){
+    WALLET, WEB_PAYMENT, POS_PAYMENT, USSD_PAYMENT, BONUS
+}
+
+enum class AppUpdateType(val ID: Int){
+    NORMAL(1), FORCE(2)
+}
+
+enum class TransferType(val ID: Int){
+    NIP_TRANSFER(1), WIPERPAY_ACCOUNT(6), QRCODETRANSFER(7)
+}
+enum class FCM_Notification {
+    ACCOUNT_TO_ACCOUNT, NIP_CREDIT, GENERAL_MESSAGE_ALL_CLIENT
+}
+
+data class CustomerEnquiryRequestModel(val customerId : String, val orderId: String, val billerId: String, val billerSlug: String, val productName: String)
+
+data class CustomerEnquiryResponseModel(val error: Boolean, val status: String, val message: String, val responseCode: String, val responseData: CustomerEnquiryModel?)
+
+data class CustomerEnquiryModel(val billerName: String, val customer: CustomerModel, val statusCode: String, val minPayableAmount: Double?)
+
+data class CustomerModel(val firstName: String, val lastName: String, val customerName: String, val meterNumber: String, val customerType: String, val canVend: Boolean, val address: String, val phoneNumber: String, val emailAddress: String)
+
+
+data class VasTransactionProcess(val paymentReference: String, val customerId: String, val packageId:String, val phoneNumber:String, val amount:Double, var orderId: String? = null, var packageSlug: String? = null, var channel:String? = null, var customerName: String? = null, var email:String? = null, var accountNumber:String? = null, var accountType:String? = "" )
+
+data class VasTransactionProcessResponseModel(val error: String, val status:String, val message: String, val responseCode: String, val transDate: String, val transTime: String, val responseData: RequeryTransactionRequest?)
+
+data class RequeryTransactionRequest(val packageName: String, val tokenData:TokenData?, val paymentReference: String, val transactionId: String, val vendStatus: String, val narration: String, val statusCode: String, val amount: Double?, val convenienceFee: Double?, val customerMessage: String)
+
+data class TokenData(val stdToken: StdToken?)
+
+data class StdToken(val amount: String, val receiptNumber: String, val tariff: String, val units: String, val unitsType: String, val value: String)
+
+data class  RequeryProcessResponseModel(val error: String, val status: String, val message: String, val responseCode: String, val responseData: RequeryReponseModel?)
+
+data class RequeryReponseModel(val billerName: String, val customer: RequeryCustomer?, val paymentReference: String, val vendStatus: String, val narration: String, val statusCode: String, val amount: Double, val customerMessage: String, val orderId: String, val date: String, val confirmationTime: String)
+
+data class RequeryCustomer(val customerName: String, val meterNumber: String, val accountNumber: String, val canVend: String)
+
+data class PackagesModel(val id: Int, val name: String, val slug: String, val amount: Double?, val billerId: Int)
+data class MessageData(val amount: String, val paymentRef: String, val terminalSerial: String, val accountType: String)
+data class WebSocketMessage( val type: String, val terminalSerial: String,val message: String)
+
+
+
+object  WPConvars {
+
+    const val policyCancel: String = "widerpay_policycancel"
+    const val key_api_id:String = "widerpay_api_id"
+    const val key_api_key:String = "widerpay_api_key"
+    const val signup_reset_devicechange:String = "signup_reset_devicechange_key"
+    const val mobile_mac:String = "widerpay_mobile_mac"
+    const val otp_key:String = "widerpay_otp_key"
+    const val phone_number_key:String = "phoneNumber"
+    const val hidebalance_key_id = "widerpay_hide_balance"
+    const val pos_Interface_title = "pos_widerpat_interface_title"
+    const val pos_interface_activity_received = "pos_interface_activity_received"
+    const val pos_interface_activity_amount = "pos_interface_activity_amount"
+    const val receipt = "widerpay_receipt_all"
+    const val onboard_flag:String = "onboard_flag_status"
+    const val widerpay_user_profile = "widerpay_user_profile"
+    const val biometric_flag:String = "biometric_flag_status"
+    const val secondLevelstatus:String = "second_level_status_user"
+    const val balance_flag:String = "widerpay_merchant_balance"
+    const val bluetooth_address_value:String = "bluetooth_address_value_location"
+    const val bluetooth_response_code:Int = 1000
+    const val widerpay_sortcode:String = "ETL"
+    const val tooltip_flag:String = "tooltip_flag_status"
+    const val timeout_flag:String = "timeout_flag_status"
+    const val user_timeout_flag:String = "user_timeout_flag_status"
+
+    const val widerpay_fcm_toke:String = "widerpay_fcm_token"
+    const val widerpay_fcm_responseData:String = "widerpay_fcm_responseData"
+    const val widerpay_fcm_responseJsonData:String = "widerpay_fcm_responseJsondata"
+
+    const val vas_determine_bottonClick = "vas_determine_bottonClick_Key"
+    const val get_current_time:String = "get_current_time"
+    const val get_widerpay_packageName = "com.elkanahtech.ewallet"
+    const val update_force_flag:String = "update_force_flag_status"
+    const val update_version_flag:String = "update_version_flag_status"
+
+    const val loaded_emv_config_xml:String = "loaded_emv_config_xml"
+
+    const val bonus_flag:String = "widerpay_merchant_bonus_balance"
+    const val bluetooth_printer_address_value:String = "bluetooth_printer_address_value_location"
+    const val merchant_name:String = "widerpay_merchant_name"
+    const val previous_amount:String = "0"
+    const val payment_ref:String = ""
+    const val socket_information:String = "socket_information"
+    const val socket_status_status:String = "socket_status_status"
+    const val device_serial:String = "device_serial"
+    const val network_status:String = "network_status"
+    const val network_type:String = "network_type"
+}
+
+
