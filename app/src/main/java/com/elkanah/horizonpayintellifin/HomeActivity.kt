@@ -1,0 +1,50 @@
+package com.elkanah.horizonpayintellifin
+
+import android.content.Intent
+import android.content.SharedPreferences
+import android.media.MediaPlayer
+import androidx.appcompat.app.AppCompatActivity
+import android.os.Bundle
+import android.view.View
+import android.widget.TextView
+import androidx.lifecycle.ViewModelProvider
+import com.elkanah.horizonpayintellifin.databinding.ActivityHomeBinding
+import com.elkanah.horizonpayintellifin.databinding.ActivityPurchaseBinding
+import com.elkanah.horizonpayintellifin.etlutil.CustomProgressDialog
+import com.elkanah.horizonpayintellifin.factory.SelectAccountFactory
+import com.elkanah.horizonpayintellifin.models.Banks_entity
+import com.elkanah.horizonpayintellifin.repository.DashboardRepository
+import com.elkanah.horizonpayintellifin.services.MyWebSocketClient
+import com.elkanah.horizonpayintellifin.viewmodels.MessageViewModel
+import com.elkanah.horizonpayintellifin.viewmodels.SelectAccountViewModel
+
+class HomeActivity : AppCompatActivity() {
+    private lateinit var posViewModel: SelectAccountViewModel
+    private lateinit var biding: ActivityHomeBinding
+    private lateinit var repoMaster: DashboardRepository
+    private lateinit var root: View
+    private lateinit var textView: TextView
+
+    private val progressDialog by lazy { CustomProgressDialog(this) }
+
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        biding = ActivityHomeBinding.inflate(layoutInflater)
+        setContentView(biding.root)
+
+        root = biding.root
+        repoMaster = DashboardRepository(this)
+        posViewModel = ViewModelProvider(this, SelectAccountFactory(repoMaster)).get(SelectAccountViewModel::class.java)
+
+
+        biding.vmHome = posViewModel
+        biding.lifecycleOwner = this
+
+        biding.homeLayoutTwo.moreBtn.setOnClickListener {
+            val intent = Intent(this, SetupProfileActivity::class.java)
+            startActivity(intent)
+        }
+
+    }
+}

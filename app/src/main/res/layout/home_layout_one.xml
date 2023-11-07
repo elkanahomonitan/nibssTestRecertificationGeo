@@ -1,0 +1,139 @@
+<?xml version="1.0" encoding="utf-8"?>
+<layout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+
+        <data>
+            <import type="android.view.View"/>
+            <variable
+                name="vmHome"
+                type="com.elkanah.horizonpayintellifin.viewmodels.SelectAccountViewModel" />
+        </data>
+
+    <FrameLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="@drawable/gradient_background">
+
+        <RelativeLayout
+            android:id="@+id/resetPasswordViewOne"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:layout_gravity="center"
+            android:gravity="center"
+            android:layout_weight="18"
+            app:layout_constraintLeft_toLeftOf="parent"
+            app:layout_constraintRight_toRightOf="parent"
+            app:layout_constraintTop_toTopOf="parent">
+
+            <ImageView
+                android:id="@+id/myImageView"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:alpha="0.3"
+                android:rotation="180"
+                android:adjustViewBounds="true"
+                android:scaleType="centerCrop"
+                android:src="@drawable/floral_bottom" />
+
+
+            <LinearLayout
+                android:id="@+id/tpm"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="left"
+                android:orientation="horizontal"
+                android:layout_gravity="left"
+                android:padding="20dp"
+                android:layout_alignStart="@id/myImageView"
+                android:layout_alignTop="@id/myImageView"
+                android:layout_alignEnd="@id/myImageView"
+                android:layout_alignBottom="@id/myImageView">
+
+
+                <androidx.appcompat.widget.LinearLayoutCompat
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="3"
+                    android:layout_marginEnd="10sp"
+                    android:layout_gravity="start"
+                    android:gravity="start"
+                    android:elevation="20sp"
+                    android:orientation="vertical">
+
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:textColor="@color/white"
+                            android:layout_gravity="start"
+                            android:gravity="start"
+                            android:text="Transactions"/>
+                        <EditText
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:gravity="start"
+                            android:background="@null"
+                            android:focusable="false"
+                            android:hint="NGN 20,000.00"
+                            android:inputType="numberDecimal"
+                            android:longClickable="false"
+                            android:maxLength="8"
+                            android:paddingStart="3sp"
+                            android:layout_marginTop="-5sp"
+                            android:textColorHint="@color/white"
+                            android:textColor="@color/white"
+                            android:textStyle="bold"
+                            android:textSize="25dp" />
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:textColor="@color/white"
+                        android:layout_gravity="start"
+                        android:gravity="start"
+                        android:text="Transaction Count"/>
+                    <EditText
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:gravity="start"
+                        android:background="@null"
+                        android:focusable="false"
+                        android:hint="523"
+                        android:inputType="numberDecimal"
+                        android:longClickable="false"
+                        android:maxLength="8"
+                        android:paddingStart="3sp"
+                        android:layout_marginTop="-5sp"
+                        android:textColorHint="@color/white"
+                        android:textColor="@color/white"
+                        android:textStyle="bold"
+                        android:textSize="25dp" />
+
+
+
+                </androidx.appcompat.widget.LinearLayoutCompat>
+                <androidx.appcompat.widget.LinearLayoutCompat
+                    android:id="@+id/refresh_btn"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_gravity="right"
+                    android:gravity="right"
+                    android:elevation="10sp"
+                    android:padding="7sp"
+                    android:background="@drawable/curved_effects_two">
+                    <ImageView
+                        android:layout_width="23sp"
+                        android:layout_height="23sp"
+                        android:layout_gravity="center"
+
+                        android:src="@drawable/more_icon"/>
+
+                </androidx.appcompat.widget.LinearLayoutCompat>
+
+            </LinearLayout>
+
+        </RelativeLayout>
+
+    </FrameLayout>
+
+</layout>
