@@ -30,6 +30,10 @@ import com.elkanah.horizonpayintellifin.viewmodels.SelectAccountViewModel
 import com.elkanah.horizonpayintellifin.viewmodels.viewModelEvent.VMEvent
 import com.google.android.material.snackbar.Snackbar
 import com.google.gson.Gson
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.GlobalScope
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 
 class PurchaseActivity : AppCompatActivity() {
@@ -43,59 +47,11 @@ class PurchaseActivity : AppCompatActivity() {
 
     private val progressDialog by lazy { CustomProgressDialog(this) }
 
-    private lateinit var webSocketClient: MyWebSocketClient
     private var AL: ArrayList<HashMap<String, Any>> = ArrayList()
     private lateinit var messageViewModel: MessageViewModel
     private var msg: String = ""
     private var mediaPlayer: MediaPlayer? = null
     private lateinit var sharedPref: SharedPreferences
-    /*
-    private val messageReceiver = object : BroadcastReceiver() {
-        override fun onReceive(context: Context?, intent: Intent?) {
-            if (intent?.action == "com.yourapp.MESSAGE_RECEIVED") {
-                mediaPlayer = MediaPlayer.create(context, R.raw.click_sound)
-
-                // Launch the activity when a message is received
-                val extraMessage = intent.getStringExtra("amount")
-                updateUIWithMessage(extraMessage!!)
-
-                val packageName = context?.packageName
-                val activityManager = context?.getSystemService(Context.ACTIVITY_SERVICE) as ActivityManager
-
-                // Check if the target activity is already in the foreground
-                val tasks = activityManager.appTasks
-                for (task in tasks) {
-                    val taskInfo = task.taskInfo
-                    if (taskInfo.baseActivity?.packageName == packageName &&
-                        taskInfo.baseActivity?.className == PurchaseActivity::class.java.name
-                    ) {
-                        // The target activity is already running, do nothing
-                        //updateUIWithMessage(extraMessage ?: "0")
-                        return
-                    }
-                }
-
-                val targetActivityClass = if (extraMessage == "137137137") {
-                    SettingsActivity::class.java
-                } else {
-                    PurchaseActivity::class.java
-                }
-
-                // If not in the foreground, start the target activity
-                val intent = Intent(context, targetActivityClass)
-                intent.flags = Intent.FLAG_ACTIVITY_CLEAR_TASK or Intent.FLAG_ACTIVITY_NEW_TASK
-
-                // Put the message as an extra in the intent
-                intent.putExtra("amount", extraMessage ?: "0")
-                if(repoMaster.isNumericOrDouble(extraMessage)){
-                    context?.startActivity(intent)
-                }
-
-            }
-        }
-    }
-
-     */
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -124,12 +80,6 @@ class PurchaseActivity : AppCompatActivity() {
              updateUIWithMessage("0")
         }
 
-
-       messageViewModel = ViewModelProvider(this).get(MessageViewModel::class.java)
-        messageViewModel.messageLiveData.observe(this, Observer { message ->
-           updateUIWithMessage(message)
-        })
-
         initialisedActions()
 
         mediaPlayer = MediaPlayer.create(this, R.raw.click_sound)
@@ -138,17 +88,9 @@ class PurchaseActivity : AppCompatActivity() {
         }else{ //mediaPlayer?.start()
         }
 
-        if (!isServiceRunning(MyForegroundService::class.java)) {
-            val serviceIntent = Intent(this, MyForegroundService::class.java)
-            serviceIntent.putExtra("message", msg)
-            startService(serviceIntent)
-        }
-
     }
 
     private fun initialisedActions() {
-        val versionCode = repoMaster.getAppVersionCode(this) // 'this' is the context of your application
-        biding.fragmentTwo.appVersion.setText("Version $versionCode")
         posViewModel.viewModelEvent.observe(this, Observer {
             when(it)
             {
@@ -191,25 +133,6 @@ class PurchaseActivity : AppCompatActivity() {
         BroadcastReceiverManager.setIsProcessing(false)
         if (textMessage != null) {
             failedResponse(POSTransactionResponse(), textMessage)
-            /*
-            val amt = sharedPref.getString(WPConvars.previous_amount, "0")
-            val payref = sharedPref.getString(WPConvars.payment_ref, "0")
-            val failedResponse = POSTransactionResponse()
-            failedResponse.accountType = "00"
-            failedResponse.responseCode = "X01"
-            failedResponse.responseDescription = textMessage
-            failedResponse.rrn = "000000000000"
-            failedResponse.amount = amt
-            failedResponse.transRef = payref
-            sendToWeb(failedResponse, textMessage,false)
-            showMessage(textMessage)
-            showDialog(textMessage)
-            updateUIWithMessage("0")
-             */
-            /*when(flagCode){
-                //WPConvars.bluetooth_response_code -> displayBluetoothDevicePaired(textMessage)
-                else -> { ShowMessage(textMessage) }
-            }*/
         }
     }
 
@@ -225,7 +148,7 @@ class PurchaseActivity : AppCompatActivity() {
                     //showMessage(response.responseDescription!!)
 
                     //send to web
-                    sendToWeb(response, "",true)
+                    //sendToWeb(response, "",true)
                     updateUIWithMessage("0")
                     repoMaster.sharedPreferencesManager.saveString(WPConvars.previous_amount, "0")
                     var intent = Intent(this, PaymentReceiptActivity::class.java)
@@ -239,22 +162,9 @@ class PurchaseActivity : AppCompatActivity() {
         }catch (ex:Exception){}
     }
 
-    private fun isServiceRunning(serviceClass: Class<*>): Boolean {
-        val manager = getSystemService(Context.ACTIVITY_SERVICE) as ActivityManager
-        val runningServices = manager.getRunningServices(Integer.MAX_VALUE)
-        for (service in runningServices) {
-            if (serviceClass.name == service.service.className) {
-                return true
-            }
-        }
-        return false
-    }
 
     override fun onDestroy() {
-        mediaPlayer?.release()
         super.onDestroy()
-        //Unregister the BroadcastReceiver when the activity is destroyed
-        //unregisterReceiver(messageReceiver)
     }
 
     fun showSnack(view: View, msg: String) {
@@ -264,9 +174,15 @@ class PurchaseActivity : AppCompatActivity() {
 
     private fun updateUIWithMessage(message: String) {
       if (repoMaster.isNumericOrDouble(message)) {
-          val paymentRef = sharedPref.getString(WPConvars.payment_ref, "0")
-            posViewModel.setAmount(message,paymentRef)
-          //println("updateUIWithMessage Setting amount ${message + "--" + paymentRef}")
+
+          GlobalScope.launch(Dispatchers.IO) {
+              withContext(Dispatchers.Main) {
+                  val paymentRef = sharedPref.getString(WPConvars.payment_ref, "0")
+                  posViewModel.setAmount(message,paymentRef)
+                  //println("updateUIWithMessage Setting amount ${message + "--" + paymentRef}")
+              }
+          }
+
         } else {
             showSnack(biding.mainme, message)
         }
@@ -302,7 +218,7 @@ class PurchaseActivity : AppCompatActivity() {
         failedResponse.amount = amt
         failedResponse.transRef = payref
 
-        sendToWeb(failedResponse, textMessage!!,false)
+        //sendToWeb(failedResponse, textMessage!!,false)
         //showMessage(textMessage!!)
         showDialog(textMessage!!)
         updateUIWithMessage("0")

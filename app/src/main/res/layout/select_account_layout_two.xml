@@ -128,14 +128,7 @@
                         android:background="@drawable/curved_effects_btn_one"
                         android:onClick="@{() -> vmSelectAccount.startPOSTransaction()}"
                         />
-                    <TextView
-                        android:id="@+id/appVersion"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:gravity="center"
-                        android:textStyle="bold"
-                        android:text="Version: "
-                        />
+
                 </androidx.appcompat.widget.LinearLayoutCompat>
 
 

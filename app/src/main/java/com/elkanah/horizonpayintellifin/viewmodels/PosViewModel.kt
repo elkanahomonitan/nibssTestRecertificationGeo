@@ -72,6 +72,8 @@ class PosViewModel(private val mproxy: DashboardRepository): ViewModel() {
         viewModelEvent.value = VMEvent.NAVIGATETOACTIVITY("BtnOne", mFlag)
     }
     fun goClick(){
+        _viewModelEvent.value = VMEvent.NAVIGATETOACTIVITY("nextActivityName.value!!", 14)
+        /*
         try{
             if (amountText.value != null && amountText.value.toString().toDoubleOrNull() != null &&  amountText.value.toString().toDoubleOrNull()!! >= 1)  {
                 val flag = nextActivityName.value; if(flag.isNullOrEmpty()){ nextActivityName.value = "POS"}
@@ -80,6 +82,8 @@ class PosViewModel(private val mproxy: DashboardRepository): ViewModel() {
                 _viewModelEvent.value = VMEvent.TOASTDIALOG("Enter valid amount")
             }
         }catch (ex:Exception){}
+
+         */
     }
 
 
