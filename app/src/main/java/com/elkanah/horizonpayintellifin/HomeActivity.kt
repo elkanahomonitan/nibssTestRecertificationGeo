@@ -16,6 +16,7 @@ import com.elkanah.horizonpayintellifin.databinding.ActivityHomeBinding
 import com.elkanah.horizonpayintellifin.databinding.ActivityPurchaseBinding
 import com.elkanah.horizonpayintellifin.etlutil.CustomProgressDialog
 import com.elkanah.horizonpayintellifin.factory.SelectAccountFactory
+import com.elkanah.horizonpayintellifin.modalsheet.BottomSheetPrint
 import com.elkanah.horizonpayintellifin.models.Banks_entity
 import com.elkanah.horizonpayintellifin.repository.DashboardRepository
 import com.elkanah.horizonpayintellifin.services.BroadcastReceiverManager
@@ -71,7 +72,7 @@ class HomeActivity : AppCompatActivity() {
                 val intent = Intent(this, PosActivity::class.java)
                 startActivity(intent)
             }
-            2 -> {showMessage("Print")}
+            2 -> {showMessage("Print"); showSupportBottomSheet()}
             3 -> {showMessage("QR")}
             4 -> {
                 val intent = Intent(this, SettingsActivity::class.java)
@@ -89,6 +90,12 @@ class HomeActivity : AppCompatActivity() {
     }
     private fun showMessage(message: String){
         Toast.makeText(this, message, Toast.LENGTH_SHORT).show()
+    }
+
+    private fun showSupportBottomSheet() {
+        val bottomSheet = BottomSheetPrint()
+        bottomSheet.setCancelable(false)
+        bottomSheet.show(supportFragmentManager,"ModalBottomSheet")
     }
 
     var doubleBackToExitPressedOnce = false
