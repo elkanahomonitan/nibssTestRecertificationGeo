@@ -49,21 +49,23 @@
                 android:layout_margin="3sp"
                 android:textSize="10sp"
                 android:text="PURCHASE"
-                />
+                android:onClick="@{() -> vmHome.navigatePurchase()}"
+
+            />
             <androidx.appcompat.widget.AppCompatButton
                 android:id="@+id/transaction_btn"
                 android:layout_width="0dp"
                 android:layout_weight="1"
                 android:layout_height="wrap_content"
                 android:background="@drawable/curved_effects_one_one"
-                android:drawableTop="@drawable/history"
+                android:drawableTop="@drawable/print_small"
                 android:drawablePadding="10sp"
                 android:paddingTop="10sp"
                 android:paddingBottom="10sp"
                 android:layout_margin="3sp"
                 android:textSize="10sp"
-                android:text="History"
-
+                android:text="Print"
+                android:onClick="@{() -> vmHome.navigatePrint()}"
                 />
             <androidx.appcompat.widget.AppCompatButton
                 android:id="@+id/topup_btn"
@@ -78,6 +80,7 @@
                 android:layout_margin="3sp"
                 android:textSize="10sp"
                 android:text="Pay with QR"
+                android:onClick="@{() -> vmHome.navigateQr()}"
                 />
             <androidx.appcompat.widget.AppCompatButton
                 android:id="@+id/settings_btn"
@@ -92,6 +95,7 @@
                 android:layout_margin="3sp"
                 android:textSize="10sp"
                 android:text="Settings"
+                android:onClick="@{() -> vmHome.navigateSettings()}"
                 />
 
         </androidx.appcompat.widget.LinearLayoutCompat>

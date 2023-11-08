@@ -119,14 +119,14 @@
                     android:layout_gravity="right"
                     android:gravity="right"
                     android:elevation="10sp"
-                    android:padding="3sp"
+                    android:padding="8sp"
                     android:background="@drawable/curved_effects_two">
                     <ImageView
                         android:layout_width="25sp"
                         android:layout_height="25sp"
                         android:layout_gravity="center"
 
-                        android:src="@drawable/user_icon"/>
+                        android:src="@drawable/history"/>
 
                 </androidx.appcompat.widget.LinearLayoutCompat>
 

@@ -230,6 +230,19 @@ class SelectAccountViewModel(private val mproxy: DashboardRepository): ViewModel
     fun  navigateDownload(){
         viewModelEvent.value = VMEvent.NAVIGATETOACTIVITY("GotoDownload", 6)
     }
+    fun  navigatePurchase(){
+        viewModelEvent.value = VMEvent.NAVIGATETOACTIVITY("navigatePurchase", 1)
+    }
+    fun  navigatePrint(){
+        viewModelEvent.value = VMEvent.NAVIGATETOACTIVITY("navigatePrint", 2)
+    }
+    fun  navigateQr(){
+        viewModelEvent.value = VMEvent.NAVIGATETOACTIVITY("navigateQr", 3)
+    }
+    fun  navigateSettings(){
+        viewModelEvent.value = VMEvent.NAVIGATETOACTIVITY("navigateSettings", 4)
+    }
+
     override fun onCleared() {
         super.onCleared()
         job?.cancel()

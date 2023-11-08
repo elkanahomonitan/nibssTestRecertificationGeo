@@ -10,6 +10,7 @@ import android.os.Looper
 import android.view.View
 import android.widget.TextView
 import android.widget.Toast
+import androidx.lifecycle.Observer
 import androidx.lifecycle.ViewModelProvider
 import com.elkanah.horizonpayintellifin.databinding.ActivityHomeBinding
 import com.elkanah.horizonpayintellifin.databinding.ActivityPurchaseBinding
@@ -17,9 +18,11 @@ import com.elkanah.horizonpayintellifin.etlutil.CustomProgressDialog
 import com.elkanah.horizonpayintellifin.factory.SelectAccountFactory
 import com.elkanah.horizonpayintellifin.models.Banks_entity
 import com.elkanah.horizonpayintellifin.repository.DashboardRepository
+import com.elkanah.horizonpayintellifin.services.BroadcastReceiverManager
 import com.elkanah.horizonpayintellifin.services.MyWebSocketClient
 import com.elkanah.horizonpayintellifin.viewmodels.MessageViewModel
 import com.elkanah.horizonpayintellifin.viewmodels.SelectAccountViewModel
+import com.elkanah.horizonpayintellifin.viewmodels.viewModelEvent.VMEvent
 
 class HomeActivity : AppCompatActivity() {
     private lateinit var posViewModel: SelectAccountViewModel
@@ -44,21 +47,46 @@ class HomeActivity : AppCompatActivity() {
         biding.vmHome = posViewModel
         biding.lifecycleOwner = this
 
-        biding.homeLayoutTwo.settingsBtn.setOnClickListener {
-            val intent = Intent(this, SettingsActivity::class.java)
-            startActivity(intent)
-        }
-        biding.homeLayoutTwo.posBtn.setOnClickListener {
-            val intent = Intent(this, PosActivity::class.java)
-            startActivity(intent)
-        }
-        biding.homeLayoutTwo.transactionBtn.setOnClickListener {
-            val intent = Intent(this, PurchaseActivity::class.java)
-            startActivity(intent)
-        }
-
+        initialisedActions()
     }
 
+    private fun initialisedActions() {
+        posViewModel.viewModelEvent.observe(this, Observer {
+            when(it)
+            {
+                is VMEvent.NAVIGATETOACTIVITY -> showNextScreen(it.activityName, it.flag)
+                is VMEvent.TOASTDIALOG -> {
+                    Toast.makeText(this, it.message, Toast.LENGTH_LONG).show() }
+                is VMEvent.PROGRESSDIALOG -> showProgressBar(it.message, it.flag)
+
+                else -> {}
+            }
+        })
+    }
+
+
+    private fun showNextScreen(activityName: String?, flag: Int?) {
+        when(flag){
+            1 -> {
+                val intent = Intent(this, PosActivity::class.java)
+                startActivity(intent)
+            }
+            2 -> {showMessage("Print")}
+            3 -> {showMessage("QR")}
+            4 -> {
+                val intent = Intent(this, SettingsActivity::class.java)
+                startActivity(intent)
+            }
+            else -> {}
+        }
+    }
+    private fun showProgressBar(message: String, flag: Int?) {
+        when(flag){
+            1 -> {progressDialog.start(message); BroadcastReceiverManager.setIsProcessing(true)}
+            0 -> {progressDialog.stop(); BroadcastReceiverManager.setIsProcessing(false)}
+            else -> {}
+        }
+    }
     private fun showMessage(message: String){
         Toast.makeText(this, message, Toast.LENGTH_SHORT).show()
     }
