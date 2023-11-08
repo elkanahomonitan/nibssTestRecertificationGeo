@@ -271,7 +271,4 @@ class SelectAccountViewModel(private val mproxy: DashboardRepository): ViewModel
         super.onCleared()
         job?.cancel()
     }
-
-
-
 }
