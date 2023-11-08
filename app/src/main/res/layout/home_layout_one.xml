@@ -120,13 +120,14 @@
                     android:gravity="right"
                     android:elevation="10sp"
                     android:padding="8sp"
+                    android:onClick="@{() -> vmHome.transHistory()}"
                     android:background="@drawable/curved_effects_two">
                     <ImageView
                         android:layout_width="25sp"
                         android:layout_height="25sp"
                         android:layout_gravity="center"
 
-                        android:src="@drawable/history"/>
+                        android:src="@drawable/history_icon"/>
 
                 </androidx.appcompat.widget.LinearLayoutCompat>
 

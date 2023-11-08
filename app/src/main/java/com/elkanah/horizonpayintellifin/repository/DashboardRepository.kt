@@ -392,98 +392,112 @@ class DashboardRepository(private val context: Context) {
          } else { "" }
          val bitmap: Bitmap = getImageFromAssetsFile(context, "coral_app_icon.bmp")!!
 
-         combBitmap.addBitmap(GenerateBitmap.str2Bitmap("**** CUSTOMER COPY ****", 26, GenerateBitmap.AlignEnum.CENTER, true, false));
          combBitmap.addBitmap(GenerateBitmap.generateGap(10)) // print row gap
          combBitmap.addBitmap(bitmap)
         //Title
-         combBitmap.addBitmap(GenerateBitmap.str2Bitmap("Coralpay Merchant, Lagos Nigeria", 26, GenerateBitmap.AlignEnum.CENTER, true, false));
+         combBitmap.addBitmap(GenerateBitmap.str2Bitmap("Total SS UZOBA LANG", 26, GenerateBitmap.AlignEnum.CENTER, true, false));
          combBitmap.addBitmap(GenerateBitmap.generateGap(10)) // print row gap
-         combBitmap.addBitmap(GenerateBitmap.generateLine(1)) // print one line
-         combBitmap.addBitmap(GenerateBitmap.str2Bitmap("CARD PURCHASE", 28, GenerateBitmap.AlignEnum.CENTER, true, false));
-         combBitmap.addBitmap(GenerateBitmap.generateGap(5)) // print row gap
-         combBitmap.addBitmap(GenerateBitmap.str2Bitmap("AMOUNT:", mamount, 30, true, false))
-         combBitmap.addBitmap(GenerateBitmap.generateGap(5)) // print row gap
-         combBitmap.addBitmap(GenerateBitmap.generateLine(1)) // print one line
-         combBitmap.addBitmap(GenerateBitmap.generateGap(10)) // print row gap
-         combBitmap.addBitmap(GenerateBitmap.str2Bitmap( when (it.responseCode ?: "") {
-             "P01" -> "TRANSACTION PENDING"
-             "00" -> "TRANSACTION APPROVED"
-             else -> "TRANSACTION FAILED"
-         }, 30, GenerateBitmap.AlignEnum.CENTER, true, false));
-
-         //Content
-        combBitmap.addBitmap(GenerateBitmap.str2Bitmap("RESPONSE CODE:", it.responseCode ?: "", 26, true, false))
-        combBitmap.addBitmap(
-            GenerateBitmap.str2Bitmap(
-                "AID:",
-                it.aid ?: "",
-                26,
-                true,
-                false
-            )
-        )
-        combBitmap.addBitmap(
-            GenerateBitmap.str2Bitmap(
-                "RRN",
-                it.rrn ?: "",
-                26,
-                true,
-                false
-            )
-        )
-        combBitmap.addBitmap(GenerateBitmap.str2Bitmap("ACCESS:", "PIN", 26, true, false))
-        combBitmap.addBitmap(GenerateBitmap.str2Bitmap("TRAN. REF:", it.transRef ?: "", 26, true, false))
-        combBitmap.addBitmap(
-            GenerateBitmap.str2Bitmap(
-                "Card NO.",
-                26,
-                GenerateBitmap.AlignEnum.LEFT,
-                true,
-                false
-            )
-        )
-        combBitmap.addBitmap(
-            GenerateBitmap.str2Bitmap(
-                it.pan ?: "",
-                30,
-                GenerateBitmap.AlignEnum.RIGHT,
-                true,
-                false
-            )
-        )
-        combBitmap.addBitmap(GenerateBitmap.str2Bitmap("STAN:", it.stan ?: "", 26, true, false))
-        combBitmap.addBitmap(GenerateBitmap.str2Bitmap("DATE&TIME:", dateTime, 24, true, false))
-        combBitmap.addBitmap(
-            GenerateBitmap.str2Bitmap(
-                "CARD:",
-                it.cardType ?: "",
-                26,
-                true,
-                false
-            )
-        )
-        combBitmap.addBitmap(
-            GenerateBitmap.str2Bitmap(
-                "CARD EXP.:",
-                it.expireDate ?: "",
-                26,
-                true,
-                false
-            )
-        )
          combBitmap.addBitmap(
              GenerateBitmap.str2Bitmap(
-                 "AUTH CODE:",
-                 it.authcode ?: "",
+                 it.transDate ?: "",
+                 it.transTime ?: "",
                  26,
                  true,
                  false
              )
          )
+         combBitmap.addBitmap(
+             GenerateBitmap.str2Bitmap(
+                 "TERMINAL ID",
+                 it.terminalId ?: "",
+                 26,
+                 true,
+                 false
+             )
+         )
+         combBitmap.addBitmap(
+             GenerateBitmap.str2Bitmap(
+                 "MERCHANT ID",
+                 it.merchantName ?: "",
+                 26,
+                 true,
+                 false
+             )
+         )
+         combBitmap.addBitmap(GenerateBitmap.generateGap(5))
+         combBitmap.addBitmap(GenerateBitmap.str2Bitmap("********************", 26, GenerateBitmap.AlignEnum.CENTER, true, false));
+         combBitmap.addBitmap(GenerateBitmap.generateGap(5))
+         combBitmap.addBitmap(GenerateBitmap.str2Bitmap("PURCHASE", 28, GenerateBitmap.AlignEnum.CENTER, true, false));
+         combBitmap.addBitmap(GenerateBitmap.generateGap(5)) // print row gap
 
          combBitmap.addBitmap(
              GenerateBitmap.str2Bitmap(
-                 "NAME:",
+                 "--------------------------------------",
+                 20,
+                 GenerateBitmap.AlignEnum.CENTER,
+                 true,
+                 false
+             )
+         )
+         combBitmap.addBitmap(GenerateBitmap.generateGap(5))
+         combBitmap.addBitmap(GenerateBitmap.str2Bitmap( when (it.responseCode ?: "") {
+             "P01" -> "*** PENDING ***"
+             "00" -> "*** APPROVED ***"
+             else -> "*** FAILED ***"
+         }, 30, GenerateBitmap.AlignEnum.CENTER, true, false));
+         combBitmap.addBitmap(GenerateBitmap.generateGap(5)) // print row gap
+
+         combBitmap.addBitmap(
+             GenerateBitmap.str2Bitmap(
+                 "--------------------------------------",
+                 20,
+                 GenerateBitmap.AlignEnum.CENTER,
+                 true,
+                 false
+             )
+         )
+         combBitmap.addBitmap(GenerateBitmap.str2Bitmap("**** CUSTOMER ****", 26, GenerateBitmap.AlignEnum.CENTER, true, false));
+
+         combBitmap.addBitmap(
+             GenerateBitmap.str2Bitmap(
+                 "--------------------------------------",
+                 20,
+                 GenerateBitmap.AlignEnum.CENTER,
+                 true,
+                 false
+             )
+         )
+         combBitmap.addBitmap(GenerateBitmap.generateGap(10))
+         combBitmap.addBitmap(
+             GenerateBitmap.str2Bitmap(
+                 "PAN",
+                 26,
+                 GenerateBitmap.AlignEnum.LEFT,
+                 true,
+                 false
+             )
+         )
+         combBitmap.addBitmap(
+             GenerateBitmap.str2Bitmap(
+                 it.pan ?: "",
+                 30,
+                 GenerateBitmap.AlignEnum.RIGHT,
+                 true,
+                 false
+             )
+         )
+         combBitmap.addBitmap(
+             GenerateBitmap.str2Bitmap(
+                 "EXPIRY",
+                 it.expireDate ?: "",
+                 26,
+                 true,
+                 false
+             )
+         )
+         combBitmap.addBitmap(
+             GenerateBitmap.str2Bitmap(
+                 "NAME",
                  26,
                  GenerateBitmap.AlignEnum.LEFT,
                  true,
@@ -499,23 +513,87 @@ class DashboardRepository(private val context: Context) {
                  false
              )
          )
+         combBitmap.addBitmap(GenerateBitmap.str2Bitmap("MODE", "CONTACT CHIP", 26, true, false))
+         combBitmap.addBitmap(GenerateBitmap.str2Bitmap("BATCH NO.", it.transRef ?: "", 26, true, false))
+         combBitmap.addBitmap(GenerateBitmap.str2Bitmap("SEQ No.", it.transRef ?: "", 26, true, false))
+         combBitmap.addBitmap(GenerateBitmap.str2Bitmap("STAN:", it.stan ?: "", 26, true, false))
+         combBitmap.addBitmap(
+             GenerateBitmap.str2Bitmap(
+                 "RRN",
+                 it.rrn ?: "",
+                 26,
+                 true,
+                 false
+             )
+         )
+         combBitmap.addBitmap(
+             GenerateBitmap.str2Bitmap(
+                 "AUTHID",
+                 it.authcode ?: "",
+                 26,
+                 true,
+                 false
+             )
+         )
+         combBitmap.addBitmap(
+             GenerateBitmap.str2Bitmap(
+                 "ACCOUNT TYPE",
+                 it.authcode ?: "",
+                 26,
+                 true,
+                 false
+             )
+         )
+         combBitmap.addBitmap(GenerateBitmap.str2Bitmap("AMOUNT:", mamount, 30, true, false))
+
+         combBitmap.addBitmap(
+             GenerateBitmap.str2Bitmap(
+                 "--------------------------------------",
+                 20,
+                 GenerateBitmap.AlignEnum.CENTER,
+                 true,
+                 false
+             )
+         )
+         combBitmap.addBitmap(
+             GenerateBitmap.str2Bitmap(
+                 "AID:",
+                 it.aid ?: "",
+                 26,
+                 true,
+                 false
+             )
+         )
+         combBitmap.addBitmap(
+             GenerateBitmap.str2Bitmap(
+                 "CARD",
+                 it.cardType ?: "",
+                 26,
+                 true,
+                 false
+             )
+         )
+         combBitmap.addBitmap(GenerateBitmap.str2Bitmap("RESPONSE CODE", it.responseCode ?: "", 26, true, false))
+         combBitmap.addBitmap(GenerateBitmap.str2Bitmap("AC", it.transRef ?: "", 26, true, false))
+         combBitmap.addBitmap(GenerateBitmap.str2Bitmap("TVR", it.transRef ?: "", 26, true, false))
+         combBitmap.addBitmap(GenerateBitmap.str2Bitmap("TSI", it.transRef ?: "", 26, true, false))
+         combBitmap.addBitmap(
+             GenerateBitmap.str2Bitmap(
+                 "**************************************",
+                 20,
+                 GenerateBitmap.AlignEnum.CENTER,
+                 true,
+                 false
+             )
+         )
 
 
-        combBitmap.addBitmap(
-            GenerateBitmap.str2Bitmap(
-                "--------------------------------------",
-                20,
-                GenerateBitmap.AlignEnum.CENTER,
-                true,
-                false
-            )
-        ) // 打印一行直线
-         combBitmap.addBitmap(GenerateBitmap.str2Bitmap(it.responseDescription ?:"", 28, GenerateBitmap.AlignEnum.CENTER, true, false));
          combBitmap.addBitmap(GenerateBitmap.generateLine(1)) // print one line
          combBitmap.addBitmap(GenerateBitmap.generateGap(10)) // print row gap
-         combBitmap.addBitmap(GenerateBitmap.str2Bitmap("Version 1.0.0 ", 23, GenerateBitmap.AlignEnum.CENTER, true, false));
-         combBitmap.addBitmap(GenerateBitmap.str2Bitmap("www.coralpay.com", 26, GenerateBitmap.AlignEnum.CENTER, true, false));
-         combBitmap.addBitmap(GenerateBitmap.str2Bitmap("Thank you ", 23, GenerateBitmap.AlignEnum.CENTER, true, false));
+         combBitmap.addBitmap(GenerateBitmap.str2Bitmap("Please Retain Receipt", 23, GenerateBitmap.AlignEnum.CENTER, true, false));
+         combBitmap.addBitmap(GenerateBitmap.str2Bitmap("Thank You", 26, GenerateBitmap.AlignEnum.CENTER, true, false));
+         combBitmap.addBitmap(GenerateBitmap.str2Bitmap("I-Pay v1.0*** ", 23, GenerateBitmap.AlignEnum.CENTER, true, false));
+         combBitmap.addBitmap(GenerateBitmap.str2Bitmap("Copyright 2023, Intellfin Ltd.", 23, GenerateBitmap.AlignEnum.CENTER, true, false));
 
         combBitmap.addBitmap(GenerateBitmap.generateGap(60)) // print row gap
         return combBitmap.getCombBitmap()

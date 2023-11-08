@@ -266,6 +266,9 @@ class SelectAccountViewModel(private val mproxy: DashboardRepository): ViewModel
     fun  navigateSettings(){
         viewModelEvent.value = VMEvent.NAVIGATETOACTIVITY("navigateSettings", 4)
     }
+    fun transHistory(){
+        _viewModelEvent.value = VMEvent.NAVIGATETOACTIVITY("transHistory", 5)
+    }
 
     override fun onCleared() {
         super.onCleared()
