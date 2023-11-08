@@ -1,16 +1,23 @@
 package com.elkanah.horizonpayintellifin
 
+import android.content.Intent
 import androidx.appcompat.app.AppCompatActivity
 import android.os.Bundle
 import android.view.View
 import android.widget.TextView
+import android.widget.Toast
+import androidx.lifecycle.Observer
 import androidx.lifecycle.ViewModelProvider
 import com.elkanah.horizonpayintellifin.databinding.ActivityHomeBinding
 import com.elkanah.horizonpayintellifin.databinding.ActivitySetupProfileBinding
 import com.elkanah.horizonpayintellifin.etlutil.CustomProgressDialog
 import com.elkanah.horizonpayintellifin.factory.SelectAccountFactory
+import com.elkanah.horizonpayintellifin.models.POSTransactionResponse
+import com.elkanah.horizonpayintellifin.models.WPConvars
 import com.elkanah.horizonpayintellifin.repository.DashboardRepository
+import com.elkanah.horizonpayintellifin.services.BroadcastReceiverManager
 import com.elkanah.horizonpayintellifin.viewmodels.SelectAccountViewModel
+import com.elkanah.horizonpayintellifin.viewmodels.viewModelEvent.VMEvent
 
 class SetupProfileActivity : AppCompatActivity() {
     private lateinit var posViewModel: SelectAccountViewModel
@@ -33,5 +40,58 @@ class SetupProfileActivity : AppCompatActivity() {
 
         biding.vmProfile = posViewModel
         biding.lifecycleOwner = this
+        initialisedActions()
+
+    }
+
+    private fun initialisedActions() {
+        posViewModel.iniDisplay()
+        posViewModel.viewModelEvent.observe(this, Observer {
+            when(it)
+            {
+                is VMEvent.NAVIGATETOACTIVITY -> showNextScreen(it.activityName, it.flag)
+                is VMEvent.TOASTDIALOG -> {
+                    Toast.makeText(this, it.message, Toast.LENGTH_LONG).show() }
+                is VMEvent.PROGRESSDIALOG -> showProgressBar(it.message, it.flag)
+                is VMEvent.STOP_PROGRESSDIALOG_DISPLAYERROMSG -> stopProgressDilogAndDisplayMessage(it.flagCode, it.textMessage)
+                is VMEvent.STOP_PROGRESSDIALOG_DISPLAYRESPONSE -> stopProgressDilogAndDisplayReceipt(it.flagCode, it.response)
+                //is VMEvent.SHOW_RECEIPT -> showReceiptDialog(it.history)
+                else -> {}
+            }
+        })
+    }
+
+    private fun showMessage(message: String){
+        Toast.makeText(this, message, Toast.LENGTH_SHORT).show()
+    }
+    private fun showNextScreen(activityName: String?, flag: Int?) {
+        when(flag){
+            1 -> {
+                val intent = Intent(this, SettingsActivity::class.java)
+                //intent.flags = Intent.FLAG_ACTIVITY_CLEAR_TASK or Intent.FLAG_ACTIVITY_NEW_TASK
+                startActivity(intent)
+            }
+            2 -> {}
+            else -> {}
+        }
+    }
+
+    private fun showProgressBar(message: String, flag: Int?) {
+        when(flag){
+            1 -> {progressDialog.start(message); BroadcastReceiverManager.setIsProcessing(true)}
+            0 -> {progressDialog.stop(); BroadcastReceiverManager.setIsProcessing(false)}
+            else -> {}
+        }
+    }
+    private fun stopProgressDilogAndDisplayMessage(flagCode: Int?, textMessage: String?) {
+        if (progressDialog != null){progressDialog.stop()}
+    }
+    private fun stopProgressDilogAndDisplayReceipt(flagCode: Int?, response: POSTransactionResponse) {
+        if (progressDialog != null){
+            progressDialog.stop()
+        }
     }
 }
+
+
+

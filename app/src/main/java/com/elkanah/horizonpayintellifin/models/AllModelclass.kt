@@ -38,6 +38,10 @@ data class BluetoothPairedDevice(val name:String, val address:String)
 data class app_version(val mversion:Double, val mType:Int)
 
 data class PosDeviceInitializationResult(val isSupport: Boolean, val devInfo: Bundle)
+
+data class SetupProfiled(var nus:String? = null, var povas:String? = null, var interswitch:String? = null, var terminalId: String? = null, var defaultprocessor: Int? = 0)
+data class NusDownloadParameter(val callhome:String? = null, val masterkey:String?, val merchant_category_code:String? = null, val epin_key: String? = null, val description:String? = null, val terminalid:String? = null, val currency_code:String? = null, val timeout:String? = null, val country_code:String? = null, val datetime:String? = null, val pin_key:String? = null, val merchantid: String? = null, val response: String? = null, val merchant_address: String? = null)
+data class PosDownloadParameter(val callhome:String? = null, val masterkey:String?, val merchant_category_code:String? = null, val epin_key: String? = null, val description:String? = null, val terminalid:String? = null, val currency_code:String? = null, val timeout:String? = null, val country_code:String? = null, val datetime:String? = null, val pin_key:String? = null, val merchantid: String? = null, val response: String? = null, val merchant_address: String? = null)
 /*
 @Parcelize
 data class FCM_NotificationResponse(val body:String? = null, val title:String? = null, val jsonMessage:String? = null, val actionName:String? = null):
@@ -164,6 +168,7 @@ object  WPConvars {
     const val tooltip_flag:String = "tooltip_flag_status"
     const val timeout_flag:String = "timeout_flag_status"
     const val user_timeout_flag:String = "user_timeout_flag_status"
+    const val intellifin_profile_setup_key:String = "profile_setup_intellifin_key"
 
     const val widerpay_fcm_toke:String = "widerpay_fcm_token"
     const val widerpay_fcm_responseData:String = "widerpay_fcm_responseData"
