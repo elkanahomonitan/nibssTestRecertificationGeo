@@ -44,8 +44,8 @@ class HomeActivity : AppCompatActivity() {
         biding.vmHome = posViewModel
         biding.lifecycleOwner = this
 
-        biding.homeLayoutTwo.moreBtn.setOnClickListener {
-            val intent = Intent(this, SetupProfileActivity::class.java)
+        biding.homeLayoutTwo.settingsBtn.setOnClickListener {
+            val intent = Intent(this, SettingsActivity::class.java)
             startActivity(intent)
         }
         biding.homeLayoutTwo.posBtn.setOnClickListener {

@@ -31,11 +31,12 @@ class SelectAccountViewModel(private val mproxy: DashboardRepository): ViewModel
         get() = _observerModelReceipt
     private var job: Job? = null
     private val accountType = MutableLiveData<String>()
+    private val processorType = MutableLiveData<String>()
     private val _viewModelEvent = SingleLiveEvent<VMEvent>()
     val viewModelEvent: SingleLiveEvent<VMEvent>
         get() = _viewModelEvent
     init {
-        accountType.value = "00"
+        accountType.value = "00" ;  processorType.value = "00"
     }
 
     private val _connectionLiveData = MutableLiveData<String>()
@@ -53,6 +54,9 @@ class SelectAccountViewModel(private val mproxy: DashboardRepository): ViewModel
 
     fun getSelectValue(selectValue :String){
         accountType.value = selectValue
+    }
+    fun getProcessorValue(selectValue :String){
+        processorType.value = selectValue
     }
     private fun preparedInizialedmodel(): EmvCardData? {
         val student = StudentData("", "", "", "", "", "", "", "",ETLPerform.getTrx())
@@ -219,6 +223,12 @@ class SelectAccountViewModel(private val mproxy: DashboardRepository): ViewModel
     }
     fun transactionHistory(){
         _viewModelEvent.value = VMEvent.NAVIGATETOACTIVITY("transactions", 4)
+    }
+    fun  navigateProfile(){
+        viewModelEvent.value = VMEvent.NAVIGATETOACTIVITY("GotoProfile", 5)
+    }
+    fun  navigateDownload(){
+        viewModelEvent.value = VMEvent.NAVIGATETOACTIVITY("GotoDownload", 6)
     }
     override fun onCleared() {
         super.onCleared()

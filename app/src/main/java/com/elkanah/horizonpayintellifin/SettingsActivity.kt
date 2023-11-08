@@ -33,21 +33,6 @@ class SettingsActivity : AppCompatActivity() {
     private var msg: String = ""
     private lateinit var sharedPrefC: SharedPreferences
 
-    private val messageReceiverSettings = object : BroadcastReceiver() {
-        override fun onReceive(context: Context?, intent: Intent?) {
-            if (intent?.action == "com.settings.MESSAGE_RECEIVED") {
-                val extraMessage = intent.getStringExtra("amount")
-                //println("SettingsActivity messageReceiver is $extraMessage")
-                if(!repoMaster.isNumericOrDouble(extraMessage!!)){
-                    showMsg(extraMessage)
-                    updateUIConnectionStatus()
-                }else{
-                    updateUIConnectionStatus()
-                }
-
-            }
-        }
-    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -67,25 +52,11 @@ class SettingsActivity : AppCompatActivity() {
 
         initialisedActions()
 
-        if (!BroadcastReceiverManager.isReceiverSettings()) {
-            val intentFilter = IntentFilter("com.settings.MESSAGE_RECEIVED")
-            registerReceiver(messageReceiverSettings, intentFilter)
-            BroadcastReceiverManager.setReceiverSettings(true)
-        }
-
-        biding.info.setOnClickListener {
-            val intent = Intent(this, CheckUpdateActivity::class.java)
-            startActivity(intent)
-        }
-
-        getDeviceInfo()
 
     }
 
     private fun initialisedActions() {
-        val versionCode = repoMaster.getAppVersionCode(this) // 'this' is the context of your application
-        biding.appVersion.text = "Version $versionCode"
-        updateUIConnectionStatus()
+
         posViewModel.viewModelEvent.observe(this, Observer {
             when(it)
             {
@@ -102,11 +73,12 @@ class SettingsActivity : AppCompatActivity() {
 
     private fun showNextScreen(activityName: String?, flag: Int?) {
         when(flag){
-            1 -> {}
-            2 -> {finish()}
-            3 -> {reConnect()}
-            4 -> {
-                val intent = Intent(this, TransactionHistoryActivity::class.java)
+            5 -> {
+                val intent = Intent(this, SetupProfileActivity::class.java)
+                startActivity(intent)
+            }
+            6 -> {
+                val intent = Intent(this, DownloadParameterActivity::class.java)
                 startActivity(intent)
             }
             else -> {}
@@ -133,61 +105,12 @@ class SettingsActivity : AppCompatActivity() {
         Toast.makeText(this, message, Toast.LENGTH_SHORT).show()
     }
 
-    private fun reConnect(){
-        val socketStatus = sharedPrefC.getBoolean(WPConvars.socket_status_status, false)
-        val networkStatus = sharedPrefC.getBoolean(WPConvars.network_status, false)
 
-        if(!networkStatus){
-            showAlert("Network Error!", "Please check your network connection.")
-            return
-        }
-        setNetworkText()
-        val alertDialogBuilder = AlertDialog.Builder(this)
-        alertDialogBuilder.setMessage("Do you want to reconnect?")
-        alertDialogBuilder.setPositiveButton("Yes") { dialog, which ->
-            dialog.dismiss()
-            showProgressBar("Reconnecting, please wait...", 1)
-            val webSocketManager = WebSocketManager.getInstance()
-            webSocketManager.reconnectWebSocket()
-            ShowMessage("Reconnecting...")
-            showProgressBar("Reconnecting, please wait...", 0)
-        }
-        alertDialogBuilder.setNegativeButton("No") { dialog, which ->
 
-            dialog.dismiss()
-        }
 
-        val alertDialog = alertDialogBuilder.create()
-        alertDialog.show()
-
-    }
-
-    private fun updateUIConnectionStatus() {
-        val sharedPref = this.getSharedPreferences(WPConvars.socket_information, Context.MODE_PRIVATE)
-        val retrievedValue = sharedPref.getBoolean(WPConvars.socket_status_status, false)
-        val retrievedValueSN = sharedPref.getString(WPConvars.device_serial, "0")
-        //println("updateUIConnectionStatus: $retrievedValue")
-        setNetworkText()
-        val connectionStatusTextView = biding.connectionStatus
-        val pingStatusTextView = biding.pingStatus
-        val deviceSerialTextView = biding.deviceSerial
-
-        if (retrievedValue) {
-            connectionStatusTextView.text = "Active"
-            pingStatusTextView.text = "Processing"
-            connectionStatusTextView.setTextColor(ContextCompat.getColor(this, android.R.color.holo_green_dark))
-        } else {
-            connectionStatusTextView.text = "Not-Active"
-            pingStatusTextView.text = "Paused"
-            connectionStatusTextView.setTextColor(ContextCompat.getColor(this, android.R.color.holo_red_dark))
-        }
-        if(!retrievedValueSN.isNullOrBlank()){
-            deviceSerialTextView.text = retrievedValueSN
-        }
-    }
 
     fun showMsg(msg:String){
-        showSnack(biding.llPdfMain, msg)
+        showSnack(biding.resetPasswordMain, msg)
     }
 
 
@@ -213,65 +136,6 @@ class SettingsActivity : AppCompatActivity() {
         alertDialog.show()
     }
 
-    fun setNetworkText(){
-        val networkStatus = repoMaster.sharedPreferencesManager.getBoolean(WPConvars.network_status)
-        val networkType = repoMaster.sharedPreferencesManager.getString(WPConvars.network_type)
-        if(networkStatus){biding.networkStatus.text = "Connected"}else{biding.networkStatus.text = "Not-Connected"}
-        biding.networkType.text = networkType
-
-    }
-
-
-    private fun getDeviceInfo() {
-        try {
-            val devInfo = DeviceHelper.getSysHandle().deviceInfo
-            val vendor = devInfo.getString(DeviceInfo.DEVICE_VENDOR)
-            val model = devInfo.getString(DeviceInfo.DEVICE_MODEL)
-            val os_ver = devInfo.getString(DeviceInfo.DEVICE_OS_VER)
-            val sn = devInfo.getString(DeviceInfo.DEVICE_SN)
-            val sdk_version = devInfo.getString(DeviceInfo.DEVICE_SDK_VER)
-            val firmware = devInfo.getString(DeviceInfo.DEVICE_FIRMWARE_VER)
-            val hl = devInfo.getString(DeviceInfo.DEVICE_HL_VERSION)
-            val builder = StringBuilder()
-
-            builder.append(
-                """
-                ${getString(R.string.model)} $model
-                
-                """.trimIndent()
-            )
-            builder.append(
-                """
-                ${getString(R.string.systemVer)} $os_ver
-                
-                """.trimIndent()
-            )
-
-            builder.append(
-                """
-                ${getString(R.string.sdkv)} $sdk_version
-                
-                """.trimIndent()
-            )
-            builder.append(
-                """
-                ${getString(R.string.firmware)} $firmware
-                
-                """.trimIndent()
-            )
-            builder.append(
-                """
-                ${getString(R.string.hl)} $hl
-                
-                """.trimIndent()
-            )
-
-            showResult(biding.textView, builder.toString())
-        } catch (e: RemoteException) {
-            ToastUtils.showShort(e.message)
-            showResult(biding.textView, e.message!!)
-        }
-    }
 
     protected fun showResult(textView: TextView, text: String) {
         runOnUiThread {
@@ -286,7 +150,5 @@ class SettingsActivity : AppCompatActivity() {
 
     override fun onDestroy() {
         super.onDestroy()
-        unregisterReceiver(messageReceiverSettings)
-        BroadcastReceiverManager.setReceiverSettings(false)
     }
 }
