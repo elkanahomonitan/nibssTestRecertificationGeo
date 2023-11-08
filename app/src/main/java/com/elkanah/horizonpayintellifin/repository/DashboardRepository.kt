@@ -15,10 +15,7 @@ import com.elkanah.horizonpayintellifin.callbackinterface.EmvCallbackInterface
 import com.elkanah.horizonpayintellifin.dialog.AppSelectDialog
 import com.elkanah.horizonpayintellifin.etlutil.ETLPerform
 import com.elkanah.horizonpayintellifin.etlutil.SharedPreferencesManager
-import com.elkanah.horizonpayintellifin.models.EmvCardData
-import com.elkanah.horizonpayintellifin.models.POSTransactionResponse
-import com.elkanah.horizonpayintellifin.models.PosDeviceInitializationResult
-import com.elkanah.horizonpayintellifin.models.Transaction_History
+import com.elkanah.horizonpayintellifin.models.*
 import com.elkanah.horizonpayintellifin.pay.*
 import com.elkanah.horizonpayintellifin.services.RequeryService
 import com.elkanah.horizonpayintellifin.services.WiderpayLocalDB
@@ -96,7 +93,27 @@ class DashboardRepository(private val context: Context) {
         }
         return  mresponse
     }
-
+    fun saveSetupProfile(mSetupProfile: SetupProfiled?) : Boolean {
+        if (mSetupProfile != null){
+            val jsonString = Gson().toJson(mSetupProfile)
+            sharedPreferencesManager.saveString(WPConvars.intellifin_profile_setup_key, jsonString)
+            return true
+        }
+        return false
+    }
+    fun retrievedProfileSetup(): SetupProfiled?
+    {
+        val jsonString:String = sharedPreferencesManager.getString(WPConvars.intellifin_profile_setup_key, "")
+        if (!jsonString.isNullOrBlank()){
+            try {
+                    return Gson().fromJson(jsonString, SetupProfiled::class.java)
+            }catch (e:Exception)
+            {
+                e.printStackTrace()
+            }
+        }
+        return null
+    }
     suspend fun initializePosDevice(): PosDeviceInitializationResult {
         var retries = 0
 

@@ -26,6 +26,9 @@ class SelectAccountViewModel(private val mproxy: DashboardRepository): ViewModel
     val posSerialNo = MutableLiveData<String?>()
     val deviceInfoHelper = MutableLiveData<Bundle?>()
     val modelToshowReceipt = MutableLiveData<POSTransactionResponse>()
+
+    val setupProfile = MutableLiveData<SetupProfiled?>()
+    val profileButtonLabel = MutableLiveData<String>()
     private val _observerModelReceipt = SingleLiveEvent<POSTransactionResponse?>()
     val oberservationModel: SingleLiveEvent<POSTransactionResponse?>
         get() = _observerModelReceipt
@@ -35,7 +38,8 @@ class SelectAccountViewModel(private val mproxy: DashboardRepository): ViewModel
     val viewModelEvent: SingleLiveEvent<VMEvent>
         get() = _viewModelEvent
     init {
-        accountType.value = "00"
+        accountType.value = "00"; profileButtonLabel.value = "Save"
+        setupProfile.value = SetupProfiled("", "", "", "", 0)
     }
 
     private val _connectionLiveData = MutableLiveData<String>()
@@ -44,7 +48,26 @@ class SelectAccountViewModel(private val mproxy: DashboardRepository): ViewModel
     fun setConnectionMessage(message: String) {
         _connectionLiveData.postValue(message)
     }
-
+    fun setupProfileM()
+    {
+        if (setupProfile?.value != null && !setupProfile.value?.nus.isNullOrBlank() && !setupProfile.value?.povas.isNullOrBlank() && !setupProfile.value?.interswitch.isNullOrBlank() && !setupProfile.value?.terminalId.isNullOrBlank()){
+            val msave:Boolean = mproxy.saveSetupProfile(setupProfile.value)
+            if (msave){
+                _viewModelEvent.value = VMEvent.TOASTDIALOG("Profile setup save successfully");
+            }
+        }else{
+            _viewModelEvent.value = VMEvent.TOASTDIALOG("Profile is null");
+        }
+    }
+    fun iniDisplay() {
+        val mresponse: SetupProfiled? = mproxy.retrievedProfileSetup()
+        if (mresponse != null){
+            setupProfile.value = mresponse
+            profileButtonLabel.value = "Update"
+        }else{
+            setupProfile.value = SetupProfiled("http://nibssepms.intellifin.com.ng/nibss/api/prep_nus", "http://nibssepms.intellifin.com.ng/nibss/api/prep_nus", "http://104.130.26.206/interswitch/api/transaction")
+        }
+    }
 
 
     fun getConnectionMessage(): String? {
@@ -224,5 +247,7 @@ class SelectAccountViewModel(private val mproxy: DashboardRepository): ViewModel
         super.onCleared()
         job?.cancel()
     }
+
+
 
 }
