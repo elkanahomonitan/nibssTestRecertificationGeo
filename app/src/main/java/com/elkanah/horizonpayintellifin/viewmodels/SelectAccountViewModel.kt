@@ -41,11 +41,24 @@ class SelectAccountViewModel(private val mproxy: DashboardRepository): ViewModel
     private val _viewModelEvent = SingleLiveEvent<VMEvent>()
     val viewModelEvent: SingleLiveEvent<VMEvent>
         get() = _viewModelEvent
+
+    private val _transaction_history = MutableLiveData<List<POSTransactionResponse>?>()
+    val ViewTransactionHistory: LiveData<List<POSTransactionResponse>?>
+        get() = _transaction_history
+
+    private val _transaction_history_one = MutableLiveData<POSTransactionResponse?>()
+    val ViewTransactionHistoryOne: LiveData<POSTransactionResponse?>
+        get() = _transaction_history_one
+    val emptyIndicator = MutableLiveData<Boolean?>()
+    val customerPhonenumber = MutableLiveData<String?>()
+
     init {
         accountType.value = "00" ;  processorType.value = "00"
         accountType.value = "00"; profileButtonLabel.value = "Save"
         setupProfile.value = SetupProfiled("", "", "", "", 0)
         radioButtonDefault.value = RadioCheckProcessor(true)
+        emptyIndicator.value = true
+        getViewTransaction()
     }
 
     private val _connectionLiveData = MutableLiveData<String>()
@@ -54,6 +67,7 @@ class SelectAccountViewModel(private val mproxy: DashboardRepository): ViewModel
     fun setConnectionMessage(message: String) {
         _connectionLiveData.postValue(message)
     }
+    /*
     fun setupProfileM()
     {
         if (setupProfile?.value != null && !setupProfile.value?.nus.isNullOrBlank() && !setupProfile.value?.povas.isNullOrBlank() && !setupProfile.value?.interswitch.isNullOrBlank() && !setupProfile.value?.terminalId.isNullOrBlank()){
@@ -65,6 +79,62 @@ class SelectAccountViewModel(private val mproxy: DashboardRepository): ViewModel
             _viewModelEvent.value = VMEvent.TOASTDIALOG("Profile is null");
         }
     }
+
+     */
+
+    fun getLatest() {
+        getViewTransaction()
+    }
+    fun getLast() {
+        getViewLastTransaction()
+    }
+
+    private fun getViewTransaction(){
+        viewModelScope.launch {
+            try {
+                val mresponse = mproxy.getViewTransactionHistoryLimitedFivethy()
+                if (mresponse != null){
+                    _transaction_history.value = mresponse
+                    emptyIndicator.value = mresponse.isEmpty()
+                }
+            } catch (e:Exception){
+                e.message.let {
+                    _viewModelEvent.value = VMEvent.TOASTDIALOG(it.toString())
+                }
+            }
+        }
+    }
+    private fun getViewLastTransaction(){
+        viewModelScope.launch {
+            try {
+                val mresponse = mproxy.getViewLastTransactionHistoryLimitedOne()
+                if (mresponse != null){
+                    _transaction_history_one.value = mresponse
+                }
+            } catch (e:Exception){
+                e.message.let {
+                    _viewModelEvent.value = VMEvent.TOASTDIALOG(it.toString())
+                }
+            }
+        }
+    }
+    fun setupProfileM() {
+        when {
+            setupProfile == null -> _viewModelEvent.value = VMEvent.TOASTDIALOG("Profile is null")
+            setupProfile.value?.nus.isNullOrBlank() -> _viewModelEvent.value = VMEvent.TOASTDIALOG("NIBSS NUNS is null or empty")
+            setupProfile.value?.povas.isNullOrBlank() -> _viewModelEvent.value = VMEvent.TOASTDIALOG("NIBSS POVAS is null or empty")
+            setupProfile.value?.interswitch.isNullOrBlank() -> _viewModelEvent.value = VMEvent.TOASTDIALOG("Interswitch is null or empty")
+            setupProfile.value?.terminalId.isNullOrBlank() -> _viewModelEvent.value = VMEvent.TOASTDIALOG("Terminal ID is null or empty")
+            else -> {
+                val msave: Boolean = mproxy.saveSetupProfile(setupProfile.value)
+                if (msave) {
+                    _viewModelEvent.value = VMEvent.TOASTDIALOG("Profile setup saved successfully")
+                    _viewModelEvent.value = VMEvent.NAVIGATETOACTIVITY("Profile setup saved successfully", 2)
+                }
+            }
+        }
+    }
+
     fun displayDefaultProcessor() {
              setupProfile.value = mproxy.retrievedProfileSetup()
             if (setupProfile.value?.nus != null){
@@ -275,6 +345,7 @@ class SelectAccountViewModel(private val mproxy: DashboardRepository): ViewModel
             his?.aid = posRes.aid; his?.responseCode = posRes.responseCode; his?.responseMessage = posRes.responseDescription; his?.cardHolderName = posRes.cardHolderName
             his?.transactionType = posRes.transactionType; his?.expireDate = posRes.expireDate; his?.accountType = posRes.accountType; his?.cardType = posRes.cardType; his?.terminalId = posRes.terminalId; his?.transTime = posRes.transTime; his?.transDate = posRes.transDate; his?.customerName = posRes.merchantName
             his?.rrn = posRes.transRef; his?.authCode = posRes.authcode; his?.stan = posRes.stan; his?.pan = posRes.pan; his?.remote_reference = posRes.transRef; his?.amount = if (!posRes.amount.toString().isNullOrBlank() && !posRes.amount.toString().contains("null")) { posRes.amount?.toDoubleOrNull() } else { amount.value }
+
             _viewModelEvent.value = his?.let { VMEvent.SHOW_RECEIPT(it) }
             val mresult = his?.let { mproxy.logTransactionHistory(it) }
         }catch (e:Exception){
@@ -287,7 +358,7 @@ class SelectAccountViewModel(private val mproxy: DashboardRepository): ViewModel
         var mresponse:Transaction_History? = null;
         try {
             val history = Transaction_History(0, emvModel?.studentdata?.client_trans_id, emvModel?.studentdata?.macAddress, 4, emvModel?.studentdata?.client_trans_id, amount.value?.toDouble(), "POS Transaction", "", "P01"
-                , "Pending...", emvModel?.transactiontype, emvModel?.cardExpiryDate, emvModel?.accType)
+                , "Pending...")
             val mresult = mproxy.logTransactionHistory(history)
             if (mresult == true) mresponse = history
         }catch (e:Exception){

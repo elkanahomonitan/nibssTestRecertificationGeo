@@ -8,10 +8,12 @@ import android.widget.TextView
 import android.widget.Toast
 import androidx.lifecycle.Observer
 import androidx.lifecycle.ViewModelProvider
+import com.elkanah.horizonpayintellifin.callbackinterface.DialogOkBoxCallBackInterface
 import com.elkanah.horizonpayintellifin.databinding.ActivityHomeBinding
 import com.elkanah.horizonpayintellifin.databinding.ActivitySetupProfileBinding
 import com.elkanah.horizonpayintellifin.etlutil.CustomProgressDialog
 import com.elkanah.horizonpayintellifin.factory.SelectAccountFactory
+import com.elkanah.horizonpayintellifin.modalsheet.OkDialog
 import com.elkanah.horizonpayintellifin.models.POSTransactionResponse
 import com.elkanah.horizonpayintellifin.models.WPConvars
 import com.elkanah.horizonpayintellifin.repository.DashboardRepository
@@ -71,7 +73,7 @@ class SetupProfileActivity : AppCompatActivity() {
                 //intent.flags = Intent.FLAG_ACTIVITY_CLEAR_TASK or Intent.FLAG_ACTIVITY_NEW_TASK
                 startActivity(intent)
             }
-            2 -> {}
+            2 -> {showDialog(activityName!!)}
             else -> {}
         }
     }
@@ -90,6 +92,24 @@ class SetupProfileActivity : AppCompatActivity() {
         if (progressDialog != null){
             progressDialog.stop()
         }
+    }
+
+    private fun showDialog(msg:String) {
+
+        try{
+            val alert = OkDialog()
+            val boxImage = R.drawable.success_icon
+            val title = "Information"
+            alert.showDialog(this,boxImage, msg, title, object :
+                DialogOkBoxCallBackInterface {
+                override fun onOkClick() {
+                    //showDashboard(activityName)
+                }
+
+            })
+
+        }catch (ex:Exception){}
+
     }
 }
 

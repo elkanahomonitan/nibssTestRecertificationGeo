@@ -9,6 +9,11 @@ interface DialogBoxCallBackInterface {
     fun onOkClick()
     fun onCancelClcik()
 }
+interface DialogBoxCallBackInterfacePrint {
+    fun onLastClick()
+    fun onEndClick()
+    fun onCancelClick()
+}
 interface BankItemCallBackInterface {
     fun ItemClick(bankItem: Banks_entity?)
 }

@@ -8,7 +8,7 @@ import com.elkanah.horizonpayintellifin.models.*
 import net.sqlcipher.database.SQLiteDatabase
 import net.sqlcipher.database.SupportFactory
 
-@Database(entities = [Registration::class, Banks_entity::class, Transaction_History::class, CustomerAccountDetail::class, VasBillerGroup::class, VasBillerFromGroup::class, VasProductFromBiller::class, VasCustomerBase::class], exportSchema = true, version = 3)
+@Database(entities = [Registration::class, Banks_entity::class, Transaction_History::class, CustomerAccountDetail::class, VasBillerGroup::class, VasBillerFromGroup::class, VasProductFromBiller::class, VasCustomerBase::class], exportSchema = true, version = 4)
 abstract class WiderpayLocalDB: RoomDatabase() {
 
     abstract val widerpayDAO: WiderpayDAO

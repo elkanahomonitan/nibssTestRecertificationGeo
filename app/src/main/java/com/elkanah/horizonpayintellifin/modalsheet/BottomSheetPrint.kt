@@ -14,10 +14,12 @@ import android.widget.Toast
 import androidx.appcompat.widget.LinearLayoutCompat
 import androidx.core.content.ContextCompat
 import com.elkanah.horizonpayintellifin.R
+import com.elkanah.horizonpayintellifin.callbackinterface.DialogBoxCallBackInterface
+import com.elkanah.horizonpayintellifin.callbackinterface.DialogBoxCallBackInterfacePrint
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment
 
 
-class BottomSheetPrint: BottomSheetDialogFragment() {
+class BottomSheetPrint(private val callback: DialogBoxCallBackInterfacePrint): BottomSheetDialogFragment() {
 
     override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View? {
         val v = inflater.inflate(
@@ -31,41 +33,16 @@ class BottomSheetPrint: BottomSheetDialogFragment() {
 
 
         closeBtn.setOnClickListener { v ->
+            callback?.onCancelClick()
             dismiss()
         }
         lastBtn.setOnClickListener { v ->
+            callback?.onLastClick()
             dismiss()
-            try {
-                Toast.makeText(
-                    requireActivity(),
-                    "Printing Last...",
-                    Toast.LENGTH_SHORT
-                ).show()
-            } catch (e: PackageManager.NameNotFoundException) {
-                Toast.makeText(
-                    requireActivity(),
-                    "Error printing",
-                    Toast.LENGTH_SHORT
-                ).show()
-                e.printStackTrace()
-            }
         }
         endBtn.setOnClickListener { v ->
-            dismiss()
-            try {
-                Toast.makeText(
-                    requireActivity(),
-                    "Printing...",
-                    Toast.LENGTH_SHORT
-                ).show()
-            } catch (e: PackageManager.NameNotFoundException) {
-                Toast.makeText(
-                    requireActivity(),
-                    "Error printing",
-                    Toast.LENGTH_SHORT
-                ).show()
-                e.printStackTrace()
-            }
+            callback?.onEndClick()
+            //dismiss()
         }
 
         return v
