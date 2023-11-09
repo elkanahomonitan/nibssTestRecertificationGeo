@@ -40,6 +40,8 @@ data class app_version(val mversion:Double, val mType:Int)
 data class PosDeviceInitializationResult(val isSupport: Boolean, val devInfo: Bundle)
 
 data class SetupProfiled(var nus:String? = null, var povas:String? = null, var interswitch:String? = null, var terminalId: String? = null, var defaultprocessor: Int? = 0)
+data class RadioCheckProcessor(var nus:Boolean? = false, var povas:Boolean? = false, var interswitch:Boolean? = false)
+data class DownloadParameterModel(val terminalid:String? = null, val serialno:String? = null)
 data class NusDownloadParameter(val callhome:String? = null, val masterkey:String?, val merchant_category_code:String? = null, val epin_key: String? = null, val description:String? = null, val terminalid:String? = null, val currency_code:String? = null, val timeout:String? = null, val country_code:String? = null, val datetime:String? = null, val pin_key:String? = null, val merchantid: String? = null, val response: String? = null, val merchant_address: String? = null)
 data class PosDownloadParameter(val callhome:String? = null, val masterkey:String?, val merchant_category_code:String? = null, val epin_key: String? = null, val description:String? = null, val terminalid:String? = null, val currency_code:String? = null, val timeout:String? = null, val country_code:String? = null, val datetime:String? = null, val pin_key:String? = null, val merchantid: String? = null, val response: String? = null, val merchant_address: String? = null)
 /*
@@ -105,6 +107,11 @@ enum class AppUpdateType(val ID: Int){
     NORMAL(1), FORCE(2)
 }
 
+enum class ProcessorType(val value: Int) {
+    NIBSS_NUNS(0),
+    NIBSS_POSVAS(1)
+}
+
 enum class TransferType(val ID: Int){
     NIP_TRANSFER(1), WIPERPAY_ACCOUNT(6), QRCODETRANSFER(7)
 }
@@ -145,6 +152,9 @@ data class WebSocketMessage( val type: String, val terminalSerial: String,val me
 
 object  WPConvars {
 
+
+    const val download_nus_key: String = "download_nus_key_value"
+    const val download_pos_key: String = "download_pos_key_value"
     const val policyCancel: String = "widerpay_policycancel"
     const val key_api_id:String = "widerpay_api_id"
     const val key_api_key:String = "widerpay_api_key"

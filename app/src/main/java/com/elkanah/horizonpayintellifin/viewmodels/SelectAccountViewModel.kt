@@ -11,6 +11,7 @@ import com.elkanah.horizonpayintellifin.models.*
 import com.elkanah.horizonpayintellifin.repository.DashboardRepository
 import com.elkanah.horizonpayintellifin.viewmodels.viewModelEvent.SingleLiveEvent
 import com.elkanah.horizonpayintellifin.viewmodels.viewModelEvent.VMEvent
+import com.google.gson.Gson
 import com.horizonpay.smartpossdk.data.SysConst.DeviceInfo
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -29,6 +30,8 @@ class SelectAccountViewModel(private val mproxy: DashboardRepository): ViewModel
 
     val setupProfile = MutableLiveData<SetupProfiled?>()
     val profileButtonLabel = MutableLiveData<String>()
+    val radioButtonDefault = MutableLiveData<RadioCheckProcessor>()
+
     private val _observerModelReceipt = SingleLiveEvent<POSTransactionResponse?>()
     val oberservationModel: SingleLiveEvent<POSTransactionResponse?>
         get() = _observerModelReceipt
@@ -42,6 +45,7 @@ class SelectAccountViewModel(private val mproxy: DashboardRepository): ViewModel
         accountType.value = "00" ;  processorType.value = "00"
         accountType.value = "00"; profileButtonLabel.value = "Save"
         setupProfile.value = SetupProfiled("", "", "", "", 0)
+        radioButtonDefault.value = RadioCheckProcessor(true)
     }
 
     private val _connectionLiveData = MutableLiveData<String>()
@@ -61,6 +65,100 @@ class SelectAccountViewModel(private val mproxy: DashboardRepository): ViewModel
             _viewModelEvent.value = VMEvent.TOASTDIALOG("Profile is null");
         }
     }
+    fun displayDefaultProcessor() {
+             setupProfile.value = mproxy.retrievedProfileSetup()
+            if (setupProfile.value?.nus != null){
+                setupProfile.value?.defaultprocessor.let { updateValues(it!!) }
+                getPosserialNo()
+            }else{
+                _viewModelEvent.value = VMEvent.NAVIGATETOACTIVITY("Finish the activity", 1)
+            }
+
+    }
+
+    private fun getPosserialNo() {
+        job = viewModelScope.launch {
+            val result = withContext(Dispatchers.IO) {
+                mproxy.initializePosDevice()
+            }
+            val isEMVsupport = result.isSupport.toString()
+
+            deviceInfoHelper.value = result.devInfo
+            posSerialNo.value = deviceInfoHelper.value?.getString(DeviceInfo.DEVICE_SN)
+            if (isEMVsupport == "true") {
+
+            }
+        }
+    }
+
+    fun updateSelectedProcessor(processorID: Int){
+        if (setupProfile.value?.nus != null){
+            setupProfile.value?.defaultprocessor = processorID
+            mproxy.saveSetupProfile(setupProfile.value)
+        }else{
+            _viewModelEvent.value = VMEvent.NAVIGATETOACTIVITY("Finish the activity", 1)
+        }
+    }
+    fun updateValues(selectedValue: Int) {
+        when (selectedValue) {
+            0 -> {
+                radioButtonDefault.value?.nus = true
+                radioButtonDefault.value?.povas = false
+                radioButtonDefault.value?.interswitch = false
+            }
+            1 -> {
+                radioButtonDefault.value?.nus = false
+                radioButtonDefault.value?.povas = true
+                radioButtonDefault.value?.interswitch = false
+            }
+            2 -> {
+                radioButtonDefault.value?.nus = false
+                radioButtonDefault.value?.povas = false
+                radioButtonDefault.value?.interswitch = true
+            }
+            else -> {
+                radioButtonDefault.value?.nus = true
+                radioButtonDefault.value?.povas = false
+                radioButtonDefault.value?.interswitch = false
+            }
+        }
+    }
+    fun downloadParameter(){
+        if (setupProfile.value?.terminalId != null){
+            if (!posSerialNo.value.isNullOrEmpty()){
+              val payload =   DownloadParameterModel(setupProfile.value?.terminalId, posSerialNo.value)
+                downloadParameterOnline(payload, setupProfile.value?.defaultprocessor)
+            }else{
+                _viewModelEvent.value = VMEvent.TOASTDIALOG("Unable to get POS Serial No");
+            }
+        }else{
+            _viewModelEvent.value = VMEvent.TOASTDIALOG("Terminal ID cannot be null")
+        }
+    }
+
+    private fun downloadParameterOnline(payload: DownloadParameterModel, defaultprocessor: Int?) {
+           _viewModelEvent.value = VMEvent.PROGRESSDIALOG("Please wait...", 1)
+            job = viewModelScope.launch {
+                val (code, msg, nusDownloadParameter) = mproxy.processDownloadNusParameter(payload, defaultprocessor)
+                if (code == "00"){
+                    if (nusDownloadParameter?.response == "00"){
+                        //save nus
+                        val jsonStringDownloadParameter:String = Gson().toJson(nusDownloadParameter)
+                       if (defaultprocessor == ProcessorType.NIBSS_POSVAS.value)  mproxy.sharedPreferencesManager.saveString(WPConvars.download_pos_key, jsonStringDownloadParameter)
+                       else mproxy.sharedPreferencesManager.saveString(WPConvars.download_nus_key, jsonStringDownloadParameter)
+                        val mflagStatus:Boolean = mproxy.injectMasterkeyAndEpin(nusDownloadParameter);
+                        _viewModelEvent.value = VMEvent.STOP_PROGRESSDIALOG_DISPLAYERROMSG(0, nusDownloadParameter?.description)
+
+                    }else{
+                        _viewModelEvent.value = VMEvent.STOP_PROGRESSDIALOG_DISPLAYERROMSG(0, nusDownloadParameter?.description)
+                    }
+                }else{
+                    _viewModelEvent.value = VMEvent.STOP_PROGRESSDIALOG_DISPLAYERROMSG(0, msg)
+                }
+            }
+
+    }
+
     fun iniDisplay() {
         val mresponse: SetupProfiled? = mproxy.retrievedProfileSetup()
         if (mresponse != null){
@@ -274,4 +372,6 @@ class SelectAccountViewModel(private val mproxy: DashboardRepository): ViewModel
         super.onCleared()
         job?.cancel()
     }
+
+
 }
