@@ -2,6 +2,8 @@ package com.elkanah.horizonpayintellifin.services
 
 import android.content.Context
 import com.elkanah.horizonpayintellifin.etlutil.NetworkConnectionInterceptor
+import com.elkanah.horizonpayintellifin.models.DownloadParameterModel
+import com.elkanah.horizonpayintellifin.models.NusDownloadParameter
 import com.elkanah.horizonpayintellifin.models.POSParameterRequery
 import com.elkanah.horizonpayintellifin.models.POSTransactionResponse
 import okhttp3.OkHttpClient
@@ -19,6 +21,13 @@ interface RequeryService {
     @POST("RequeryByClientRef")
     suspend fun RequeryByClientRef(@Body encbody: POSParameterRequery): Response<POSTransactionResponse?>
 
+    @POST("prep_nus")
+    suspend fun NissNUSSDownload(@Body encbody: DownloadParameterModel): Response<NusDownloadParameter?>
+
+    @POST("prep_povas")
+    suspend fun NissPovasDownload(@Body encbody: DownloadParameterModel): Response<NusDownloadParameter?>
+
+
 
 
 
@@ -33,7 +42,7 @@ interface RequeryService {
                     .build()
 
                 val retrofit = Retrofit.Builder()
-                    .baseUrl("https://settlementandotherservice.elkanahtech.com/Wrequery/")
+                    .baseUrl("http://nibssepms.intellifin.com.ng/nibss/api/")
                     /*val mm = "yes"*/
                     /*.baseUrl("http://192.168.10.16/SettlementAPIWithDI/Wrequery/")*/
                     .addConverterFactory(ScalarsConverterFactory.create())

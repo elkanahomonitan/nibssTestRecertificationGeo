@@ -47,6 +47,7 @@ class DownloadParameterActivity : AppCompatActivity() {
 
 
     private fun initialisedActions() {
+        posViewModel.displayDefaultProcessor()
         posViewModel.viewModelEvent.observe(this, Observer {
             when(it)
             {
@@ -62,7 +63,11 @@ class DownloadParameterActivity : AppCompatActivity() {
         })
     }
     private fun stopProgressDilogAndDisplayMessage(flagCode: Int?, textMessage: String?) {
-
+        when(flagCode){
+            1 -> { progressDialog.start(textMessage!!)}
+            0 -> {progressDialog.stop(); showMessage(textMessage!!) }
+            else -> {}
+        }
     }
 
     private fun stopProgressDilogAndDisplayReceipt(flagCode: Int?, response: POSTransactionResponse) {
@@ -81,6 +86,9 @@ class DownloadParameterActivity : AppCompatActivity() {
     private fun showNextScreen(activityName: String?, flag: Int?) {
         when(flag){
             1 -> {
+                //display message and quit the form
+                showMessage("The setup profile has not been configured. Please ensure it's set up before downloading the parameters.")
+                finish()
             }
             else -> {}
         }

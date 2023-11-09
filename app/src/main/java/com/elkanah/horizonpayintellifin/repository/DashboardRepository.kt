@@ -23,9 +23,11 @@ import com.elkanah.horizonpayintellifin.services.WiderpayService
 import com.elkanah.horizonpayintellifin.utils.AidsUtil
 import com.elkanah.horizonpayintellifin.utils.CombBitmap
 import com.elkanah.horizonpayintellifin.utils.GenerateBitmap
+import com.elkanah.horizonpayintellifin.utils.HexUtil
 import com.elkanah.horizonpayintellifin.viewmodels.viewModelEvent.SingleLiveEvent
 import com.elkanah.horizonpayintellifin.viewmodels.viewModelEvent.VMEvent
 import com.google.gson.Gson
+import com.google.gson.stream.MalformedJsonException
 import com.horizonpay.smartpossdk.aidl.cardreader.IAidlCardReader
 import com.horizonpay.smartpossdk.aidl.emv.AidEntity
 import com.horizonpay.smartpossdk.aidl.emv.CandidateAID
@@ -38,6 +40,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.GlobalScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import retrofit2.Response
 import java.io.IOException
 import java.net.SocketTimeoutException
 import java.nio.charset.Charset
@@ -55,6 +58,7 @@ class DashboardRepository(private val context: Context) {
     var mEmvL2: IAidlEmvL2? = null
     var mPinPad: IAidlPinpad? = null
     var mCardReader: IAidlCardReader? = null
+
     private var isSupport = false
 
     private var payProcessor: PayProcessor? = null
@@ -601,5 +605,80 @@ class DashboardRepository(private val context: Context) {
     suspend fun getViewTransactionHistoryLimitedFivethy() : List<POSTransactionResponse>? {
         /*val mm = mproxyDAOR.deleteAllTransactionHistory()*/
         return mproxyDAOR.getTransactionHistoryAllLimitTwenty(pri_api_id)
+    }
+    suspend fun processDownloadNusParameter(payload: DownloadParameterModel, nusOrPovas: Int? = 0): Triple<String, String, NusDownloadParameter?> {
+        var code = "505" // Default code for an error
+        var msg = "Unknown Error"
+        var nusDownloadParameter: NusDownloadParameter? = null
+        var mresul: Response<NusDownloadParameter?>? = null
+        try {
+            mresul = if (nusOrPovas == 1) mproxyRequery.NissPovasDownload(payload)
+            else mproxyRequery.NissNUSSDownload(payload)
+            if (mresul != null) {
+                if (mresul.isSuccessful) {
+                    code = "00"
+                    msg = "Successful"
+                    nusDownloadParameter = mresul.body()
+                } else if (!mresul.isSuccessful) {
+                    msg = "Unable to download Paramameter"
+                }
+            }
+        } catch (e: SocketTimeoutException) {
+            code = "P01"
+            msg = e.message ?: "Socket Timeout Exception"
+        }
+        catch (e: MalformedJsonException){
+            code = "05"
+            msg = "Masterkey Download Failed"
+        }
+        catch (e: Exception) {
+            code = "505"
+            msg = e.message ?: "Unknown Error"
+        }
+        return Triple(code, msg, nusDownloadParameter)
+    }
+
+   suspend fun processDownloadNusParameterv(payload: DownloadParameterModel): NusDownloadParameter? {
+       var mresponse: NusDownloadParameter? = null
+       try {
+           val mresul = mproxyRequery.NissNUSSDownload(payload)
+           if (mresul != null){
+               if (mresul.isSuccessful){
+                   mresponse = mresul.body()
+               }else if (!mresul.isSuccessful){
+
+               }
+           }
+       }catch (e: SocketTimeoutException){
+           //mresponse  =   POSTransactionResponse("P01", e.message)
+       }
+       catch (e:Exception){
+          // mresponse  =   POSTransactionResponse("505", e.message)
+       }
+       return  mresponse
+
+    }
+
+    fun injectMasterkeyAndEpin(nusDownloadParameter: NusDownloadParameter): Boolean {
+            try {
+
+                val masterKey: ByteArray = HexUtil.hexStringToByte(nusDownloadParameter.masterkey)
+                val result = mPinPad?.injectClearTMK(0, masterKey, ByteArray(4))
+                if (result != null && result == true) {
+
+                    //Encrypted PIN key
+                    val pinKey = HexUtil.hexStringToByte(nusDownloadParameter.epin_key)
+                    val kcv = HexUtil.hexStringToByte("00000000") // load PIN key "D0FB24EA73F599C1D0FB24EA73F599C1"
+                    val result2 = mPinPad?.injectWorkKey(0, PinpadConst.PinPadKeyType.TPINK, pinKey, kcv)
+                    if (result2 != null && result2 == true){
+                        mPinPad?.setKeyAlgorithm(PinpadConst.KeyAlgorithm.DES)
+                    }
+                } else {
+
+                }
+            }catch (e:Exception){
+                e.printStackTrace()
+            }
+            return  false
     }
 }
