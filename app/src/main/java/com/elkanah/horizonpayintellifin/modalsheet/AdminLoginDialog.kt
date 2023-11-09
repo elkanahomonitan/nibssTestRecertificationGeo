@@ -13,7 +13,7 @@ import com.google.android.material.textfield.TextInputEditText
 
 public class AdminLoginDialog(private val activity: Activity) {
     private val dialog = Dialog(activity)
-
+//
     fun showDialog(message:String?, callback: DialogBoxCallBackInterface?) {
         dialog.requestWindowFeature(Window.FEATURE_NO_TITLE)
         dialog.window!!.setBackgroundDrawable(ColorDrawable(Color.TRANSPARENT))

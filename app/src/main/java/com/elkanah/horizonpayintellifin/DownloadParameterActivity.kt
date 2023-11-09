@@ -8,16 +8,22 @@ import android.widget.TextView
 import android.widget.Toast
 import androidx.lifecycle.Observer
 import androidx.lifecycle.ViewModelProvider
+import com.elkanah.horizonpayintellifin.callbackinterface.DialogOkBoxCallBackInterface
 import com.elkanah.horizonpayintellifin.databinding.ActivityDownloadParameterBinding
 import com.elkanah.horizonpayintellifin.databinding.ActivityHomeBinding
 import com.elkanah.horizonpayintellifin.etlutil.CustomProgressDialog
 import com.elkanah.horizonpayintellifin.factory.SelectAccountFactory
+import com.elkanah.horizonpayintellifin.modalsheet.OkDialog
 import com.elkanah.horizonpayintellifin.models.POSTransactionResponse
 import com.elkanah.horizonpayintellifin.models.WPConvars
 import com.elkanah.horizonpayintellifin.repository.DashboardRepository
 import com.elkanah.horizonpayintellifin.services.BroadcastReceiverManager
 import com.elkanah.horizonpayintellifin.viewmodels.SelectAccountViewModel
 import com.elkanah.horizonpayintellifin.viewmodels.viewModelEvent.VMEvent
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.GlobalScope
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 class DownloadParameterActivity : AppCompatActivity() {
     private lateinit var posViewModel: SelectAccountViewModel
@@ -65,7 +71,10 @@ class DownloadParameterActivity : AppCompatActivity() {
     private fun stopProgressDilogAndDisplayMessage(flagCode: Int?, textMessage: String?) {
         when(flagCode){
             1 -> { progressDialog.start(textMessage!!)}
-            0 -> {progressDialog.stop(); showMessage(textMessage!!) }
+            0 -> {progressDialog.stop()
+                if(textMessage!!.contains("Successful")) showDialog(textMessage!!, R.drawable.success_icon)
+                showMessage(textMessage!!)
+            }
             else -> {}
         }
     }
@@ -87,11 +96,33 @@ class DownloadParameterActivity : AppCompatActivity() {
         when(flag){
             1 -> {
                 //display message and quit the form
-                showMessage("The setup profile has not been configured. Please ensure it's set up before downloading the parameters.")
-                finish()
+                    var msg =
+                        "The setup profile has not been configured or completed. Please ensure it's set up before downloading the parameters."
+                    showMessage(msg)
+                    showDialog(msg, R.drawable.failed_trx)
+                    //finish()
             }
             else -> {}
         }
+    }
+
+    private fun showDialog(msg:String, img:Int) {
+
+        try{
+            val alert = OkDialog()
+            val boxImage = img //R.drawable.failed_trx
+            val title = "Information"
+            alert.showDialog(this,boxImage, msg, title, object :
+                DialogOkBoxCallBackInterface {
+                override fun onOkClick() {
+                    //showDashboard(activityName)
+                    finish()
+                }
+
+            })
+
+        }catch (ex:Exception){}
+
     }
 
 }

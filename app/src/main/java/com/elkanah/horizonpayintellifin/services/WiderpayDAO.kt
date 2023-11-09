@@ -55,6 +55,9 @@ interface WiderpayDAO {
     @Query("SELECT local_reference, remote_reference, responseCode, responseMessage, ifnull(amount, 0) AS amount, gatewayID, transDate, transTime, narration, additionalinfo, customerName, customerPhoneNo, cardType, cardHolderName, terminalId, pan, authCode, stan, aid, responseMessage as responseDescription,transactionType, expireDate, local_reference as transRef, rrn, accountType FROM Transaction_History WHERE api_id = :vapi_id ORDER BY id DESC LIMIT 50")
     suspend fun getTransactionHistoryAllLimitTwenty(vapi_id: String):List<POSTransactionResponse>?
 
+    @Query("SELECT local_reference, remote_reference, responseCode, responseMessage, ifnull(amount, 0) AS amount, gatewayID, transDate, transTime, narration, additionalinfo, customerName, customerPhoneNo, cardType, cardHolderName, terminalId, pan, authCode, stan, aid, responseMessage as responseDescription,transactionType, expireDate, local_reference as transRef, rrn, accountType FROM Transaction_History WHERE api_id = :vapi_id ORDER BY id DESC LIMIT 1")
+    suspend fun getLastTransactionHistoryAllLimitOne(vapi_id: String): POSTransactionResponse?
+
     @Query("DELETE FROM Transaction_History")
     suspend fun deleteAllTransactionHistory() : Int?
 

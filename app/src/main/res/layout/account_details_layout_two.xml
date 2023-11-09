@@ -74,6 +74,7 @@
                         <TextView
                             android:layout_width="match_parent"
                             android:layout_height="match_parent"
+                            android:paddingEnd="20dp"
                             android:text="Here you can setup or change profile for processors"
                             android:textSize="12sp"/>
                         <View
@@ -113,6 +114,7 @@
                         <TextView
                             android:layout_width="match_parent"
                             android:layout_height="match_parent"
+                            android:paddingEnd="20dp"
                             android:text="You have the option to download parameter and configure the default settings."
                             android:textSize="12sp"/>
                         <View
@@ -151,6 +153,7 @@
                         <TextView
                             android:layout_width="match_parent"
                             android:layout_height="match_parent"
+                            android:paddingEnd="20dp"
                             android:text="Here you can setup or change Admin password."
                             android:textSize="12sp"/>
                         <View
