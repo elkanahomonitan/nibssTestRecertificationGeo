@@ -202,6 +202,8 @@ object  WPConvars {
     const val device_serial:String = "device_serial"
     const val network_status:String = "network_status"
     const val network_type:String = "network_type"
+    const val admin_default_password:String = "123789"
+    const val admin_password:String = "admin_password"
 }
 
 
