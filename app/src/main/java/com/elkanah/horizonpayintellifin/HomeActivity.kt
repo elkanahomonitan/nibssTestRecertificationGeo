@@ -114,10 +114,7 @@ class HomeActivity : AppCompatActivity() {
             }
             2 -> {showSupportBottomSheet()}
             3 -> {showMessage("Feature coming soon")}
-            4 -> {
-                adminLogin()
-
-            }
+            4 -> {adminLogin()}
             5 -> {
                 val intent = Intent(this, TransactionHistoryActivity::class.java)
                 startActivity(intent)
@@ -211,7 +208,7 @@ class HomeActivity : AppCompatActivity() {
                 }
             }
             override fun onEndClick() {
-                if(listofVewHistoryTransac != null){
+                if(listofVewHistoryTransac != null && listofVewHistoryTransac!!.isNotEmpty()){
                     print(listofVewHistoryTransac)
                 }else{
                     showMessage("No transaction found")
