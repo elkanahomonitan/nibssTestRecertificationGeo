@@ -142,7 +142,7 @@ class SelectAccountViewModel(private val mproxy: DashboardRepository): ViewModel
                 val (code, msg, nusDownloadParameter) = mproxy.processDownloadNusParameter(payload, defaultprocessor)
                 if (code == "00"){
                     if (nusDownloadParameter?.response == "00"){
-                        //save nus
+                        //save nus and povas
                         val jsonStringDownloadParameter:String = Gson().toJson(nusDownloadParameter)
                        if (defaultprocessor == ProcessorType.NIBSS_POSVAS.value)  mproxy.sharedPreferencesManager.saveString(WPConvars.download_pos_key, jsonStringDownloadParameter)
                        else mproxy.sharedPreferencesManager.saveString(WPConvars.download_nus_key, jsonStringDownloadParameter)
