@@ -169,7 +169,7 @@ class DeviceInfoActivity : AppCompatActivity() {
         val sharedPref = this.getSharedPreferences(WPConvars.socket_information, Context.MODE_PRIVATE)
         val retrievedValue = sharedPref.getBoolean(WPConvars.socket_status_status, false)
         val retrievedValueSN = sharedPref.getString(WPConvars.device_serial, "0")
-        //println("updateUIConnectionStatus: $retrievedValue")
+        ///println("updateUIConnectionStatus: $retrievedValue")
         setNetworkText()
         val connectionStatusTextView = biding.connectionStatus
         val pingStatusTextView = biding.pingStatus
