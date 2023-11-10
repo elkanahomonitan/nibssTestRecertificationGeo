@@ -388,7 +388,9 @@ class DashboardRepository(private val context: Context) {
         return image
     }
 
-    fun generateEODBitmap(it:List<POSTransactionResponse>, flag:Boolean): Bitmap? {
+    fun generateEODBitmap(mit:List<POSTransactionResponse>, flag:Boolean): Bitmap? {
+       val it = mit.filter { it.responseCode != "P01" && it.responseCode != "505"  }
+
         val specificTransaction = it.getOrNull(0)
         var formattedTotalAmountSuccess = ""
         var formattedTotalAmountFailure = ""
@@ -451,7 +453,6 @@ class DashboardRepository(private val context: Context) {
         combBitmap.addBitmap(GenerateBitmap.str2Bitmap("YESTERDAY", 28, GenerateBitmap.AlignEnum.CENTER, true, false));
         combBitmap.addBitmap(GenerateBitmap.generateGap(10))
 
-
         for (transaction in it) {
             val mamount = transaction.amount?.let { "NGN " + String.format("%.2f", it.toDouble()) } ?: ""
             val totalAmountSuccess = it.filter { it.responseCode == "00" }
@@ -465,7 +466,7 @@ class DashboardRepository(private val context: Context) {
             formattedTotalAmountSuccess = "NGN " + String.format("%.2f", totalAmountSuccess)
             formattedTotalAmountFailure = "NGN " + String.format("%.2f", totalAmountFailure)
             totalAmountDifference = (totalAmountSuccess + totalAmountFailure).toInt()
-            formattedTotalAmountDifference = "NGN " + String.format("%.2f", totalAmountDifference)
+            formattedTotalAmountDifference = "NGN " + totalAmountDifference.toString() //+ String.format("%.2f", totalAmountDifference)
 
             if(flag){
                 combBitmap.addBitmap(GenerateBitmap.str2Bitmap("TYPE", "PURCHASE", 26, true, false))
@@ -473,19 +474,20 @@ class DashboardRepository(private val context: Context) {
                 combBitmap.addBitmap(GenerateBitmap.str2Bitmap("PAN", transaction.pan ?: "", 26, true, false))
                 combBitmap.addBitmap(GenerateBitmap.str2Bitmap("EXPIRY", transaction.expireDate ?: "", 26, true, false))
                 combBitmap.addBitmap(GenerateBitmap.str2Bitmap("RRN", transaction.rrn ?: "", 26, true, false))
-                combBitmap.addBitmap(GenerateBitmap.str2Bitmap("AMOUNT:", mamount, 30, true, false))
+                combBitmap.addBitmap(GenerateBitmap.str2Bitmap("AMOUNT:", mamount ?: "", 30, true, false))
+                combBitmap.addBitmap(
+                    GenerateBitmap.str2Bitmap(
+                        "--------------------------------------",
+                        20,
+                        GenerateBitmap.AlignEnum.CENTER,
+                        true,
+                        false
+                    )
+                )
+                combBitmap.addBitmap(GenerateBitmap.generateGap(10))
             }
 
-            combBitmap.addBitmap(
-                GenerateBitmap.str2Bitmap(
-                    "--------------------------------------",
-                    20,
-                    GenerateBitmap.AlignEnum.CENTER,
-                    true,
-                    false
-                )
-            )
-            combBitmap.addBitmap(GenerateBitmap.generateGap(10))
+
         }
 
 
