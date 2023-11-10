@@ -1,6 +1,7 @@
 package com.elkanah.horizonpayintellifin
 
 import android.content.*
+import android.net.ConnectivityManager
 import androidx.appcompat.app.AppCompatActivity
 import android.os.Bundle
 import android.os.RemoteException
@@ -40,7 +41,7 @@ class DeviceInfoActivity : AppCompatActivity() {
                 val extraMessage = intent.getStringExtra("amount")
                 //println("SettingsActivity messageReceiver is $extraMessage")
                 if(!repoMaster.isNumericOrDouble(extraMessage!!)){
-                    showMsg(extraMessage)
+                    //showMsg(extraMessage)
                     updateUIConnectionStatus()
                 }else{
                     updateUIConnectionStatus()
@@ -81,7 +82,7 @@ class DeviceInfoActivity : AppCompatActivity() {
         }
 
         getDeviceInfo()
-
+        setNetworkText()
     }
 
     private fun initialisedActions() {
@@ -216,13 +217,27 @@ class DeviceInfoActivity : AppCompatActivity() {
     }
 
     fun setNetworkText(){
+        val (isConnected, connectionType) = isNetworkConnected()
         val networkStatus = repoMaster.sharedPreferencesManager.getBoolean(WPConvars.network_status)
         val networkType = repoMaster.sharedPreferencesManager.getString(WPConvars.network_type)
-        if(networkStatus){biding.networkStatus.text = "Connected"}else{biding.networkStatus.text = "Not-Connected"}
-        biding.networkType.text = networkType
+        if(isConnected){biding.networkStatus.text = "Connected"}else{biding.networkStatus.text = "Not-Connected"}
+        biding.networkType.text = connectionType
 
     }
 
+    private fun isNetworkConnected(): Pair<Boolean, String> {
+        val connectivityManager = getSystemService(Context.CONNECTIVITY_SERVICE) as ConnectivityManager
+        val networkInfo = connectivityManager.activeNetworkInfo
+        if (networkInfo != null && networkInfo.isConnected) {
+            val connectionType = when (networkInfo.type) {
+                ConnectivityManager.TYPE_WIFI -> "Wi-Fi"
+                ConnectivityManager.TYPE_MOBILE -> "Mobile Data"
+                else -> "Unknown"
+            }
+            return Pair(true, connectionType)
+        }
+        return Pair(false, "")
+    }
 
     private fun getDeviceInfo() {
         try {
@@ -234,6 +249,8 @@ class DeviceInfoActivity : AppCompatActivity() {
             val sdk_version = devInfo.getString(SysConst.DeviceInfo.DEVICE_SDK_VER)
             val firmware = devInfo.getString(SysConst.DeviceInfo.DEVICE_FIRMWARE_VER)
             val hl = devInfo.getString(SysConst.DeviceInfo.DEVICE_HL_VERSION)
+
+            biding.deviceSerial.text = sn
             val builder = StringBuilder()
 
             builder.append(

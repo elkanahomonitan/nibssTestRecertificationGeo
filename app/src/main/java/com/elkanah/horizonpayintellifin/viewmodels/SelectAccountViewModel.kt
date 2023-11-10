@@ -61,7 +61,7 @@ class SelectAccountViewModel(private val mproxy: DashboardRepository): ViewModel
         accountType.value = "00"; profileButtonLabel.value = "Save"
         setupProfile.value = SetupProfiled("", "", "", "", 0)
         radioButtonDefault.value = RadioCheckProcessor(true)
-        emptyIndicator.value = true; getViewTransaction(); getMerchantInfoFromFlatFile(); getDeviceInfo()
+        emptyIndicator.value = true; getViewTransaction(); getMerchantInfoFromFlatFile();
     }
 
     private val _connectionLiveData = MutableLiveData<String>()
@@ -446,6 +446,9 @@ class SelectAccountViewModel(private val mproxy: DashboardRepository): ViewModel
     }
     fun  navigateDownload(){
         viewModelEvent.value = VMEvent.NAVIGATETOACTIVITY("GotoDownload", 6)
+    }
+    fun  navigateInfo(){
+        viewModelEvent.value = VMEvent.NAVIGATETOACTIVITY("GotoInfo", 7)
     }
     fun  navigatePurchase(){
         viewModelEvent.value = VMEvent.NAVIGATETOACTIVITY("navigatePurchase", 1)

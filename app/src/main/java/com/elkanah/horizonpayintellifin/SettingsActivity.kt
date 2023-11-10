@@ -81,6 +81,10 @@ class SettingsActivity : AppCompatActivity() {
                 val intent = Intent(this, DownloadParameterActivity::class.java)
                 startActivity(intent)
             }
+            7 -> {
+                val intent = Intent(this, DeviceInfoActivity::class.java)
+                startActivity(intent)
+            }
             else -> {}
         }
     }
