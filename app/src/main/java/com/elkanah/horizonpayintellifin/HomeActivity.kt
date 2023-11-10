@@ -60,6 +60,10 @@ class HomeActivity : AppCompatActivity() {
     private var lastClickExecuted = false
     private var lastClickAlreadyObserved = false
     var printer: IAidlPrinter? = null
+    private var adminLoginDialog: AdminLoginDialog? = null
+    private var isDialogShowing: Boolean = false
+    private var bottomSheetDialog: BottomSheetPrint? = null
+    private var isBottomDialogShowing: Boolean = false
 
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -123,27 +127,37 @@ class HomeActivity : AppCompatActivity() {
         }
     }
 
-    private fun adminLogin(){
-        val alert = AdminLoginDialog(this)
-        val message = "Enter administrator password then click login or close to dismiss."
-        alert.showDialog(message, object : DialogBoxCallBackInterface {
-            override fun onCancelClcik() {
 
-            }
-            override fun onOkClick() {
-                var defaultPwd = WPConvars.admin_default_password
-                val adminPwd = repoMaster.sharedPreferencesManager.getStringSocket(WPConvars.admin_password,"")
-                val enteredPassword = alert.getEnteredPassword()
-                if(!enteredPassword.isNullOrBlank() && (enteredPassword == adminPwd || enteredPassword == defaultPwd)){
-                    val intent = Intent(this@HomeActivity, SettingsActivity::class.java)
-                    startActivity(intent)
-                }else{
-                    showMessage("Incorrect admin password")
+    private fun adminLogin() {
+        if (!isDialogShowing) {
+            val alert = AdminLoginDialog(this)
+            val message = "Enter administrator password then click login or close to dismiss."
+            alert.showDialog(message, object : DialogBoxCallBackInterface {
+                override fun onCancelClcik() {
+                    isDialogShowing = false
                 }
 
-            }
-        })
+                override fun onOkClick() {
+                    var defaultPwd = WPConvars.admin_default_password
+                    val adminPwd =
+                        repoMaster.sharedPreferencesManager.getStringSocket(WPConvars.admin_password, "")
+                    val enteredPassword = alert.getEnteredPassword()
+                    if (!enteredPassword.isNullOrBlank() && (enteredPassword == adminPwd || enteredPassword == defaultPwd)) {
+                        val intent = Intent(this@HomeActivity, SettingsActivity::class.java)
+                        startActivity(intent)
+                    } else {
+                        showMessage("Incorrect admin password")
+                    }
+                    isDialogShowing = false
+                }
+            })
+
+            adminLoginDialog = alert
+            isDialogShowing = true
+        }
     }
+
+
 
     override fun onResume() {
         super.onResume()
@@ -180,50 +194,68 @@ class HomeActivity : AppCompatActivity() {
     }
 
     private fun showSupportBottomSheet() {
-        val bottomSheet = BottomSheetPrint(object :
-            DialogBoxCallBackInterfacePrint {
-            override fun onLastClick() {
-                if (!lastClickAlreadyObserved) {
-                    lastClickAlreadyObserved = true
 
-                    // Observe the LiveData on the main thread
-                    posViewModel.ViewTransactionHistoryOne.observe(this@HomeActivity) { listofViewHistoryTransacOne ->
-                        if (!lastClickExecuted && listofViewHistoryTransacOne != null) {
-                            lastClickExecuted = true
+        if (!isBottomDialogShowing) {
+            val bottomSheet = BottomSheetPrint(object :
+                DialogBoxCallBackInterfacePrint {
+                override fun onLastClick() {
+                    if (!lastClickAlreadyObserved) {
+                        lastClickAlreadyObserved = true
 
-                            val intent =
-                                Intent(this@HomeActivity, PaymentReceiptActivity::class.java)
-                            intent.putExtra(WPConvars.receipt, listofViewHistoryTransacOne)
-                            intent.putExtra(WPConvars.pos_Interface_title, "")
-                            intent.putExtra(
-                                WPConvars.otp_key,
-                                posViewModel.customerPhonenumber.value
-                            )
-                            startActivity(intent)
-                        }else{  showMessage("No transaction found")}
+                        // Observe the LiveData on the main thread
+                        posViewModel.ViewTransactionHistoryOne.observe(this@HomeActivity) { listofViewHistoryTransacOne ->
+                            if (!lastClickExecuted && listofViewHistoryTransacOne != null) {
+                                lastClickExecuted = true
+
+                                val intent =
+                                    Intent(this@HomeActivity, PaymentReceiptActivity::class.java)
+                                intent.putExtra(WPConvars.receipt, listofViewHistoryTransacOne)
+                                intent.putExtra(WPConvars.pos_Interface_title, "")
+                                intent.putExtra(
+                                    WPConvars.otp_key,
+                                    posViewModel.customerPhonenumber.value
+                                )
+                                startActivity(intent)
+                            }else{  showMessage("No transaction found")}
+                        }
+
+                        // Trigger the LiveData observation
+                        posViewModel.getLast()
                     }
-
-                    // Trigger the LiveData observation
-                    posViewModel.getLast()
+                    isBottomDialogShowing = false
                 }
-            }
-            override fun onEndClick() {
-                if(listofVewHistoryTransac != null && listofVewHistoryTransac!!.isNotEmpty()){
-                    print(listofVewHistoryTransac)
-                }else{
-                    showMessage("No transaction found")
+                override fun onEndClick() {
+                    if(listofVewHistoryTransac != null && listofVewHistoryTransac!!.isNotEmpty()){
+                        print(listofVewHistoryTransac, true)
+                    }else{
+                        showMessage("No transaction found")
+                    }
+                    isBottomDialogShowing = false
                 }
-            }
-            override fun onCancelClick() {
 
-            }
+                override fun onEndSummaryClick() {
+                    if(listofVewHistoryTransac != null && listofVewHistoryTransac!!.isNotEmpty()){
+                        print(listofVewHistoryTransac, false)
+                    }else{
+                        showMessage("No transaction found")
+                    }
+                    isBottomDialogShowing = false
+                }
+                override fun onCancelClick() {
+                    isBottomDialogShowing = false
+                }
 
-        })
-        bottomSheet.setCancelable(false)
-        bottomSheet.show(supportFragmentManager,"ModalBottomSheet")
+            })
+            bottomSheet.setCancelable(false)
+            bottomSheet.show(supportFragmentManager,"ModalBottomSheet")
+
+            bottomSheetDialog = bottomSheet
+            isBottomDialogShowing = true
+        }
+
     }
 
-    private fun print(it: List<POSTransactionResponse>?) {
+    private fun print(it: List<POSTransactionResponse>?, flag:Boolean) {
         val scope = CoroutineScope(Dispatchers.IO)
         scope.launch {
             try {
@@ -233,7 +265,7 @@ class HomeActivity : AppCompatActivity() {
                 printerR!!.printBmp(
                     true,
                     false,
-                    repoMaster.generateEODBitmap(it!!),
+                    repoMaster.generateEODBitmap(it!!, flag),
                     0,
                     object : AidlPrinterListener.Stub() {
 

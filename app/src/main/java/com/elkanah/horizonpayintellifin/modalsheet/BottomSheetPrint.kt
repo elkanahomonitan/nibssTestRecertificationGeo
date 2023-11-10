@@ -29,6 +29,7 @@ class BottomSheetPrint(private val callback: DialogBoxCallBackInterfacePrint): B
 
         val closeBtn = v.findViewById<ImageView>(R.id.close_btn)
         val lastBtn = v.findViewById<LinearLayoutCompat>(R.id.last_btn)
+        val endSummaryBtn = v.findViewById<LinearLayoutCompat>(R.id.end_summary_btn)
         val endBtn = v.findViewById<LinearLayoutCompat>(R.id.end_btn)
 
 
@@ -39,6 +40,10 @@ class BottomSheetPrint(private val callback: DialogBoxCallBackInterfacePrint): B
         lastBtn.setOnClickListener { v ->
             callback?.onLastClick()
             dismiss()
+        }
+        endSummaryBtn.setOnClickListener { v ->
+            callback?.onEndSummaryClick()
+            //dismiss()
         }
         endBtn.setOnClickListener { v ->
             callback?.onEndClick()

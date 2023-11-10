@@ -1,10 +1,12 @@
 package com.elkanah.horizonpayintellifin.viewmodels
 
 import android.os.Bundle
+import android.os.RemoteException
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.elkanah.horizonpayintellifin.DeviceHelper
 import com.elkanah.horizonpayintellifin.callbackinterface.EmvCallbackInterface
 import com.elkanah.horizonpayintellifin.etlutil.ETLPerform
 import com.elkanah.horizonpayintellifin.models.*
@@ -13,6 +15,7 @@ import com.elkanah.horizonpayintellifin.viewmodels.viewModelEvent.SingleLiveEven
 import com.elkanah.horizonpayintellifin.viewmodels.viewModelEvent.VMEvent
 import com.google.gson.Gson
 import com.horizonpay.smartpossdk.data.SysConst.DeviceInfo
+import com.horizonpay.utils.ToastUtils
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
@@ -51,14 +54,14 @@ class SelectAccountViewModel(private val mproxy: DashboardRepository): ViewModel
         get() = _transaction_history_one
     val emptyIndicator = MutableLiveData<Boolean?>()
     val customerPhonenumber = MutableLiveData<String?>()
+    val merchantInfo = MutableLiveData<NusDownloadParameter?>()
 
     init {
         accountType.value = "00" ;  processorType.value = "00"
         accountType.value = "00"; profileButtonLabel.value = "Save"
         setupProfile.value = SetupProfiled("", "", "", "", 0)
         radioButtonDefault.value = RadioCheckProcessor(true)
-        emptyIndicator.value = true
-        getViewTransaction()
+        emptyIndicator.value = true; getViewTransaction(); getMerchantInfoFromFlatFile(); getDeviceInfo()
     }
 
     private val _connectionLiveData = MutableLiveData<String>()
@@ -116,6 +119,14 @@ class SelectAccountViewModel(private val mproxy: DashboardRepository): ViewModel
                     _viewModelEvent.value = VMEvent.TOASTDIALOG(it.toString())
                 }
             }
+            _transaction_history_one.value = null
+        }
+    }
+    private fun getMerchantInfoFromFlatFile()
+    {
+        val jsonString =  mproxy.sharedPreferencesManager.getString(WPConvars.download_nus_key)
+        if (!jsonString.isNullOrBlank()){
+            merchantInfo.value = Gson().fromJson(jsonString, NusDownloadParameter::class.java)
         }
     }
     fun setupProfileM() {
@@ -159,6 +170,19 @@ class SelectAccountViewModel(private val mproxy: DashboardRepository): ViewModel
 
             }
         }
+    }
+    private fun getDeviceInfo() {
+        try {
+            val devInfo = DeviceHelper.getSysHandle().deviceInfo
+            val vendor = devInfo.getString(DeviceInfo.DEVICE_VENDOR)
+            val model = devInfo.getString(DeviceInfo.DEVICE_MODEL)
+            val os_ver = devInfo.getString(DeviceInfo.DEVICE_OS_VER)
+            val sn = devInfo.getString(DeviceInfo.DEVICE_SN)
+            val sdk_version = devInfo.getString(DeviceInfo.DEVICE_SDK_VER)
+            val firmware = devInfo.getString(DeviceInfo.DEVICE_FIRMWARE_VER)
+            val hl = devInfo.getString(DeviceInfo.DEVICE_HL_VERSION)
+
+        } catch (e: RemoteException) {}
     }
 
     fun updateSelectedProcessor(processorID: Int){

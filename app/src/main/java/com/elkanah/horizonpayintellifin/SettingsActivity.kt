@@ -56,7 +56,7 @@ class SettingsActivity : AppCompatActivity() {
     }
 
     private fun initialisedActions() {
-
+        posViewModel.displayDefaultProcessor()
         posViewModel.viewModelEvent.observe(this, Observer {
             when(it)
             {

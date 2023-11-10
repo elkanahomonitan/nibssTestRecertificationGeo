@@ -129,6 +129,63 @@
 
 
                             </androidx.appcompat.widget.LinearLayoutCompat>
+                            <androidx.appcompat.widget.LinearLayoutCompat
+                                android:id="@+id/end_summary_btn"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:background="@drawable/curved_white_gray_border"
+                                android:orientation="horizontal"
+                                android:elevation="10dp"
+                                android:layout_marginHorizontal="10dp"
+                                android:layout_marginTop="15dp">
+
+                                <View
+                                    android:layout_width="8dp"
+                                    android:layout_height="match_parent"
+                                    android:layout_marginStart="0dp"
+                                    android:background="@drawable/btn_purple_rounded_selector" />
+
+                                <androidx.cardview.widget.CardView
+                                    android:layout_width="50dp"
+                                    android:layout_height="50dp"
+                                    app:strokeWidth="1dp"
+                                    android:elevation="10dp"
+                                    android:layout_marginVertical="10dp"
+                                    android:layout_marginStart="15dp"
+                                    android:layout_marginEnd="5dp"
+                                    app:strokeColor="@color/white"
+                                    app:cardCornerRadius="50dp"
+                                    app:cardUseCompatPadding="false"
+                                    app:cardBackgroundColor="@color/white">
+
+                                    <ImageView
+                                        android:layout_width="wrap_content"
+                                        android:layout_height="wrap_content"
+                                        android:padding="8dp"
+                                        android:layout_gravity="center"
+                                        android:adjustViewBounds="true"
+                                        android:scaleType="centerInside"
+                                        android:src="@drawable/print_small" />
+
+                                </androidx.cardview.widget.CardView>
+
+                                <TextView
+                                    android:layout_width="match_parent"
+                                    android:layout_height="wrap_content"
+                                    android:text="End Of Day Summary"
+                                    android:textColor="@color/teal_900"
+                                    android:layout_gravity="center"
+                                    android:paddingLeft="5sp"
+                                    android:textStyle="bold"
+                                    android:textSize="16sp" />
+
+                                <View
+                                    android:layout_width="match_parent"
+                                    android:layout_height="1sp"
+                                    android:background="@color/gray" />
+
+
+                            </androidx.appcompat.widget.LinearLayoutCompat>
 
                             <androidx.appcompat.widget.LinearLayoutCompat
                                 android:id="@+id/end_btn"
