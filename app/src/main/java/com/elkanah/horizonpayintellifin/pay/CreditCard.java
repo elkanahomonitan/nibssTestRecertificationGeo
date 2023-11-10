@@ -14,6 +14,54 @@ public class CreditCard {
     private CardReadMode cardReadMode = CardReadMode.MANUAL;
     private String cardNumber;
     private String expireDate;
+    private String aid;
+    private String cardName;
+    private String ac;
+    private String tvr;
+
+    public String getAid() {
+        return aid;
+    }
+
+    public String getCardName() {
+        return cardName;
+    }
+
+    public String getAc() {
+        return ac;
+    }
+
+    public String getTvr() {
+        return tvr;
+    }
+
+    public String getTsi() {
+        return tsi;
+    }
+
+    private String tsi;
+
+    public void setAid(String aid) {
+        this.aid = aid;
+    }
+
+    public void setCardName(String cardName) {
+        this.cardName = cardName;
+    }
+
+    public void setAc(String ac) {
+        this.ac = ac;
+    }
+
+    public void setTvr(String tvr) {
+        this.tvr = tvr;
+    }
+
+    public void setTsi(String tsi) {
+        this.tsi = tsi;
+    }
+
+
     private String holderName;
     private String serviceCode;
     private String PIN;
@@ -57,6 +105,7 @@ public class CreditCard {
         private String track1;
         private String track2;
         private String iccData;
+
         public EmvData(String track1, String track2, String iccData) {
             this.track1 = track1;
             this.track2 = track2;

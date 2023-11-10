@@ -354,6 +354,18 @@ public class PayProcessor {
                 String pan = track2.substring(0, idx);
                 creditCard.setCardNumber(pan);
                 CreditCard.EmvData emvData = new CreditCard.EmvData("", formatTrack2, getEmvRecordTLV());
+
+
+                String aid = mEmvL2.getTagValue(EmvTags.EMV_TAG_IC_AID);
+                creditCard.setAid(aid);
+                String cardName = mEmvL2.getTagValue(EmvTags.EMV_TAG_IC_APNAME);
+                creditCard.setCardName(cardName);
+                String ac = mEmvL2.getTagValue(EmvTags.EMV_TAG_IC_AC);
+                creditCard.setAc(ac);
+                String tvr = mEmvL2.getTagValue(EmvTags.EMV_TAG_TM_TVR);
+                creditCard.setTvr(tvr);
+                String tsi = mEmvL2.getTagValue(EmvTags.EMV_TAG_TM_TSI);
+                creditCard.setTsi(tsi);
                 creditCard.setEmvData(emvData);
             }
 
@@ -640,7 +652,7 @@ public class PayProcessor {
                     builder.append("\nPIN Block:" + HexUtil.bytesToHexString(data));
                     builder.append("\nksn: " + s);
                     mEmvL2.requestPinResp(data, noPin);
-                    creditCard.setPIN(ConvertUtils.bytes2HexString(data));
+                    //creditCard.setPIN(ConvertUtils.bytes2HexString(data));
                 }
 
                 @Override
