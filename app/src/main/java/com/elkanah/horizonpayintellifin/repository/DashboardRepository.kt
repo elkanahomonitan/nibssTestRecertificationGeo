@@ -389,7 +389,7 @@ class DashboardRepository(private val context: Context) {
     }
 
     fun generateEODBitmap(mit:List<POSTransactionResponse>, flag:Boolean): Bitmap? {
-       val it = mit.filter { it.responseCode != "P01" && it.responseCode != "505"  }
+       val it = mit.filter { it.responseCode != "P01" && it.responseCode != "505"  }//.take(2)
 
         val specificTransaction = it.getOrNull(0)
         var formattedTotalAmountSuccess = ""
