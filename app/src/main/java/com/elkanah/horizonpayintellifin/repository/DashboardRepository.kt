@@ -29,11 +29,7 @@ import com.elkanah.horizonpayintellifin.viewmodels.viewModelEvent.VMEvent
 import com.google.gson.Gson
 import com.google.gson.stream.MalformedJsonException
 import com.horizonpay.smartpossdk.aidl.cardreader.IAidlCardReader
-import com.horizonpay.smartpossdk.aidl.emv.AidEntity
-import com.horizonpay.smartpossdk.aidl.emv.CandidateAID
-import com.horizonpay.smartpossdk.aidl.emv.CapkEntity
-import com.horizonpay.smartpossdk.aidl.emv.IAidlEmvL2
-import com.horizonpay.smartpossdk.aidl.pinpad.DukptObj
+import com.horizonpay.smartpossdk.aidl.emv.*
 import com.horizonpay.smartpossdk.aidl.pinpad.IAidlPinpad
 import com.horizonpay.smartpossdk.data.PinpadConst
 import kotlinx.coroutines.Dispatchers
@@ -292,15 +288,21 @@ class DashboardRepository(private val context: Context) {
                     if (creditCard != null) {
                         if (creditCard.emvData != null) {
                             emvData.track2 = creditCard.emvData.track2
-                            emvData.track1 = creditCard.emvData.iccData
+                            emvData.iccData = creditCard.emvData.iccData
                         }
                         emvData.pan = creditCard.cardNumber
-                        emvData.cardSequenceNo = creditCard.cardSequenceNumber
+                        emvData.cardSequenceNo =  creditCard.cardSequenceNumber.toString().padStart(3, '0')
+
                         if (creditCard.holderName != null) emvData.cardHolderName = convertHexToString(creditCard.holderName)
-                        if(creditCard.holderName != null) emvData.cardHolderName = convertHexToString(creditCard.holderName)
                         emvData.cardExpiryDate = creditCard.expireDate
-                        //emvData.pindata =   creditCard?.pin
-                        emvData.pindata = payProcessor?.dukptDecryptPin(creditCard?.pin)
+                        emvData.pindata =   creditCard?.pin
+                        emvData.ac = creditCard?.ac
+                        emvData.tvr = creditCard?.tvr
+                        emvData.aid = creditCard.aid
+                       if (creditCard.cardName != null)  emvData.cardName = convertHexToString(creditCard.cardName)
+                        emvData.tsi = creditCard?.tsi
+
+                        //emvData.pindata = payProcessor?.dukptDecryptPin(creditCard?.pin)
                     }
 
                     _viewModelEvent.value = VMEvent.PROGRESSDIALOG(">>>Completed: ", 0)
@@ -787,7 +789,7 @@ class DashboardRepository(private val context: Context) {
 
           }
 
-            val key = "C1D0F8FB4958670DBA40AB1F3752EF0D"
+            /*val key = "C1D0F8FB4958670DBA40AB1F3752EF0D"
             val ksn = "FFFF9876543210" + "000000"
             mPinPad?.setKeyAlgorithm(PinpadConst.KeyAlgorithm.DUKPT_2)
 
@@ -800,7 +802,7 @@ class DashboardRepository(private val context: Context) {
             val ret: Int? = mPinPad?.dukptKeyLoad(dukptObj)
             if (ret == 0){
                 return true
-            }
+            }*/
 
 
         } catch (e: RemoteException) {
@@ -833,7 +835,7 @@ class DashboardRepository(private val context: Context) {
         /*val mm = mproxyDAOR.deleteAllTransactionHistory()*/
         return mproxyDAOR.getLastTransactionHistoryAllLimitOne(pri_api_id)
     }
-    suspend fun processDownloadNusParameter(payload: DownloadParameterModel, nusOrPovas: Int? = 0): Triple<String, String, NusDownloadParameter?> {
+   suspend fun processDownloadNusParameter(payload: DownloadParameterModel, nusOrPovas: Int? = 0): Triple<String, String, NusDownloadParameter?> {
         var code = "505" // Default code for an error
         var msg = "Unknown Error"
         var nusDownloadParameter: NusDownloadParameter? = null
@@ -864,6 +866,37 @@ class DashboardRepository(private val context: Context) {
         }
         return Triple(code, msg, nusDownloadParameter)
     }
+   suspend fun processNibbsPurchase(payload: IntellifinPurchaseRequest): Triple<String, String, IntellifinNibssResponse?> {
+        var code = "505" // Default code for an error
+        var msg = "Unknown Error"
+        var purcahseresponse: IntellifinNibssResponse? = null
+        var mresul: Response<IntellifinNibssResponse?>? = null
+        try {
+            mresul = mproxyRequery.NissPurchase(payload)
+            if (mresul != null) {
+                if (mresul.isSuccessful) {
+                    code = "00"
+                    msg = "Successful"
+                    purcahseresponse = mresul.body()
+                } else if (!mresul.isSuccessful) {
+                    msg = "Unable to download Paramameter"
+                }
+            }
+        } catch (e: SocketTimeoutException) {
+            code = "P01"
+            msg = e.message ?: "Socket Timeout Exception"
+        }
+        catch (e: MalformedJsonException){
+            code = "05"
+            msg = "Masterkey Download Failed"
+        }
+        catch (e: Exception) {
+            code = "505"
+            msg = e.message ?: "Unknown Error"
+        }
+        return Triple(code, msg, purcahseresponse)
+    }
+
 
    suspend fun processDownloadNusParameterv(payload: DownloadParameterModel): NusDownloadParameter? {
        var mresponse: NusDownloadParameter? = null
@@ -899,6 +932,7 @@ class DashboardRepository(private val context: Context) {
                     val result2 = mPinPad?.injectWorkKey(0, PinpadConst.PinPadKeyType.TPINK, pinKey, kcv)
                     if (result2 != null && result2 == true){
                         mPinPad?.setKeyAlgorithm(PinpadConst.KeyAlgorithm.DES)
+                        return true
                     }
                 } else {
 

@@ -2,10 +2,7 @@ package com.elkanah.horizonpayintellifin.services
 
 import android.content.Context
 import com.elkanah.horizonpayintellifin.etlutil.NetworkConnectionInterceptor
-import com.elkanah.horizonpayintellifin.models.DownloadParameterModel
-import com.elkanah.horizonpayintellifin.models.NusDownloadParameter
-import com.elkanah.horizonpayintellifin.models.POSParameterRequery
-import com.elkanah.horizonpayintellifin.models.POSTransactionResponse
+import com.elkanah.horizonpayintellifin.models.*
 import okhttp3.OkHttpClient
 import retrofit2.Response
 import retrofit2.Retrofit
@@ -26,6 +23,11 @@ interface RequeryService {
 
     @POST("prep_povas")
     suspend fun NissPovasDownload(@Body encbody: DownloadParameterModel): Response<NusDownloadParameter?>
+
+    @POST("transaction_nus")
+    suspend fun NissPurchase(@Body encbody: IntellifinPurchaseRequest): Response<IntellifinNibssResponse?>
+
+
 
 
 

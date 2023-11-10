@@ -17,6 +17,8 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import java.text.SimpleDateFormat
+import java.util.*
 
 class SelectAccountViewModel(private val mproxy: DashboardRepository): ViewModel()  {
 
@@ -31,6 +33,7 @@ class SelectAccountViewModel(private val mproxy: DashboardRepository): ViewModel
     val setupProfile = MutableLiveData<SetupProfiled?>()
     val profileButtonLabel = MutableLiveData<String>()
     val radioButtonDefault = MutableLiveData<RadioCheckProcessor>()
+    val pri_nusDownloadParameter = MutableLiveData<NusDownloadParameter?>()
 
     private val _observerModelReceipt = SingleLiveEvent<POSTransactionResponse?>()
     val oberservationModel: SingleLiveEvent<POSTransactionResponse?>
@@ -162,6 +165,10 @@ class SelectAccountViewModel(private val mproxy: DashboardRepository): ViewModel
     }
 
     fun updateSelectedProcessor(processorID: Int){
+
+        //val getDownload = mproxy.sharedPreferencesManager.getString(WPConvars.download_nus_key);
+
+
         if (setupProfile.value?.nus != null){
             setupProfile.value?.defaultprocessor = processorID
             mproxy.saveSetupProfile(setupProfile.value)
@@ -191,6 +198,19 @@ class SelectAccountViewModel(private val mproxy: DashboardRepository): ViewModel
                 radioButtonDefault.value?.povas = false
                 radioButtonDefault.value?.interswitch = false
             }
+        }
+    }
+    fun inkjectMasterKey(){
+        val jsonString = mproxy.sharedPreferencesManager.getString(WPConvars.download_nus_key, "")
+        if (!posSerialNo.value.isNullOrEmpty()){
+            val nusDownloadParameter:NusDownloadParameter? = Gson().fromJson(jsonString, NusDownloadParameter::class.java)
+            if (nusDownloadParameter != null){
+                val mflag:Boolean = mproxy.injectMasterkeyAndEpin(nusDownloadParameter)
+                if (mflag) _viewModelEvent.value = VMEvent.TOASTDIALOG("Inject Device successfully")
+                else _viewModelEvent.value = VMEvent.TOASTDIALOG("Device Injection Fail")
+            }
+        }else{
+            _viewModelEvent.value = VMEvent.TOASTDIALOG("Device has not been initialised")
         }
     }
     fun downloadParameter(){
@@ -264,13 +284,9 @@ class SelectAccountViewModel(private val mproxy: DashboardRepository): ViewModel
                    mproxy.startPOSTransaction(_viewModelEvent, emvData, object: EmvCallbackInterface{
                        override fun emvReceivedSucccessful(emvData: EmvCardData?) {
                            if (emvData != null){
-                               if(paymentref.value.isNullOrEmpty() || paymentref.value.equals("0")){
-                                   emvData.studentdata?.client_trans_id = ETLPerform.getTrx()
-                               }else{
-                                   emvData.studentdata?.client_trans_id = paymentref.value
-                               }
                                emvData.accType = accountType.value;  emvData.transactiontype = "00"
                                emvData.studentdata?.macAddress = posSerialNo.value
+
                                job = viewModelScope.launch {
                                    withContext(Dispatchers.Main) {
                                        _viewModelEvent.value = VMEvent.PROGRESSDIALOG("Transaction online processing", 1)    // Perform UI-related operations here
@@ -281,9 +297,13 @@ class SelectAccountViewModel(private val mproxy: DashboardRepository): ViewModel
                                        emvData?.studentdata?.client_id = posSerialNo.value
                                        val logHistory = LogTransaction(emvData)
                                        if (logHistory != null){
-                                           val mresposne = mproxy.submitPOSRequest(emvData)
-                                           if (mresposne != null){
+                                           val purchaseRequest:IntellifinPurchaseRequest = getPurchaseRequest(emvData)
+                                           val jsonStringresult:String = Gson().toJson(purchaseRequest)
+                                           val mm = jsonStringresult
+                                           val (code, msg, mresult) = mproxy.processNibbsPurchase(purchaseRequest)
+                                           if (code == "00" ){
                                                withContext(Dispatchers.Main) {
+                                                   val mresposne: POSTransactionResponse = prepPOSResponse(emvData, purchaseRequest, mresult!!)
                                                    val mresult2 =  saveHistoryLog(emvData, mresposne)
                                                    mresposne.rrn = mresposne.transRef
                                                    mresposne.transRef = emvData.studentdata?.client_trans_id
@@ -336,6 +356,67 @@ class SelectAccountViewModel(private val mproxy: DashboardRepository): ViewModel
            _viewModelEvent.value = VMEvent.TOASTDIALOG("Please check network connection.")
        }
     }
+    fun mapCodeToString(code: String): String {
+        return when (code) {
+            "00" -> "Default"
+            "10" -> "Saving"
+            "20" -> "Current"
+            "30" -> "Credit"
+            else -> "Default"
+        }
+    }
+    private fun prepPOSResponse(emvData: EmvCardData, req: IntellifinPurchaseRequest, res: IntellifinNibssResponse): POSTransactionResponse {
+        var mresponse: POSTransactionResponse = POSTransactionResponse(res.response, res.response, "PURCAHSE", emvData.aid, emvData.cardExpiryDate, emvData.cardHolderName, emvData.cardName)
+        try {
+            mresponse.ac = emvData.ac; mresponse.authcode = res.authid; mresponse.amount = req.amount; mresponse.merchantName = req.merchant_address
+            mresponse.batchno = "0"; mresponse.merchantid = req.merchantid; mresponse.pan = emvData.pan?.let { maskPan(it) }; mresponse.rrn = res.rrn;
+            mresponse.stan = res.stan; mresponse.sequenceno = emvData.cardSequenceNo; mresponse.terminalId = req.terminalid; mresponse.transRef = res.rrn; mresponse.tsi = emvData.tsi
+            mresponse.tvr = emvData.tvr;
+            mresponse.accountType = mapCodeToString(accountType.value!!)  //getDescription of the Account Type
+            val (formattedDate, formattedTime, combinedDateTime) = getCurrentDateTime()
+            mresponse.transDate = formattedDate; mresponse.transTime = formattedTime
+        }catch (e:Exception){
+            e.printStackTrace()
+        }
+
+        return  mresponse
+    }
+
+    fun maskPan(pan: String): String {
+        // Assuming PAN length is at least 6 characters
+        val maskedPan = StringBuilder(pan.substring(0, 6))
+        for (i in 6 until pan.length - 4) {
+            maskedPan.append('*')
+        }
+        maskedPan.append(pan.substring(pan.length - 4))
+        return maskedPan.toString()
+    }
+    fun getCurrentDateTime(): Triple<String, String, String> {
+        val currentDate = SimpleDateFormat("yyyy-MM-dd", Locale.getDefault()).format(Date())
+        val currentTime = SimpleDateFormat("HH:mm:ss", Locale.getDefault()).format(Date())
+        return Triple(currentDate, currentTime, "$currentDate $currentTime")
+    }
+
+    private fun getPurchaseRequest(emvData: EmvCardData): IntellifinPurchaseRequest {
+        var mresponse: IntellifinPurchaseRequest = IntellifinPurchaseRequest("")
+        try {
+            val jsonString:String = mproxy.sharedPreferencesManager.getString(WPConvars.download_nus_key, "")
+            if (!jsonString.isNullOrBlank()){
+                val nus:NusDownloadParameter? = Gson().fromJson(jsonString, NusDownloadParameter::class.java)
+                if (nus != null){
+                    mresponse.terminalid = nus.terminalid; mresponse.amount = amount.value.toString(); mresponse.iccdata = emvData.iccData
+                    mresponse.currency_code = nus.currency_code; mresponse.merchant_address = nus.merchant_address; mresponse.merchantid = nus.merchantid
+                    mresponse.merchant_category_code = nus.merchant_category_code; mresponse.panseqno = emvData.cardSequenceNo; mresponse.pinblock = emvData.pindata
+                    mresponse.track2 = emvData.track2; mresponse.transtype
+                }
+            }
+
+        }catch (e:Exception){
+            e.printStackTrace()
+        }
+        return  mresponse;
+    }
+
 
 
     private suspend fun saveHistoryLog(emvModel: EmvCardData?, posRes: POSTransactionResponse): Boolean {
@@ -385,7 +466,7 @@ class SelectAccountViewModel(private val mproxy: DashboardRepository): ViewModel
                 deviceInfoHelper.value = result.devInfo
                 posSerialNo.value = deviceInfoHelper.value?.getString(DeviceInfo.DEVICE_SN)
                 if (isEMVsupport == "true"){
-                    mproxy.sharedPreferencesManager.removeKey(WPConvars.key_api_key)
+
                     val hasPOSInjected = mproxy.sharedPreferencesManager.getString(WPConvars.key_api_key)
                     if (hasPOSInjected.isNullOrBlank()){
                         val mresposne:Boolean = mproxy.injectPOSWithAIDAndCaps(false)

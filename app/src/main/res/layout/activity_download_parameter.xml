@@ -107,6 +107,19 @@
                     android:onClick="@{() -> vmDownload.downloadParameter()}"
                     />
 
+                <androidx.appcompat.widget.AppCompatButton
+                    android:id="@+id/injectmasterkey"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:background="@drawable/curved_effects_btn_one"
+                    android:textColor="@color/white"
+                    android:layout_marginHorizontal="20dp"
+                    android:layout_marginTop="10sp"
+                    android:elevation="20sp"
+                    android:textSize="16sp"
+                    android:text="Inject Parameter"
+                    android:onClick="@{() -> vmDownload.inkjectMasterKey()}"
+                    />
             </androidx.appcompat.widget.LinearLayoutCompat>
 
 
