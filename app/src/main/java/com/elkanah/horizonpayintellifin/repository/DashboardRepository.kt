@@ -466,7 +466,8 @@ class DashboardRepository(private val context: Context) {
             formattedTotalAmountSuccess = "NGN " + String.format("%.2f", totalAmountSuccess)
             formattedTotalAmountFailure = "NGN " + String.format("%.2f", totalAmountFailure)
             totalAmountDifference = (totalAmountSuccess + totalAmountFailure).toInt()
-            formattedTotalAmountDifference = "NGN " + totalAmountDifference.toString() //+ String.format("%.2f", totalAmountDifference)
+            formattedTotalAmountDifference =
+                "NGN $totalAmountDifference" //+ String.format("%.2f", totalAmountDifference)
 
             if(flag){
                 combBitmap.addBitmap(GenerateBitmap.str2Bitmap("TYPE", "PURCHASE", 26, true, false))
