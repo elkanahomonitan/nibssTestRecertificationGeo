@@ -388,7 +388,7 @@ class DashboardRepository(private val context: Context) {
         return image
     }
 
-    fun generateEODBitmap(it:List<POSTransactionResponse>): Bitmap? {
+    fun generateEODBitmap(it:List<POSTransactionResponse>, flag:Boolean): Bitmap? {
         val specificTransaction = it.getOrNull(0)
         var formattedTotalAmountSuccess = ""
         var formattedTotalAmountFailure = ""
@@ -464,16 +464,18 @@ class DashboardRepository(private val context: Context) {
 
             formattedTotalAmountSuccess = "NGN " + String.format("%.2f", totalAmountSuccess)
             formattedTotalAmountFailure = "NGN " + String.format("%.2f", totalAmountFailure)
-            totalAmountDifference = (totalAmountSuccess - totalAmountFailure).toInt()
-            //formattedTotalAmountDifference = "NGN " + String.format("%.2f", totalAmountDifference)
+            totalAmountDifference = (totalAmountSuccess + totalAmountFailure).toInt()
+            formattedTotalAmountDifference = "NGN " + String.format("%.2f", totalAmountDifference)
 
+            if(flag){
+                combBitmap.addBitmap(GenerateBitmap.str2Bitmap("TYPE", "PURCHASE", 26, true, false))
+                combBitmap.addBitmap(GenerateBitmap.str2Bitmap("STATUS", transaction.responseDescription?: "", 26, true, false))
+                combBitmap.addBitmap(GenerateBitmap.str2Bitmap("PAN", transaction.pan ?: "", 26, true, false))
+                combBitmap.addBitmap(GenerateBitmap.str2Bitmap("EXPIRY", transaction.expireDate ?: "", 26, true, false))
+                combBitmap.addBitmap(GenerateBitmap.str2Bitmap("RRN", transaction.rrn ?: "", 26, true, false))
+                combBitmap.addBitmap(GenerateBitmap.str2Bitmap("AMOUNT:", mamount, 30, true, false))
+            }
 
-            combBitmap.addBitmap(GenerateBitmap.str2Bitmap("TYPE", "PURCHASE", 26, true, false))
-            combBitmap.addBitmap(GenerateBitmap.str2Bitmap("STATUS", transaction.responseDescription?: "", 26, true, false))
-            combBitmap.addBitmap(GenerateBitmap.str2Bitmap("PAN", transaction.pan ?: "", 26, true, false))
-            combBitmap.addBitmap(GenerateBitmap.str2Bitmap("EXPIRY", transaction.expireDate ?: "", 26, true, false))
-            combBitmap.addBitmap(GenerateBitmap.str2Bitmap("RRN", transaction.rrn ?: "", 26, true, false))
-            combBitmap.addBitmap(GenerateBitmap.str2Bitmap("AMOUNT:", mamount, 30, true, false))
             combBitmap.addBitmap(
                 GenerateBitmap.str2Bitmap(
                     "--------------------------------------",
@@ -518,7 +520,7 @@ class DashboardRepository(private val context: Context) {
         combBitmap.addBitmap(
             GenerateBitmap.str2Bitmap(
                 "TOTAL",
-                formattedTotalAmountSuccess,
+                formattedTotalAmountDifference,
                 26,
                 true,
                 false

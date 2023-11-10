@@ -56,7 +56,7 @@ class SettingsActivity : AppCompatActivity() {
     }
 
     private fun initialisedActions() {
-
+        posViewModel.displayDefaultProcessor()
         posViewModel.viewModelEvent.observe(this, Observer {
             when(it)
             {
@@ -79,6 +79,10 @@ class SettingsActivity : AppCompatActivity() {
             }
             6 -> {
                 val intent = Intent(this, DownloadParameterActivity::class.java)
+                startActivity(intent)
+            }
+            7 -> {
+                val intent = Intent(this, DeviceInfoActivity::class.java)
                 startActivity(intent)
             }
             else -> {}

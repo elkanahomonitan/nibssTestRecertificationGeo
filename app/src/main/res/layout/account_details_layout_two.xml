@@ -54,9 +54,10 @@
                     <ImageView
                         android:layout_width="35sp"
                         android:layout_height="35sp"
-                        android:paddingTop="15sp"
+                        android:layout_marginTop="5sp"
+                        android:paddingTop="10sp"
                         android:paddingStart="5sp"
-                        android:src="@drawable/more_icon"/>
+                        android:src="@drawable/setup_profile"/>
                     <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
@@ -94,9 +95,11 @@
                     <ImageView
                         android:layout_width="35sp"
                         android:layout_height="35sp"
-                        android:paddingTop="15sp"
+                        android:layout_marginTop="5sp"
+
+                        android:paddingTop="10sp"
                         android:paddingStart="5sp"
-                        android:src="@drawable/more_icon"/>
+                        android:src="@drawable/download"/>
                     <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
@@ -133,9 +136,11 @@
                     <ImageView
                         android:layout_width="35sp"
                         android:layout_height="35sp"
-                        android:paddingTop="15sp"
+                        android:layout_marginTop="5sp"
+
+                        android:paddingTop="10sp"
                         android:paddingStart="5sp"
-                        android:src="@drawable/more_icon"/>
+                        android:src="@drawable/password_reset"/>
                     <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
@@ -164,6 +169,49 @@
                     </LinearLayout>
                 </LinearLayout>
 
+                <LinearLayout
+                    android:id="@+id/info_btn"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:paddingEnd="0sp"
+                    android:paddingStart="5sp"
+                    android:onClick="@{() -> vmSettings.navigateInfo()}">
+                    >
+                    <ImageView
+                        android:layout_width="35sp"
+                        android:layout_height="35sp"
+                        android:layout_marginTop="5sp"
+
+                        android:paddingTop="5sp"
+                        android:paddingStart="5sp"
+                        android:src="@drawable/device_information"/>
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:paddingTop="10sp"
+                        android:paddingStart="10sp"
+                        android:paddingHorizontal="0sp"
+                        android:orientation="vertical">
+                        <TextView
+                            android:layout_width="match_parent"
+                            android:layout_height="match_parent"
+                            android:text="Terminal Information"
+                            android:textColor="@color/black"
+                            android:textStyle="bold"
+                            android:textSize="16sp"/>
+                        <TextView
+                            android:layout_width="match_parent"
+                            android:layout_height="match_parent"
+                            android:paddingEnd="20dp"
+                            android:text="Access device details and check the application version from this section."
+                            android:textSize="12sp"/>
+                        <View
+                            android:layout_width="match_parent"
+                            android:layout_marginTop="10sp"
+                            android:layout_height="1dp"
+                            android:background="@color/gray" />
+                    </LinearLayout>
+                </LinearLayout>
 
 
 

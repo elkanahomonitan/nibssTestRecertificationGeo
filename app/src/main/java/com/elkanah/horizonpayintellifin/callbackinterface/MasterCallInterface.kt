@@ -11,6 +11,7 @@ interface DialogBoxCallBackInterface {
 }
 interface DialogBoxCallBackInterfacePrint {
     fun onLastClick()
+    fun onEndSummaryClick()
     fun onEndClick()
     fun onCancelClick()
 }
