@@ -455,6 +455,7 @@ class DashboardRepository(private val context: Context) {
 
         for (transaction in it) {
             val mamount = transaction.amount?.let { "NGN " + String.format("%.2f", it.toDouble()) } ?: ""
+
             val totalAmountSuccess = it.filter { it.responseCode == "00" }
                 .mapNotNull { it.amount?.toDoubleOrNull() }
                 .sumByDouble { it }
@@ -784,9 +785,9 @@ class DashboardRepository(private val context: Context) {
         try {
            if (!mflag){
                  val mAid = mEmvL2!!.deleteAllAids()
-                val mCap = mEmvL2!!.deleteAllCapks()
+                 val mCap = mEmvL2!!.deleteAllCapks()
 
-                val mm = mPinPad?.setKeyAlgorithm(PinpadConst.KeyAlgorithm.DUKPT_2)
+               // val mm = mPinPad?.setKeyAlgorithm(PinpadConst.KeyAlgorithm.DUKPT_2)
 
                 val caps =  mEmvL2!!.addCapks(capkEntityList)
                 val aid =  mEmvL2!!.addAids(aidEntityList)
@@ -926,16 +927,17 @@ class DashboardRepository(private val context: Context) {
     fun injectMasterkeyAndEpin(nusDownloadParameter: NusDownloadParameter): Boolean {
             try {
 
+                mPinPad?.setKeyAlgorithm(PinpadConst.KeyAlgorithm.DES)
                 val masterKey: ByteArray = HexUtil.hexStringToByte(nusDownloadParameter.masterkey)
                 val result = mPinPad?.injectClearTMK(0, masterKey, ByteArray(4))
                 if (result != null && result == true) {
 
                     //Encrypted PIN key
-                    val pinKey = HexUtil.hexStringToByte(nusDownloadParameter.epin_key)
+                    val pinKey = HexUtil.hexStringToByte(nusDownloadParameter.pin_key)
                     val kcv = HexUtil.hexStringToByte("00000000") // load PIN key "D0FB24EA73F599C1D0FB24EA73F599C1"
                     val result2 = mPinPad?.injectWorkKey(0, PinpadConst.PinPadKeyType.TPINK, pinKey, kcv)
                     if (result2 != null && result2 == true){
-                        mPinPad?.setKeyAlgorithm(PinpadConst.KeyAlgorithm.DES)
+                       // mPinPad?.setKeyAlgorithm(PinpadConst.KeyAlgorithm.DES)
                         return true
                     }
                 } else {

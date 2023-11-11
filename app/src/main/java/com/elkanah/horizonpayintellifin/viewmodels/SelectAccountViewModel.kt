@@ -322,8 +322,8 @@ class SelectAccountViewModel(private val mproxy: DashboardRepository): ViewModel
                                        val logHistory = LogTransaction(emvData)
                                        if (logHistory != null){
                                            val purchaseRequest:IntellifinPurchaseRequest = getPurchaseRequest(emvData)
-                                           val jsonStringresult:String = Gson().toJson(purchaseRequest)
-                                           val mm = jsonStringresult
+                                           val jsonString:String = Gson().toJson(purchaseRequest)
+                                           val mm = jsonString
                                            val (code, msg, mresult) = mproxy.processNibbsPurchase(purchaseRequest)
                                            if (code == "00" ){
                                                withContext(Dispatchers.Main) {
@@ -428,7 +428,7 @@ class SelectAccountViewModel(private val mproxy: DashboardRepository): ViewModel
             if (!jsonString.isNullOrBlank()){
                 val nus:NusDownloadParameter? = Gson().fromJson(jsonString, NusDownloadParameter::class.java)
                 if (nus != null){
-                    mresponse.terminalid = nus.terminalid; mresponse.amount = amount.value.toString(); mresponse.iccdata = emvData.iccData
+                    mresponse.terminalid = nus.terminalid; mresponse.amount = formatDoubleToTwoDigitString(amount.value!!); mresponse.iccdata = emvData.iccData
                     mresponse.currency_code = nus.currency_code; mresponse.merchant_address = nus.merchant_address; mresponse.merchantid = nus.merchantid
                     mresponse.merchant_category_code = nus.merchant_category_code; mresponse.panseqno = emvData.cardSequenceNo; mresponse.pinblock = emvData.pindata
                     mresponse.track2 = emvData.track2; mresponse.transtype
@@ -440,7 +440,10 @@ class SelectAccountViewModel(private val mproxy: DashboardRepository): ViewModel
         }
         return  mresponse;
     }
-
+    fun formatDoubleToTwoDigitString(value: Double): String {
+        val shiftedValue = (value * 100).toLong()
+        return shiftedValue.toString()
+    }
 
 
     private suspend fun saveHistoryLog(emvModel: EmvCardData?, posRes: POSTransactionResponse): Boolean {
