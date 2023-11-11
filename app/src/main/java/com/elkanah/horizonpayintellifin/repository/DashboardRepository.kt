@@ -848,6 +848,9 @@ class DashboardRepository(private val context: Context) {
         /*val mm = mproxyDAOR.deleteAllTransactionHistory()*/
         return mproxyDAOR.getLastTransactionHistoryAllLimitOne(pri_api_id)
     }
+    suspend fun getViewTransactionHistoryEOD() : List<POSTransactionResponse>? {
+        return mproxyDAOR.getTransactionHistoryEOD(pri_api_id)
+    }
    suspend fun processDownloadNusParameter(payload: DownloadParameterModel, nusOrPovas: Int? = 0): Triple<String, String, NusDownloadParameter?> {
         var code = "505" // Default code for an error
         var msg = "Unknown Error"

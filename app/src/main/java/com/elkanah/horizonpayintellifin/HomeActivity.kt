@@ -54,6 +54,7 @@ class HomeActivity : AppCompatActivity() {
 
 
     private var listofVewHistoryTransac:List<POSTransactionResponse>? = null
+    private var listofVewHistoryTransacEOD:List<POSTransactionResponse>? = null
     private var listofVewHistoryTransacOne:POSTransactionResponse? = null
     private var vAdapter: TransactionHistoryAdapter? = null
     private var dialog: Dialog? = null
@@ -161,6 +162,11 @@ class HomeActivity : AppCompatActivity() {
 
     override fun onResume() {
         super.onResume()
+
+        posViewModel.ViewTransactionHistoryEOD.observe(this, Observer { data ->
+            if(data != null && !data.isEmpty()) listofVewHistoryTransacEOD = data
+        })
+
         lastClickExecuted = false; lastClickAlreadyObserved = false;
         posViewModel.ViewTransactionHistory.observe(this){
             listofVewHistoryTransac = it
@@ -225,8 +231,8 @@ class HomeActivity : AppCompatActivity() {
                     isBottomDialogShowing = false
                 }
                 override fun onEndClick() {
-                    if(listofVewHistoryTransac != null && listofVewHistoryTransac!!.isNotEmpty()){
-                        print(listofVewHistoryTransac, true)
+                    if(listofVewHistoryTransacEOD != null && listofVewHistoryTransacEOD!!.isNotEmpty()){
+                        print(listofVewHistoryTransacEOD, true)
                     }else{
                         showMessage("No transaction found")
                     }
@@ -234,8 +240,8 @@ class HomeActivity : AppCompatActivity() {
                 }
 
                 override fun onEndSummaryClick() {
-                    if(listofVewHistoryTransac != null && listofVewHistoryTransac!!.isNotEmpty()){
-                        print(listofVewHistoryTransac, false)
+                    if(listofVewHistoryTransacEOD != null && listofVewHistoryTransacEOD!!.isNotEmpty()){
+                        print(listofVewHistoryTransacEOD, false)
                     }else{
                         showMessage("No transaction found")
                     }

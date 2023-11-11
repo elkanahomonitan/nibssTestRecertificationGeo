@@ -21,6 +21,8 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.text.SimpleDateFormat
+import java.time.LocalDate
+import java.time.LocalTime
 import java.util.*
 
 class SelectAccountViewModel(private val mproxy: DashboardRepository): ViewModel()  {
@@ -52,6 +54,10 @@ class SelectAccountViewModel(private val mproxy: DashboardRepository): ViewModel
     val ViewTransactionHistory: LiveData<List<POSTransactionResponse>?>
         get() = _transaction_history
 
+    private val _transaction_history_eod = MutableLiveData<List<POSTransactionResponse>?>()
+    val ViewTransactionHistoryEOD: LiveData<List<POSTransactionResponse>?>
+        get() = _transaction_history_eod
+
     private val _transaction_history_one = MutableLiveData<POSTransactionResponse?>()
     val ViewTransactionHistoryOne: LiveData<POSTransactionResponse?>
         get() = _transaction_history_one
@@ -64,7 +70,7 @@ class SelectAccountViewModel(private val mproxy: DashboardRepository): ViewModel
         accountType.value = "00"; profileButtonLabel.value = "Save"
         setupProfile.value = SetupProfiled("", "", "", "", 0)
         radioButtonDefault.value = RadioCheckProcessor(true)
-        emptyIndicator.value = true; getViewTransaction(); getMerchantInfoFromFlatFile();
+        emptyIndicator.value = true; getViewTransaction(); getMerchantInfoFromFlatFile(); getViewTransactionEOD()
     }
 
     private val _connectionLiveData = MutableLiveData<String>()
@@ -94,11 +100,15 @@ class SelectAccountViewModel(private val mproxy: DashboardRepository): ViewModel
     fun getLast() {
         getViewLastTransaction()
     }
+    fun getEOD() {
+        getViewTransactionEOD()
+    }
 
     private fun getViewTransaction(){
         viewModelScope.launch {
             try {
                 val mresponse = mproxy.getViewTransactionHistoryLimitedFivethy()
+                //val mresponse = mproxy.getViewTransactionHistoryEOD()
                 if (mresponse != null){
                     _transaction_history.value = mresponse
                     emptyIndicator.value = mresponse.isEmpty()
@@ -110,6 +120,22 @@ class SelectAccountViewModel(private val mproxy: DashboardRepository): ViewModel
             }
         }
     }
+
+    private fun getViewTransactionEOD(){
+        viewModelScope.launch {
+            try {
+                val mresponse = mproxy.getViewTransactionHistoryEOD()
+                if (mresponse != null){
+                    _transaction_history_eod.value = mresponse
+                }
+            } catch (e:Exception){
+                e.message.let {
+                    //_viewModelEvent.value = VMEvent.TOASTDIALOG(it.toString())
+                }
+            }
+        }
+    }
+
     private fun getViewLastTransaction(){
         viewModelScope.launch {
             try {
