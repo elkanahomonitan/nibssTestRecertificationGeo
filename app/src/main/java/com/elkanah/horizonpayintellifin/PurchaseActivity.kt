@@ -143,6 +143,7 @@ class PurchaseActivity : AppCompatActivity() {
             if(response.amount.isNullOrBlank()) response.amount = "0"
             if (progressDialog != null)  progressDialog.stop()
             if(response.amount.isNullOrBlank()) response.amount = "0"
+            if(response.rrn.isNullOrBlank()) response.rrn= "0"
             if(!response.responseDescription.isNullOrBlank() && !response.amount.isNullOrBlank() && !response.rrn.isNullOrBlank()){
                 runOnUiThread {
                     //showMessage(response.responseDescription!!)
@@ -154,6 +155,7 @@ class PurchaseActivity : AppCompatActivity() {
                     var intent = Intent(this, PaymentReceiptActivity::class.java)
                     intent.putExtra(WPConvars.receipt, response)
                     startActivity(intent)
+                    finish()
                 }
 
             }else{
