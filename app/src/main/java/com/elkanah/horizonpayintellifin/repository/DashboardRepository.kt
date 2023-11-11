@@ -400,7 +400,8 @@ class DashboardRepository(private val context: Context) {
         val transDate = specificTransaction?.transDate ?: ""
         val transTime = specificTransaction?.transTime ?: ""
         val terminalId = specificTransaction?.terminalId ?: ""
-        val merchantName = specificTransaction?.merchantName ?: ""
+        val merchantID = specificTransaction?.merchantid ?: ""
+        val merchantName = specificTransaction?.customerName ?: ""
 
         //Print Logo
         val combBitmap = CombBitmap()
@@ -410,17 +411,7 @@ class DashboardRepository(private val context: Context) {
         combBitmap.addBitmap(GenerateBitmap.generateGap(10)) // print row gap
         combBitmap.addBitmap(bitmap)
         //Title
-        combBitmap.addBitmap(GenerateBitmap.str2Bitmap("Total SS UZOBA LANG", 26, GenerateBitmap.AlignEnum.CENTER, true, false));
-        combBitmap.addBitmap(GenerateBitmap.generateGap(10)) // print row gap
-        combBitmap.addBitmap(
-            GenerateBitmap.str2Bitmap(
-                transDate ?: "",
-                transTime ?: "",
-                26,
-                true,
-                false
-            )
-        )
+        combBitmap.addBitmap(GenerateBitmap.str2Bitmap(merchantName, 26, GenerateBitmap.AlignEnum.LEFT, true, false));
         combBitmap.addBitmap(
             GenerateBitmap.str2Bitmap(
                 "TERMINAL ID",
@@ -432,8 +423,8 @@ class DashboardRepository(private val context: Context) {
         )
         combBitmap.addBitmap(
             GenerateBitmap.str2Bitmap(
-                "MERCHANT ID",
-                merchantName ?: "",
+                "Date Time",
+                "$transDate $transTime",
                 26,
                 true,
                 false
@@ -448,29 +439,46 @@ class DashboardRepository(private val context: Context) {
                 false
             )
         )
+
         combBitmap.addBitmap(GenerateBitmap.generateGap(5))
-        combBitmap.addBitmap(GenerateBitmap.str2Bitmap("END OF DAY", 28, GenerateBitmap.AlignEnum.CENTER, true, false));
-        combBitmap.addBitmap(GenerateBitmap.str2Bitmap("YESTERDAY", 28, GenerateBitmap.AlignEnum.CENTER, true, false));
+        if(flag){
+            combBitmap.addBitmap(GenerateBitmap.str2Bitmap("END OF DAY", 28, GenerateBitmap.AlignEnum.CENTER, true, false));
+            combBitmap.addBitmap(GenerateBitmap.str2Bitmap("YESTERDAY", 28, GenerateBitmap.AlignEnum.CENTER, true, false));
+        }else{
+            combBitmap.addBitmap(GenerateBitmap.str2Bitmap("TOTAL REPORT", 28, GenerateBitmap.AlignEnum.CENTER, true, false));
+        }
+        combBitmap.addBitmap(
+            GenerateBitmap.str2Bitmap(
+                "--------------------------------------",
+                20,
+                GenerateBitmap.AlignEnum.CENTER,
+                true,
+                false
+            )
+        )
         combBitmap.addBitmap(GenerateBitmap.generateGap(10))
 
         for (transaction in it) {
             val mamount = transaction.amount?.let { "NGN " + String.format("%.2f", it.toDouble()) } ?: ""
+
             val totalAmountSuccess = it.filter { it.responseCode == "00" }
-                .mapNotNull { it.amount?.toDoubleOrNull() }
-                .sumByDouble { it }
+                .mapNotNull { it.amount?.toDoubleOrNull() ?: 0.0 }
+                .sum()
 
             val totalAmountFailure = it.filter { it.responseCode != "00" }
-                .mapNotNull { it.amount?.toDoubleOrNull() }
-                .sumByDouble { it }
+                .mapNotNull { it.amount?.toDoubleOrNull() ?: 0.0 }
+                .sum()
 
-            formattedTotalAmountSuccess = "NGN " + String.format("%.2f", totalAmountSuccess)
-            formattedTotalAmountFailure = "NGN " + String.format("%.2f", totalAmountFailure)
-            totalAmountDifference = (totalAmountSuccess + totalAmountFailure).toInt()
-            formattedTotalAmountDifference =
-                "NGN $totalAmountDifference" //+ String.format("%.2f", totalAmountDifference)
+                formattedTotalAmountSuccess = "NGN " + String.format("%.2f", totalAmountSuccess)
+                formattedTotalAmountFailure = "NGN " + String.format("%.2f", totalAmountFailure)
+
+                totalAmountDifference = (totalAmountSuccess + totalAmountFailure).toInt()
+                formattedTotalAmountDifference = "NGN " + String.format("%.2f", totalAmountDifference.toDouble())
+
+
 
             if(flag){
-                combBitmap.addBitmap(GenerateBitmap.str2Bitmap("TYPE", "PURCHASE", 26, true, false))
+                combBitmap.addBitmap(GenerateBitmap.str2Bitmap("TYPE", transaction.transactionType?: "", 26, true, false))
                 combBitmap.addBitmap(GenerateBitmap.str2Bitmap("STATUS", transaction.responseDescription?: "", 26, true, false))
                 combBitmap.addBitmap(GenerateBitmap.str2Bitmap("PAN", transaction.pan ?: "", 26, true, false))
                 combBitmap.addBitmap(GenerateBitmap.str2Bitmap("EXPIRY", transaction.expireDate ?: "", 26, true, false))
@@ -513,18 +521,27 @@ class DashboardRepository(private val context: Context) {
         )
         combBitmap.addBitmap(
             GenerateBitmap.str2Bitmap(
-                "**************************************",
+                "===============",
                 20,
-                GenerateBitmap.AlignEnum.CENTER,
+                GenerateBitmap.AlignEnum.RIGHT,
                 true,
                 false
             )
         )
         combBitmap.addBitmap(
             GenerateBitmap.str2Bitmap(
-                "TOTAL",
+                "",
                 formattedTotalAmountDifference,
                 26,
+                true,
+                false
+            )
+        )
+        combBitmap.addBitmap(
+            GenerateBitmap.str2Bitmap(
+                "===============",
+                20,
+                GenerateBitmap.AlignEnum.RIGHT,
                 true,
                 false
             )
@@ -553,7 +570,7 @@ class DashboardRepository(private val context: Context) {
          combBitmap.addBitmap(GenerateBitmap.generateGap(10)) // print row gap
          combBitmap.addBitmap(bitmap)
         //Title
-         combBitmap.addBitmap(GenerateBitmap.str2Bitmap("Total SS UZOBA LANG", 26, GenerateBitmap.AlignEnum.CENTER, true, false));
+         combBitmap.addBitmap(GenerateBitmap.str2Bitmap(it.merchantName ?: "", 22, GenerateBitmap.AlignEnum.CENTER, true, false));
          combBitmap.addBitmap(GenerateBitmap.generateGap(10)) // print row gap
          combBitmap.addBitmap(
              GenerateBitmap.str2Bitmap(
@@ -576,7 +593,7 @@ class DashboardRepository(private val context: Context) {
          combBitmap.addBitmap(
              GenerateBitmap.str2Bitmap(
                  "MERCHANT ID",
-                 it.merchantName ?: "",
+                 it.merchantid ?: "",
                  26,
                  true,
                  false
@@ -629,17 +646,8 @@ class DashboardRepository(private val context: Context) {
          combBitmap.addBitmap(
              GenerateBitmap.str2Bitmap(
                  "PAN",
-                 26,
-                 GenerateBitmap.AlignEnum.LEFT,
-                 true,
-                 false
-             )
-         )
-         combBitmap.addBitmap(
-             GenerateBitmap.str2Bitmap(
                  it.pan ?: "",
-                 30,
-                 GenerateBitmap.AlignEnum.RIGHT,
+                 26,
                  true,
                  false
              )
@@ -672,8 +680,8 @@ class DashboardRepository(private val context: Context) {
              )
          )
          combBitmap.addBitmap(GenerateBitmap.str2Bitmap("MODE", "CONTACT CHIP", 26, true, false))
-         combBitmap.addBitmap(GenerateBitmap.str2Bitmap("BATCH NO.", it.transRef ?: "", 26, true, false))
-         combBitmap.addBitmap(GenerateBitmap.str2Bitmap("SEQ No.", it.transRef ?: "", 26, true, false))
+         combBitmap.addBitmap(GenerateBitmap.str2Bitmap("BATCH NO.", it.batchno ?: "", 26, true, false))
+         combBitmap.addBitmap(GenerateBitmap.str2Bitmap("SEQ No.", it.sequenceno ?: "", 26, true, false))
          combBitmap.addBitmap(GenerateBitmap.str2Bitmap("STAN:", it.stan ?: "", 26, true, false))
          combBitmap.addBitmap(
              GenerateBitmap.str2Bitmap(
@@ -696,7 +704,7 @@ class DashboardRepository(private val context: Context) {
          combBitmap.addBitmap(
              GenerateBitmap.str2Bitmap(
                  "ACCOUNT TYPE",
-                 it.authcode ?: "",
+                 it.accountType ?: "",
                  26,
                  true,
                  false
@@ -732,9 +740,9 @@ class DashboardRepository(private val context: Context) {
              )
          )
          combBitmap.addBitmap(GenerateBitmap.str2Bitmap("RESPONSE CODE", it.responseCode ?: "", 26, true, false))
-         combBitmap.addBitmap(GenerateBitmap.str2Bitmap("AC", it.transRef ?: "", 26, true, false))
-         combBitmap.addBitmap(GenerateBitmap.str2Bitmap("TVR", it.transRef ?: "", 26, true, false))
-         combBitmap.addBitmap(GenerateBitmap.str2Bitmap("TSI", it.transRef ?: "", 26, true, false))
+         combBitmap.addBitmap(GenerateBitmap.str2Bitmap("AC", it.ac ?: "", 26, true, false))
+         combBitmap.addBitmap(GenerateBitmap.str2Bitmap("TVR", it.tvr ?: "", 26, true, false))
+         combBitmap.addBitmap(GenerateBitmap.str2Bitmap("TSI", it.tsi ?: "", 26, true, false))
          combBitmap.addBitmap(
              GenerateBitmap.str2Bitmap(
                  "**************************************",

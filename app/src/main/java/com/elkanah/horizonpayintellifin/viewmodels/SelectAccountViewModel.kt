@@ -390,7 +390,7 @@ class SelectAccountViewModel(private val mproxy: DashboardRepository): ViewModel
         }
     }
     private fun prepPOSResponse(emvData: EmvCardData, req: IntellifinPurchaseRequest, res: IntellifinNibssResponse): POSTransactionResponse {
-        var mresponse: POSTransactionResponse = POSTransactionResponse(res.response, res.response, "PURCAHSE", emvData.aid, emvData.cardExpiryDate, emvData.cardHolderName, emvData.cardName)
+        var mresponse: POSTransactionResponse = POSTransactionResponse(res.response, res.response, "PURCHASE", emvData.aid, emvData.cardExpiryDate, emvData.cardHolderName, emvData.cardName)
         try {
             mresponse.ac = emvData.ac; mresponse.authcode = res.authid; mresponse.amount = req.amount; mresponse.merchantName = req.merchant_address
             mresponse.batchno = "0"; mresponse.merchantid = req.merchantid; mresponse.pan = emvData.pan?.let { maskPan(it) }; mresponse.rrn = res.rrn;

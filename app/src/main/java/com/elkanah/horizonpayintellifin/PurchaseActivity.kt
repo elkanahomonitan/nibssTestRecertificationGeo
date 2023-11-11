@@ -155,6 +155,7 @@ class PurchaseActivity : AppCompatActivity() {
                     var intent = Intent(this, PaymentReceiptActivity::class.java)
                     intent.putExtra(WPConvars.receipt, response)
                     startActivity(intent)
+                    finish()
                 }
 
             }else{
