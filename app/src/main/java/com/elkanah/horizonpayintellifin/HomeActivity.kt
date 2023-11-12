@@ -178,7 +178,7 @@ class HomeActivity : AppCompatActivity() {
                     intent.putExtra(WPConvars.pos_Interface_title, "")
                     intent.putExtra(WPConvars.otp_key, posViewModel.customerPhonenumber.value)
                     startActivity(intent)
-                    //Toast.makeText(requireContext(), "Selected Item is ${transHistory.local_reference} and ${transHistory.remote_reference} and ${transHistory.amount}", Toast.LENGTH_SHORT).show()
+                    ///Toast.makeText(requireContext(), "Selected Item is ${transHistory.local_reference} and ${transHistory.remote_reference} and ${transHistory.amount}", Toast.LENGTH_SHORT).show()
                 }
             }) }
 
