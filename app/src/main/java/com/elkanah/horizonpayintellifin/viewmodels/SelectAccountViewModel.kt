@@ -215,10 +215,6 @@ class SelectAccountViewModel(private val mproxy: DashboardRepository): ViewModel
     }
 
     fun updateSelectedProcessor(processorID: Int){
-
-        //val getDownload = mproxy.sharedPreferencesManager.getString(WPConvars.download_nus_key);
-
-
         if (setupProfile.value?.nus != null){
             setupProfile.value?.defaultprocessor = processorID
             mproxy.saveSetupProfile(setupProfile.value)
@@ -275,7 +271,6 @@ class SelectAccountViewModel(private val mproxy: DashboardRepository): ViewModel
             _viewModelEvent.value = VMEvent.TOASTDIALOG("Terminal ID cannot be null")
         }
     }
-
     private fun downloadParameterOnline(payload: DownloadParameterModel, defaultprocessor: Int?) {
            _viewModelEvent.value = VMEvent.PROGRESSDIALOG("Please wait...", 1)
             job = viewModelScope.launch {
@@ -343,23 +338,24 @@ class SelectAccountViewModel(private val mproxy: DashboardRepository): ViewModel
                                    }
 
                                    try {
-
+                                       getDefaultProcessorID()
                                        emvData?.studentdata?.client_id = posSerialNo.value
                                        val logHistory = LogTransaction(emvData)
                                        if (logHistory != null){
                                            val purchaseRequest:IntellifinPurchaseRequest = getPurchaseRequest(emvData)
                                            val jsonString:String = Gson().toJson(purchaseRequest)
                                            val mm = jsonString
-                                           val (code, msg, mresult) = mproxy.processNibbsPurchase(purchaseRequest)
+                                           val (code, msg, mresult) = mproxy.processNibbsPurchase(purchaseRequest, setupProfile.value?.defaultprocessor)
                                            if (code == "00" ){
                                                withContext(Dispatchers.Main) {
                                                    val mresposne: POSTransactionResponse = prepPOSResponse(emvData, purchaseRequest, mresult!!)
                                                    val mresult2 =  saveHistoryLog(emvData, mresposne)
                                                    mresposne.rrn = mresposne.transRef
                                                    mresposne.transRef = emvData.studentdata?.client_trans_id
-                                                   // _viewModelEvent.value = VMEvent.STOP_PROGRESSDIALOG_DISPLAYERROMSG(222, mresposne.responseDescription)
                                                    _viewModelEvent.value = VMEvent.STOP_PROGRESSDIALOG_DISPLAYRESPONSE(222, mresposne)
+                                                   notifyingIntellifinWebhook(mresposne)
                                                }
+
                                            }else {
                                                withContext(Dispatchers.Main) {
                                                    _viewModelEvent.value = VMEvent.STOP_PROGRESSDIALOG_DISPLAYERROMSG(222, "Unable to received response")
@@ -406,6 +402,39 @@ class SelectAccountViewModel(private val mproxy: DashboardRepository): ViewModel
            _viewModelEvent.value = VMEvent.TOASTDIALOG("Please check network connection.")
        }
     }
+
+    private suspend fun notifyingIntellifinWebhook(vres:POSTransactionResponse) {
+        val request: IntellifinWebHookNotification = getPrepOfJournal(vres)
+        try {
+            val (code, msg, mresponse) = mproxy.NotifyIntellifinJournal(request)
+            if (mresponse != null && code == "00"){
+                _viewModelEvent.value = VMEvent.TOASTDIALOG("Notification sent successfully");
+            }
+        }catch (e: Exception){
+            e.printStackTrace()
+        }
+    }
+
+    private fun getPrepOfJournal(vres: POSTransactionResponse): IntellifinWebHookNotification {
+        return  IntellifinWebHookNotification(
+            vres.merchantName, vres.terminalId, "${vres.transDate} ${vres.transTime}", "PURCAHSE", vres.responseDescription, vres.cardType, vres.aid,
+            vres.pan, vres.expireDate, vres.merchantid, vres.rrn, vres.authcode, vres.accountType, vres.amount, "0.00", vres.amount, vres.responseDescription, vres.customerPhoneNo
+        )
+    }
+
+    private fun getDefaultProcessorID() {
+        if (setupProfile.value?.defaultprocessor == null){
+            try {
+                val mresult = mproxy.sharedPreferencesManager.getString(WPConvars.intellifin_profile_setup_key, "")
+                if (!mresult.isNullOrBlank()){
+                    setupProfile.value = Gson().fromJson(mresult, SetupProfiled::class.java)
+                }
+            }catch (e:Exception){
+                e.printStackTrace()
+            }
+        }
+    }
+
     fun mapCodeToString(code: String): String {
         return when (code) {
             "00" -> "Default"
@@ -421,7 +450,7 @@ class SelectAccountViewModel(private val mproxy: DashboardRepository): ViewModel
             mresponse.ac = emvData.ac; mresponse.authcode = res.authid; mresponse.amount = req.amount; mresponse.merchantName = req.merchant_address
             mresponse.batchno = "0"; mresponse.merchantid = req.merchantid; mresponse.pan = emvData.pan?.let { maskPan(it) }; mresponse.rrn = res.rrn;
             mresponse.stan = res.stan; mresponse.sequenceno = emvData.cardSequenceNo; mresponse.terminalId = req.terminalid; mresponse.transRef = res.rrn; mresponse.tsi = emvData.tsi
-            mresponse.tvr = emvData.tvr;
+            mresponse.tvr = emvData.tvr; mresponse.responseDescription = res.description
             mresponse.accountType = mapCodeToString(accountType.value!!)  //getDescription of the Account Type
             val (formattedDate, formattedTime, combinedDateTime) = getCurrentDateTime()
             mresponse.transDate = formattedDate; mresponse.transTime = formattedTime
