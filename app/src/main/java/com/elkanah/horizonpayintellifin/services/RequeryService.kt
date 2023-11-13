@@ -43,6 +43,9 @@ interface RequeryService {
     @POST("{actionName}")
     suspend fun genericAPI(@Path("actionName") actionName:String,  @Body encbody: IntellifinPurchaseRequest): Response<IntellifinNibssResponse?>
 
+    @POST("{actionName}")
+    suspend fun genericAPI(@Path("actionName") actionName:String,  @Body encbody: DownloadParameterModel): Response<NusDownloadParameter?>
+
 
 
 
