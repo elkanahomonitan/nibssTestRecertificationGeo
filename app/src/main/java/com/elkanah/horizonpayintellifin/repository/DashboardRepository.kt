@@ -899,7 +899,7 @@ class DashboardRepository(private val context: Context) {
         }
         return Triple(code, msg, nusDownloadParameter)
     }
-    //upodate for the journal
+    ///upodate for the journal
    suspend fun processNibbsPurchase(payload: IntellifinPurchaseRequest, processorID: Int?): Triple<String, String, IntellifinNibssResponse?> {
         var code = "505" // Default code for an error
         var msg = "Unknown Error"
