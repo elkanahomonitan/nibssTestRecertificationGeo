@@ -349,7 +349,7 @@ class SelectAccountViewModel(private val mproxy: DashboardRepository): ViewModel
             setupProfile.value = mresponse
             profileButtonLabel.value = "Update"
         }else{
-            setupProfile.value = SetupProfiled("http://nibssepms.intellifin.com.ng/nibss/api/prep_nus", "http://nibssepms.intellifin.com.ng/nibss/api/prep_nus", "http://104.130.26.206/interswitch/api/transaction", "http://104.130.26.206:2020/api/e_journal/addTransactions")
+            setupProfile.value = SetupProfiled("http://nibssepms.intellifin.com.ng/nibss/api/transaction_nus", "http://nibssepms.intellifin.com.ng/nibss/api/transaction_povas", "http://104.130.26.206/interswitch/api/transaction", "http://104.130.26.206:2020/api/e_journal/addTransactions")
         }
     }
 

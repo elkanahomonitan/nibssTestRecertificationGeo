@@ -869,11 +869,11 @@ class DashboardRepository(private val context: Context) {
             if (processorID != null && processorID == 1)  { // 1 means povas
                 val baseurlAndAct = setupProfile?.povas?.let { parseUrl(it) }
                 val requeryService = RequeryService.getInstance(context, baseurlAndAct?.baseUrl)
-                mresul = baseurlAndAct?.actionName?.let { requeryService.genericAPI(it, payload) }
+                mresul = baseurlAndAct?.actionName?.let { requeryService.genericAPI("prep_povas", payload) }
             }else{
                 val baseurlAndAct = setupProfile?.nus?.let { parseUrl(it) }   //nus purchase is 0
                 val requeryService = RequeryService.getInstance(context, baseurlAndAct?.baseUrl)
-                mresul = baseurlAndAct?.actionName?.let { requeryService.genericAPI(it, payload) }
+                mresul = baseurlAndAct?.actionName?.let { requeryService.genericAPI("prep_nus", payload) }
             }
 
          if (mresul != null) {
