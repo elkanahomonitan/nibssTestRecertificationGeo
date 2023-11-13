@@ -201,7 +201,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:textSize="16sp"
-                        android:text="@={vmProfile.setupProfile.interswitch}"
+                        android:text="@={vmProfile.setupProfile.journal}"
                         android:inputType="text" />
 
                 </com.google.android.material.textfield.TextInputLayout>

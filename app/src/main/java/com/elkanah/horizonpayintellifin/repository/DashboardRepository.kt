@@ -853,15 +853,25 @@ class DashboardRepository(private val context: Context) {
     suspend fun getViewTransactionHistoryEOD() : List<POSTransactionResponse>? {
         return mproxyDAOR.getTransactionHistoryEOD(pri_api_id)
     }
-   suspend fun processDownloadNusParameter(payload: DownloadParameterModel, nusOrPovas: Int? = 0): Triple<String, String, NusDownloadParameter?> {
+   suspend fun processDownloadNusParameter(payload: DownloadParameterModel, processorID: Int? = 0): Triple<String, String, NusDownloadParameter?> {
         var code = "505" // Default code for an error
         var msg = "Unknown Error"
         var nusDownloadParameter: NusDownloadParameter? = null
         var mresul: Response<NusDownloadParameter?>? = null
         try {
-            mresul = if (nusOrPovas == 1) mproxyRequery.NissPovasDownload(payload)
-            else mproxyRequery.NissNUSSDownload(payload)
-            if (mresul != null) {
+            val setupProfile = retrievedProfileSetup()
+
+            if (processorID != null && processorID == 1)  { // 1 means povas
+                val baseurlAndAct = setupProfile?.povas?.let { parseUrl(it) }
+                val requeryService = RequeryService.getInstance(context, baseurlAndAct?.baseUrl)
+                mresul = baseurlAndAct?.actionName?.let { requeryService.genericAPI(it, payload) }
+            }else{
+                val baseurlAndAct = setupProfile?.nus?.let { parseUrl(it) }   //nus purchase is 0
+                val requeryService = RequeryService.getInstance(context, baseurlAndAct?.baseUrl)
+                mresul = baseurlAndAct?.actionName?.let { requeryService.genericAPI(it, payload) }
+            }
+
+         if (mresul != null) {
                 if (mresul.isSuccessful) {
                     code = "00"
                     msg = "Successful"
@@ -892,19 +902,21 @@ class DashboardRepository(private val context: Context) {
         var mresul: Response<IntellifinNibssResponse?>? = null
        val setupProfile = retrievedProfileSetup()
         try {
-            if (processorID != null && processorID == 1)  {
+            if (processorID != null && processorID == 1)  { // 1 means povas
                 val baseurlAndAct = setupProfile?.povas?.let { parseUrl(it) }
                 val requeryService = RequeryService.getInstance(context, baseurlAndAct?.baseUrl)
                 mresul = baseurlAndAct?.actionName?.let { requeryService.genericAPI(it, payload) }
                 //mresul = mproxyRequery.NissPurchasePosvas(payload)
-            } else if (processorID != null && processorID == 2 ){
-                val baseUrl = "http://104.130.26.206/interswitch/api/"
-                val requeryService = RequeryService.getInstance(context, baseUrl)
+            } else if (processorID != null && processorID == 2 ) // 2 means Interswitch
+            {
+                val baseurlAndAct = setupProfile?.interswitch?.let { parseUrl(it) }
+                //val baseUrl = "http://104.130.26.206/interswitch/api/"
+                val requeryService = RequeryService.getInstance(context, baseurlAndAct?.baseUrl)
                 val requestIntsw: IntellifinInterSwitchRequest = getInterswitchPrep(payload)
-                mresul = requeryService.genericAPI("transaction", requestIntsw)
+                mresul = baseurlAndAct?.actionName?.let { requeryService.genericAPI(it, requestIntsw) }
             }
             else{
-                val baseurlAndAct = setupProfile?.nus?.let { parseUrl(it) }
+                val baseurlAndAct = setupProfile?.nus?.let { parseUrl(it) }   //nus purchase is 0
                 val requeryService = RequeryService.getInstance(context, baseurlAndAct?.baseUrl)
                 mresul = baseurlAndAct?.actionName?.let { requeryService.genericAPI(it, payload) }
                 //mresul = mproxyRequery.NissPurchase(payload)
@@ -992,9 +1004,10 @@ class DashboardRepository(private val context: Context) {
         var code = "505" // Default code for an error
         var msg = "Unknown Error"
         try {
-            val baseUrl = "http://104.130.26.206:2020/api/e_journal/"
-            val requeryService = RequeryService.getInstance(context, baseUrl)
-            val mresul = requeryService.genericAPI("addTransactions",request)
+            val setupProfile = retrievedProfileSetup()
+            val baseurlAndAct = setupProfile?.journal?.let { parseUrl(it) }
+            val requeryService = RequeryService.getInstance(context, baseurlAndAct?.baseUrl)
+            val mresul = baseurlAndAct?.actionName?.let { requeryService.genericAPI(it,request) }
             if (mresul != null){
                 if (mresul.isSuccessful){
                     mresponse = mresul.body()

@@ -249,6 +249,7 @@ class SelectAccountViewModel(private val mproxy: DashboardRepository): ViewModel
     }
     fun inkjectMasterKey(){
         val jsonString = mproxy.sharedPreferencesManager.getString(WPConvars.download_nus_key, "")
+        _viewModelEvent.value = VMEvent.PROGRESSDIALOG("Please wait...", 1)
         if (!posSerialNo.value.isNullOrEmpty()){
             val nusDownloadParameter:NusDownloadParameter? = Gson().fromJson(jsonString, NusDownloadParameter::class.java)
             if (nusDownloadParameter != null){
@@ -259,12 +260,14 @@ class SelectAccountViewModel(private val mproxy: DashboardRepository): ViewModel
         }else{
             _viewModelEvent.value = VMEvent.TOASTDIALOG("Device has not been initialised")
         }
+        _viewModelEvent.value = VMEvent.PROGRESSDIALOG("Please wait...", 0)
     }
     fun callHome(){
         val jsonString = mproxy.sharedPreferencesManager.getString(WPConvars.download_nus_key, "")
         if (!posSerialNo.value.isNullOrEmpty()){
             val nusDownloadParameter:NusDownloadParameter? = Gson().fromJson(jsonString, NusDownloadParameter::class.java)
             val request:CallHomeRequest = CallHomeRequest(nusDownloadParameter?.terminalid, posSerialNo.value )
+            _viewModelEvent.value = VMEvent.PROGRESSDIALOG("Please wait..", 1)
             job = viewModelScope.launch {
                 try {
                     var (code, msg, callhomeResponse) = mproxy.callhomeSubmit(request)
@@ -279,7 +282,7 @@ class SelectAccountViewModel(private val mproxy: DashboardRepository): ViewModel
                 }catch (e:Exception){
                     e.printStackTrace()
                 }
-
+                _viewModelEvent.value = VMEvent.PROGRESSDIALOG("", 0)
 
             }
         }
@@ -325,7 +328,7 @@ class SelectAccountViewModel(private val mproxy: DashboardRepository): ViewModel
             setupProfile.value = mresponse
             profileButtonLabel.value = "Update"
         }else{
-            setupProfile.value = SetupProfiled("http://nibssepms.intellifin.com.ng/nibss/api/prep_nus", "http://nibssepms.intellifin.com.ng/nibss/api/prep_nus", "http://104.130.26.206/interswitch/api/transaction", "http://104.130.26.206/interswitch/api/journal")
+            setupProfile.value = SetupProfiled("http://nibssepms.intellifin.com.ng/nibss/api/prep_nus", "http://nibssepms.intellifin.com.ng/nibss/api/prep_nus", "http://104.130.26.206/interswitch/api/transaction", "http://104.130.26.206:2020/api/e_journal/addTransactions")
         }
     }
 
