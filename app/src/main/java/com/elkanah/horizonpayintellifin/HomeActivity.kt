@@ -66,7 +66,7 @@ class HomeActivity : AppCompatActivity() {
     private var bottomSheetDialog: BottomSheetPrint? = null
     private var isBottomDialogShowing: Boolean = false
 
-
+//
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         biding = ActivityHomeBinding.inflate(layoutInflater)
