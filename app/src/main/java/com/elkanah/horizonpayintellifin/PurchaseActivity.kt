@@ -100,7 +100,7 @@ class PurchaseActivity : AppCompatActivity() {
                 is VMEvent.PROGRESSDIALOG -> showProgressBar(it.message, it.flag)
                 is VMEvent.STOP_PROGRESSDIALOG_DISPLAYERROMSG -> stopProgressDilogAndDisplayMessage(it.flagCode, it.textMessage)
                 is VMEvent.STOP_PROGRESSDIALOG_DISPLAYRESPONSE -> stopProgressDilogAndDisplayReceipt(it.flagCode, it.response)
-                //is VMEvent.SHOW_RECEIPT -> showReceiptDialog(it.history)
+                ///is VMEvent.SHOW_RECEIPT -> showReceiptDialog(it.history)
                 else -> {}
             }
         })
