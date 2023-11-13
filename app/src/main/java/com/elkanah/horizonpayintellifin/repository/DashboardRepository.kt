@@ -39,6 +39,7 @@ import kotlinx.coroutines.launch
 import retrofit2.Response
 import java.io.IOException
 import java.net.SocketTimeoutException
+import java.net.URL
 import java.nio.charset.Charset
 
 
@@ -114,6 +115,7 @@ class DashboardRepository(private val context: Context) {
         }
         return null
     }
+
     suspend fun initializePosDevice(): PosDeviceInitializationResult {
         var retries = 0
 
@@ -882,14 +884,19 @@ class DashboardRepository(private val context: Context) {
         }
         return Triple(code, msg, nusDownloadParameter)
     }
+    //upodate for the journal
    suspend fun processNibbsPurchase(payload: IntellifinPurchaseRequest, processorID: Int?): Triple<String, String, IntellifinNibssResponse?> {
         var code = "505" // Default code for an error
         var msg = "Unknown Error"
         var purcahseresponse: IntellifinNibssResponse? = null
         var mresul: Response<IntellifinNibssResponse?>? = null
+       val setupProfile = retrievedProfileSetup()
         try {
             if (processorID != null && processorID == 1)  {
-                mresul = mproxyRequery.NissPurchasePosvas(payload)
+                val baseurlAndAct = setupProfile?.povas?.let { parseUrl(it) }
+                val requeryService = RequeryService.getInstance(context, baseurlAndAct?.baseUrl)
+                mresul = baseurlAndAct?.actionName?.let { requeryService.genericAPI(it, payload) }
+                //mresul = mproxyRequery.NissPurchasePosvas(payload)
             } else if (processorID != null && processorID == 2 ){
                 val baseUrl = "http://104.130.26.206/interswitch/api/"
                 val requeryService = RequeryService.getInstance(context, baseUrl)
@@ -897,7 +904,10 @@ class DashboardRepository(private val context: Context) {
                 mresul = requeryService.genericAPI("transaction", requestIntsw)
             }
             else{
-                mresul = mproxyRequery.NissPurchase(payload)
+                val baseurlAndAct = setupProfile?.nus?.let { parseUrl(it) }
+                val requeryService = RequeryService.getInstance(context, baseurlAndAct?.baseUrl)
+                mresul = baseurlAndAct?.actionName?.let { requeryService.genericAPI(it, payload) }
+                //mresul = mproxyRequery.NissPurchase(payload)
             }
             if (mresul != null) {
                 if (mresul.isSuccessful) {
@@ -905,7 +915,7 @@ class DashboardRepository(private val context: Context) {
                     msg = "Successful"
                     purcahseresponse = mresul.body()
                 } else if (!mresul.isSuccessful) {
-                    msg = "Unable to download Paramameter"
+                    msg = "An error occurred due to the sending of the purchase transaction request."
                 }
             }
         } catch (e: SocketTimeoutException) {
@@ -914,7 +924,7 @@ class DashboardRepository(private val context: Context) {
         }
         catch (e: MalformedJsonException){
             code = "05"
-            msg = "Masterkey Download Failed"
+            msg = "An error occurred due to a serialized response model."
         }
         catch (e: Exception) {
             code = "505"
@@ -941,11 +951,46 @@ class DashboardRepository(private val context: Context) {
         val currentTimeMillis = System.currentTimeMillis()
         return currentTimeMillis / 1000 // Convert milliseconds to seconds
     }
+
+   suspend fun callhomeSubmit(request: CallHomeRequest): Triple<String, String, CallHomeResponse?> {
+       var mresponse: CallHomeResponse? = null
+       var code = "505" // Default code for an error
+       var msg = "Unknown Error"
+       try {
+           val setupProfile = retrievedProfileSetup()
+           val resultBaseComb = parseUrl(setupProfile?.nus.toString())
+
+           val requeryService = RequeryService.getInstance(context, resultBaseComb.baseUrl)
+           val mresul = requeryService.genericAPI("callhome_nus",request)
+           if (mresul != null){
+               if (mresul.isSuccessful){
+                   mresponse = mresul.body()
+                   code = "00"
+               }else if (!mresul.isSuccessful){
+                   code = "00"
+                   msg  = mresul.errorBody().toString()
+               }
+           }
+       }catch (e: SocketTimeoutException){
+           msg = e.message.toString()
+       }
+       catch (e:Exception){
+           msg = e.message.toString()
+       }
+       return  Triple(code, msg, mresponse)
+    }
+    fun parseUrl(url: String): UrlInfo {
+        val parsedUrl = URL(url)
+        val pathSegments = parsedUrl.path.split('/').filter { it.isNotEmpty() }
+        val baseUrlPath = pathSegments.dropLast(1).joinToString("/") + "/"
+        val baseUrl = "${parsedUrl.protocol}://${parsedUrl.host}${if (parsedUrl.port != -1) ":${parsedUrl.port}" else ""}/$baseUrlPath"
+        val actionName = pathSegments.lastOrNull() ?: ""
+        return UrlInfo(baseUrl, actionName)
+    }
     suspend fun NotifyIntellifinJournal(request: IntellifinWebHookNotification): Triple<String, String, IntellifinWebHookResponse?>  {
         var mresponse: IntellifinWebHookResponse? = null
         var code = "505" // Default code for an error
         var msg = "Unknown Error"
-
         try {
             val baseUrl = "http://104.130.26.206:2020/api/e_journal/"
             val requeryService = RequeryService.getInstance(context, baseUrl)
@@ -956,7 +1001,7 @@ class DashboardRepository(private val context: Context) {
                     code = "00"
                 }else if (!mresul.isSuccessful){
                     code = "00"
-                    msg  = mresul.errorBody().toString()
+                    msg  = mresul.errorBody()?.string().toString()
                 }
             }
         }catch (e: SocketTimeoutException){
@@ -1012,6 +1057,8 @@ class DashboardRepository(private val context: Context) {
             }
             return  false
     }
+
+
 
 
 }
