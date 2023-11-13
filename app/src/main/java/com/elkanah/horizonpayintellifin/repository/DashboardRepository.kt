@@ -45,7 +45,6 @@ import java.nio.charset.Charset
 
 class DashboardRepository(private val context: Context) {
 
-
     var sharedPreferencesManager: SharedPreferencesManager = SharedPreferencesManager(context)
     private val mproxyRemote = WiderpayService.getInstance(context)
     private val mproxyRequery = RequeryService.getInstance(context)
@@ -853,11 +852,13 @@ class DashboardRepository(private val context: Context) {
     suspend fun getViewTransactionHistoryEOD() : List<POSTransactionResponse>? {
         return mproxyDAOR.getTransactionHistoryEOD(pri_api_id)
     }
-   suspend fun processDownloadNusParameter(payload: DownloadParameterModel, processorID: Int? = 0): Triple<String, String, NusDownloadParameter?> {
+
+
     suspend fun getViewTransactionHistoryTotal() : TransactionTotal? {
         return mproxyDAOR.getTransactionHistoryTotal(pri_api_id)
     }
-   suspend fun processDownloadNusParameter(payload: DownloadParameterModel, nusOrPovas: Int? = 0): Triple<String, String, NusDownloadParameter?> {
+
+       suspend fun processDownloadNusParameter(payload: DownloadParameterModel, processorID: Int? = 0): Triple<String, String, NusDownloadParameter?> {
         var code = "505" // Default code for an error
         var msg = "Unknown Error"
         var nusDownloadParameter: NusDownloadParameter? = null
@@ -995,7 +996,7 @@ class DashboardRepository(private val context: Context) {
        }
        return  Triple(code, msg, mresponse)
     }
-    fun parseUrl(url: String): UrlInfo {
+       fun parseUrl(url: String): UrlInfo {
         val parsedUrl = URL(url)
         val pathSegments = parsedUrl.path.split('/').filter { it.isNotEmpty() }
         val baseUrlPath = pathSegments.dropLast(1).joinToString("/") + "/"
