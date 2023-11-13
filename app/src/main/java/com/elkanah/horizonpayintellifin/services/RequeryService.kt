@@ -10,6 +10,7 @@ import retrofit2.converter.gson.GsonConverterFactory
 import retrofit2.converter.scalars.ScalarsConverterFactory
 import retrofit2.http.Body
 import retrofit2.http.POST
+import retrofit2.http.Path
 import java.util.concurrent.TimeUnit
 
 interface RequeryService {
@@ -27,6 +28,16 @@ interface RequeryService {
     @POST("transaction_nus")
     suspend fun NissPurchase(@Body encbody: IntellifinPurchaseRequest): Response<IntellifinNibssResponse?>
 
+    @POST("transaction_povas")
+    suspend fun NissPurchasePosvas(@Body encbody: IntellifinPurchaseRequest): Response<IntellifinNibssResponse?>
+
+    @POST("{actionName}")
+    suspend fun genericAPI(@Path("actionName") actionName:String,  @Body encbody: IntellifinWebHookNotification): Response<IntellifinWebHookResponse?>
+
+    @POST("{actionName}")
+    suspend fun genericAPI(@Path("actionName") actionName:String,  @Body encbody: IntellifinInterSwitchRequest): Response<IntellifinNibssResponse?>
+
+
 
 
 
@@ -35,7 +46,7 @@ interface RequeryService {
 
     companion object {
         var retrofitService: RequeryService? = null
-        fun getInstance(context: Context) : RequeryService {
+        fun getInstance(context: Context, baseUrl:String? = "http://nibssepms.intellifin.com.ng/nibss/api/") : RequeryService {
             if (retrofitService == null) {
                 val okHttpClient = OkHttpClient.Builder()
                     .connectTimeout(20, TimeUnit.SECONDS)
@@ -44,7 +55,7 @@ interface RequeryService {
                     .build()
 
                 val retrofit = Retrofit.Builder()
-                    .baseUrl("http://nibssepms.intellifin.com.ng/nibss/api/")
+                    .baseUrl(baseUrl)
                     /*val mm = "yes"*/
                     /*.baseUrl("http://192.168.10.16/SettlementAPIWithDI/Wrequery/")*/
                     .addConverterFactory(ScalarsConverterFactory.create())

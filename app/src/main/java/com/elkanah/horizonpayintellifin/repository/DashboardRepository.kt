@@ -882,13 +882,23 @@ class DashboardRepository(private val context: Context) {
         }
         return Triple(code, msg, nusDownloadParameter)
     }
-   suspend fun processNibbsPurchase(payload: IntellifinPurchaseRequest): Triple<String, String, IntellifinNibssResponse?> {
+   suspend fun processNibbsPurchase(payload: IntellifinPurchaseRequest, processorID: Int?): Triple<String, String, IntellifinNibssResponse?> {
         var code = "505" // Default code for an error
         var msg = "Unknown Error"
         var purcahseresponse: IntellifinNibssResponse? = null
         var mresul: Response<IntellifinNibssResponse?>? = null
         try {
-            mresul = mproxyRequery.NissPurchase(payload)
+            if (processorID != null && processorID == 1)  {
+                mresul = mproxyRequery.NissPurchasePosvas(payload)
+            } else if (processorID != null && processorID == 2 ){
+                val baseUrl = "http://104.130.26.206/interswitch/api/"
+                val requeryService = RequeryService.getInstance(context, baseUrl)
+                val requestIntsw: IntellifinInterSwitchRequest = getInterswitchPrep(payload)
+                mresul = requeryService.genericAPI("transaction", requestIntsw)
+            }
+            else{
+                mresul = mproxyRequery.NissPurchase(payload)
+            }
             if (mresul != null) {
                 if (mresul.isSuccessful) {
                     code = "00"
@@ -913,7 +923,50 @@ class DashboardRepository(private val context: Context) {
         return Triple(code, msg, purcahseresponse)
     }
 
+    private fun getInterswitchPrep(payload: IntellifinPurchaseRequest): IntellifinInterSwitchRequest {
+        return IntellifinInterSwitchRequest(
+            payload.merchantid, payload.pinblock, "370011", payload.amount, getCurrentUnixTime11Digits().toString(),
+            payload.merchant_address?.let { padMerchantValue(it, 23) }, payload.merchant_address?.let {  padMerchantValue(it, 13) },
+            "LA", "NG", "", payload.track2, payload.panseqno, "0", getCurrentUnixTime11Digits().toString().substring(0, 6),
+            "${getCurrentUnixTime11Digits().toString()}0", payload.iccdata, "1", "566","566","5999", "0", payload.terminalid, "0"
+        )
+    }
+    fun padMerchantValue(merchantValue: String, paddingValue: Int): String {
+        require(paddingValue >= 0) { "Padding value must be non-negative" }
 
+        val paddedMerchantValue = merchantValue.padEnd(paddingValue)
+        return paddedMerchantValue
+    }
+    fun getCurrentUnixTime11Digits(): Long {
+        val currentTimeMillis = System.currentTimeMillis()
+        return currentTimeMillis / 1000 // Convert milliseconds to seconds
+    }
+    suspend fun NotifyIntellifinJournal(request: IntellifinWebHookNotification): Triple<String, String, IntellifinWebHookResponse?>  {
+        var mresponse: IntellifinWebHookResponse? = null
+        var code = "505" // Default code for an error
+        var msg = "Unknown Error"
+
+        try {
+            val baseUrl = "http://104.130.26.206:2020/api/e_journal/"
+            val requeryService = RequeryService.getInstance(context, baseUrl)
+            val mresul = requeryService.genericAPI("addTransactions",request)
+            if (mresul != null){
+                if (mresul.isSuccessful){
+                    mresponse = mresul.body()
+                    code = "00"
+                }else if (!mresul.isSuccessful){
+                    code = "00"
+                    msg  = mresul.errorBody().toString()
+                }
+            }
+        }catch (e: SocketTimeoutException){
+            msg = e.message.toString()
+        }
+        catch (e:Exception){
+            msg = e.message.toString()
+        }
+        return  Triple(code, msg, mresponse)
+    }
    suspend fun processDownloadNusParameterv(payload: DownloadParameterModel): NusDownloadParameter? {
        var mresponse: NusDownloadParameter? = null
        try {
@@ -959,4 +1012,6 @@ class DashboardRepository(private val context: Context) {
             }
             return  false
     }
+
+
 }
