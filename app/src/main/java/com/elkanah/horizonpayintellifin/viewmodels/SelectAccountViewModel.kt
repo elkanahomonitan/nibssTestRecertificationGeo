@@ -68,7 +68,7 @@ class SelectAccountViewModel(private val mproxy: DashboardRepository): ViewModel
     init {
         accountType.value = "00" ;  processorType.value = "00"
         accountType.value = "00"; profileButtonLabel.value = "Save"
-        setupProfile.value = SetupProfiled("", "", "", "", 0)
+        setupProfile.value = SetupProfiled("", "", "", "","", 0)
         radioButtonDefault.value = RadioCheckProcessor(true)
         emptyIndicator.value = true; getViewTransaction(); getMerchantInfoFromFlatFile(); getViewTransactionEOD()
     }
@@ -164,6 +164,7 @@ class SelectAccountViewModel(private val mproxy: DashboardRepository): ViewModel
             setupProfile.value?.nus.isNullOrBlank() -> _viewModelEvent.value = VMEvent.TOASTDIALOG("NIBSS NUNS is null or empty")
             setupProfile.value?.povas.isNullOrBlank() -> _viewModelEvent.value = VMEvent.TOASTDIALOG("NIBSS POVAS is null or empty")
             setupProfile.value?.interswitch.isNullOrBlank() -> _viewModelEvent.value = VMEvent.TOASTDIALOG("Interswitch is null or empty")
+            setupProfile.value?.journal.isNullOrBlank() -> _viewModelEvent.value = VMEvent.TOASTDIALOG("Journal URL is null or empty")
             setupProfile.value?.terminalId.isNullOrBlank() -> _viewModelEvent.value = VMEvent.TOASTDIALOG("Terminal ID is null or empty")
             else -> {
                 val msave: Boolean = mproxy.saveSetupProfile(setupProfile.value)
@@ -305,7 +306,7 @@ class SelectAccountViewModel(private val mproxy: DashboardRepository): ViewModel
             setupProfile.value = mresponse
             profileButtonLabel.value = "Update"
         }else{
-            setupProfile.value = SetupProfiled("http://nibssepms.intellifin.com.ng/nibss/api/prep_nus", "http://nibssepms.intellifin.com.ng/nibss/api/prep_nus", "http://104.130.26.206/interswitch/api/transaction")
+            setupProfile.value = SetupProfiled("http://nibssepms.intellifin.com.ng/nibss/api/prep_nus", "http://nibssepms.intellifin.com.ng/nibss/api/prep_nus", "http://104.130.26.206/interswitch/api/transaction", "http://104.130.26.206/interswitch/api/journal")
         }
     }
 
