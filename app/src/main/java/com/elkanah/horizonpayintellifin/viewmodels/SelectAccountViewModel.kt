@@ -281,6 +281,30 @@ class SelectAccountViewModel(private val mproxy: DashboardRepository): ViewModel
             _viewModelEvent.value = VMEvent.TOASTDIALOG("Device has not been initialised")
         }
     }
+    fun callHome(){
+        val jsonString = mproxy.sharedPreferencesManager.getString(WPConvars.download_nus_key, "")
+        if (!posSerialNo.value.isNullOrEmpty()){
+            val nusDownloadParameter:NusDownloadParameter? = Gson().fromJson(jsonString, NusDownloadParameter::class.java)
+            val request:CallHomeRequest = CallHomeRequest(nusDownloadParameter?.terminalid, posSerialNo.value )
+            job = viewModelScope.launch {
+                try {
+                    var (code, msg, callhomeResponse) = mproxy.callhomeSubmit(request)
+                    if (code == "00"){
+                        if (callhomeResponse != null){
+                            _viewModelEvent.value = VMEvent.TOASTDIALOG(callhomeResponse.description!!)
+                        }else { _viewModelEvent.value = VMEvent.TOASTDIALOG(msg) }
+                    }else {
+                        _viewModelEvent.value = VMEvent.TOASTDIALOG(msg)
+                    }
+
+                }catch (e:Exception){
+                    e.printStackTrace()
+                }
+
+
+            }
+        }
+    }
     fun downloadParameter(){
         if (setupProfile.value?.terminalId != null){
             if (!posSerialNo.value.isNullOrEmpty()){
@@ -344,6 +368,7 @@ class SelectAccountViewModel(private val mproxy: DashboardRepository): ViewModel
         return emv
     }
     fun  startPOSTransaction(){
+        var mresposne: POSTransactionResponse? = null
        try {
            if(mproxy.isNumericOrDoubleGreaterThanZero(amount.value.toString())){
                val emvData = preparedInizialedmodel()
@@ -369,6 +394,7 @@ class SelectAccountViewModel(private val mproxy: DashboardRepository): ViewModel
                                            val mm = jsonString
                                            val (code, msg, mresult) = mproxy.processNibbsPurchase(purchaseRequest, setupProfile.value?.defaultprocessor)
                                            if (code == "00" ){
+                                               mresposne?.let { notifyingIntellifinWebhook(it) }
                                                withContext(Dispatchers.Main) {
                                                    val mresposne: POSTransactionResponse = prepPOSResponse(emvData, purchaseRequest, mresult!!)
                                                    mresposne.amount = mresposne.amount?.takeIf { it.isNotBlank() }?.toDouble()?.div(100)?.toString() ?: "0"
@@ -377,7 +403,14 @@ class SelectAccountViewModel(private val mproxy: DashboardRepository): ViewModel
                                                    mresposne.transRef = emvData.studentdata?.client_trans_id
                                                    _viewModelEvent.value = VMEvent.STOP_PROGRESSDIALOG_DISPLAYRESPONSE(222, mresposne)
                                                    notifyingIntellifinWebhook(mresposne)
+                                                   mresposne = prepPOSResponse(emvData, purchaseRequest, mresult!!)
+                                                   val mresult2 =  saveHistoryLog(emvData, mresposne!!)
+                                                   mresposne?.rrn = mresposne?.transRef
+                                                   mresposne?.transRef = emvData.studentdata?.client_trans_id
+                                                   _viewModelEvent.value = VMEvent.STOP_PROGRESSDIALOG_DISPLAYRESPONSE(222, mresposne!!)
+
                                                }
+
 
                                            }else {
                                                withContext(Dispatchers.Main) {
@@ -431,7 +464,7 @@ class SelectAccountViewModel(private val mproxy: DashboardRepository): ViewModel
         try {
             val (code, msg, mresponse) = mproxy.NotifyIntellifinJournal(request)
             if (mresponse != null && code == "00"){
-                _viewModelEvent.value = VMEvent.TOASTDIALOG("Notification sent successfully");
+                //_viewModelEvent.value = VMEvent.TOASTDIALOG("Notification sent successfully");
             }
         }catch (e: Exception){
             e.printStackTrace()
@@ -446,8 +479,7 @@ class SelectAccountViewModel(private val mproxy: DashboardRepository): ViewModel
     }
 
     private fun getDefaultProcessorID() {
-        if (setupProfile.value?.defaultprocessor == null){
-            try {
+         try {
                 val mresult = mproxy.sharedPreferencesManager.getString(WPConvars.intellifin_profile_setup_key, "")
                 if (!mresult.isNullOrBlank()){
                     setupProfile.value = Gson().fromJson(mresult, SetupProfiled::class.java)
@@ -455,7 +487,7 @@ class SelectAccountViewModel(private val mproxy: DashboardRepository): ViewModel
             }catch (e:Exception){
                 e.printStackTrace()
             }
-        }
+
     }
 
     fun mapCodeToString(code: String): String {
