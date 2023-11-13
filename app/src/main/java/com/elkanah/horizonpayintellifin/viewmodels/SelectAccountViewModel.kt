@@ -369,94 +369,88 @@ class SelectAccountViewModel(private val mproxy: DashboardRepository): ViewModel
     }
     fun  startPOSTransaction(){
         var mresposne: POSTransactionResponse? = null
-       try {
-           if(mproxy.isNumericOrDoubleGreaterThanZero(amount.value.toString())){
-               val emvData = preparedInizialedmodel()
-               if (emvData != null) {
-                   mproxy.startPOSTransaction(_viewModelEvent, emvData, object: EmvCallbackInterface{
-                       override fun emvReceivedSucccessful(emvData: EmvCardData?) {
-                           if (emvData != null){
-                               emvData.accType = accountType.value;  emvData.transactiontype = "00"
-                               emvData.studentdata?.macAddress = posSerialNo.value
+        try {
+            if(mproxy.isNumericOrDoubleGreaterThanZero(amount.value.toString())){
+                val emvData = preparedInizialedmodel()
+                if (emvData != null) {
+                    mproxy.startPOSTransaction(_viewModelEvent, emvData, object: EmvCallbackInterface{
+                        override fun emvReceivedSucccessful(emvData: EmvCardData?) {
+                            if (emvData != null){
+                                emvData.accType = accountType.value;  emvData.transactiontype = "00"
+                                emvData.studentdata?.macAddress = posSerialNo.value
 
-                               job = viewModelScope.launch {
-                                   withContext(Dispatchers.Main) {
-                                       _viewModelEvent.value = VMEvent.PROGRESSDIALOG("Transaction online processing", 1)    // Perform UI-related operations here
-                                   }
+                                job = viewModelScope.launch {
+                                    withContext(Dispatchers.Main) {
+                                        _viewModelEvent.value = VMEvent.PROGRESSDIALOG("Transaction online processing", 1)    // Perform UI-related operations here
+                                    }
 
-                                   try {
-                                       getDefaultProcessorID()
-                                       emvData?.studentdata?.client_id = posSerialNo.value
-                                       val logHistory = LogTransaction(emvData)
-                                       if (logHistory != null){
-                                           val purchaseRequest:IntellifinPurchaseRequest = getPurchaseRequest(emvData)
-                                           val jsonString:String = Gson().toJson(purchaseRequest)
-                                           val mm = jsonString
-                                           val (code, msg, mresult) = mproxy.processNibbsPurchase(purchaseRequest, setupProfile.value?.defaultprocessor)
-                                           if (code == "00" ){
-                                               mresposne?.let { notifyingIntellifinWebhook(it) }
-                                               withContext(Dispatchers.Main) {
-                                                   val mresposne: POSTransactionResponse = prepPOSResponse(emvData, purchaseRequest, mresult!!)
-                                                   mresposne.amount = mresposne.amount?.takeIf { it.isNotBlank() }?.toDouble()?.div(100)?.toString() ?: "0"
-                                                   val mresult2 =  saveHistoryLog(emvData, mresposne)
-                                                   mresposne.rrn = mresposne.transRef
-                                                   mresposne.transRef = emvData.studentdata?.client_trans_id
-                                                   _viewModelEvent.value = VMEvent.STOP_PROGRESSDIALOG_DISPLAYRESPONSE(222, mresposne)
-                                                   notifyingIntellifinWebhook(mresposne)
-                                                   mresposne = prepPOSResponse(emvData, purchaseRequest, mresult!!)
-                                                   val mresult2 =  saveHistoryLog(emvData, mresposne!!)
-                                                   mresposne?.rrn = mresposne?.transRef
-                                                   mresposne?.transRef = emvData.studentdata?.client_trans_id
-                                                   _viewModelEvent.value = VMEvent.STOP_PROGRESSDIALOG_DISPLAYRESPONSE(222, mresposne!!)
+                                    try {
+                                        getDefaultProcessorID()
+                                        emvData?.studentdata?.client_id = posSerialNo.value
+                                        val logHistory = LogTransaction(emvData)
+                                        if (logHistory != null){
+                                            val purchaseRequest:IntellifinPurchaseRequest = getPurchaseRequest(emvData)
+                                            val jsonString:String = Gson().toJson(purchaseRequest)
+                                            val mm = jsonString
+                                            val (code, msg, mresult) = mproxy.processNibbsPurchase(purchaseRequest, setupProfile.value?.defaultprocessor)
+                                            if (code == "00" ){
+                                                mresposne?.let { notifyingIntellifinWebhook(it) }
+                                                withContext(Dispatchers.Main) {
+                                                    mresposne = prepPOSResponse(emvData, purchaseRequest, mresult!!)
+                                                    mresposne?.amount = mresposne?.amount?.takeIf { it.isNotBlank() }?.toDouble()?.div(100)?.toString() ?: "0"
+                                                    val mresult2 =  saveHistoryLog(emvData, mresposne!!)
+                                                    mresposne?.rrn = mresposne?.transRef
+                                                    mresposne?.transRef = emvData.studentdata?.client_trans_id
+                                                    _viewModelEvent.value = VMEvent.STOP_PROGRESSDIALOG_DISPLAYRESPONSE(222, mresposne!!)
 
-                                               }
+                                                }
 
 
-                                           }else {
-                                               withContext(Dispatchers.Main) {
-                                                   _viewModelEvent.value = VMEvent.STOP_PROGRESSDIALOG_DISPLAYERROMSG(222, "Unable to received response")
-                                               }
-                                           }
-                                       }else{
-                                           withContext(Dispatchers.Main) {
-                                               _viewModelEvent.value = VMEvent.STOP_PROGRESSDIALOG_DISPLAYERROMSG(222, "Unable to log transaction")
-                                           }
-                                       }
+                                            }else {
+                                                withContext(Dispatchers.Main) {
+                                                    _viewModelEvent.value = VMEvent.STOP_PROGRESSDIALOG_DISPLAYERROMSG(222, "Unable to received response")
+                                                }
+                                            }
+                                        }else{
+                                            withContext(Dispatchers.Main) {
+                                                _viewModelEvent.value = VMEvent.STOP_PROGRESSDIALOG_DISPLAYERROMSG(222, "Unable to log transaction")
+                                            }
+                                        }
 
-                                   }catch (e : Exception){
-                                       withContext(Dispatchers.Main) {
-                                           e.message.let { _viewModelEvent.value = VMEvent.STOP_PROGRESSDIALOG_DISPLAYERROMSG(222, it.toString()) }
-                                       }
-                                   }
-                                   withContext(Dispatchers.Main) {
-                                       _viewModelEvent.value = VMEvent.PROGRESSDIALOG("Transaction online processing", 0)
-                                   }
+                                    }catch (e : Exception){
+                                        withContext(Dispatchers.Main) {
+                                            e.message.let { _viewModelEvent.value = VMEvent.STOP_PROGRESSDIALOG_DISPLAYERROMSG(222, it.toString()) }
+                                        }
+                                    }
+                                    withContext(Dispatchers.Main) {
+                                        _viewModelEvent.value = VMEvent.PROGRESSDIALOG("Transaction online processing", 0)
+                                    }
 
-                               }
-                           }
-                       }
+                                }
+                            }
+                        }
 
-                       override fun emvReceivedFail(responseCode: Int?, responseDescription: String?) {
+                        override fun emvReceivedFail(responseCode: Int?, responseDescription: String?) {
 
-                       }
+                        }
 
-                       override fun emvBluetoothConnectedsuccessFul(posID: String?) {
-                           // _viewModelEvent.value = VMEvent.TOASTDIALOG("Card detetec")
-                       }
+                        override fun emvBluetoothConnectedsuccessFul(posID: String?) {
+                            // _viewModelEvent.value = VMEvent.TOASTDIALOG("Card detetec")
+                        }
 
-                       override fun emvconfigxmlLoadedSuccessfully(isSuccess: Boolean) {
+                        override fun emvconfigxmlLoadedSuccessfully(isSuccess: Boolean) {
 
-                       }
+                        }
 
-                   })
-               }
+                    })
+                }
 
-           }else{
-               _viewModelEvent.value = VMEvent.TOASTDIALOG("Amount is not valid")
-           }
-       }catch (ex:Exception){
-           _viewModelEvent.value = VMEvent.TOASTDIALOG("Please check network connection.")
-       }
+            }else{
+                _viewModelEvent.value = VMEvent.TOASTDIALOG("Amount is not valid")
+            }
+        }catch (ex:Exception){
+            _viewModelEvent.value = VMEvent.TOASTDIALOG("Please check network connection.")
+        }
     }
 
     private suspend fun notifyingIntellifinWebhook(vres:POSTransactionResponse) {
