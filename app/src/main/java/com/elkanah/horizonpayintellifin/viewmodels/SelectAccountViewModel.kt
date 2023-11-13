@@ -61,16 +61,21 @@ class SelectAccountViewModel(private val mproxy: DashboardRepository): ViewModel
     private val _transaction_history_one = MutableLiveData<POSTransactionResponse?>()
     val ViewTransactionHistoryOne: LiveData<POSTransactionResponse?>
         get() = _transaction_history_one
+    private val _transaction_history_total = MutableLiveData<TransactionTotal?>()
+    val ViewTransactionHistoryTotal: LiveData<TransactionTotal?>
+        get() = _transaction_history_total
     val emptyIndicator = MutableLiveData<Boolean?>()
     val customerPhonenumber = MutableLiveData<String?>()
     val merchantInfo = MutableLiveData<NusDownloadParameter?>()
+    val totAmount = MutableLiveData<String?>()
+    val totCount = MutableLiveData<String?>()
 
     init {
         accountType.value = "00" ;  processorType.value = "00"
         accountType.value = "00"; profileButtonLabel.value = "Save"
         setupProfile.value = SetupProfiled("", "", "", "","", 0)
         radioButtonDefault.value = RadioCheckProcessor(true)
-        emptyIndicator.value = true; getViewTransaction(); getMerchantInfoFromFlatFile(); getViewTransactionEOD()
+        emptyIndicator.value = true; getViewTransaction(); getMerchantInfoFromFlatFile(); getViewTransactionEOD(); getViewTransactionTotal()
     }
 
     private val _connectionLiveData = MutableLiveData<String>()
@@ -127,6 +132,22 @@ class SelectAccountViewModel(private val mproxy: DashboardRepository): ViewModel
                 val mresponse = mproxy.getViewTransactionHistoryEOD()
                 if (mresponse != null){
                     _transaction_history_eod.value = mresponse
+                }
+            } catch (e:Exception){
+                e.message.let {
+                    //_viewModelEvent.value = VMEvent.TOASTDIALOG(it.toString())
+                }
+            }
+        }
+    }
+    private fun getViewTransactionTotal(){
+        viewModelScope.launch {
+            try {
+                val mresponse = mproxy.getViewTransactionHistoryTotal()
+                if (mresponse != null){
+                    _transaction_history_total.value = mresponse
+                    totCount.value = mresponse.totCount
+                    totAmount.value = mresponse.totamount?.let { "NGN " + String.format("%.2f", it.toDouble()) } ?: ""
                 }
             } catch (e:Exception){
                 e.message.let {
@@ -350,6 +371,7 @@ class SelectAccountViewModel(private val mproxy: DashboardRepository): ViewModel
                                            if (code == "00" ){
                                                withContext(Dispatchers.Main) {
                                                    val mresposne: POSTransactionResponse = prepPOSResponse(emvData, purchaseRequest, mresult!!)
+                                                   mresposne.amount = mresposne.amount?.takeIf { it.isNotBlank() }?.toDouble()?.div(100)?.toString() ?: "0"
                                                    val mresult2 =  saveHistoryLog(emvData, mresposne)
                                                    mresposne.rrn = mresposne.transRef
                                                    mresposne.transRef = emvData.studentdata?.client_trans_id
@@ -508,7 +530,8 @@ class SelectAccountViewModel(private val mproxy: DashboardRepository): ViewModel
         try {
             his?.aid = posRes.aid; his?.responseCode = posRes.responseCode; his?.responseMessage = posRes.responseDescription; his?.cardHolderName = posRes.cardHolderName
             his?.transactionType = posRes.transactionType; his?.expireDate = posRes.expireDate; his?.accountType = posRes.accountType; his?.cardType = posRes.cardType; his?.terminalId = posRes.terminalId; his?.transTime = posRes.transTime; his?.transDate = posRes.transDate; his?.customerName = posRes.merchantName
-            his?.rrn = posRes.transRef; his?.authCode = posRes.authcode; his?.stan = posRes.stan; his?.pan = posRes.pan; his?.remote_reference = posRes.transRef; his?.amount = if (!posRes.amount.toString().isNullOrBlank() && !posRes.amount.toString().contains("null")) { posRes.amount?.toDoubleOrNull() } else { amount.value }
+            his?.rrn = posRes.transRef; his?.authCode = posRes.authcode; his?.stan = posRes.stan; his?.pan = posRes.pan; his?.remote_reference = posRes.transRef;
+            his?.amount = if (!posRes.amount.toString().isNullOrBlank() && !posRes.amount.toString().contains("null")) { posRes.amount?.toDoubleOrNull() } else { amount.value }
 
             _viewModelEvent.value = his?.let { VMEvent.SHOW_RECEIPT(it) }
             val mresult = his?.let { mproxy.logTransactionHistory(it) }

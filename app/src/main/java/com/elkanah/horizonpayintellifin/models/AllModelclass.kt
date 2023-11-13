@@ -95,6 +95,10 @@ data class EmvCardData(var aid: String? = null, var iad: String? = null, var app
 @Parcelize
 data class POSTransactionResponse(var responseCode: String? = null, var responseDescription: String? = null, var transactionType: String? = null, var aid: String? = null, var expireDate: String? = null, var cardHolderName: String? = null, var cardType: String? = null, var accountType: String? = null, var terminalId: String? = null, var transDate: String? = null, var transTime: String? = null, var transRef: String? = null, var pan: String? = null, var amount: String? = null, var customerName: String? = null, var authcode: String? = null, var stan: String? = null, var customerPhoneNo: String? = null, var merchantName: String? = null, var narration: String? = null, var rrn: String? = null,var batchno:  String? = null, var sequenceno:  String? = null, var merchantid:  String? = null, var ac:  String? = null, var tvr:  String? = null, var tsi:  String? = null ): Parcelable
 
+@Parcelize
+data class TransactionTotal(var totamount: String? = null, var totCount: String? = null): Parcelable
+
+
 //VAS
 enum class Vas_Home_ButtonClick(val id:Int) {
     TOP(6), PAY_TV(3), ELECTRIC_DISCO(2), COLLECTION(5), AIRTIME_AND_DATA(6), BETTING_AND_LOTTERY(7), CHURCH_COLLECTION(8), TRANSPORT_TOLL_PAYMENT(4)
