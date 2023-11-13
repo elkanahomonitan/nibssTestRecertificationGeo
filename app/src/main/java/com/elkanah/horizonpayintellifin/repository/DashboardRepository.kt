@@ -854,6 +854,10 @@ class DashboardRepository(private val context: Context) {
         return mproxyDAOR.getTransactionHistoryEOD(pri_api_id)
     }
    suspend fun processDownloadNusParameter(payload: DownloadParameterModel, processorID: Int? = 0): Triple<String, String, NusDownloadParameter?> {
+    suspend fun getViewTransactionHistoryTotal() : TransactionTotal? {
+        return mproxyDAOR.getTransactionHistoryTotal(pri_api_id)
+    }
+   suspend fun processDownloadNusParameter(payload: DownloadParameterModel, nusOrPovas: Int? = 0): Triple<String, String, NusDownloadParameter?> {
         var code = "505" // Default code for an error
         var msg = "Unknown Error"
         var nusDownloadParameter: NusDownloadParameter? = null
