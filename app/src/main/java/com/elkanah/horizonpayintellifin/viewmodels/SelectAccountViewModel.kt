@@ -108,6 +108,9 @@ class SelectAccountViewModel(private val mproxy: DashboardRepository): ViewModel
     fun getEOD() {
         getViewTransactionEOD()
     }
+    fun getTotal() {
+        getViewTransactionTotal()
+    }
 
     private fun getViewTransaction(){
         viewModelScope.launch {

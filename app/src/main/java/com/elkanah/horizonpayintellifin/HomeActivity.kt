@@ -162,7 +162,6 @@ class HomeActivity : AppCompatActivity() {
 
     override fun onResume() {
         super.onResume()
-
         posViewModel.ViewTransactionHistoryEOD.observe(this, Observer { data ->
             if(data != null && !data.isEmpty()) listofVewHistoryTransacEOD = data
         })
@@ -186,6 +185,14 @@ class HomeActivity : AppCompatActivity() {
         }
         biding.homeLayoutTwo.recyclerView?.setHasFixedSize(true)
         biding.homeLayoutTwo.recyclerView?.layoutManager = LinearLayoutManager(this)
+
+        posViewModel.ViewTransactionHistoryTotal.observe(this, Observer { data ->
+            if(data != null){
+                var totAmt = data.totamount?.let { "NGN " + String.format("%.2f", it.toDouble()) } ?: ""
+                biding.homeLayoutOne.totAmount.setText(totAmt)
+                biding.homeLayoutOne.totCount.setText(data.totCount)
+            }
+        })
     }
 
     private fun showProgressBar(message: String, flag: Int?) {
