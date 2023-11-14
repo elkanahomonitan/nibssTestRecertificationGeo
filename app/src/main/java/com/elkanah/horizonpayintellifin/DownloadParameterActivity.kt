@@ -112,7 +112,7 @@ class DownloadParameterActivity : AppCompatActivity() {
             val alert = OkDialog()
             val boxImage = img //R.drawable.failed_trx
             val title = "Information"
-            alert.showDialog(this,boxImage, msg, title, object :
+            alert.showDialog(this,boxImage, msg, title, "OK", object :
                 DialogOkBoxCallBackInterface {
                 override fun onOkClick() {
                     //showDashboard(activityName)
