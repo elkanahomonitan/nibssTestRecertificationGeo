@@ -188,7 +188,7 @@ class HomeActivity : AppCompatActivity() {
 
         posViewModel.ViewTransactionHistoryTotal.observe(this, Observer { data ->
             if(data != null){
-                var totAmt = data.totamount?.let { "NGN " + String.format("%.2f", it.toDouble()) } ?: ""
+                var totAmt = data.totamount?.let { "NGN " + String.format("%.2f", it.toDouble()) } ?: "NGN 0.00"
                 biding.homeLayoutOne.totAmount.setText(totAmt)
                 biding.homeLayoutOne.totCount.setText(data.totCount)
             }

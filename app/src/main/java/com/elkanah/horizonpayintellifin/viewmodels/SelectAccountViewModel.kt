@@ -73,7 +73,7 @@ class SelectAccountViewModel(private val mproxy: DashboardRepository): ViewModel
     init {
         accountType.value = "00" ;  processorType.value = "00"
         accountType.value = "00"; profileButtonLabel.value = "Save"
-        setupProfile.value = SetupProfiled("", "", "", "","", 0)
+        setupProfile.value = SetupProfiled("", "", "", "","", "",0)
         radioButtonDefault.value = RadioCheckProcessor(true)
         emptyIndicator.value = true; getViewTransaction(); getMerchantInfoFromFlatFile(); getViewTransactionEOD(); getViewTransactionTotal()
     }

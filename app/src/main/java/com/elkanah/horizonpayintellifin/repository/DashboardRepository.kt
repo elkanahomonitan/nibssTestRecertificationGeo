@@ -8,6 +8,7 @@ import android.graphics.BitmapFactory
 import android.os.Bundle
 import android.os.RemoteException
 import android.widget.Toast
+import com.airbnb.lottie.LottieCompositionFactory.fromJson
 import com.elkanah.horizonpayintellifin.DeviceHelper
 import com.elkanah.horizonpayintellifin.bean.BackEndRequest
 import com.elkanah.horizonpayintellifin.bean.PaymentCardDetectMode
@@ -390,7 +391,7 @@ class DashboardRepository(private val context: Context) {
     }
 
     fun generateEODBitmap(mit:List<POSTransactionResponse>, flag:Boolean): Bitmap? {
-       val it = mit.filter { it.responseCode != "P01" && it.responseCode != "505"  }//.take(2)
+        val it = mit.filter { it.responseCode != "P01" && it.responseCode != "505"  }//.take(2)
 
         val specificTransaction = it.getOrNull(0)
         var formattedTotalAmountSuccess = ""
@@ -402,7 +403,13 @@ class DashboardRepository(private val context: Context) {
         val transTime = specificTransaction?.transTime ?: ""
         val terminalId = specificTransaction?.terminalId ?: ""
         val merchantID = specificTransaction?.merchantid ?: ""
-        val merchantName = specificTransaction?.customerName ?: ""
+        //var merchantName = specificTransaction?.customerName ?: ""
+
+        val jsonString = sharedPreferencesManager.getString(WPConvars.intellifin_profile_setup_key, "")
+        val setupProfile = Gson().fromJson(jsonString, SetupProfiled::class.java)
+        val merchantName = setupProfile?.merchantLocation.takeIf { it?.isNotBlank() == true } ?: specificTransaction?.customerName.orEmpty()
+
+
 
         //Print Logo
         val combBitmap = CombBitmap()
@@ -559,6 +566,10 @@ class DashboardRepository(private val context: Context) {
         return combBitmap.getCombBitmap()
     }
      fun generateTestBitmap(it:POSTransactionResponse): Bitmap? {
+         val jsonString = sharedPreferencesManager.getString(WPConvars.intellifin_profile_setup_key, "")
+         val setupProfile = Gson().fromJson(jsonString, SetupProfiled::class.java)
+         val merchantName = setupProfile?.merchantLocation.takeIf { it?.isNotBlank() == true } ?: it?.customerName.orEmpty()
+
          //Print Logo
          val combBitmap = CombBitmap()
          val mamount = it.amount?.let { "NGN " + String.format("%.2f", it.toDouble()) } ?: ""
@@ -571,7 +582,7 @@ class DashboardRepository(private val context: Context) {
          combBitmap.addBitmap(GenerateBitmap.generateGap(10)) // print row gap
          combBitmap.addBitmap(bitmap)
         //Title
-         combBitmap.addBitmap(GenerateBitmap.str2Bitmap(it.merchantName ?: "", 22, GenerateBitmap.AlignEnum.CENTER, true, false));
+         combBitmap.addBitmap(GenerateBitmap.str2Bitmap(merchantName, 22, GenerateBitmap.AlignEnum.CENTER, true, false));
          combBitmap.addBitmap(GenerateBitmap.generateGap(10)) // print row gap
          combBitmap.addBitmap(
              GenerateBitmap.str2Bitmap(
