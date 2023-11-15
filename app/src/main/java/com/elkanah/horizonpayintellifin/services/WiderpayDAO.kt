@@ -66,7 +66,7 @@ interface WiderpayDAO {
     @Query("SELECT local_reference, remote_reference, responseCode, responseMessage, ifnull(amount, 0) AS amount, gatewayID, transDate, transTime, narration, additionalinfo, customerName, customerPhoneNo, cardType, cardHolderName, terminalId, pan, authCode, stan, aid, responseMessage as responseDescription, transactionType, expireDate, local_reference as transRef, rrn, accountType FROM Transaction_History WHERE api_id = :vapi_id AND (transDate < date('now') OR (transDate = date('now', '-1 day') AND transTime <= '00:00:00')) ORDER BY id DESC")
     suspend fun getTransactionHistoryEOD(vapi_id: String): List<POSTransactionResponse>?
      */
-    @Query("SELECT sum(ifnull(amount, 0)) as totamount, count(*) as totCount FROM Transaction_History WHERE api_id = :vapi_id AND responseCode NOT IN ('P01', '505') ORDER BY id DESC")
+    @Query("SELECT sum(ifnull(amount, 0)) as totamount, count(*) as totCount FROM Transaction_History WHERE api_id = :vapi_id AND responseCode NOT IN ('P01', '505') AND transDate = date('now') ORDER BY id DESC")
     suspend fun getTransactionHistoryTotal(vapi_id: String): TransactionTotal?
 
 
