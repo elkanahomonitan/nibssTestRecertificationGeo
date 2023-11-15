@@ -65,7 +65,7 @@
                         app:boxStrokeWidthFocused="0dp"
 
                         android:layout_weight="1"
-                        android:hint="NIBSS NUNS">
+                        android:hint="NIBSS NUS">
 
                         <!--this is the actual edit text which takes the input-->
                         <com.google.android.material.textfield.TextInputEditText

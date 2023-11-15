@@ -220,7 +220,7 @@ class PurchaseActivity : AppCompatActivity() {
                 "P01" -> R.drawable.pending_trx
                 else -> R.drawable.failed_trx
             }
-            alert.showDialog(this,boxImage, msg, title,"Print Receipt", object :
+            alert.showDialog(this,boxImage, msg, title,"View Receipt", object :
                 DialogOkBoxCallBackInterface {
                 override fun onOkClick() {
                     //showDashboard(activityName)

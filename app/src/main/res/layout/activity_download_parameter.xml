@@ -78,7 +78,7 @@
                    android:elevation="10sp"
                    android:layout_marginVertical="10sp"
                    android:paddingStart="10sp"
-                   android:text="NIBSS NUNS"
+                   android:text="NIBSS NUS"
                    android:onClick='@{() -> vmDownload.updateSelectedProcessor(0)}'
                    android:id="@+id/M"
 
@@ -137,6 +137,7 @@
                />
 
            <androidx.appcompat.widget.AppCompatButton
+               android:visibility="gone"
                android:id="@+id/injectmasterkey"
                android:layout_width="match_parent"
                android:layout_height="wrap_content"

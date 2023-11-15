@@ -69,6 +69,7 @@ class SelectAccountViewModel(private val mproxy: DashboardRepository): ViewModel
     val merchantInfo = MutableLiveData<NusDownloadParameter?>()
     val totAmount = MutableLiveData<String?>()
     val totCount = MutableLiveData<String?>()
+    var merchantName = MutableLiveData<String?>()
 
     init {
         accountType.value = "00" ;  processorType.value = "00"
@@ -111,7 +112,6 @@ class SelectAccountViewModel(private val mproxy: DashboardRepository): ViewModel
     fun getTotal() {
         getViewTransactionTotal()
     }
-
     private fun getViewTransaction(){
         viewModelScope.launch {
             try {
@@ -180,6 +180,13 @@ class SelectAccountViewModel(private val mproxy: DashboardRepository): ViewModel
         val jsonString =  mproxy.sharedPreferencesManager.getString(WPConvars.download_nus_key)
         if (!jsonString.isNullOrBlank()){
             merchantInfo.value = Gson().fromJson(jsonString, NusDownloadParameter::class.java)
+
+            val setupProfileA = Gson().fromJson(jsonString, NusDownloadParameter::class.java)
+            val jsonStringS = mproxy.sharedPreferencesManager.getString(WPConvars.intellifin_profile_setup_key, "")
+            if(!jsonStringS.isNullOrBlank()){
+                val setupProfile = Gson().fromJson(jsonStringS, SetupProfiled::class.java)
+                merchantName.value = setupProfile?.merchantLocation.takeIf { it?.isNotBlank() == true } ?: setupProfileA?.merchant_address.orEmpty()
+            }
         }
     }
     fun setupProfileM() {

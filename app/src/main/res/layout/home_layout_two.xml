@@ -13,93 +13,106 @@
 
     <androidx.constraintlayout.widget.ConstraintLayout android:layout_width="match_parent"
         android:layout_height="match_parent">
-
+        <ImageView
+            android:id="@+id/curve_img"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:src="@drawable/curved_top"
+            android:adjustViewBounds="true"
+            android:scaleType="centerCrop"
+            app:layout_constraintLeft_toLeftOf="parent"
+            app:layout_constraintRight_toRightOf="parent"
+            app:layout_constraintTop_toTopOf="parent"/>
         <androidx.appcompat.widget.LinearLayoutCompat
             android:id="@+id/home_three"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            app:layout_constraintLeft_toLeftOf="parent"
-            app:layout_constraintRight_toRightOf="parent"
-            android:orientation="horizontal"
+            android:orientation="vertical"
             android:gravity="center"
-            android:paddingStart="5sp"
-            android:paddingEnd="5sp"
-            android:layout_marginTop="5sp"
-            android:paddingBottom="6sp"
-            android:paddingTop="6sp"
-            android:weightSum="4"
+            android:layout_marginTop="50sp"
             android:elevation="10sp"
             android:layout_marginHorizontal="15sp"
             android:background="@drawable/curved_effects_one"
-            app:layout_constraintTop_toTopOf="parent">
+            app:layout_constraintLeft_toLeftOf="parent"
+            app:layout_constraintRight_toRightOf="parent"
+            app:layout_constraintTop_toTopOf="@id/curve_img">
 
-            <androidx.appcompat.widget.AppCompatButton
-                android:id="@+id/pos_btn"
-                android:layout_width="0dp"
-                android:layout_weight="1"
+            <GridLayout
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:background="@drawable/curved_effects_one_one"
-                android:drawableTop="@drawable/purchase"
-                android:drawablePadding="10sp"
-                android:paddingTop="10sp"
-                android:elevation="10sp"
-                android:outlineProvider="bounds"
-                android:stateListAnimator="@null"
-                android:paddingBottom="10sp"
-                android:layout_margin="3sp"
-                android:textSize="10sp"
-                android:text="PURCHASE"
-                android:onClick="@{() -> vmHome.navigatePurchase()}"
+                android:columnCount="3"
+                android:rowCount="3"
+                android:layout_gravity="center"
+                android:layout_margin="16dp">
+                <androidx.appcompat.widget.AppCompatButton
+                    android:id="@+id/pos_btn"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:background="@drawable/curved_effects_one_one"
+                    android:drawableTop="@drawable/purchase"
+                    android:drawablePadding="10sp"
+                    android:paddingTop="10sp"
+                    android:elevation="10sp"
+                    android:paddingBottom="10sp"
+                    android:layout_marginVertical="7sp"
+                    android:layout_marginStart="5sp"
+                    android:layout_marginEnd="7sp"
+                    android:textSize="10sp"
+                    android:text="PURCHASE"
+                    android:onClick="@{() -> vmHome.navigatePurchase()}"
 
-            />
-            <androidx.appcompat.widget.AppCompatButton
-                android:id="@+id/transaction_btn"
-                android:layout_width="0dp"
-                android:layout_weight="1"
-                android:layout_height="wrap_content"
-                android:background="@drawable/curved_effects_one_one"
-                android:drawableTop="@drawable/print_small"
-                android:drawablePadding="10sp"
-                android:paddingTop="10sp"
-                android:paddingBottom="10sp"
-                android:layout_margin="3sp"
-                android:textSize="10sp"
-                android:text="Print"
-                android:onClick="@{() -> vmHome.navigatePrint()}"
-                />
-            <androidx.appcompat.widget.AppCompatButton
-                android:id="@+id/topup_btn"
-                android:layout_width="0dp"
-                android:layout_weight="1"
-                android:layout_height="wrap_content"
-                android:background="@drawable/curved_effects_one_one"
-                android:drawableTop="@drawable/nqr"
-                android:drawablePadding="10sp"
-                android:paddingTop="10sp"
-                android:paddingBottom="10sp"
-                android:layout_margin="3sp"
-                android:textSize="10sp"
-                android:text="Pay with QR"
-                android:onClick="@{() -> vmHome.navigateQr()}"
-                />
-            <androidx.appcompat.widget.AppCompatButton
-                android:id="@+id/settings_btn"
-                android:layout_width="0dp"
-                android:layout_weight="1"
-                android:layout_height="wrap_content"
-                android:background="@drawable/curved_effects_one_one"
-                android:drawableTop="@drawable/settings"
-                android:drawablePadding="10sp"
-                android:paddingTop="10sp"
-                android:paddingBottom="10sp"
-                android:layout_margin="3sp"
-                android:textSize="10sp"
-                android:text="Settings"
-                android:onClick="@{() -> vmHome.navigateSettings()}"
-                />
+                    />
+                <androidx.appcompat.widget.AppCompatButton
+                    android:id="@+id/topup_btn"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:background="@drawable/curved_effects_one_one"
+                    android:drawableTop="@drawable/nqr"
+                    android:drawablePadding="10sp"
+                    android:paddingTop="10sp"
+                    android:paddingBottom="10sp"
+                    android:layout_margin="7sp"
+                    android:textSize="10sp"
+                    android:text="Pay with QR"
+                    android:onClick="@{() -> vmHome.navigateQr()}"
+                    />
+                <androidx.appcompat.widget.AppCompatButton
+                    android:id="@+id/transaction_btn"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:background="@drawable/curved_effects_one_one"
+                    android:drawableTop="@drawable/print_small"
+                    android:drawablePadding="10sp"
+                    android:paddingTop="10sp"
+                    android:paddingBottom="10sp"
+                    android:layout_margin="7sp"
+                    android:textSize="10sp"
+                    android:text="End Of Day"
+                    android:onClick="@{() -> vmHome.navigatePrint()}"
+                    />
+
+                <androidx.appcompat.widget.AppCompatButton
+                    android:id="@+id/settings_btn"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:background="@drawable/curved_effects_one_one"
+                    android:drawableTop="@drawable/settings"
+                    android:drawablePadding="10sp"
+                    android:paddingTop="10sp"
+                    android:paddingBottom="10sp"
+                    android:layout_marginStart="5sp"
+                    android:textSize="10sp"
+                    android:text="Settings"
+                    android:onClick="@{() -> vmHome.navigateSettings()}"
+                    />
+
+            </GridLayout>
+
+
 
         </androidx.appcompat.widget.LinearLayoutCompat>
         <androidx.appcompat.widget.LinearLayoutCompat
+            android:visibility="gone"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical"

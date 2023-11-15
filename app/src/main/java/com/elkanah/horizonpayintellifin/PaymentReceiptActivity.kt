@@ -66,7 +66,7 @@ class PaymentReceiptActivity : AppCompatActivity() {
         response = intent.getParcelableExtra<POSTransactionResponse>(WPConvars.receipt)
         initialisedActions()
         changeViewReceit(response)
-        print(response)
+        //print(response)
         ShowMessage(response?.responseDescription!!)
         biding.printBtn.setOnClickListener{
             print(response)
