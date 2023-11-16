@@ -22,8 +22,6 @@ import com.elkanah.horizonpayintellifin.modalsheet.OkDialog
 import com.elkanah.horizonpayintellifin.models.*
 import com.elkanah.horizonpayintellifin.repository.DashboardRepository
 import com.elkanah.horizonpayintellifin.services.BroadcastReceiverManager
-import com.elkanah.horizonpayintellifin.services.MyForegroundService
-import com.elkanah.horizonpayintellifin.services.MyWebSocketClient
 import com.elkanah.horizonpayintellifin.services.WebSocketManager
 import com.elkanah.horizonpayintellifin.viewmodels.MessageViewModel
 import com.elkanah.horizonpayintellifin.viewmodels.SelectAccountViewModel

@@ -413,13 +413,19 @@ class DashboardRepository(private val context: Context) {
         val jsonString = sharedPreferencesManager.getString(WPConvars.intellifin_profile_setup_key, "")
         val setupProfile = Gson().fromJson(jsonString, SetupProfiled::class.java)
         val merchantName = setupProfile?.merchantLocation.takeIf { it?.isNotBlank() == true } ?: specificTransaction?.customerName.orEmpty()
+        var sCode = getSortCodeThreeDigits(specificTransaction?.terminalId!!)
+        sCode += ".bmp"
 
 
 
         //Print Logo
         val combBitmap = CombBitmap()
+        var bitmap: Bitmap = getImageFromAssetsFile(context, "coral_app_icon.bmp")!!
+        if (isAssetFileExists(context, sCode!!)) {
+            bitmap = getImageFromAssetsFile(context, sCode)!!
+        }
 
-        val bitmap: Bitmap = getImageFromAssetsFile(context, "coral_app_icon.bmp")!!
+
 
         combBitmap.addBitmap(GenerateBitmap.generateGap(10)) // print row gap
         combBitmap.addBitmap(bitmap)
@@ -463,7 +469,7 @@ class DashboardRepository(private val context: Context) {
         )
         combBitmap.addBitmap(GenerateBitmap.generateGap(10))
         for (transaction in it) {
-            mamount = transaction.amount?.let { "₦ " + String.format("%.2f", it.toDouble()) } ?: ""
+            mamount = transaction.amount?.let { "₦" + String.format("%.2f", it.toDouble()) } ?: ""
 
             totalAmountSuccess = it.filter { it.responseCode == "00" }
                 .mapNotNull { it.amount?.toDoubleOrNull() ?: 0.0 }
@@ -540,7 +546,7 @@ class DashboardRepository(private val context: Context) {
         for (transaction in it) {
 
             if(flag  && !transaction.responseCode.isNullOrBlank() && transaction.responseCode == "00"){
-                mamount = transaction.amount?.let { "₦ " + String.format("%.2f", it.toDouble()) } ?: ""
+                mamount = transaction.amount?.let { "₦" + String.format("%.2f", it.toDouble()) } ?: ""
                 combBitmap.addBitmap(GenerateBitmap.str2Bitmap(transaction.transTime, transaction.rrn?: "",mamount, 21, true, false))
 /*
                 combBitmap.addBitmap(GenerateBitmap.str2Bitmap("STATUS", transaction.responseDescription?: "", 26, true, false))
@@ -617,7 +623,7 @@ class DashboardRepository(private val context: Context) {
             for (transaction in it) {
 
                 if(flag && !transaction.responseCode.isNullOrBlank() && transaction.responseCode != "00"){
-                    mamount = transaction.amount?.let { "₦ " + String.format("%.2f", it.toDouble()) } ?: ""
+                    mamount = transaction.amount?.let { "₦" + String.format("%.2f", it.toDouble()) } ?: ""
                     combBitmap.addBitmap(GenerateBitmap.str2Bitmap(transaction.transTime, transaction.rrn?: "",mamount, 21, true, false))
                     combBitmap.addBitmap(
                         GenerateBitmap.str2Bitmap(
@@ -666,7 +672,15 @@ class DashboardRepository(private val context: Context) {
          val dateTime = if (it.transDate != null) {
              it.transDate + " " + transTime
          } else { "" }
-         val bitmap: Bitmap = getImageFromAssetsFile(context, "coral_app_icon.bmp")!!
+         var sCode = getSortCodeThreeDigits(it?.terminalId!!)
+         sCode += ".bmp"
+
+         var bitmap: Bitmap = getImageFromAssetsFile(context, "coral_app_icon.bmp")!!
+         if (isAssetFileExists(context, sCode!!)) {
+             bitmap = getImageFromAssetsFile(context, sCode)!!
+         }
+
+         //val bitmap: Bitmap = getImageFromAssetsFile(context, "coral_app_icon.bmp")!!
 
          combBitmap.addBitmap(GenerateBitmap.generateGap(10)) // print row gap
          combBitmap.addBitmap(bitmap)
@@ -1156,6 +1170,23 @@ class DashboardRepository(private val context: Context) {
     }
 
 
+    fun getSortCodeThreeDigits(input: String): String? {
+        val firstDigitIndex = input.indexOfFirst { it.isDigit() }
 
+        if (firstDigitIndex != -1 && firstDigitIndex + 4 <= input.length) {
+            return input.substring(firstDigitIndex + 1, firstDigitIndex + 4)
+        }
+
+        return null
+    }
+    fun isAssetFileExists(context: Context, fileName: String): Boolean {
+        try {
+            context.assets.open(fileName).close()
+            return true
+        } catch (e: IOException) {
+            // File does not exist or an error occurred
+            return false
+        }
+    }
 
 }

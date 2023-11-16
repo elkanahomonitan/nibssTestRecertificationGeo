@@ -17,7 +17,6 @@ import com.elkanah.horizonpayintellifin.factory.SelectAccountFactory
 import com.elkanah.horizonpayintellifin.models.WPConvars
 import com.elkanah.horizonpayintellifin.repository.DashboardRepository
 import com.elkanah.horizonpayintellifin.services.BroadcastReceiverManager
-import com.elkanah.horizonpayintellifin.services.WebSocketManager
 import com.elkanah.horizonpayintellifin.viewmodels.SelectAccountViewModel
 import com.elkanah.horizonpayintellifin.viewmodels.viewModelEvent.VMEvent
 import com.google.android.material.snackbar.Snackbar

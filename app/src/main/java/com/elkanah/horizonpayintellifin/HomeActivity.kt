@@ -32,7 +32,6 @@ import com.elkanah.horizonpayintellifin.models.POSTransactionResponse
 import com.elkanah.horizonpayintellifin.models.WPConvars
 import com.elkanah.horizonpayintellifin.repository.DashboardRepository
 import com.elkanah.horizonpayintellifin.services.BroadcastReceiverManager
-import com.elkanah.horizonpayintellifin.services.MyWebSocketClient
 import com.elkanah.horizonpayintellifin.viewmodels.MessageViewModel
 import com.elkanah.horizonpayintellifin.viewmodels.SelectAccountViewModel
 import com.elkanah.horizonpayintellifin.viewmodels.viewModelEvent.VMEvent

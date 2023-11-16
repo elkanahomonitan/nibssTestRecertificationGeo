@@ -68,6 +68,7 @@ class SelectAccountViewModel(private val mproxy: DashboardRepository): ViewModel
     val totCount = MutableLiveData<String?>()
     var merchantName = MutableLiveData<String?>()
     private var isButtonClicked = false
+    var isMerchantViewVisible: Boolean = false
 
     init {
         accountType.value = "00" ;  processorType.value = "00"
@@ -190,11 +191,11 @@ class SelectAccountViewModel(private val mproxy: DashboardRepository): ViewModel
     fun setupProfileM() {
         when {
             setupProfile == null -> _viewModelEvent.value = VMEvent.TOASTDIALOG("Profile is null")
-            setupProfile.value?.nus.isNullOrBlank() -> _viewModelEvent.value = VMEvent.TOASTDIALOG("NIBSS NUNS is null or empty")
-            setupProfile.value?.povas.isNullOrBlank() -> _viewModelEvent.value = VMEvent.TOASTDIALOG("NIBSS POVAS is null or empty")
-            setupProfile.value?.interswitch.isNullOrBlank() -> _viewModelEvent.value = VMEvent.TOASTDIALOG("Interswitch is null or empty")
-            setupProfile.value?.journal.isNullOrBlank() -> _viewModelEvent.value = VMEvent.TOASTDIALOG("Journal URL is null or empty")
-            setupProfile.value?.terminalId.isNullOrBlank() -> _viewModelEvent.value = VMEvent.TOASTDIALOG("Terminal ID is null or empty")
+            setupProfile.value?.nus.isNullOrBlank() && !isMerchantViewVisible -> _viewModelEvent.value = VMEvent.TOASTDIALOG("NIBSS NUNS is null or empty")
+            setupProfile.value?.povas.isNullOrBlank() && !isMerchantViewVisible -> _viewModelEvent.value = VMEvent.TOASTDIALOG("NIBSS POVAS is null or empty")
+            setupProfile.value?.interswitch.isNullOrBlank() && !isMerchantViewVisible -> _viewModelEvent.value = VMEvent.TOASTDIALOG("Interswitch is null or empty")
+            setupProfile.value?.journal.isNullOrBlank() && !isMerchantViewVisible -> _viewModelEvent.value = VMEvent.TOASTDIALOG("Journal URL is null or empty")
+            setupProfile.value?.terminalId.isNullOrBlank() && isMerchantViewVisible -> _viewModelEvent.value = VMEvent.TOASTDIALOG("Terminal ID is null or empty")
             else -> {
                 val msave: Boolean = mproxy.saveSetupProfile(setupProfile.value)
                 if (msave) {

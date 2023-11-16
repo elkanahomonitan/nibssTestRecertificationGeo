@@ -52,8 +52,10 @@ class SetupProfileActivity : AppCompatActivity() {
         if(!pageFlag.isNullOrBlank() && pageFlag == "1"){
             biding.hostView.visibility = View.GONE
             biding.merchantView.visibility = View.VISIBLE
+            posViewModel.isMerchantViewVisible = true
         }else{biding.hostView.visibility = View.VISIBLE
-            biding.merchantView.visibility = View.GONE}
+            biding.merchantView.visibility = View.GONE
+            posViewModel.isMerchantViewVisible = false}
 
     }
 
