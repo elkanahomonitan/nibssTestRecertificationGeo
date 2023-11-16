@@ -1,6 +1,7 @@
 package com.elkanah.horizonpayintellifin
 
 import android.content.Intent
+import android.opengl.Visibility
 import androidx.appcompat.app.AppCompatActivity
 import android.os.Bundle
 import android.view.View
@@ -43,6 +44,16 @@ class SetupProfileActivity : AppCompatActivity() {
         biding.vmProfile = posViewModel
         biding.lifecycleOwner = this
         initialisedActions()
+
+        val pageTitle = intent.getStringExtra("page_title")
+        val pageFlag = intent.getStringExtra("page_flag")
+        if(!pageTitle.isNullOrBlank())  supportActionBar?.title = pageTitle
+
+        if(!pageFlag.isNullOrBlank() && pageFlag == "1"){
+            biding.hostView.visibility = View.GONE
+            biding.merchantView.visibility = View.VISIBLE
+        }else{biding.hostView.visibility = View.VISIBLE
+            biding.merchantView.visibility = View.GONE}
 
     }
 

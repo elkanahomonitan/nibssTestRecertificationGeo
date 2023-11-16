@@ -645,8 +645,8 @@ class SelectAccountViewModel(private val mproxy: DashboardRepository): ViewModel
     fun transactionHistory(){
         _viewModelEvent.value = VMEvent.NAVIGATETOACTIVITY("transactions", 4)
     }
-    fun  navigateProfile(){
-        viewModelEvent.value = VMEvent.NAVIGATETOACTIVITY("GotoProfile", 5)
+    fun  navigateProfile(goTO:String?){
+        viewModelEvent.value = VMEvent.NAVIGATETOACTIVITY(goTO, 5)
     }
     fun  navigateDownload(){
         viewModelEvent.value = VMEvent.NAVIGATETOACTIVITY("GotoDownload", 6)

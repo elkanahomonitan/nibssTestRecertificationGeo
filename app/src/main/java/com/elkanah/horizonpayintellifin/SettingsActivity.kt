@@ -74,7 +74,12 @@ class SettingsActivity : AppCompatActivity() {
     private fun showNextScreen(activityName: String?, flag: Int?) {
         when(flag){
             5 -> {
+                var page_title = "" ;
+                if(!activityName.isNullOrBlank() && activityName == "0"){page_title = "Setup Host Details";}
+                else{page_title = "Setup Merchant Details";}
                 val intent = Intent(this, SetupProfileActivity::class.java)
+                intent.putExtra("page_title", page_title)
+                intent.putExtra("page_flag", activityName)
                 startActivity(intent)
             }
             6 -> {
