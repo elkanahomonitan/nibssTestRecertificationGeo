@@ -665,7 +665,7 @@ class DashboardRepository(private val context: Context) {
          val setupProfile = Gson().fromJson(jsonString, SetupProfiled::class.java)
          val merchantName = setupProfile?.merchantLocation.takeIf { it?.isNotBlank() == true } ?: it?.customerName.orEmpty()
 
-         //Print Logo
+         ///Print Logo
          val combBitmap = CombBitmap()
          val mamount = it.amount?.let { "NGN " + String.format("%.2f", it.toDouble()) } ?: ""
          val transTime = it.transTime?.takeIf { it.length > 8 }?.substring(0, it.transTime!!.length - 8) ?: ""
