@@ -663,8 +663,12 @@ class DashboardRepository(private val context: Context) {
      fun generateTestBitmap(it:POSTransactionResponse): Bitmap? {
          val jsonString = sharedPreferencesManager.getString(WPConvars.intellifin_profile_setup_key, "")
          val setupProfile = Gson().fromJson(jsonString, SetupProfiled::class.java)
-         val merchantName = setupProfile?.merchantLocation.takeIf { it?.isNotBlank() == true } ?: it?.customerName.orEmpty()
-
+         //val merchantName = setupProfile?.merchantLocation.takeIf { it?.isNotBlank() == true } ?: it?.customerName.orEmpty()
+         val merchantName = when {
+             !setupProfile?.merchantLocation.isNullOrBlank() -> setupProfile?.merchantLocation ?: ""
+             !it?.customerName.isNullOrBlank() -> it?.customerName ?: ""
+             else -> it?.merchantName ?: ""
+         }
          ///Print Logo
          val combBitmap = CombBitmap()
          val mamount = it.amount?.let { "NGN " + String.format("%.2f", it.toDouble()) } ?: ""
@@ -672,7 +676,7 @@ class DashboardRepository(private val context: Context) {
          val dateTime = if (it.transDate != null) {
              it.transDate + " " + transTime
          } else { "" }
-         var sCode = getSortCodeThreeDigits(it?.terminalId!!)
+         var sCode = getSortCodeThreeDigits(it?.terminalId?:"")
          sCode += ".bmp"
 
          var bitmap: Bitmap = getImageFromAssetsFile(context, "coral_app_icon.bmp")!!

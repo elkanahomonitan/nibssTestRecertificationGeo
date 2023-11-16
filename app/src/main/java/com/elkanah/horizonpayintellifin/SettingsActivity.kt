@@ -11,9 +11,11 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.Observer
 import androidx.lifecycle.ViewModelProvider
+import com.elkanah.horizonpayintellifin.callbackinterface.DialogBoxCallBackInterface
 import com.elkanah.horizonpayintellifin.databinding.ActivitySettingsBinding
 import com.elkanah.horizonpayintellifin.etlutil.CustomProgressDialog
 import com.elkanah.horizonpayintellifin.factory.SelectAccountFactory
+import com.elkanah.horizonpayintellifin.modalsheet.AdminLoginDialog
 import com.elkanah.horizonpayintellifin.models.WPConvars
 import com.elkanah.horizonpayintellifin.repository.DashboardRepository
 import com.elkanah.horizonpayintellifin.services.BroadcastReceiverManager
@@ -31,7 +33,8 @@ class SettingsActivity : AppCompatActivity() {
     private val progressDialog by lazy { CustomProgressDialog(this) }
     private var msg: String = ""
     private lateinit var sharedPrefC: SharedPreferences
-
+    private var isDialogShowing: Boolean = false
+    private var adminLoginDialog: AdminLoginDialog? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -73,13 +76,9 @@ class SettingsActivity : AppCompatActivity() {
     private fun showNextScreen(activityName: String?, flag: Int?) {
         when(flag){
             5 -> {
-                var page_title = "" ;
-                if(!activityName.isNullOrBlank() && activityName == "0"){page_title = "Setup Host Details";}
-                else{page_title = "Setup Merchant Details";}
-                val intent = Intent(this, SetupProfileActivity::class.java)
-                intent.putExtra("page_title", page_title)
-                intent.putExtra("page_flag", activityName)
-                startActivity(intent)
+                adminLogin(activityName,"Supervisor Login",
+                    "Enter supervisor PIN then click login or close to dismiss.",
+                    "Enter supervisor PIN", 1,0)
             }
             6 -> {
                 val intent = Intent(this, DownloadParameterActivity::class.java)
@@ -159,4 +158,45 @@ class SettingsActivity : AppCompatActivity() {
     override fun onDestroy() {
         super.onDestroy()
     }
+    private fun showMessage(message: String){
+        Toast.makeText(this, message, Toast.LENGTH_SHORT).show()
+    }
+    private fun adminLogin(activityName:String?,title:String?, message:String?, hint_text:String?, type:Int?, flag:Int?) {
+        if (!isDialogShowing) {
+            val alert = AdminLoginDialog(this)
+            alert.showDialog(title, message, hint_text, type, object : DialogBoxCallBackInterface {
+                override fun onCancelClcik() {
+                    isDialogShowing = false
+                }
+
+                override fun onOkClick() {
+                    val enteredPassword = alert.getEnteredPassword()
+                    when(flag){
+                        0 -> {
+                            val adminPwd =
+                                repoMaster.sharedPreferencesManager.getStringSocket(WPConvars.host_password, WPConvars.host_default_password)
+                            if (!enteredPassword.isNullOrBlank() && enteredPassword == adminPwd ) {
+                                var page_title = "" ;
+                                if(!activityName.isNullOrBlank() && activityName == "0"){page_title = "Setup Host Details";}
+                                else{page_title = "Setup Merchant Details";}
+                                val intent = Intent(this@SettingsActivity, SetupProfileActivity::class.java)
+                                intent.putExtra("page_title", page_title)
+                                intent.putExtra("page_flag", activityName)
+                                startActivity(intent)
+                            } else {
+                                showMessage("Incorrect Supervisor PIN")
+                            }
+                        }
+                        else ->{}
+                    }
+
+                    isDialogShowing = false
+                }
+            })
+
+            adminLoginDialog = alert
+            isDialogShowing = true
+        }
+    }
+
 }
