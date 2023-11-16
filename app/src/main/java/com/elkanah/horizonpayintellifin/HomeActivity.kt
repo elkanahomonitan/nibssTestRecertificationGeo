@@ -117,38 +117,69 @@ class HomeActivity : AppCompatActivity() {
                 val intent = Intent(this, PosActivity::class.java)
                 startActivity(intent)
             }
-            2 -> {showSupportBottomSheet()}
+            2 -> {
+                adminLogin("Supervisor Login",
+                    "Enter supervisor PIN then click login or close to dismiss.",
+                    "Enter supervisor PIN", 1,1)
+            }
             3 -> {showMessage("Feature coming soon")}
-            4 -> {adminLogin()}
+            4 -> {
+                adminLogin("Admin Login",
+                "Enter administrator password then click login or close to dismiss.",
+                "Enter admin password", 0,0)
+            }
             5 -> {
-                val intent = Intent(this, TransactionHistoryActivity::class.java)
-                startActivity(intent)
+                adminLogin("Supervisor Login",
+                    "Enter supervisor PIN then click login or close to dismiss.",
+                    "Enter supervisor PIN", 1,2)
             }
             else -> {}
         }
     }
 
 
-    private fun adminLogin() {
+    private fun adminLogin(title:String?, message:String?, hint_text:String?, type:Int?, flag:Int?) {
         if (!isDialogShowing) {
             val alert = AdminLoginDialog(this)
-            val message = "Enter administrator password then click login or close to dismiss."
-            alert.showDialog(message, object : DialogBoxCallBackInterface {
+            alert.showDialog(title, message, hint_text, type, object : DialogBoxCallBackInterface {
                 override fun onCancelClcik() {
                     isDialogShowing = false
                 }
 
                 override fun onOkClick() {
-                    var defaultPwd = WPConvars.admin_default_password
-                    val adminPwd =
-                        repoMaster.sharedPreferencesManager.getStringSocket(WPConvars.admin_password, "")
                     val enteredPassword = alert.getEnteredPassword()
-                    if (!enteredPassword.isNullOrBlank() && (enteredPassword == adminPwd || enteredPassword == defaultPwd)) {
-                        val intent = Intent(this@HomeActivity, SettingsActivity::class.java)
-                        startActivity(intent)
-                    } else {
-                        showMessage("Incorrect admin password")
+                    when(flag){
+                        0 -> {
+                            val adminPwd =
+                                repoMaster.sharedPreferencesManager.getStringSocket(WPConvars.admin_password, WPConvars.admin_default_password)
+                            if (!enteredPassword.isNullOrBlank() && enteredPassword == adminPwd) {
+                                val intent = Intent(this@HomeActivity, SettingsActivity::class.java)
+                                startActivity(intent)
+                            } else {
+                                showMessage("Incorrect admin password")
+                            }
+                        }
+                        1 -> {
+                            val adminPwd =
+                                repoMaster.sharedPreferencesManager.getStringSocket(WPConvars.supervisor_password, WPConvars.supervisor_default_password)
+                            if (!enteredPassword.isNullOrBlank() && enteredPassword == adminPwd ) {
+                                showSupportBottomSheet()
+                            } else {
+                                showMessage("Incorrect Supervisor PIN")
+                            }
+                        }
+                        2 -> {
+                            val adminPwd =
+                                repoMaster.sharedPreferencesManager.getStringSocket(WPConvars.supervisor_password, WPConvars.supervisor_default_password)
+                            if (!enteredPassword.isNullOrBlank() && enteredPassword == adminPwd ) {
+                                val intent = Intent(this@HomeActivity, TransactionHistoryActivity::class.java)
+                                startActivity(intent)
+                            } else {
+                                showMessage("Incorrect Supervisor PIN")
+                            }
+                        }
                     }
+
                     isDialogShowing = false
                 }
             })

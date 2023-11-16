@@ -218,7 +218,11 @@ object  WPConvars {
     const val network_status:String = "network_status"
     const val network_type:String = "network_type"
     const val admin_default_password:String = "123789"
+    const val supervisor_default_password:String = "1234"
+    const val host_default_password:String = "4756"
     const val admin_password:String = "admin_password"
+    const val supervisor_password:String = "supervisor_password"
+    const val host_password:String = "host_password"
 }
 
 

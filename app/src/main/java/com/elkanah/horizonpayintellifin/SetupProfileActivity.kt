@@ -100,7 +100,8 @@ class SetupProfileActivity : AppCompatActivity() {
             val alert = OkDialog()
             val boxImage = R.drawable.success_icon
             val title = "Information"
-            alert.showDialog(this,boxImage, msg, title,"OK", object :
+            val titleColor = R.color.green
+            alert.showDialog(this,boxImage, msg, title,"OK",titleColor, object :
                 DialogOkBoxCallBackInterface {
                 override fun onOkClick() {
                     //showDashboard(activityName)

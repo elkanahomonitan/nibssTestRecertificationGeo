@@ -189,7 +189,8 @@ class PurchaseActivity : AppCompatActivity() {
             val alert = OkDialog()
             val boxImage = R.drawable.failed_trx
             val title = "Information"
-            alert.showDialog(this,boxImage, msg, title,"OK", object :
+            val titleColor = R.color.green
+            alert.showDialog(this,boxImage, msg, title,"OK", titleColor, object :
                 DialogOkBoxCallBackInterface {
                 override fun onOkClick() {
                     //showDashboard(activityName)
@@ -220,7 +221,12 @@ class PurchaseActivity : AppCompatActivity() {
                 "P01" -> R.drawable.pending_trx
                 else -> R.drawable.failed_trx
             }
-            alert.showDialog(this,boxImage, msg, title,"View Receipt", object :
+            val titleColor =
+                when (responseCode) {
+                    "00" -> R.color.green
+                    else -> R.color.red
+                }
+            alert.showDialog(this,boxImage, msg, title,"View Receipt",titleColor, object :
                 DialogOkBoxCallBackInterface {
                 override fun onOkClick() {
                     //showDashboard(activityName)

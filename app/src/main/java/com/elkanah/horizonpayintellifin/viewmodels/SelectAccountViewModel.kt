@@ -15,14 +15,11 @@ import com.elkanah.horizonpayintellifin.viewmodels.viewModelEvent.SingleLiveEven
 import com.elkanah.horizonpayintellifin.viewmodels.viewModelEvent.VMEvent
 import com.google.gson.Gson
 import com.horizonpay.smartpossdk.data.SysConst.DeviceInfo
-import com.horizonpay.utils.ToastUtils
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.text.SimpleDateFormat
-import java.time.LocalDate
-import java.time.LocalTime
 import java.util.*
 
 class SelectAccountViewModel(private val mproxy: DashboardRepository): ViewModel()  {
@@ -70,6 +67,7 @@ class SelectAccountViewModel(private val mproxy: DashboardRepository): ViewModel
     val totAmount = MutableLiveData<String?>()
     val totCount = MutableLiveData<String?>()
     var merchantName = MutableLiveData<String?>()
+    private var isButtonClicked = false
 
     init {
         accountType.value = "00" ;  processorType.value = "00"
@@ -381,6 +379,9 @@ class SelectAccountViewModel(private val mproxy: DashboardRepository): ViewModel
         return emv
     }
     fun  startPOSTransaction(){
+        if (!isButtonClicked) {
+            isButtonClicked = true
+        }
         var mresposne: POSTransactionResponse? = null
         try {
             if(mproxy.isNumericOrDoubleGreaterThanZero(amount.value.toString())){
@@ -464,6 +465,7 @@ class SelectAccountViewModel(private val mproxy: DashboardRepository): ViewModel
         }catch (ex:Exception){
             _viewModelEvent.value = VMEvent.TOASTDIALOG("Please check network connection.")
         }
+        isButtonClicked = false
     }
 
     private suspend fun notifyingIntellifinWebhook(vres:POSTransactionResponse) {
