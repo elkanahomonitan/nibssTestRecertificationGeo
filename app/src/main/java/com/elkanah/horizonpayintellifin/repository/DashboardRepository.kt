@@ -119,7 +119,7 @@ class DashboardRepository(private val context: Context) {
     suspend fun initializePosDevice(): PosDeviceInitializationResult {
         var retries = 0
 
-        while (retries < 3) { // Limit to 3 retries
+        while (retries < 3) { // Limit to 3 retries yes
             try {
                 mCardReader = DeviceHelper.getCardReader()
                 mEmvL2 = DeviceHelper.getEmvHandler()
