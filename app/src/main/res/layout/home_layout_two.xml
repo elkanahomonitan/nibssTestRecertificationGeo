@@ -118,8 +118,8 @@
             android:layout_centerInParent="true"
             android:alpha="1"
             android:paddingHorizontal="80sp"
-            android:paddingTop="70sp"
-            android:paddingBottom="15sp"
+            android:paddingTop="60sp"
+            android:paddingBottom="20sp"
             android:adjustViewBounds="true"
             android:scaleType="fitEnd"
             android:src="@drawable/dash_img" />
