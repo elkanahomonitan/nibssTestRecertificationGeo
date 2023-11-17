@@ -77,10 +77,14 @@ class PosActivity : AppCompatActivity() {
                     textView.text = ""
                 }
                 14 -> {
+                    if(!posViewModel.amountText.value.isNullOrBlank()){
+                        val intent = Intent(this, PurchaseActivity::class.java)
+                        intent.putExtra("amount", posViewModel.amountText.value)
+                        startActivity(intent)
+                    }else{
+                        showMessage("Enter valid amount")
+                    }
 
-                    val intent = Intent(this, PurchaseActivity::class.java)
-                    intent.putExtra("amount", posViewModel.amountText.value)
-                    startActivity(intent)
 
 
                 }

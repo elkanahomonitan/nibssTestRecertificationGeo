@@ -113,11 +113,6 @@
                 android:value="" />
         </activity>
 
-        <service
-            android:name=".services.MyForegroundService"
-            android:enabled="true"
-            android:exported="false" />
-
         <activity
             android:name=".PurchaseActivity"
             android:exported="false"

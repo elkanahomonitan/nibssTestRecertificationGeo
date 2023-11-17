@@ -24,254 +24,330 @@
         app:layout_constraintTop_toTopOf="parent">
 
         <androidx.appcompat.widget.LinearLayoutCompat
-            android:id="@+id/mainme"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:background="@drawable/curved_effects_one"
-            android:elevation="20sp"
-            android:paddingVertical="20sp"
-            android:layout_margin="20sp"
             android:orientation="vertical">
 
-            <LinearLayout
+            <androidx.appcompat.widget.LinearLayoutCompat
+                android:id="@+id/mainme"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginHorizontal="20sp"
-                android:layout_marginTop="10sp"
-                android:layout_marginBottom="10sp"
-                android:paddingHorizontal="10sp"
-                android:paddingVertical="5sp"
-                android:background="@drawable/curved_effects_two"
-                android:orientation="horizontal">
-
-                <ImageView
-                    android:layout_width="25sp"
-                    android:layout_height="25sp"
-                    android:layout_marginEnd="0sp"
-                    android:layout_gravity="center"
-                    android:src="@drawable/number_icon" />
-
-                <com.google.android.material.textfield.TextInputLayout
-                    android:id="@+id/account_number_NUNS"
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:background="@android:color/transparent"
-                    app:boxStrokeWidth="0dp"
-                    app:boxStrokeWidthFocused="0dp"
-
-                    android:layout_weight="1"
-                    android:hint="NIBSS NUNS">
-
-                    <!--this is the actual edit text which takes the input-->
-                    <com.google.android.material.textfield.TextInputEditText
-                        android:id="@+id/account_number"
-                        android:background="@android:color/transparent"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:textSize="16sp"
-                        android:text="@={vmProfile.setupProfile.nus}"
-                        android:inputType="text" />
-
-                </com.google.android.material.textfield.TextInputLayout>
-
-
-            </LinearLayout>
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginHorizontal="20sp"
-                android:layout_marginTop="10sp"
-                android:layout_marginBottom="10sp"
-                android:paddingHorizontal="10sp"
-                android:paddingVertical="5sp"
-                android:background="@drawable/curved_effects_two"
-                android:orientation="horizontal">
-
-                <ImageView
-                    android:layout_width="25sp"
-                    android:layout_height="25sp"
-                    android:layout_marginEnd="0sp"
-                    android:layout_gravity="center"
-                    android:src="@drawable/number_icon" />
-
-                <com.google.android.material.textfield.TextInputLayout
-                    android:id="@+id/account_POSVAS"
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:background="@android:color/transparent"
-                    app:boxStrokeWidth="0dp"
-                    app:boxStrokeWidthFocused="0dp"
-
-                    android:layout_weight="1"
-                    android:hint="NIBSS POSVAS">
-
-                    <!--this is the actual edit text which takes the input-->
-                    <com.google.android.material.textfield.TextInputEditText
-                        android:id="@+id/account_number_POSVAS"
-                        android:background="@android:color/transparent"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:textSize="16sp"
-                        android:text="@={vmProfile.setupProfile.povas}"
-                        android:inputType="text" />
-
-                </com.google.android.material.textfield.TextInputLayout>
-
-
-            </LinearLayout>
-
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginHorizontal="20sp"
-                android:layout_marginTop="10sp"
-                android:layout_marginBottom="10sp"
-                android:paddingHorizontal="10sp"
-                android:paddingVertical="5sp"
-                android:background="@drawable/curved_effects_two"
-                android:orientation="horizontal">
-
-                <ImageView
-                    android:layout_width="25sp"
-                    android:layout_height="25sp"
-                    android:layout_marginEnd="0sp"
-                    android:layout_gravity="center"
-                    android:src="@drawable/number_icon" />
-
-                <com.google.android.material.textfield.TextInputLayout
-                    android:id="@+id/account_number_view"
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:background="@android:color/transparent"
-                    app:boxStrokeWidth="0dp"
-                    app:boxStrokeWidthFocused="0dp"
-
-                    android:layout_weight="1"
-                    android:hint="INTERSWISH">
-
-                    <!--this is the actual edit text which takes the input-->
-                    <com.google.android.material.textfield.TextInputEditText
-                        android:id="@+id/account_number_isw"
-                        android:background="@android:color/transparent"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:textSize="16sp"
-                        android:text="@={vmProfile.setupProfile.interswitch}"
-                        android:inputType="text" />
-
-                </com.google.android.material.textfield.TextInputLayout>
-
-
-
-
-            </LinearLayout>
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginHorizontal="20sp"
-                android:layout_marginTop="10sp"
-                android:layout_marginBottom="10sp"
-                android:paddingHorizontal="10sp"
-                android:paddingVertical="5sp"
-                android:background="@drawable/curved_effects_two"
-                android:orientation="horizontal">
-
-                <ImageView
-                    android:layout_width="25sp"
-                    android:layout_height="25sp"
-                    android:layout_marginEnd="0sp"
-                    android:layout_gravity="center"
-                    android:src="@drawable/number_icon" />
-
-                <com.google.android.material.textfield.TextInputLayout
-                    android:id="@+id/journal_number_view"
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:background="@android:color/transparent"
-                    app:boxStrokeWidth="0dp"
-                    app:boxStrokeWidthFocused="0dp"
-
-                    android:layout_weight="1"
-                    android:hint="JOURNAL URL">
-
-                    <!--this is the actual edit text which takes the input-->
-                    <com.google.android.material.textfield.TextInputEditText
-                        android:id="@+id/account_number_journal"
-                        android:background="@android:color/transparent"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:textSize="16sp"
-                        android:text="@={vmProfile.setupProfile.journal}"
-                        android:inputType="text" />
-
-                </com.google.android.material.textfield.TextInputLayout>
-
-
-
-
-            </LinearLayout>
-
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginHorizontal="20sp"
-                android:layout_marginTop="10sp"
-                android:layout_marginBottom="10sp"
-                android:paddingHorizontal="10sp"
-                android:paddingVertical="5sp"
-                android:background="@drawable/curved_effects_two"
-                android:orientation="horizontal">
-
-                <ImageView
-                    android:layout_width="25sp"
-                    android:layout_height="25sp"
-                    android:layout_marginEnd="0sp"
-                    android:layout_gravity="center"
-                    android:src="@drawable/number_icon" />
-
-                <com.google.android.material.textfield.TextInputLayout
-                    android:id="@+id/ly_merchant_id"
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:background="@android:color/transparent"
-                    app:boxStrokeWidth="0dp"
-                    app:boxStrokeWidthFocused="0dp"
-
-                    android:layout_weight="1"
-                    android:hint="TERMINAL ID">
-
-                    <!--this is the actual edit text which takes the input-->
-                    <com.google.android.material.textfield.TextInputEditText
-                        android:id="@+id/txt_merchant_id"
-                        android:background="@android:color/transparent"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:textSize="16sp"
-                        android:text="@={vmProfile.setupProfile.terminalId}"
-                        android:inputType="text" />
-
-                </com.google.android.material.textfield.TextInputLayout>
-
-
-
-
-            </LinearLayout>
-
-            <androidx.appcompat.widget.AppCompatButton
-                android:id="@+id/proceed_transfer"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:background="@drawable/curved_effects_btn_one"
-                android:textColor="@color/white"
-                android:layout_marginHorizontal="20dp"
-                android:layout_marginTop="10sp"
+                android:background="@drawable/curved_effects_one"
                 android:elevation="20sp"
-                android:textSize="18sp"
-                android:text="@{vmProfile.profileButtonLabel}"
-                android:onClick="@{() -> vmProfile.setupProfileM()}"
-                />
+                android:paddingVertical="20sp"
+                android:layout_margin="20sp"
+                android:orientation="vertical">
+
+                <androidx.appcompat.widget.LinearLayoutCompat
+                    android:id="@+id/host_view"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:visibility="gone"
+                    android:orientation="vertical">
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginHorizontal="20sp"
+                        android:layout_marginTop="10sp"
+                        android:layout_marginBottom="10sp"
+                        android:paddingHorizontal="10sp"
+                        android:paddingVertical="5sp"
+                        android:background="@drawable/curved_effects_two"
+                        android:orientation="horizontal">
+
+                        <ImageView
+                            android:layout_width="25sp"
+                            android:layout_height="25sp"
+                            android:layout_marginEnd="0sp"
+                            android:layout_gravity="center"
+                            android:src="@drawable/number_icon" />
+
+                        <com.google.android.material.textfield.TextInputLayout
+                            android:id="@+id/account_number_NUNS"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:background="@android:color/transparent"
+                            app:boxStrokeWidth="0dp"
+                            app:boxStrokeWidthFocused="0dp"
+
+                            android:layout_weight="1"
+                            android:hint="NIBSS NUS">
+
+                            <!--this is the actual edit text which takes the input-->
+                            <com.google.android.material.textfield.TextInputEditText
+                                android:id="@+id/account_number"
+                                android:background="@android:color/transparent"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:textSize="16sp"
+                                android:text="@={vmProfile.setupProfile.nus}"
+                                android:inputType="text" />
+
+                        </com.google.android.material.textfield.TextInputLayout>
+
+
+                    </LinearLayout>
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginHorizontal="20sp"
+                        android:layout_marginTop="10sp"
+                        android:layout_marginBottom="10sp"
+                        android:paddingHorizontal="10sp"
+                        android:paddingVertical="5sp"
+                        android:background="@drawable/curved_effects_two"
+                        android:orientation="horizontal">
+
+                        <ImageView
+                            android:layout_width="25sp"
+                            android:layout_height="25sp"
+                            android:layout_marginEnd="0sp"
+                            android:layout_gravity="center"
+                            android:src="@drawable/number_icon" />
+
+                        <com.google.android.material.textfield.TextInputLayout
+                            android:id="@+id/account_POSVAS"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:background="@android:color/transparent"
+                            app:boxStrokeWidth="0dp"
+                            app:boxStrokeWidthFocused="0dp"
+
+                            android:layout_weight="1"
+                            android:hint="NIBSS POSVAS">
+
+                            <!--this is the actual edit text which takes the input-->
+                            <com.google.android.material.textfield.TextInputEditText
+                                android:id="@+id/account_number_POSVAS"
+                                android:background="@android:color/transparent"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:textSize="16sp"
+                                android:text="@={vmProfile.setupProfile.povas}"
+                                android:inputType="text" />
+
+                        </com.google.android.material.textfield.TextInputLayout>
+
+
+                    </LinearLayout>
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginHorizontal="20sp"
+                        android:layout_marginTop="10sp"
+                        android:layout_marginBottom="10sp"
+                        android:paddingHorizontal="10sp"
+                        android:paddingVertical="5sp"
+                        android:background="@drawable/curved_effects_two"
+                        android:orientation="horizontal">
+
+                        <ImageView
+                            android:layout_width="25sp"
+                            android:layout_height="25sp"
+                            android:layout_marginEnd="0sp"
+                            android:layout_gravity="center"
+                            android:src="@drawable/number_icon" />
+
+                        <com.google.android.material.textfield.TextInputLayout
+                            android:id="@+id/account_number_view"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:background="@android:color/transparent"
+                            app:boxStrokeWidth="0dp"
+                            app:boxStrokeWidthFocused="0dp"
+
+                            android:layout_weight="1"
+                            android:hint="INTERSWISH">
+
+                            <!--this is the actual edit text which takes the input-->
+                            <com.google.android.material.textfield.TextInputEditText
+                                android:id="@+id/account_number_isw"
+                                android:background="@android:color/transparent"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:textSize="16sp"
+                                android:text="@={vmProfile.setupProfile.interswitch}"
+                                android:inputType="text" />
+
+                        </com.google.android.material.textfield.TextInputLayout>
+
+
+
+
+                    </LinearLayout>
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginHorizontal="20sp"
+                        android:layout_marginTop="10sp"
+                        android:layout_marginBottom="10sp"
+                        android:paddingHorizontal="10sp"
+                        android:paddingVertical="5sp"
+                        android:background="@drawable/curved_effects_two"
+                        android:orientation="horizontal">
+
+                        <ImageView
+                            android:layout_width="25sp"
+                            android:layout_height="25sp"
+                            android:layout_marginEnd="0sp"
+                            android:layout_gravity="center"
+                            android:src="@drawable/number_icon" />
+
+                        <com.google.android.material.textfield.TextInputLayout
+                            android:id="@+id/journal_number_view"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:background="@android:color/transparent"
+                            app:boxStrokeWidth="0dp"
+                            app:boxStrokeWidthFocused="0dp"
+
+                            android:layout_weight="1"
+                            android:hint="JOURNAL URL">
+
+                            <!--this is the actual edit text which takes the input-->
+                            <com.google.android.material.textfield.TextInputEditText
+                                android:id="@+id/account_number_journal"
+                                android:background="@android:color/transparent"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:textSize="16sp"
+                                android:text="@={vmProfile.setupProfile.journal}"
+                                android:inputType="text" />
+
+                        </com.google.android.material.textfield.TextInputLayout>
+
+
+
+
+                    </LinearLayout>
+                </androidx.appcompat.widget.LinearLayoutCompat>
+
+
+               <androidx.appcompat.widget.LinearLayoutCompat
+                   android:id="@+id/merchant_view"
+                   android:layout_width="match_parent"
+                   android:layout_height="wrap_content"
+                   android:visibility="gone"
+                   android:orientation="vertical">
+                   <LinearLayout
+                       android:layout_width="match_parent"
+                       android:layout_height="wrap_content"
+                       android:layout_marginHorizontal="20sp"
+                       android:layout_marginTop="10sp"
+                       android:layout_marginBottom="10sp"
+                       android:paddingHorizontal="10sp"
+                       android:paddingVertical="5sp"
+                       android:background="@drawable/curved_effects_two"
+                       android:orientation="horizontal">
+
+                       <ImageView
+                           android:layout_width="25sp"
+                           android:layout_height="25sp"
+                           android:layout_marginEnd="0sp"
+                           android:layout_gravity="center"
+                           android:src="@drawable/number_icon" />
+
+                       <com.google.android.material.textfield.TextInputLayout
+                           android:id="@+id/ly_merchant_id"
+                           android:layout_width="0dp"
+                           android:layout_height="wrap_content"
+                           android:background="@android:color/transparent"
+                           app:boxStrokeWidth="0dp"
+                           app:boxStrokeWidthFocused="0dp"
+
+                           android:layout_weight="1"
+                           android:hint="TERMINAL ID">
+
+                           <!--this is the actual edit text which takes the input-->
+                           <com.google.android.material.textfield.TextInputEditText
+                               android:id="@+id/txt_merchant_id"
+                               android:background="@android:color/transparent"
+                               android:layout_width="match_parent"
+                               android:layout_height="wrap_content"
+                               android:textSize="16sp"
+                               android:text="@={vmProfile.setupProfile.terminalId}"
+                               android:inputType="text" />
+
+                       </com.google.android.material.textfield.TextInputLayout>
+
+
+
+
+                   </LinearLayout>
+
+                   <LinearLayout
+                       android:layout_width="match_parent"
+                       android:layout_height="wrap_content"
+                       android:layout_marginHorizontal="20sp"
+                       android:layout_marginTop="10sp"
+                       android:layout_marginBottom="10sp"
+                       android:paddingHorizontal="10sp"
+                       android:paddingVertical="5sp"
+                       android:background="@drawable/curved_effects_two"
+                       android:orientation="horizontal">
+
+                       <ImageView
+                           android:layout_width="25sp"
+                           android:layout_height="25sp"
+                           android:layout_marginEnd="0sp"
+                           android:layout_gravity="center"
+                           android:src="@drawable/number_icon" />
+
+                       <com.google.android.material.textfield.TextInputLayout
+                           android:id="@+id/ly_merchant_location"
+                           android:layout_width="0dp"
+                           android:layout_height="wrap_content"
+                           android:background="@android:color/transparent"
+                           app:boxStrokeWidth="0dp"
+                           app:boxStrokeWidthFocused="0dp"
+
+                           android:layout_weight="1"
+                           android:hint="MERCHANT NAME-LOCATION">
+
+                           <!--this is the actual edit text which takes the input-->
+                           <com.google.android.material.textfield.TextInputEditText
+                               android:id="@+id/txt_merchant_location"
+                               android:background="@android:color/transparent"
+                               android:layout_width="match_parent"
+                               android:layout_height="wrap_content"
+                               android:textSize="16sp"
+                               android:text="@={vmProfile.setupProfile.merchantLocation}"
+                               android:inputType="text" />
+
+                       </com.google.android.material.textfield.TextInputLayout>
+
+
+
+
+                   </LinearLayout>
+               </androidx.appcompat.widget.LinearLayoutCompat>
+
+                <androidx.appcompat.widget.AppCompatButton
+                    android:id="@+id/proceed_transfer"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:background="@drawable/curved_effects_btn_one"
+                    android:textColor="@color/white"
+                    android:layout_marginHorizontal="20dp"
+                    android:layout_marginTop="10sp"
+                    android:elevation="20sp"
+                    android:textSize="18sp"
+                    android:text="@{vmProfile.profileButtonLabel}"
+                    android:onClick="@{() -> vmProfile.setupProfileM()}"
+                    />
+
+            </androidx.appcompat.widget.LinearLayoutCompat>
+            <View
+                android:layout_width="match_parent"
+                android:layout_height="2sp"
+                android:layout_centerInParent="true"
+                android:layout_marginVertical="50sp"
+                android:background="@drawable/horizontal_dash" />
 
         </androidx.appcompat.widget.LinearLayoutCompat>
+
+
 
 
     </ScrollView>

@@ -15,7 +15,6 @@ import com.elkanah.horizonpayintellifin.viewmodels.viewModelEvent.SingleLiveEven
 import com.elkanah.horizonpayintellifin.viewmodels.viewModelEvent.VMEvent
 import com.google.gson.Gson
 import com.horizonpay.smartpossdk.data.SysConst.DeviceInfo
-import com.horizonpay.utils.ToastUtils
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
@@ -70,11 +69,14 @@ class SelectAccountViewModel(private val mproxy: DashboardRepository): ViewModel
     val merchantInfo = MutableLiveData<NusDownloadParameter?>()
     val totAmount = MutableLiveData<String?>()
     val totCount = MutableLiveData<String?>()
+    var merchantName = MutableLiveData<String?>()
+    private var isButtonClicked = false
+    var isMerchantViewVisible: Boolean = false
 
     init {
         accountType.value = "00" ;  processorType.value = "00"
         accountType.value = "00"; profileButtonLabel.value = "Save"
-        setupProfile.value = SetupProfiled("", "", "", "","", 0)
+        setupProfile.value = SetupProfiled("", "", "", "","", "",0)
         radioButtonDefault.value = RadioCheckProcessor(true)
         emptyIndicator.value = true; getViewTransaction(); getMerchantInfoFromFlatFile(); getViewTransactionEOD(); getViewTransactionTotal()
     }
@@ -112,7 +114,6 @@ class SelectAccountViewModel(private val mproxy: DashboardRepository): ViewModel
     fun getTotal() {
         getViewTransactionTotal()
     }
-
     private fun getViewTransaction(){
         viewModelScope.launch {
             try {
@@ -181,16 +182,23 @@ class SelectAccountViewModel(private val mproxy: DashboardRepository): ViewModel
         val jsonString =  mproxy.sharedPreferencesManager.getString(WPConvars.download_nus_key)
         if (!jsonString.isNullOrBlank()){
             merchantInfo.value = Gson().fromJson(jsonString, NusDownloadParameter::class.java)
+
+            val setupProfileA = Gson().fromJson(jsonString, NusDownloadParameter::class.java)
+            val jsonStringS = mproxy.sharedPreferencesManager.getString(WPConvars.intellifin_profile_setup_key, "")
+            if(!jsonStringS.isNullOrBlank()){
+                val setupProfile = Gson().fromJson(jsonStringS, SetupProfiled::class.java)
+                merchantName.value = setupProfile?.merchantLocation.takeIf { it?.isNotBlank() == true } ?: setupProfileA?.merchant_address.orEmpty()
+            }
         }
     }
     fun setupProfileM() {
         when {
             setupProfile == null -> _viewModelEvent.value = VMEvent.TOASTDIALOG("Profile is null")
-            setupProfile.value?.nus.isNullOrBlank() -> _viewModelEvent.value = VMEvent.TOASTDIALOG("NIBSS NUNS is null or empty")
-            setupProfile.value?.povas.isNullOrBlank() -> _viewModelEvent.value = VMEvent.TOASTDIALOG("NIBSS POVAS is null or empty")
-            setupProfile.value?.interswitch.isNullOrBlank() -> _viewModelEvent.value = VMEvent.TOASTDIALOG("Interswitch is null or empty")
-            setupProfile.value?.journal.isNullOrBlank() -> _viewModelEvent.value = VMEvent.TOASTDIALOG("Journal URL is null or empty")
-            setupProfile.value?.terminalId.isNullOrBlank() -> _viewModelEvent.value = VMEvent.TOASTDIALOG("Terminal ID is null or empty")
+            setupProfile.value?.nus.isNullOrBlank() && !isMerchantViewVisible -> _viewModelEvent.value = VMEvent.TOASTDIALOG("NIBSS NUNS is null or empty")
+            setupProfile.value?.povas.isNullOrBlank() && !isMerchantViewVisible -> _viewModelEvent.value = VMEvent.TOASTDIALOG("NIBSS POVAS is null or empty")
+            setupProfile.value?.interswitch.isNullOrBlank() && !isMerchantViewVisible -> _viewModelEvent.value = VMEvent.TOASTDIALOG("Interswitch is null or empty")
+            setupProfile.value?.journal.isNullOrBlank() && !isMerchantViewVisible -> _viewModelEvent.value = VMEvent.TOASTDIALOG("Journal URL is null or empty")
+            setupProfile.value?.terminalId.isNullOrBlank() && isMerchantViewVisible -> _viewModelEvent.value = VMEvent.TOASTDIALOG("Terminal ID is null or empty")
             else -> {
                 val msave: Boolean = mproxy.saveSetupProfile(setupProfile.value)
                 if (msave) {
@@ -375,6 +383,9 @@ class SelectAccountViewModel(private val mproxy: DashboardRepository): ViewModel
         return emv
     }
     fun  startPOSTransaction(){
+        if (!isButtonClicked) {
+            isButtonClicked = true
+        }
         var mresposne: POSTransactionResponse? = null
         try {
             if(mproxy.isNumericOrDoubleGreaterThanZero(amount.value.toString())){
@@ -458,6 +469,7 @@ class SelectAccountViewModel(private val mproxy: DashboardRepository): ViewModel
         }catch (ex:Exception){
             _viewModelEvent.value = VMEvent.TOASTDIALOG("Please check network connection.")
         }
+        isButtonClicked = false
     }
 
     private suspend fun notifyingIntellifinWebhook(vres:POSTransactionResponse) {
@@ -665,8 +677,8 @@ class SelectAccountViewModel(private val mproxy: DashboardRepository): ViewModel
     fun transactionHistory(){
         _viewModelEvent.value = VMEvent.NAVIGATETOACTIVITY("transactions", 4)
     }
-    fun  navigateProfile(){
-        viewModelEvent.value = VMEvent.NAVIGATETOACTIVITY("GotoProfile", 5)
+    fun  navigateProfile(goTO:String?){
+        viewModelEvent.value = VMEvent.NAVIGATETOACTIVITY(goTO, 5)
     }
     fun  navigateDownload(){
         viewModelEvent.value = VMEvent.NAVIGATETOACTIVITY("GotoDownload", 6)

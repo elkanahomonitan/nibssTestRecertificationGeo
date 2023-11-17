@@ -60,8 +60,16 @@
                     android:gravity="start"
                     android:elevation="20sp"
                     android:orientation="vertical">
-
-
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:textColor="@color/white"
+                        android:layout_gravity="start"
+                        android:gravity="start"
+                        android:textStyle="bold"
+                        android:paddingBottom="10sp"
+                        android:paddingEnd="10dp"
+                        android:text="@{vmHome.merchantName}"/>
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
@@ -79,7 +87,6 @@
                             android:hint="@{vmHome.totAmount}"
                             android:inputType="numberDecimal"
                             android:longClickable="false"
-                            android:maxLength="8"
                             android:paddingStart="3sp"
                             android:layout_marginTop="-5sp"
                             android:textColorHint="@color/white"
@@ -103,9 +110,8 @@
                         android:hint="@{vmHome.totCount}"
                         android:inputType="numberDecimal"
                         android:longClickable="false"
-                        android:maxLength="8"
                         android:paddingStart="3sp"
-                        android:layout_marginTop="-5sp"
+                        android:layout_marginTop="0sp"
                         android:textColorHint="@color/white"
                         android:textColor="@color/white"
                         android:textStyle="bold"

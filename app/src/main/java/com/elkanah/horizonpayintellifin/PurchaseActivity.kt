@@ -22,8 +22,6 @@ import com.elkanah.horizonpayintellifin.modalsheet.OkDialog
 import com.elkanah.horizonpayintellifin.models.*
 import com.elkanah.horizonpayintellifin.repository.DashboardRepository
 import com.elkanah.horizonpayintellifin.services.BroadcastReceiverManager
-import com.elkanah.horizonpayintellifin.services.MyForegroundService
-import com.elkanah.horizonpayintellifin.services.MyWebSocketClient
 import com.elkanah.horizonpayintellifin.services.WebSocketManager
 import com.elkanah.horizonpayintellifin.viewmodels.MessageViewModel
 import com.elkanah.horizonpayintellifin.viewmodels.SelectAccountViewModel
@@ -145,17 +143,10 @@ class PurchaseActivity : AppCompatActivity() {
             if(response.amount.isNullOrBlank()) response.amount = "0"
             if(response.rrn.isNullOrBlank()) response.rrn= "0"
             if(!response.responseDescription.isNullOrBlank() && !response.amount.isNullOrBlank() && !response.rrn.isNullOrBlank()){
+                showReceiptDialog(response)
                 runOnUiThread {
-                    //showMessage(response.responseDescription!!)
-
-                    //send to web
-                    //sendToWeb(response, "",true)
                     updateUIWithMessage("0")
                     repoMaster.sharedPreferencesManager.saveString(WPConvars.previous_amount, "0")
-                    var intent = Intent(this, PaymentReceiptActivity::class.java)
-                    intent.putExtra(WPConvars.receipt, response)
-                    startActivity(intent)
-                    finish()
                 }
 
             }else{
@@ -196,35 +187,79 @@ class PurchaseActivity : AppCompatActivity() {
             val alert = OkDialog()
             val boxImage = R.drawable.failed_trx
             val title = "Information"
-            alert.showDialog(this,boxImage, msg, title, object :
+            val titleColor = R.color.green
+            alert.showDialog(this,boxImage, msg, title,"OK", titleColor, object :
                 DialogOkBoxCallBackInterface {
                 override fun onOkClick() {
                     //showDashboard(activityName)
                 }
 
             })
-            progressDialog.stop()
+            if (progressDialog != null)  progressDialog.stop()
         }catch (ex:Exception){}
+
+    }
+    private fun showReceiptDialog(his: POSTransactionResponse){
+        try{
+            if (progressDialog != null)  progressDialog.stop()
+            val alert = OkDialog()
+            val responseCode = his.responseCode
+            val title = when (responseCode) {
+                "00" -> "Payment Approved"
+                "P01" -> "Payment Pending"
+                else -> "Payment Failed"
+            }
+            val msg = when (responseCode) {
+                "00" -> "Your transaction was successful."
+                "P01" -> "Your transaction is pending."
+                else -> "Your transaction failed."
+            }
+            val boxImage = when (responseCode) {
+                "00" -> R.drawable.approved_trx
+                "P01" -> R.drawable.pending_trx
+                else -> R.drawable.failed_trx
+            }
+            val titleColor =
+                when (responseCode) {
+                    "00" -> R.color.green
+                    else -> R.color.red
+                }
+            alert.showDialog(this,boxImage, msg, title,"View Receipt",titleColor, object :
+                DialogOkBoxCallBackInterface {
+                override fun onOkClick() {
+                    //showDashboard(activityName)
+                    var intent = Intent(this@PurchaseActivity, PaymentReceiptActivity::class.java)
+                    intent.putExtra(WPConvars.receipt, his)
+                    startActivity(intent)
+                    finish()
+                }
+
+            })
+        }catch (ex:Exception){}
+
+
 
     }
 
     private fun failedResponse(response:POSTransactionResponse, textMsg:String){
-        val amt = sharedPref.getString(WPConvars.previous_amount, "0")
-        val payref = sharedPref.getString(WPConvars.payment_ref, "0")
-        val textMessage = response.responseDescription ?: textMsg
-        val failedResponse = POSTransactionResponse()
-        failedResponse.accountType = response.accountType ?: "00"
-        failedResponse.responseCode = response.responseCode ?: "X01"
-        failedResponse.responseDescription = response.responseDescription ?: textMsg
-        failedResponse.rrn = response.rrn ?: "000000000000"
-        failedResponse.amount = amt
-        failedResponse.transRef = payref
+       try{
+           val amt = sharedPref.getString(WPConvars.previous_amount, "0")
+           val payref = sharedPref.getString(WPConvars.payment_ref, "0")
+           val textMessage = response.responseDescription ?: textMsg
+           val failedResponse = POSTransactionResponse()
+           failedResponse.accountType = response.accountType ?: "00"
+           failedResponse.responseCode = response.responseCode ?: "X01"
+           failedResponse.responseDescription = response.responseDescription ?: textMsg
+           failedResponse.rrn = response.rrn ?: "000000000000"
+           failedResponse.amount = amt
+           failedResponse.transRef = payref
 
-        //sendToWeb(failedResponse, textMessage!!,false)
-        //showMessage(textMessage!!)
-        showDialog(textMessage!!)
-        updateUIWithMessage("0")
-        showSnack(biding.mainme, textMessage)
+           //sendToWeb(failedResponse, textMessage!!,false)
+           //showMessage(textMessage!!)
+           showDialog(textMessage!!)
+           updateUIWithMessage("0")
+           showSnack(biding.mainme, textMessage)
+       }catch (ex:Exception){}
     }
     private fun sendToWeb(response: POSTransactionResponse?, msg:String, flag:Boolean){
         val webSocketManager = WebSocketManager.getInstance()

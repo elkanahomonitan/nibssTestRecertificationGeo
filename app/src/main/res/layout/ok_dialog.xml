@@ -71,12 +71,12 @@
                     <androidx.appcompat.widget.AppCompatButton
                         android:id="@+id/btn_ok"
                         android:layout_width="wrap_content"
-                        android:layout_height="40sp"
+                        android:layout_height="35sp"
                         android:layout_marginBottom="20dp"
                         android:elevation="10sp"
                         android:background="@drawable/curved_effects_btn_one"
                         android:gravity="center"
-                        android:padding="0sp"
+                        android:paddingHorizontal="15sp"
                         android:text="OK"
                         android:textColor="@color/white" />
                 </androidx.appcompat.widget.LinearLayoutCompat>

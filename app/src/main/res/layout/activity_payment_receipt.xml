@@ -648,7 +648,7 @@
                         android:layout_height="wrap_content"
                         android:drawableStart="@drawable/print_icon"
                         android:background="@drawable/curved_effects_btn_one"
-                        android:text="Reprint Receipt"
+                        android:text="Print Receipt"
                         android:textSize="13sp"/>
 
 

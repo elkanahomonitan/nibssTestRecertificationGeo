@@ -39,7 +39,7 @@ data class app_version(val mversion:Double, val mType:Int)
 
 data class PosDeviceInitializationResult(val isSupport: Boolean, val devInfo: Bundle)
 
-data class SetupProfiled(var nus:String? = null, var povas:String? = null, var interswitch:String? = null, var journal:String? = null, var terminalId: String? = null, var defaultprocessor: Int? = 0)
+data class SetupProfiled(var nus:String? = null, var povas:String? = null, var interswitch:String? = null, var journal:String? = null, var merchantLocation: String? = null, var terminalId: String? = null, var defaultprocessor: Int? = 0)
 data class RadioCheckProcessor(var nus:Boolean? = false, var povas:Boolean? = false, var interswitch:Boolean? = false)
 data class DownloadParameterModel(val terminalid:String? = null, val serialno:String? = null)
 data class NusDownloadParameter(val callhome:String? = null, val masterkey:String?, val merchant_category_code:String? = null, val epin_key: String? = null, val description:String? = null, val terminalid:String? = null, val currency_code:String? = null, val timeout:String? = null, val country_code:String? = null, val datetime:String? = null, val pin_key:String? = null, val merchantid: String? = null, val response: String? = null, val merchant_address: String? = null)
@@ -218,7 +218,11 @@ object  WPConvars {
     const val network_status:String = "network_status"
     const val network_type:String = "network_type"
     const val admin_default_password:String = "123789"
+    const val supervisor_default_password:String = "1234"
+    const val host_default_password:String = "4756"
     const val admin_password:String = "admin_password"
+    const val supervisor_password:String = "supervisor_password"
+    const val host_password:String = "host_password"
 }
 
 

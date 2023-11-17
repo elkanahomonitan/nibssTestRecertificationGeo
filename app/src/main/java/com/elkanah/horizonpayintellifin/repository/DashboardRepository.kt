@@ -8,6 +8,7 @@ import android.graphics.BitmapFactory
 import android.os.Bundle
 import android.os.RemoteException
 import android.widget.Toast
+import com.airbnb.lottie.LottieCompositionFactory.fromJson
 import com.elkanah.horizonpayintellifin.DeviceHelper
 import com.elkanah.horizonpayintellifin.bean.BackEndRequest
 import com.elkanah.horizonpayintellifin.bean.PaymentCardDetectMode
@@ -390,7 +391,7 @@ class DashboardRepository(private val context: Context) {
     }
 
     fun generateEODBitmap(mit:List<POSTransactionResponse>, flag:Boolean): Bitmap? {
-       val it = mit.filter { it.responseCode != "P01" && it.responseCode != "505"  }//.take(2)
+        val it = mit.filter { it.responseCode != "P01" && it.responseCode != "505"  }//.take(2)
 
         val specificTransaction = it.getOrNull(0)
         var formattedTotalAmountSuccess = ""
@@ -402,12 +403,29 @@ class DashboardRepository(private val context: Context) {
         val transTime = specificTransaction?.transTime ?: ""
         val terminalId = specificTransaction?.terminalId ?: ""
         val merchantID = specificTransaction?.merchantid ?: ""
-        val merchantName = specificTransaction?.customerName ?: ""
+        //var merchantName = specificTransaction?.customerName ?: ""
+        var mamount = "0"
+        var totalAmountSuccess = 0.00
+        var totalAmountFailure = 0.00
+        var approvedCount = 0
+        var declinedCount = 0
+
+        val jsonString = sharedPreferencesManager.getString(WPConvars.intellifin_profile_setup_key, "")
+        val setupProfile = Gson().fromJson(jsonString, SetupProfiled::class.java)
+        val merchantName = setupProfile?.merchantLocation.takeIf { it?.isNotBlank() == true } ?: specificTransaction?.customerName.orEmpty()
+        var sCode = getSortCodeThreeDigits(specificTransaction?.terminalId!!)
+        sCode += ".bmp"
+
+
 
         //Print Logo
         val combBitmap = CombBitmap()
+        var bitmap: Bitmap = getImageFromAssetsFile(context, "coral_app_icon.bmp")!!
+        if (isAssetFileExists(context, sCode!!)) {
+            bitmap = getImageFromAssetsFile(context, sCode)!!
+        }
 
-        val bitmap: Bitmap = getImageFromAssetsFile(context, "coral_app_icon.bmp")!!
+
 
         combBitmap.addBitmap(GenerateBitmap.generateGap(10)) // print row gap
         combBitmap.addBitmap(bitmap)
@@ -415,17 +433,8 @@ class DashboardRepository(private val context: Context) {
         combBitmap.addBitmap(GenerateBitmap.str2Bitmap(merchantName, 26, GenerateBitmap.AlignEnum.LEFT, true, false));
         combBitmap.addBitmap(
             GenerateBitmap.str2Bitmap(
-                "TERMINAL ID",
-                terminalId ?: "",
-                26,
-                true,
-                false
-            )
-        )
-        combBitmap.addBitmap(
-            GenerateBitmap.str2Bitmap(
-                "Date Time",
                 "$transDate $transTime",
+                terminalId ?: "",
                 26,
                 true,
                 false
@@ -441,13 +450,14 @@ class DashboardRepository(private val context: Context) {
             )
         )
 
-        combBitmap.addBitmap(GenerateBitmap.generateGap(5))
+        /*
         if(flag){
             combBitmap.addBitmap(GenerateBitmap.str2Bitmap("END OF DAY", 28, GenerateBitmap.AlignEnum.CENTER, true, false));
             combBitmap.addBitmap(GenerateBitmap.str2Bitmap("YESTERDAY", 28, GenerateBitmap.AlignEnum.CENTER, true, false));
         }else{
             combBitmap.addBitmap(GenerateBitmap.str2Bitmap("TOTAL REPORT", 28, GenerateBitmap.AlignEnum.CENTER, true, false));
-        }
+        }*/
+        combBitmap.addBitmap(GenerateBitmap.str2Bitmap("TRANSACTION REPORT", 28, GenerateBitmap.AlignEnum.CENTER, true, false));
         combBitmap.addBitmap(
             GenerateBitmap.str2Bitmap(
                 "--------------------------------------",
@@ -458,33 +468,93 @@ class DashboardRepository(private val context: Context) {
             )
         )
         combBitmap.addBitmap(GenerateBitmap.generateGap(10))
-
         for (transaction in it) {
-            val mamount = transaction.amount?.let { "NGN " + String.format("%.2f", it.toDouble()) } ?: ""
+            mamount = transaction.amount?.let { "₦" + String.format("%.2f", it.toDouble()) } ?: ""
 
-            val totalAmountSuccess = it.filter { it.responseCode == "00" }
+            totalAmountSuccess = it.filter { it.responseCode == "00" }
                 .mapNotNull { it.amount?.toDoubleOrNull() ?: 0.0 }
                 .sum()
 
-            val totalAmountFailure = it.filter { it.responseCode != "00" }
+            totalAmountFailure = it.filter { it.responseCode != "00" }
                 .mapNotNull { it.amount?.toDoubleOrNull() ?: 0.0 }
                 .sum()
 
-                formattedTotalAmountSuccess = "NGN " + String.format("%.2f", totalAmountSuccess)
-                formattedTotalAmountFailure = "NGN " + String.format("%.2f", totalAmountFailure)
+            formattedTotalAmountSuccess = "₦ " + String.format("%.2f", totalAmountSuccess)
+            formattedTotalAmountFailure = "₦ " + String.format("%.2f", totalAmountFailure)
 
-                totalAmountDifference = (totalAmountSuccess + totalAmountFailure).toInt()
-                formattedTotalAmountDifference = "NGN " + String.format("%.2f", totalAmountDifference.toDouble())
+            totalAmountDifference = (totalAmountSuccess + totalAmountFailure).toInt()
+            formattedTotalAmountDifference = "₦ " + String.format("%.2f", totalAmountDifference.toDouble())
+
+            if(!transaction.responseCode.isNullOrBlank() && transaction.responseCode == "00"){
+                approvedCount++
+            }else{declinedCount++}
 
 
 
-            if(flag){
-                combBitmap.addBitmap(GenerateBitmap.str2Bitmap("TYPE", transaction.transactionType?: "", 26, true, false))
+        }
+        if(flag){
+            combBitmap.addBitmap(
+                GenerateBitmap.str2Bitmap(
+                    "Approved Count",
+                    approvedCount.toString(),
+                    26,
+                    true,
+                    false
+                )
+            )
+            combBitmap.addBitmap(
+                GenerateBitmap.str2Bitmap(
+                    "Approved Total",
+                    formattedTotalAmountSuccess,
+                    26,
+                    true,
+                    false
+                )
+            )
+            combBitmap.addBitmap(GenerateBitmap.generateGap(10))
+            combBitmap.addBitmap(
+                GenerateBitmap.str2Bitmap(
+                    "APPROVED PURCHASE",
+                    "",
+                    26,
+                    true,
+                    false
+                )
+            )
+            combBitmap.addBitmap(GenerateBitmap.generateGap(10))
+            combBitmap.addBitmap(
+                GenerateBitmap.str2Bitmap(
+                    "TIME",
+                    "RRN",
+                    "AMOUNT",
+                    26,
+                    true,
+                    false
+                )
+            )
+            combBitmap.addBitmap(
+                GenerateBitmap.str2Bitmap(
+                    "--------------------------------------",
+                    20,
+                    GenerateBitmap.AlignEnum.CENTER,
+                    true,
+                    false
+                )
+            )
+
+        }
+        for (transaction in it) {
+
+            if(flag  && !transaction.responseCode.isNullOrBlank() && transaction.responseCode == "00"){
+                mamount = transaction.amount?.let { "₦" + String.format("%.2f", it.toDouble()) } ?: ""
+                combBitmap.addBitmap(GenerateBitmap.str2Bitmap(transaction.transTime, transaction.rrn?: "",mamount, 21, true, false))
+/*
                 combBitmap.addBitmap(GenerateBitmap.str2Bitmap("STATUS", transaction.responseDescription?: "", 26, true, false))
                 combBitmap.addBitmap(GenerateBitmap.str2Bitmap("PAN", transaction.pan ?: "", 26, true, false))
                 combBitmap.addBitmap(GenerateBitmap.str2Bitmap("EXPIRY", transaction.expireDate ?: "", 26, true, false))
                 combBitmap.addBitmap(GenerateBitmap.str2Bitmap("RRN", transaction.rrn ?: "", 26, true, false))
                 combBitmap.addBitmap(GenerateBitmap.str2Bitmap("AMOUNT:", mamount ?: "", 30, true, false))
+*/
                 combBitmap.addBitmap(
                     GenerateBitmap.str2Bitmap(
                         "--------------------------------------",
@@ -497,81 +567,129 @@ class DashboardRepository(private val context: Context) {
                 combBitmap.addBitmap(GenerateBitmap.generateGap(10))
             }
 
+        }
 
+        if(flag){
+            combBitmap.addBitmap(GenerateBitmap.generateGap(10))
+            combBitmap.addBitmap(
+                GenerateBitmap.str2Bitmap(
+                    "Declined Count",
+                    declinedCount.toString(),
+                    26,
+                    true,
+                    false
+                )
+            )
+            combBitmap.addBitmap(
+                GenerateBitmap.str2Bitmap(
+                    "Declined Total",
+                    formattedTotalAmountFailure,
+                    26,
+                    true,
+                    false
+                )
+            )
+            combBitmap.addBitmap(GenerateBitmap.generateGap(10))
+            combBitmap.addBitmap(
+                GenerateBitmap.str2Bitmap(
+                    "DECLINED PURCHASE",
+                    "",
+                    26,
+                    true,
+                    false
+                )
+            )
+            combBitmap.addBitmap(GenerateBitmap.generateGap(10))
+            combBitmap.addBitmap(
+                GenerateBitmap.str2Bitmap(
+                    "TIME",
+                    "RRN",
+                    "AMOUNT",
+                    26,
+                    true,
+                    false
+                )
+            )
+            combBitmap.addBitmap(
+                GenerateBitmap.str2Bitmap(
+                    "--------------------------------------",
+                    20,
+                    GenerateBitmap.AlignEnum.CENTER,
+                    true,
+                    false
+                )
+            )
+
+            for (transaction in it) {
+
+                if(flag && !transaction.responseCode.isNullOrBlank() && transaction.responseCode != "00"){
+                    mamount = transaction.amount?.let { "₦" + String.format("%.2f", it.toDouble()) } ?: ""
+                    combBitmap.addBitmap(GenerateBitmap.str2Bitmap(transaction.transTime, transaction.rrn?: "",mamount, 21, true, false))
+                    combBitmap.addBitmap(
+                        GenerateBitmap.str2Bitmap(
+                            "--------------------------------------",
+                            20,
+                            GenerateBitmap.AlignEnum.CENTER,
+                            true,
+                            false
+                        )
+                    )
+                    combBitmap.addBitmap(GenerateBitmap.generateGap(10))
+                }
+
+
+            }
+        }
+        if(!flag){
+            combBitmap.addBitmap(GenerateBitmap.str2Bitmap("APPROVED", formattedTotalAmountSuccess,26, true, false))
+            combBitmap.addBitmap( GenerateBitmap.str2Bitmap("DECLINED", formattedTotalAmountFailure, 26, true, false))
+            combBitmap.addBitmap(GenerateBitmap.str2Bitmap("===============", 20, GenerateBitmap.AlignEnum.RIGHT, true, false))
+            combBitmap.addBitmap(GenerateBitmap.str2Bitmap("", formattedTotalAmountDifference, 26, true, false))
+            combBitmap.addBitmap(GenerateBitmap.str2Bitmap("===============", 20, GenerateBitmap.AlignEnum.RIGHT, true, false))
+            combBitmap.addBitmap(GenerateBitmap.generateGap(10))
         }
 
 
-
-        combBitmap.addBitmap(
-            GenerateBitmap.str2Bitmap(
-                "APPROVED",
-                formattedTotalAmountSuccess,
-                26,
-                true,
-                false
-            )
-        )
-        combBitmap.addBitmap(
-            GenerateBitmap.str2Bitmap(
-                "DECLINED",
-                formattedTotalAmountFailure,
-                26,
-                true,
-                false
-            )
-        )
-        combBitmap.addBitmap(
-            GenerateBitmap.str2Bitmap(
-                "===============",
-                20,
-                GenerateBitmap.AlignEnum.RIGHT,
-                true,
-                false
-            )
-        )
-        combBitmap.addBitmap(
-            GenerateBitmap.str2Bitmap(
-                "",
-                formattedTotalAmountDifference,
-                26,
-                true,
-                false
-            )
-        )
-        combBitmap.addBitmap(
-            GenerateBitmap.str2Bitmap(
-                "===============",
-                20,
-                GenerateBitmap.AlignEnum.RIGHT,
-                true,
-                false
-            )
-        )
-        combBitmap.addBitmap(GenerateBitmap.generateGap(10))
         combBitmap.addBitmap(GenerateBitmap.generateLine(1)) // print one line
         combBitmap.addBitmap(GenerateBitmap.generateGap(10)) // print row gap
         combBitmap.addBitmap(GenerateBitmap.str2Bitmap("Please Retain Receipt", 23, GenerateBitmap.AlignEnum.CENTER, true, false));
         combBitmap.addBitmap(GenerateBitmap.str2Bitmap("Thank You", 26, GenerateBitmap.AlignEnum.CENTER, true, false));
-        combBitmap.addBitmap(GenerateBitmap.str2Bitmap("I-Pay v1.0*** ", 23, GenerateBitmap.AlignEnum.CENTER, true, false));
-        combBitmap.addBitmap(GenerateBitmap.str2Bitmap("Copyright 2023, Intellfin Ltd.", 23, GenerateBitmap.AlignEnum.CENTER, true, false));
-
+        combBitmap.addBitmap(GenerateBitmap.str2Bitmap("Intellfin Ltd. I-Pay v1.0*** ", 23, GenerateBitmap.AlignEnum.CENTER, true, false));
+        //combBitmap.addBitmap(GenerateBitmap.str2Bitmap("Copyright 2023, Intellfin Ltd.", 23, GenerateBitmap.AlignEnum.CENTER, true, false));
+        combBitmap.addBitmap(GenerateBitmap.generateLine(1)) // print one line
         combBitmap.addBitmap(GenerateBitmap.generateGap(60)) // print row gap
         return combBitmap.getCombBitmap()
     }
      fun generateTestBitmap(it:POSTransactionResponse): Bitmap? {
-         //Print Logo
+         val jsonString = sharedPreferencesManager.getString(WPConvars.intellifin_profile_setup_key, "")
+         val setupProfile = Gson().fromJson(jsonString, SetupProfiled::class.java)
+         //val merchantName = setupProfile?.merchantLocation.takeIf { it?.isNotBlank() == true } ?: it?.customerName.orEmpty()
+         val merchantName = when {
+             !setupProfile?.merchantLocation.isNullOrBlank() -> setupProfile?.merchantLocation ?: ""
+             !it?.customerName.isNullOrBlank() -> it?.customerName ?: ""
+             else -> it?.merchantName ?: ""
+         }
+         ///Print Logo
          val combBitmap = CombBitmap()
          val mamount = it.amount?.let { "NGN " + String.format("%.2f", it.toDouble()) } ?: ""
          val transTime = it.transTime?.takeIf { it.length > 8 }?.substring(0, it.transTime!!.length - 8) ?: ""
          val dateTime = if (it.transDate != null) {
              it.transDate + " " + transTime
          } else { "" }
-         val bitmap: Bitmap = getImageFromAssetsFile(context, "coral_app_icon.bmp")!!
+         var sCode = getSortCodeThreeDigits(it?.terminalId?:"")
+         sCode += ".bmp"
+
+         var bitmap: Bitmap = getImageFromAssetsFile(context, "coral_app_icon.bmp")!!
+         if (isAssetFileExists(context, sCode!!)) {
+             bitmap = getImageFromAssetsFile(context, sCode)!!
+         }
+
+         //val bitmap: Bitmap = getImageFromAssetsFile(context, "coral_app_icon.bmp")!!
 
          combBitmap.addBitmap(GenerateBitmap.generateGap(10)) // print row gap
          combBitmap.addBitmap(bitmap)
         //Title
-         combBitmap.addBitmap(GenerateBitmap.str2Bitmap(it.merchantName ?: "", 22, GenerateBitmap.AlignEnum.CENTER, true, false));
+         combBitmap.addBitmap(GenerateBitmap.str2Bitmap(merchantName, 22, GenerateBitmap.AlignEnum.CENTER, true, false));
          combBitmap.addBitmap(GenerateBitmap.generateGap(10)) // print row gap
          combBitmap.addBitmap(
              GenerateBitmap.str2Bitmap(
@@ -591,21 +709,33 @@ class DashboardRepository(private val context: Context) {
                  false
              )
          )
+         //combBitmap.addBitmap(GenerateBitmap.str2Bitmap("MERCHANT ID",it.merchantid ?: "",26, true, false))
+         combBitmap.addBitmap(GenerateBitmap.generateGap(5))
          combBitmap.addBitmap(
              GenerateBitmap.str2Bitmap(
-                 "MERCHANT ID",
-                 it.merchantid ?: "",
+                 "--------------------------------------",
+                 20,
+                 GenerateBitmap.AlignEnum.CENTER,
+                 true,
+                 false
+             )
+         )
+         combBitmap.addBitmap(GenerateBitmap.generateGap(5))
+         //combBitmap.addBitmap(GenerateBitmap.str2Bitmap("PURCHASE", 28, GenerateBitmap.AlignEnum.CENTER, true, false));
+         combBitmap.addBitmap(
+             GenerateBitmap.str2Bitmap(
+                 it.transactionType ?: "",
+                 when (it.responseCode ?: "") {
+                     "P01" -> "PENDING"
+                     "00" -> "APPROVED"
+                     else -> "FAILED"
+                 },
                  26,
                  true,
                  false
              )
          )
-         combBitmap.addBitmap(GenerateBitmap.generateGap(5))
-         combBitmap.addBitmap(GenerateBitmap.str2Bitmap("********************", 26, GenerateBitmap.AlignEnum.CENTER, true, false));
-         combBitmap.addBitmap(GenerateBitmap.generateGap(5))
-         combBitmap.addBitmap(GenerateBitmap.str2Bitmap("PURCHASE", 28, GenerateBitmap.AlignEnum.CENTER, true, false));
          combBitmap.addBitmap(GenerateBitmap.generateGap(5)) // print row gap
-
          combBitmap.addBitmap(
              GenerateBitmap.str2Bitmap(
                  "--------------------------------------",
@@ -616,23 +746,7 @@ class DashboardRepository(private val context: Context) {
              )
          )
          combBitmap.addBitmap(GenerateBitmap.generateGap(5))
-         combBitmap.addBitmap(GenerateBitmap.str2Bitmap( when (it.responseCode ?: "") {
-             "P01" -> "*** PENDING ***"
-             "00" -> "*** APPROVED ***"
-             else -> "*** FAILED ***"
-         }, 30, GenerateBitmap.AlignEnum.CENTER, true, false));
-         combBitmap.addBitmap(GenerateBitmap.generateGap(5)) // print row gap
-
-         combBitmap.addBitmap(
-             GenerateBitmap.str2Bitmap(
-                 "--------------------------------------",
-                 20,
-                 GenerateBitmap.AlignEnum.CENTER,
-                 true,
-                 false
-             )
-         )
-         combBitmap.addBitmap(GenerateBitmap.str2Bitmap("**** CUSTOMER ****", 26, GenerateBitmap.AlignEnum.CENTER, true, false));
+         combBitmap.addBitmap(GenerateBitmap.str2Bitmap("**** CUSTOMER COPY ****", 26, GenerateBitmap.AlignEnum.CENTER, true, false));
 
          combBitmap.addBitmap(
              GenerateBitmap.str2Bitmap(
@@ -665,24 +779,15 @@ class DashboardRepository(private val context: Context) {
          combBitmap.addBitmap(
              GenerateBitmap.str2Bitmap(
                  "NAME",
-                 26,
-                 GenerateBitmap.AlignEnum.LEFT,
-                 true,
-                 false
-             )
-         )
-         combBitmap.addBitmap(
-             GenerateBitmap.str2Bitmap(
                  it.cardHolderName ?: "",
                  26,
-                 GenerateBitmap.AlignEnum.RIGHT,
                  true,
                  false
              )
          )
          combBitmap.addBitmap(GenerateBitmap.str2Bitmap("MODE", "CONTACT CHIP", 26, true, false))
-         combBitmap.addBitmap(GenerateBitmap.str2Bitmap("BATCH NO.", it.batchno ?: "", 26, true, false))
-         combBitmap.addBitmap(GenerateBitmap.str2Bitmap("SEQ No.", it.sequenceno ?: "", 26, true, false))
+         //combBitmap.addBitmap(GenerateBitmap.str2Bitmap("BATCH NO.", it.batchno ?: "", 26, true, false))
+         //combBitmap.addBitmap(GenerateBitmap.str2Bitmap("SEQ No.", it.sequenceno ?: "", 26, true, false))
          combBitmap.addBitmap(GenerateBitmap.str2Bitmap("STAN:", it.stan ?: "", 26, true, false))
          combBitmap.addBitmap(
              GenerateBitmap.str2Bitmap(
@@ -722,15 +827,7 @@ class DashboardRepository(private val context: Context) {
                  false
              )
          )
-         combBitmap.addBitmap(
-             GenerateBitmap.str2Bitmap(
-                 "AID:",
-                 it.aid ?: "",
-                 26,
-                 true,
-                 false
-             )
-         )
+         //combBitmap.addBitmap(GenerateBitmap.str2Bitmap("AID:",it.aid ?: "",26,true,false))
          combBitmap.addBitmap(
              GenerateBitmap.str2Bitmap(
                  "CARD",
@@ -741,7 +838,7 @@ class DashboardRepository(private val context: Context) {
              )
          )
          combBitmap.addBitmap(GenerateBitmap.str2Bitmap("RESPONSE CODE", it.responseCode ?: "", 26, true, false))
-         combBitmap.addBitmap(GenerateBitmap.str2Bitmap("AC", it.ac ?: "", 26, true, false))
+ /*        combBitmap.addBitmap(GenerateBitmap.str2Bitmap("AC", it.ac ?: "", 26, true, false))
          combBitmap.addBitmap(GenerateBitmap.str2Bitmap("TVR", it.tvr ?: "", 26, true, false))
          combBitmap.addBitmap(GenerateBitmap.str2Bitmap("TSI", it.tsi ?: "", 26, true, false))
          combBitmap.addBitmap(
@@ -752,15 +849,15 @@ class DashboardRepository(private val context: Context) {
                  true,
                  false
              )
-         )
+         )*/
+         combBitmap.addBitmap(GenerateBitmap.generateGap(10)) // print row gap
          combBitmap.addBitmap(GenerateBitmap.generateLine(1)) // print one line
          combBitmap.addBitmap(GenerateBitmap.generateGap(10)) // print row gap
          combBitmap.addBitmap(GenerateBitmap.str2Bitmap("Please Retain Receipt", 23, GenerateBitmap.AlignEnum.CENTER, true, false));
          combBitmap.addBitmap(GenerateBitmap.str2Bitmap("Thank You", 26, GenerateBitmap.AlignEnum.CENTER, true, false));
-         combBitmap.addBitmap(GenerateBitmap.str2Bitmap("I-Pay v1.0*** ", 23, GenerateBitmap.AlignEnum.CENTER, true, false));
-         combBitmap.addBitmap(GenerateBitmap.str2Bitmap("Copyright 2023, Intellfin Ltd.", 23, GenerateBitmap.AlignEnum.CENTER, true, false));
-
-        combBitmap.addBitmap(GenerateBitmap.generateGap(60)) // print row gap
+         combBitmap.addBitmap(GenerateBitmap.str2Bitmap("Intellfin Ltd. I-Pay v1.0*** ", 23, GenerateBitmap.AlignEnum.CENTER, true, false));
+         //combBitmap.addBitmap(GenerateBitmap.str2Bitmap("Copyright 2023, Intellfin Ltd.", 23, GenerateBitmap.AlignEnum.CENTER, true, false));
+         combBitmap.addBitmap(GenerateBitmap.generateGap(60)) // print row gap
         return combBitmap.getCombBitmap()
     }
 
@@ -1086,6 +1183,23 @@ class DashboardRepository(private val context: Context) {
     }
 
 
+    fun getSortCodeThreeDigits(input: String): String? {
+        val firstDigitIndex = input.indexOfFirst { it.isDigit() }
 
+        if (firstDigitIndex != -1 && firstDigitIndex + 4 <= input.length) {
+            return input.substring(firstDigitIndex + 1, firstDigitIndex + 4)
+        }
+
+        return null
+    }
+    fun isAssetFileExists(context: Context, fileName: String): Boolean {
+        try {
+            context.assets.open(fileName).close()
+            return true
+        } catch (e: IOException) {
+            // File does not exist or an error occurred
+            return false
+        }
+    }
 
 }
