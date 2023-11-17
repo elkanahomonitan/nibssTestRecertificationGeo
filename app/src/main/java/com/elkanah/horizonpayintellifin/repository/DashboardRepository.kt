@@ -868,11 +868,11 @@ class DashboardRepository(private val context: Context) {
 
             if (processorID != null && processorID == 1)  { // 1 means povas
                 val baseurlAndAct = setupProfile?.povas?.let { parseUrl(it) }
-                val requeryService = RequeryService.getInstance(context, baseurlAndAct?.baseUrl)
+                val requeryService = RequeryService.getInstance(context, baseurlAndAct?.baseUrl, true)
                 mresul = requeryService.genericAPI("prep_posvas", payload)
             }else{
                 val baseurlAndAct = setupProfile?.nus?.let { parseUrl(it) }   //nus purchase is 0
-                val requeryService = RequeryService.getInstance(context, baseurlAndAct?.baseUrl)
+                val requeryService = RequeryService.getInstance(context, baseurlAndAct?.baseUrl, true)
                 mresul = baseurlAndAct?.actionName?.let { requeryService.genericAPI("prep_nus", payload) }
             }
 
@@ -909,20 +909,25 @@ class DashboardRepository(private val context: Context) {
         try {
             if (processorID != null && processorID == 1)  { // 1 means povas
                 val baseurlAndAct = setupProfile?.povas?.let { parseUrl(it) }
-                val requeryService = RequeryService.getInstance(context, baseurlAndAct?.baseUrl)
+                val requeryService = RequeryService.getInstance(context, baseurlAndAct?.baseUrl, true)
                 mresul = baseurlAndAct?.actionName?.let { requeryService.genericAPI(it, payload) }
                 //mresul = mproxyRequery.NissPurchasePosvas(payload)
             } else if (processorID != null && processorID == 2 ) // 2 means Interswitch
             {
                 val baseurlAndAct = setupProfile?.interswitch?.let { parseUrl(it) }
                 //val baseUrl = "http://104.130.26.206/interswitch/api/"
-                val requeryService = RequeryService.getInstance(context, baseurlAndAct?.baseUrl)
+                val requeryService = RequeryService.getInstance(context, baseurlAndAct?.baseUrl, true)
                 val requestIntsw: IntellifinInterSwitchRequest = getInterswitchPrep(payload)
+                requestIntsw.CardSeqNo = requestIntsw.CardSeqNo?.takeLast(2)
+                requestIntsw.LocCity = requestIntsw.LocCity?.let { extractCharactersAndPad(it, 13) }
+                requestIntsw.LocInfo = requestIntsw.LocInfo?.let {  extractCharactersAndPad(it, 23) }
+                val jsonMee: String = Gson().toJson(requestIntsw)
+                val smre:String = jsonMee
                 mresul = baseurlAndAct?.actionName?.let { requeryService.genericAPI(it, requestIntsw) }
             }
             else{
                 val baseurlAndAct = setupProfile?.nus?.let { parseUrl(it) }   //nus purchase is 0
-                val requeryService = RequeryService.getInstance(context, baseurlAndAct?.baseUrl)
+                val requeryService = RequeryService.getInstance(context, baseurlAndAct?.baseUrl, true)
                 mresul = baseurlAndAct?.actionName?.let { requeryService.genericAPI(it, payload) }
                 //mresul = mproxyRequery.NissPurchase(payload)
             }
@@ -949,7 +954,11 @@ class DashboardRepository(private val context: Context) {
         }
         return Triple(code, msg, purcahseresponse)
     }
+    private fun extractCharactersAndPad(input: String, minLength: Int): String {
+        require(minLength >= 0) { "Minimum length must be non-negative" }
 
+        return input.take(minLength).padEnd(minLength, '0')
+    }
     private fun getInterswitchPrep(payload: IntellifinPurchaseRequest): IntellifinInterSwitchRequest {
         return IntellifinInterSwitchRequest(
             payload.merchantid, payload.pinblock, "370011", payload.amount, getCurrentUnixTime11Digits().toString(),
@@ -977,7 +986,7 @@ class DashboardRepository(private val context: Context) {
            val setupProfile = retrievedProfileSetup()
            val resultBaseComb = parseUrl(setupProfile?.nus.toString())
 
-           val requeryService = RequeryService.getInstance(context, resultBaseComb.baseUrl)
+           val requeryService = RequeryService.getInstance(context, resultBaseComb.baseUrl, true)
            val mresul = requeryService.genericAPI("callhome_nus",request)
            if (mresul != null){
                if (mresul.isSuccessful){
@@ -1011,7 +1020,7 @@ class DashboardRepository(private val context: Context) {
         try {
             val setupProfile = retrievedProfileSetup()
             val baseurlAndAct = setupProfile?.journal?.let { parseUrl(it) }
-            val requeryService = RequeryService.getInstance(context, baseurlAndAct?.baseUrl)
+            val requeryService = RequeryService.getInstance(context, baseurlAndAct?.baseUrl, true)
             val mresul = baseurlAndAct?.actionName?.let { requeryService.genericAPI(it,request) }
             if (mresul != null){
                 if (mresul.isSuccessful){

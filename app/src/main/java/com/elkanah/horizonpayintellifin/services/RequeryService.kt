@@ -57,8 +57,24 @@ interface RequeryService {
 
     companion object {
         var retrofitService: RequeryService? = null
-        fun getInstance(context: Context, baseUrl:String? = "http://nibssepms.intellifin.com.ng/nibss/api/") : RequeryService {
+        fun getInstance(context: Context, baseUrl:String? = "http://nibssepms.intellifin.com.ng/nibss/api/", mflag:Boolean = false) : RequeryService {
             if (retrofitService == null) {
+                val okHttpClient = OkHttpClient.Builder()
+                    .connectTimeout(20, TimeUnit.SECONDS)
+                    .writeTimeout(20, TimeUnit.SECONDS)
+                    .readTimeout(45, TimeUnit.SECONDS).addInterceptor(NetworkConnectionInterceptor(context))
+                    .build()
+
+                val retrofit = Retrofit.Builder()
+                    .baseUrl(baseUrl)
+                    /*val mm = "yes"*/
+                    /*.baseUrl("http://192.168.10.16/SettlementAPIWithDI/Wrequery/")*/
+                    .addConverterFactory(ScalarsConverterFactory.create())
+                    .addConverterFactory(GsonConverterFactory.create()).client(okHttpClient)
+                    .build()
+                retrofitService = retrofit.create(RequeryService::class.java)
+            }else if (mflag == true)
+            {
                 val okHttpClient = OkHttpClient.Builder()
                     .connectTimeout(20, TimeUnit.SECONDS)
                     .writeTimeout(20, TimeUnit.SECONDS)
@@ -78,4 +94,5 @@ interface RequeryService {
         }
 
     }
+
 }

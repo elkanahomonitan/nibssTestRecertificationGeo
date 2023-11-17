@@ -23,6 +23,7 @@ import kotlinx.coroutines.withContext
 import java.text.SimpleDateFormat
 import java.time.LocalDate
 import java.time.LocalTime
+import java.time.format.DateTimeFormatter
 import java.util.*
 
 class SelectAccountViewModel(private val mproxy: DashboardRepository): ViewModel()  {
@@ -400,9 +401,9 @@ class SelectAccountViewModel(private val mproxy: DashboardRepository): ViewModel
                                             val mm = jsonString
                                             val (code, msg, mresult) = mproxy.processNibbsPurchase(purchaseRequest, setupProfile.value?.defaultprocessor)
                                             if (code == "00" ){
+                                                mresposne = prepPOSResponse(emvData, purchaseRequest, mresult!!)
                                                 mresposne?.let { notifyingIntellifinWebhook(it) }
                                                 withContext(Dispatchers.Main) {
-                                                    mresposne = prepPOSResponse(emvData, purchaseRequest, mresult!!)
                                                     mresposne?.amount = mresposne?.amount?.takeIf { it.isNotBlank() }?.toDouble()?.div(100)?.toString() ?: "0"
                                                     val mresult2 =  saveHistoryLog(emvData, mresposne!!)
                                                     mresposne?.rrn = mresposne?.transRef
@@ -462,6 +463,8 @@ class SelectAccountViewModel(private val mproxy: DashboardRepository): ViewModel
     private suspend fun notifyingIntellifinWebhook(vres:POSTransactionResponse) {
         val request: IntellifinWebHookNotification = getPrepOfJournal(vres)
         try {
+            val mjson: String = Gson().toJson(request)
+            val responsemm2 = mjson
             val (code, msg, mresponse) = mproxy.NotifyIntellifinJournal(request)
             if (mresponse != null && code == "00"){
                 //_viewModelEvent.value = VMEvent.TOASTDIALOG("Notification sent successfully");
@@ -471,10 +474,36 @@ class SelectAccountViewModel(private val mproxy: DashboardRepository): ViewModel
         }
     }
 
+  private  fun extractDateComponentsManually(dateString: String): Triple<String, String, String>? {
+       try {
+           val components = dateString.split("-")
+           if (components.size == 3) {
+               val year = components[0].substring(2) // Extract last two characters
+               val month = String.format("%02d", components[1].toInt()) // Format month with leading zero
+               val day = String.format("%02d", components[2].toInt()) // Format day with leading zero
+               return Triple(year, month, day)
+           }
+       }catch (e:Exception){
+           e.printStackTrace()
+       }
+      return null
+    }
+   private fun getFormatedDated(mdate: String): String{
+        val dateComponents = extractDateComponentsManually(mdate)
+        return if (dateComponents != null) {
+            val (year, month, day) = dateComponents
+            "${year}/${month}/${day}"
+        } else {
+            ""
+        }
+
+    }
+
     private fun getPrepOfJournal(vres: POSTransactionResponse): IntellifinWebHookNotification {
+        val mdateFormat = vres.transDate?.let { getFormatedDated(it) }
         return  IntellifinWebHookNotification(
-            vres.merchantName, vres.terminalId, "${vres.transDate} ${vres.transTime}", "PURCAHSE", vres.responseDescription, vres.cardType, vres.aid,
-            vres.pan, vres.expireDate, vres.merchantid, vres.rrn, vres.authcode, vres.accountType, vres.amount, "0.00", vres.amount, vres.responseDescription, vres.customerPhoneNo
+            vres.merchantName ?: "", vres.terminalId ?: "", "${mdateFormat} ${vres.transTime}", "PURCHASE", vres.responseDescription ?: "", vres.cardType ?: "", vres.aid ?: "",
+            vres.pan ?: "", vres.expireDate ?: "", vres.merchantid ?: "", vres.rrn ?: "", vres.authcode ?: "", vres.accountType ?: "", vres.amount ?: "", "0.00", vres.amount ?: "", vres.responseDescription ?: "", vres.customerPhoneNo ?: ""
         )
     }
 
