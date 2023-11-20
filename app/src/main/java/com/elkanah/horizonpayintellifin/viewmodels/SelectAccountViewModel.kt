@@ -252,6 +252,14 @@ class SelectAccountViewModel(private val mproxy: DashboardRepository): ViewModel
         if (setupProfile.value?.nus != null){
             setupProfile.value?.defaultprocessor = processorID
             mproxy.saveSetupProfile(setupProfile.value)
+            if (processorID == 2){
+              val mresult =  mproxy.injectMasterkeyAndEpin()
+              if (mresult){
+                  _viewModelEvent.value = VMEvent.TOASTDIALOG("Interswitch parameters injected successfully.")
+              }
+            }else{
+                inkjectMasterKey()
+            }
         }else{
             _viewModelEvent.value = VMEvent.NAVIGATETOACTIVITY("Finish the activity", 1)
         }

@@ -50,10 +50,11 @@ data class IntellifinWebHookNotification(var merchantaddress: String? = "", var 
 data class IntellifinWebHookResponse(var responsecode:String? = null, var responsemessage: String? = null)
 data class CallHomeRequest(var terminalid: String? = null, var serialno: String? = null)
 data class CallHomeResponse(var response: String? = null, var description: String? = null)
+data class InterswitchResponse(var Response: String? = "", var Status: String? = "", var ToAccount: String? = "", var amount: String? = "", var Message: String? = "", var FromAccount: String? = "", var iccResponse: String? = "", var REFNO: String? = "", var STAN: String? = "", var Data: String? = "", var Result: String? = "")
 
 data class UrlInfo(val baseUrl: String, val actionName: String)
 
-data class IntellifinInterSwitchRequest(var AquireAcct: String? = null, var pinblock: String? = null, var AquireBank: String? = "370011", var amount: String? = null, var DateTime: String? = null, var LocInfo: String? = null, var LocCity: String? = null, var LocState: String? = null, var LocCountry: String? = null, var track1: String? = null, var track2: String? = null, var CardSeqNo: String? = null, var cashback: String? = "0", var stan: String? = null, var RefNo: String? = null, var ICCData: String? = null, var TranType: String? = "1", var Currencycode: String? = "566", var Countrycode: String? = "566", var MCCCode: String? = null, var fromacct: String? = "0", var termid: String? = null, var toacct: String? = "0")
+data class IntellifinInterSwitchRequest(var AquireAcct: String? = null, var pinblock: String? = null, var AquireBank: String? = "370011", var amount: String? = null, var DateTime: String? = null, var LocInfo: String? = null, var LocCity: String? = null, var LocState: String? = null, var LocCountry: String? = null, var track1: String? = "", var track2: String? = null, var CardSeqNo: String? = null, var cashback: String? = "0", var stan: String? = null, var RefNo: String? = null, var ICCData: String? = null, var TranType: String? = "1", var Currencycode: String? = "566", var Countrycode: String? = "566", var MCCCode: String? = null, var fromacct: String? = "0", var termid: String? = null, var toacct: String? = "0")
 
 /*
 @Parcelize

@@ -35,6 +35,9 @@ interface RequeryService {
     suspend fun genericAPI(@Path("actionName") actionName:String,  @Body encbody: IntellifinWebHookNotification): Response<IntellifinWebHookResponse?>
 
     @POST("{actionName}")
+    suspend fun genericAPIString(@Path("actionName") actionName:String,  @Body encbody: IntellifinInterSwitchRequest): Response<InterswitchResponse?>
+
+    @POST("{actionName}")
     suspend fun genericAPI(@Path("actionName") actionName:String,  @Body encbody: IntellifinInterSwitchRequest): Response<IntellifinNibssResponse?>
 
     @POST("{actionName}")
@@ -55,14 +58,16 @@ interface RequeryService {
 
 
 
+
+
     companion object {
         var retrofitService: RequeryService? = null
         fun getInstance(context: Context, baseUrl:String? = "http://nibssepms.intellifin.com.ng/nibss/api/", mflag:Boolean = false) : RequeryService {
             if (retrofitService == null) {
                 val okHttpClient = OkHttpClient.Builder()
-                    .connectTimeout(20, TimeUnit.SECONDS)
-                    .writeTimeout(20, TimeUnit.SECONDS)
-                    .readTimeout(45, TimeUnit.SECONDS).addInterceptor(NetworkConnectionInterceptor(context))
+                    .connectTimeout(60, TimeUnit.SECONDS)
+                    .writeTimeout(60, TimeUnit.SECONDS)
+                    .readTimeout(60, TimeUnit.SECONDS).addInterceptor(NetworkConnectionInterceptor(context))
                     .build()
 
                 val retrofit = Retrofit.Builder()
@@ -76,9 +81,9 @@ interface RequeryService {
             }else if (mflag == true)
             {
                 val okHttpClient = OkHttpClient.Builder()
-                    .connectTimeout(20, TimeUnit.SECONDS)
-                    .writeTimeout(20, TimeUnit.SECONDS)
-                    .readTimeout(45, TimeUnit.SECONDS).addInterceptor(NetworkConnectionInterceptor(context))
+                    .connectTimeout(60, TimeUnit.SECONDS)
+                    .writeTimeout(60, TimeUnit.SECONDS)
+                    .readTimeout(60, TimeUnit.SECONDS).addInterceptor(NetworkConnectionInterceptor(context))
                     .build()
 
                 val retrofit = Retrofit.Builder()
