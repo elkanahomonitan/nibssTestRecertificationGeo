@@ -186,7 +186,7 @@ class MyForegroundService : Service() {
 
     override fun onDestroy() {
         super.onDestroy()
-        //println("onDestroy() ForegroundService")
+        ///println("onDestroy() ForegroundService")
         webSocketClient.close()
         unregisterReceiver(networkChangeListener)
         // Remove the reconnectRunnable callbacks when the service is destroyed
