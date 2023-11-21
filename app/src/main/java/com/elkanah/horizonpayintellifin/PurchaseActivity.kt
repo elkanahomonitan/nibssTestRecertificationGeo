@@ -143,11 +143,15 @@ class PurchaseActivity : AppCompatActivity() {
             if(response.amount.isNullOrBlank()) response.amount = "0"
             if(response.rrn.isNullOrBlank()) response.rrn= "0"
             if(!response.responseDescription.isNullOrBlank() && !response.amount.isNullOrBlank() && !response.rrn.isNullOrBlank()){
-                showReceiptDialog(response)
+                //showReceiptDialog(response)
                 runOnUiThread {
                     updateUIWithMessage("0")
                     repoMaster.sharedPreferencesManager.saveString(WPConvars.previous_amount, "0")
                 }
+                var intent = Intent(this@PurchaseActivity, PaymentReceiptActivity::class.java)
+                intent.putExtra(WPConvars.receipt, response)
+                startActivity(intent)
+                finish()
 
             }else{
                 failedResponse(response, "")

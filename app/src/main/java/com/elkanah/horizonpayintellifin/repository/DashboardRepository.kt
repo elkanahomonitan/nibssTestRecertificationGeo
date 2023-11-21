@@ -878,40 +878,8 @@ class DashboardRepository(private val context: Context) {
         return sb.toString()
     }
 
-    fun injectPOSWithAIDAndCaps(mflag: Boolean = false): Boolean {
-        // Background thread
-        GlobalScope.launch(Dispatchers.IO) {
-            //see the update here in this section  Get another push check  v9
-            val capkEntityList: List<CapkEntity> = AidsUtil.getAllCapks()
-            val aidEntityList: List<AidEntity> = AidsUtil.getAllAids()
 
-            try {
-                if (!mflag) {
-                    // Delete all AIDs and CAPKs only if mflag is false
-                    val mAid = mEmvL2?.deleteAllAids()
-                    val mCap = mEmvL2?.deleteAllCapks()
-
-                    // Set the key algorithm (assuming mPinPad is non-null)
-                    // val mm = mPinPad?.setKeyAlgorithm(PinpadConst.KeyAlgorithm.DUKPT_2)
-
-                    // Add CAPKs and AIDs
-                    val caps = mEmvL2?.addCapks(capkEntityList)
-                    val aid = mEmvL2?.addAids(aidEntityList)
-
-                    // Provide feedback to the UI if needed
-                    withContext(Dispatchers.Main) {
-                        // UI-related operations
-                        // e.g., _viewModelEvent.value = VMEvent.TOASTDIALOG("CAPKs and AIDs injected successfully")
-                    }
-                }
-            } catch (e: RemoteException) {
-                e.printStackTrace()
-            }
-        }
-        return false
-    }
-
-    fun injectPOSWithAIDAndCaps2(mflag : Boolean = false): Boolean {
+    fun injectPOSWithAIDAndCaps(mflag : Boolean = false): Boolean {
 
         //see the update here in this section  Get another push check  v9
         val capkEntityList: List<CapkEntity> = AidsUtil.getAllCapks()
@@ -926,7 +894,7 @@ class DashboardRepository(private val context: Context) {
 
                 val caps =  mEmvL2!!.addCapks(capkEntityList)
                 val aid =  mEmvL2!!.addAids(aidEntityList)
-
+                return true
           }
 
             /*val key = "C1D0F8FB4958670DBA40AB1F3752EF0D"

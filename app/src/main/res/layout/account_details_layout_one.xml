@@ -6,6 +6,7 @@
     tools:context=".ui.AccountDetailsActivity">
 
     <data>
+        <import type="android.text.TextUtils" />
         <import type="android.view.View" />
         <variable
             name="vmSettings"
@@ -117,7 +118,7 @@
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:maxLines="1"
-                            android:text="@{vmSettings.merchantInfo.merchant_address.length() > 15 ? vmSettings.merchantInfo.merchant_address.substring(0, 15) : vmSettings.merchantInfo.merchant_address}"
+                            android:text="@{!TextUtils.isEmpty(vmSettings.merchantName) &amp;&amp; vmSettings.merchantName.length() > 15  ? vmSettings.merchantName.substring(0, 15)  : vmSettings.merchantInfo.merchant_address.length() > 15 ? vmSettings.merchantInfo.merchant_address.substring(0, 15) : vmSettings.merchantInfo.merchant_address.substring(0, 15) }"
                             android:textColor="@color/gray_light"
                             android:textStyle="bold"
                             android:textSize="15sp"/>

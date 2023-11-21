@@ -81,8 +81,9 @@ class SettingsActivity : AppCompatActivity() {
                     "Enter supervisor PIN", 1,0)
             }
             6 -> {
-                val intent = Intent(this, DownloadParameterActivity::class.java)
-                startActivity(intent)
+                adminLogin(activityName,"Supervisor Login",
+                    "Enter supervisor PIN then click login or close to dismiss.",
+                    "Enter supervisor PIN", 1,1)
             }
             7 -> {
                 val intent = Intent(this, DeviceInfoActivity::class.java)
@@ -186,6 +187,10 @@ class SettingsActivity : AppCompatActivity() {
                             } else {
                                 showMessage("Incorrect Supervisor PIN")
                             }
+                        }
+                        1 -> {
+                            val intent = Intent(this@SettingsActivity, DownloadParameterActivity::class.java)
+                            startActivity(intent)
                         }
                         else ->{}
                     }
