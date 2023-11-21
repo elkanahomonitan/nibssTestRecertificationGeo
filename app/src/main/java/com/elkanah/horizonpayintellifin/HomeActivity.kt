@@ -192,6 +192,8 @@ class HomeActivity : AppCompatActivity() {
 
     override fun onResume() {
         super.onResume()
+
+        posViewModel.getEOD()
         posViewModel.ViewTransactionHistoryEOD.observe(this, Observer { data ->
             if(data != null && !data.isEmpty()) listofVewHistoryTransacEOD = data
         })
@@ -216,6 +218,7 @@ class HomeActivity : AppCompatActivity() {
         biding.homeLayoutTwo.recyclerView?.setHasFixedSize(true)
         biding.homeLayoutTwo.recyclerView?.layoutManager = LinearLayoutManager(this)
 
+        posViewModel.getTotal()
         posViewModel.ViewTransactionHistoryTotal.observe(this, Observer { data ->
             if(data != null){
                 var totAmt = data.totamount?.let { "NGN " + String.format("%.2f", it.toDouble()) } ?: "NGN 0.00"
@@ -242,6 +245,8 @@ class HomeActivity : AppCompatActivity() {
             val bottomSheet = BottomSheetPrint(object :
                 DialogBoxCallBackInterfacePrint {
                 override fun onLastClick() {
+
+                    posViewModel.getLast()
                     if (!lastClickAlreadyObserved) {
                         lastClickAlreadyObserved = true
 
@@ -259,7 +264,9 @@ class HomeActivity : AppCompatActivity() {
                                     posViewModel.customerPhonenumber.value
                                 )
                                 startActivity(intent)
-                            }else{  showMessage("No transaction found")}
+                            }else{
+                                //showMessage("No transaction found")
+                            }
                         }
 
                         // Trigger the LiveData observation

@@ -32,10 +32,7 @@ import com.horizonpay.smartpossdk.aidl.cardreader.IAidlCardReader
 import com.horizonpay.smartpossdk.aidl.emv.*
 import com.horizonpay.smartpossdk.aidl.pinpad.IAidlPinpad
 import com.horizonpay.smartpossdk.data.PinpadConst
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.GlobalScope
-import kotlinx.coroutines.delay
-import kotlinx.coroutines.launch
+import kotlinx.coroutines.*
 import retrofit2.Response
 import java.io.IOException
 import java.net.SocketTimeoutException
@@ -881,6 +878,7 @@ class DashboardRepository(private val context: Context) {
         return sb.toString()
     }
 
+
     fun injectPOSWithAIDAndCaps(mflag : Boolean = false): Boolean {
 
         //see the update here in this section  Get another push check  v9
@@ -896,7 +894,7 @@ class DashboardRepository(private val context: Context) {
 
                 val caps =  mEmvL2!!.addCapks(capkEntityList)
                 val aid =  mEmvL2!!.addAids(aidEntityList)
-
+                return true
           }
 
             /*val key = "C1D0F8FB4958670DBA40AB1F3752EF0D"

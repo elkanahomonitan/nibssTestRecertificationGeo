@@ -661,7 +661,7 @@ class SelectAccountViewModel(private val mproxy: DashboardRepository): ViewModel
                             mproxy.sharedPreferencesManager.saveString(WPConvars.key_api_key, "true")
                             //_viewModelEvent.value = VMEvent.TOASTDIALOG("POS has injected successfully")
                         }
-                    }else { val mresposne:Boolean = mproxy.injectPOSWithAIDAndCaps(true)
+                    }else { //val mresposne:Boolean = mproxy.injectPOSWithAIDAndCaps(true)
                      }
                 }
                 var message = "isDeviceSupport : ${isEMVsupport} and Device serial no ${posSerialNo.value}"
