@@ -8,7 +8,6 @@ import android.graphics.BitmapFactory
 import android.os.Bundle
 import android.os.RemoteException
 import android.widget.Toast
-import com.airbnb.lottie.LottieCompositionFactory.fromJson
 import com.elkanah.horizonpayintellifin.DeviceHelper
 import com.elkanah.horizonpayintellifin.bean.BackEndRequest
 import com.elkanah.horizonpayintellifin.bean.PaymentCardDetectMode
@@ -119,7 +118,7 @@ class DashboardRepository(private val context: Context) {
     suspend fun initializePosDevice(): PosDeviceInitializationResult {
         var retries = 0
 
-        while (retries < 3) { // Limit to 3 retries
+        while (retries < 3) { // Limit to 3 retries yes
             try {
                 mCardReader = DeviceHelper.getCardReader()
                 mEmvL2 = DeviceHelper.getEmvHandler()
@@ -965,11 +964,11 @@ class DashboardRepository(private val context: Context) {
 
             if (processorID != null && processorID == 1)  { // 1 means povas
                 val baseurlAndAct = setupProfile?.povas?.let { parseUrl(it) }
-                val requeryService = RequeryService.getInstance(context, baseurlAndAct?.baseUrl)
+                val requeryService = RequeryService.getInstance(context, baseurlAndAct?.baseUrl, true)
                 mresul = requeryService.genericAPI("prep_posvas", payload)
             }else{
                 val baseurlAndAct = setupProfile?.nus?.let { parseUrl(it) }   //nus purchase is 0
-                val requeryService = RequeryService.getInstance(context, baseurlAndAct?.baseUrl)
+                val requeryService = RequeryService.getInstance(context, baseurlAndAct?.baseUrl, true)
                 mresul = baseurlAndAct?.actionName?.let { requeryService.genericAPI("prep_nus", payload) }
             }
 
@@ -1002,26 +1001,43 @@ class DashboardRepository(private val context: Context) {
         var msg = "Unknown Error"
         var purcahseresponse: IntellifinNibssResponse? = null
         var mresul: Response<IntellifinNibssResponse?>? = null
+        var mresultInterswitch: Response<InterswitchResponse?>? = null
        val setupProfile = retrievedProfileSetup()
         try {
             if (processorID != null && processorID == 1)  { // 1 means povas
                 val baseurlAndAct = setupProfile?.povas?.let { parseUrl(it) }
-                val requeryService = RequeryService.getInstance(context, baseurlAndAct?.baseUrl)
+                val requeryService = RequeryService.getInstance(context, baseurlAndAct?.baseUrl, true)
                 mresul = baseurlAndAct?.actionName?.let { requeryService.genericAPI(it, payload) }
                 //mresul = mproxyRequery.NissPurchasePosvas(payload)
             } else if (processorID != null && processorID == 2 ) // 2 means Interswitch
             {
                 val baseurlAndAct = setupProfile?.interswitch?.let { parseUrl(it) }
                 //val baseUrl = "http://104.130.26.206/interswitch/api/"
-                val requeryService = RequeryService.getInstance(context, baseurlAndAct?.baseUrl)
+                val requeryService = RequeryService.getInstance(context, baseurlAndAct?.baseUrl, true)
                 val requestIntsw: IntellifinInterSwitchRequest = getInterswitchPrep(payload)
-                mresul = baseurlAndAct?.actionName?.let { requeryService.genericAPI(it, requestIntsw) }
+                requestIntsw.CardSeqNo = requestIntsw.CardSeqNo?.takeLast(3)
+                requestIntsw.LocCity = requestIntsw.LocCity?.let { extractCharactersAndPad(it, 13) }
+                requestIntsw.LocInfo = requestIntsw.LocInfo?.let {  extractCharactersAndPad(it, 23) }
+                mresultInterswitch = baseurlAndAct?.actionName?.let { requeryService.genericAPIString(it, requestIntsw) }
             }
             else{
                 val baseurlAndAct = setupProfile?.nus?.let { parseUrl(it) }   //nus purchase is 0
-                val requeryService = RequeryService.getInstance(context, baseurlAndAct?.baseUrl)
+                val requeryService = RequeryService.getInstance(context, baseurlAndAct?.baseUrl, true)
                 mresul = baseurlAndAct?.actionName?.let { requeryService.genericAPI(it, payload) }
                 //mresul = mproxyRequery.NissPurchase(payload)
+            }
+            if (mresultInterswitch != null) {
+                if (mresultInterswitch.isSuccessful) {
+                    code = "00"
+                    msg = "Successful"
+                    val mresult2 = mresultInterswitch.body()
+                    if (mresult2 != null) {
+                        purcahseresponse = IntellifinNibssResponse(mresult2.Response, mresult2.STAN, mresult2.REFNO, mresult2.STAN, mresult2.iccResponse, mresult2.Message)
+                    }
+                } else if (!mresultInterswitch.isSuccessful) {
+                    val mm5 = mresultInterswitch.errorBody().toString()
+                    msg = "An error occurred due to the sending of the purchase transaction request."
+                }
             }
             if (mresul != null) {
                 if (mresul.isSuccessful) {
@@ -1046,19 +1062,23 @@ class DashboardRepository(private val context: Context) {
         }
         return Triple(code, msg, purcahseresponse)
     }
+    private fun extractCharactersAndPad(input: String, minLength: Int): String {
+        require(minLength >= 0) { "Minimum length must be non-negative" }
 
+        return input.take(minLength).padEnd(minLength, '0')
+    }
     private fun getInterswitchPrep(payload: IntellifinPurchaseRequest): IntellifinInterSwitchRequest {
         return IntellifinInterSwitchRequest(
-            payload.merchantid, payload.pinblock, "370011", payload.amount, getCurrentUnixTime11Digits().toString(),
+            payload.merchantid, payload.pinblock ?: "", "370011", payload.amount, getCurrentUnixTime11Digits().toString(),
             payload.merchant_address?.let { padMerchantValue(it, 23) }, payload.merchant_address?.let {  padMerchantValue(it, 13) },
             "LA", "NG", "", payload.track2, payload.panseqno, "0", getCurrentUnixTime11Digits().toString().substring(0, 6),
-            "${getCurrentUnixTime11Digits().toString()}0", payload.iccdata, "1", "566","566","5999", "0", payload.terminalid, "0"
+            "${padMerchantValue(getCurrentUnixTime11Digits().toString(), 12) }", payload.iccdata, "1", "566","566","5999", "0", payload.terminalid, "0"
         )
     }
     fun padMerchantValue(merchantValue: String, paddingValue: Int): String {
         require(paddingValue >= 0) { "Padding value must be non-negative" }
 
-        val paddedMerchantValue = merchantValue.padEnd(paddingValue)
+        val paddedMerchantValue = merchantValue.padEnd(paddingValue, '0')
         return paddedMerchantValue
     }
     fun getCurrentUnixTime11Digits(): Long {
@@ -1074,7 +1094,7 @@ class DashboardRepository(private val context: Context) {
            val setupProfile = retrievedProfileSetup()
            val resultBaseComb = parseUrl(setupProfile?.nus.toString())
 
-           val requeryService = RequeryService.getInstance(context, resultBaseComb.baseUrl)
+           val requeryService = RequeryService.getInstance(context, resultBaseComb.baseUrl, true)
            val mresul = requeryService.genericAPI("callhome_nus",request)
            if (mresul != null){
                if (mresul.isSuccessful){
@@ -1108,7 +1128,7 @@ class DashboardRepository(private val context: Context) {
         try {
             val setupProfile = retrievedProfileSetup()
             val baseurlAndAct = setupProfile?.journal?.let { parseUrl(it) }
-            val requeryService = RequeryService.getInstance(context, baseurlAndAct?.baseUrl)
+            val requeryService = RequeryService.getInstance(context, baseurlAndAct?.baseUrl, true)
             val mresul = baseurlAndAct?.actionName?.let { requeryService.genericAPI(it,request) }
             if (mresul != null){
                 if (mresul.isSuccessful){
@@ -1171,6 +1191,31 @@ class DashboardRepository(private val context: Context) {
                 e.printStackTrace()
             }
             return  false
+    }
+    fun injectMasterkeyAndEpin(): Boolean {
+        try {
+            val jsonString = sharedPreferencesManager.getString(WPConvars.download_nus_key, "")
+            val nusDownloadParameter:NusDownloadParameter = Gson().fromJson(jsonString, NusDownloadParameter::class.java)
+            mPinPad?.setKeyAlgorithm(PinpadConst.KeyAlgorithm.DES)
+            val masterKey: ByteArray = HexUtil.hexStringToByte(nusDownloadParameter.masterkey)
+            val result = mPinPad?.injectClearTMK(0, masterKey, ByteArray(4))
+            if (result != null && result == true) {
+
+                //Encrypted PIN key
+                val pinKey = HexUtil.hexStringToByte("B2BD24E830F52853E2E71E7BF6E1DE27")
+                val kcv = HexUtil.hexStringToByte("00000000") // load PIN key "D0FB24EA73F599C1D0FB24EA73F599C1"
+                val result2 = mPinPad?.injectWorkKey(0, PinpadConst.PinPadKeyType.TPINK, pinKey, kcv)
+                if (result2 != null && result2 == true){
+                    // mPinPad?.setKeyAlgorithm(PinpadConst.KeyAlgorithm.DES)
+                    return true
+                }
+            } else {
+
+            }
+        }catch (e:Exception){
+            e.printStackTrace()
+        }
+        return  false
     }
 
 
