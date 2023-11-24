@@ -269,7 +269,7 @@ class HomeActivity : AppCompatActivity() {
                             }
                         }
 
-                        // Trigger the LiveData observation
+                        /// Trigger the LiveData observation
                         posViewModel.getLast()
                     }
                     isBottomDialogShowing = false
