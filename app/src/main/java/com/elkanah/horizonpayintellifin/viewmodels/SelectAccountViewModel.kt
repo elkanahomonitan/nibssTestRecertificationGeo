@@ -15,10 +15,7 @@ import com.elkanah.horizonpayintellifin.viewmodels.viewModelEvent.SingleLiveEven
 import com.elkanah.horizonpayintellifin.viewmodels.viewModelEvent.VMEvent
 import com.google.gson.Gson
 import com.horizonpay.smartpossdk.data.SysConst.DeviceInfo
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.Job
-import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
+import kotlinx.coroutines.*
 import java.text.SimpleDateFormat
 import java.time.LocalDate
 import java.time.LocalTime
@@ -416,19 +413,18 @@ class SelectAccountViewModel(private val mproxy: DashboardRepository): ViewModel
                                         val logHistory = LogTransaction(emvData)
                                         if (logHistory != null){
                                             val purchaseRequest:IntellifinPurchaseRequest = getPurchaseRequest(emvData)
-                                            val jsonString:String = Gson().toJson(purchaseRequest)
-                                            val mm = jsonString
                                             val (code, msg, mresult) = mproxy.processNibbsPurchase(purchaseRequest, setupProfile.value?.defaultprocessor)
                                             if (code == "00" ){
                                                 mresposne = prepPOSResponse(emvData, purchaseRequest, mresult!!)
-                                                mresposne?.let { notifyingIntellifinWebhook(it) }
+                                                mresposne?.amount = mresposne?.amount?.takeIf { it.isNotBlank() }?.toDouble()?.div(100)?.toString() ?: "0"
+                                                GlobalScope.launch {
+                                                    mresposne?.let { notifyingIntellifinWebhook(it)}
+                                                }
                                                 withContext(Dispatchers.Main) {
-                                                    mresposne?.amount = mresposne?.amount?.takeIf { it.isNotBlank() }?.toDouble()?.div(100)?.toString() ?: "0"
                                                     val mresult2 =  saveHistoryLog(emvData, mresposne!!)
                                                     mresposne?.rrn = mresposne?.transRef
                                                     mresposne?.transRef = emvData.studentdata?.client_trans_id
                                                     _viewModelEvent.value = VMEvent.STOP_PROGRESSDIALOG_DISPLAYRESPONSE(222, mresposne!!)
-
                                                 }
 
 
@@ -483,9 +479,7 @@ class SelectAccountViewModel(private val mproxy: DashboardRepository): ViewModel
     private suspend fun notifyingIntellifinWebhook(vres:POSTransactionResponse) {
         val request: IntellifinWebHookNotification = getPrepOfJournal(vres)
         try {
-            val mjson: String = Gson().toJson(request)
-            val responsemm2 = mjson
-            val (code, msg, mresponse) = mproxy.NotifyIntellifinJournal(request)
+           val (code, msg, mresponse) = mproxy.NotifyIntellifinJournal(request)
             if (mresponse != null && code == "00"){
                 //_viewModelEvent.value = VMEvent.TOASTDIALOG("Notification sent successfully");
             }
