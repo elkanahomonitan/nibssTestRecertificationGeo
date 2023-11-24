@@ -1121,7 +1121,7 @@ class DashboardRepository(private val context: Context) {
     }
     suspend fun NotifyIntellifinJournal(request: IntellifinWebHookNotification): Triple<String, String, IntellifinWebHookResponse?>  {
         var mresponse: IntellifinWebHookResponse? = null
-        var code = "505" // Default code for an error
+        var code = "505" // Default code for an
         var msg = "Unknown Error"
         try {
             val setupProfile = retrievedProfileSetup()
