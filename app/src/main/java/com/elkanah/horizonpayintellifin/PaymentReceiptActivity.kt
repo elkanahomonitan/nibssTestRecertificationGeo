@@ -38,6 +38,7 @@ class PaymentReceiptActivity : AppCompatActivity() {
     var printer: IAidlPrinter? = null
     private var response: POSTransactionResponse? = null
     private var pageName: String? = ""
+    private var viewType: String? = "0"
 
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -62,14 +63,22 @@ class PaymentReceiptActivity : AppCompatActivity() {
         }
 
         pageName = intent.getStringExtra(WPConvars.pos_Interface_title)
+        viewType = intent.getStringExtra(WPConvars.receipt_view_type)
+        if(viewType.isNullOrBlank()){viewType = "0"}
 
         response = intent.getParcelableExtra<POSTransactionResponse>(WPConvars.receipt)
         initialisedActions()
-        changeViewReceit(response)
+        changeViewReceit(response, viewType!!)
         //print(response)
         ShowMessage(response?.responseDescription!!)
         biding.printBtn.setOnClickListener{
-            print(response)
+            print(response, "CUSTOMER COPY")
+        }
+        biding.printBtnMerchant.setOnClickListener{
+            print(response, "MERCHANT COPY")
+        }
+        biding.oneView.setOnClickListener{
+            print(response, "RE-PRINT")
         }
 
         biding.backBtn.setOnClickListener {
@@ -86,7 +95,7 @@ class PaymentReceiptActivity : AppCompatActivity() {
 
         //posViewModel.modelToshowReceipt.value!!.amount =  String.format("%.2f", response!!.amount)
         posViewModel.oberservationModel.observe(this){
-            changeViewReceit(it)
+            changeViewReceit(it, viewType!!)
         }
 
         posViewModel.viewModelEvent.observe(this, Observer {
@@ -130,7 +139,7 @@ class PaymentReceiptActivity : AppCompatActivity() {
         Toast.makeText(this, message, Toast.LENGTH_SHORT).show()
     }
 
-    private fun print(it: POSTransactionResponse?) {
+    private fun print(it: POSTransactionResponse?, title:String?) {
         val scope = CoroutineScope(Dispatchers.IO)
         scope.launch {
             try {
@@ -139,7 +148,7 @@ class PaymentReceiptActivity : AppCompatActivity() {
                 printer!!.printBmp(
                     true,
                     false,
-                    repoMaster.generateTestBitmap(it!!),
+                    repoMaster.generateTestBitmap(it!!, title!!),
                     0,
                     object : AidlPrinterListener.Stub() {
 
@@ -183,7 +192,7 @@ class PaymentReceiptActivity : AppCompatActivity() {
     }
 
 
-    private fun changeViewReceit(it: POSTransactionResponse?) {
+    private fun changeViewReceit(it: POSTransactionResponse?, type:String) {
         try{
             val rawResId = when (it!!.responseCode) {
                 "P01" -> R.raw.pending_ani
@@ -191,6 +200,19 @@ class PaymentReceiptActivity : AppCompatActivity() {
                 else -> R.raw.failed
             }
             biding.animationView.setAnimation(rawResId)
+
+           when (type) {
+                "0" -> {
+
+                    biding.oneView.visibility = View.VISIBLE
+                    biding.twoView.visibility = View.GONE
+
+                }
+                else -> {
+                    biding.oneView.visibility = View.GONE
+                    biding.twoView.visibility = View.VISIBLE
+                }
+            }
 
         }catch (ex:Exception){
             Log.d(ContentValues.TAG, ex.message.toString())

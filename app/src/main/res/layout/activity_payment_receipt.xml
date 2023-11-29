@@ -636,20 +636,60 @@
                     android:orientation="horizontal"
                     android:layout_alignParentBottom="true"
                     app:layout_constraintBottom_toBottomOf="parent">
-
                     <androidx.appcompat.widget.AppCompatButton
+                        android:visibility="gone"
                         android:layout_marginHorizontal="7dp"
-                        android:id="@+id/printBtn"
+                        android:id="@+id/oneView"
                         android:layout_gravity="center"
                         android:textColor="@color/white"
                         android:paddingHorizontal="20sp"
                         android:paddingVertical="10sp"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:drawablePadding="3sp"
                         android:drawableStart="@drawable/print_icon"
                         android:background="@drawable/curved_effects_btn_one"
                         android:text="Print Receipt"
                         android:textSize="13sp"/>
+                 <androidx.appcompat.widget.LinearLayoutCompat
+                     android:visibility="gone"
+                     android:id="@+id/twoView"
+                     android:layout_width="match_parent"
+                     android:layout_height="wrap_content"
+                     android:orientation="horizontal">
+                     <androidx.appcompat.widget.AppCompatButton
+                         android:layout_marginHorizontal="7dp"
+                         android:id="@+id/printBtn"
+                         android:layout_gravity="center"
+                         android:textColor="@color/white"
+                         android:paddingHorizontal="20sp"
+                         android:paddingVertical="10sp"
+                         android:layout_width="match_parent"
+                         android:layout_height="wrap_content"
+                         android:layout_weight="1"
+                         android:drawablePadding="3sp"
+                         android:drawableStart="@drawable/print_icon_small"
+                         android:background="@drawable/curved_effects_btn_one"
+                         android:text="Print Customer Copy"
+                         android:textSize="12sp"/>
+
+                     <androidx.appcompat.widget.AppCompatButton
+                         android:layout_marginHorizontal="7dp"
+                         android:id="@+id/printBtnMerchant"
+                         android:layout_gravity="center"
+                         android:textColor="@color/white"
+                         android:paddingHorizontal="20sp"
+                         android:paddingVertical="10sp"
+                         android:layout_width="match_parent"
+                         android:layout_height="wrap_content"
+                         android:layout_weight="1"
+                         android:drawablePadding="3sp"
+                         android:drawableStart="@drawable/print_icon_small"
+                         android:background="@drawable/curved_effects_btn_one"
+                         android:text="Print Merchant Copy"
+                         android:textSize="12sp"/>
+                 </androidx.appcompat.widget.LinearLayoutCompat>
 
 
                 </androidx.appcompat.widget.LinearLayoutCompat>

@@ -224,6 +224,7 @@ object  WPConvars {
     const val admin_password:String = "admin_password"
     const val supervisor_password:String = "supervisor_password"
     const val host_password:String = "host_password"
+    const val receipt_view_type:String = "0"
 }
 
 
