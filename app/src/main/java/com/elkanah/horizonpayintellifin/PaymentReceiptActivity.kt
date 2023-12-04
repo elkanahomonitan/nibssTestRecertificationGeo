@@ -39,6 +39,9 @@ class PaymentReceiptActivity : AppCompatActivity() {
     private var response: POSTransactionResponse? = null
     private var pageName: String? = ""
     private var viewType: String? = "0"
+    private var printBtnFlag: Int = 0
+    private var printBtnMerchant: Int = 1
+    private var oneViewFlag: Int = 2
 
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -72,13 +75,16 @@ class PaymentReceiptActivity : AppCompatActivity() {
         //print(response)
         ShowMessage(response?.responseDescription!!)
         biding.printBtn.setOnClickListener{
-            print(response, "CUSTOMER COPY")
+            printBtnFlag = 0; progressDialog.start("Printing Customer Copy")
+            print(response, "CUSTOMER COPY", printBtnFlag)
         }
         biding.printBtnMerchant.setOnClickListener{
-            print(response, "MERCHANT COPY")
+            printBtnMerchant = 1; progressDialog.start("Printing Merchant Copy")
+            print(response, "MERCHANT COPY", printBtnMerchant)
         }
         biding.oneView.setOnClickListener{
-            print(response, "RE-PRINT")
+            oneViewFlag = 2; progressDialog.start("Printing Re-print Copy")
+            print(response, "RE-PRINT", oneViewFlag)
         }
 
         biding.backBtn.setOnClickListener {
@@ -139,7 +145,7 @@ class PaymentReceiptActivity : AppCompatActivity() {
         Toast.makeText(this, message, Toast.LENGTH_SHORT).show()
     }
 
-    private fun print(it: POSTransactionResponse?, title:String?) {
+    private fun print(it: POSTransactionResponse?, title:String?, btnFlag:Int) {
         val scope = CoroutineScope(Dispatchers.IO)
         scope.launch {
             try {
@@ -155,6 +161,7 @@ class PaymentReceiptActivity : AppCompatActivity() {
                         @Throws(RemoteException::class)
                         override fun onError(i: Int) {
                             runOnUiThread {
+                                progressDialog.stop()
                                 when (i) {
                                     PrinterConst.RetCode.ERROR_PRINT_NOPAPER -> ShowMessage(
                                         getString(R.string.msg_print_paper)
@@ -173,6 +180,12 @@ class PaymentReceiptActivity : AppCompatActivity() {
                         @Throws(RemoteException::class)
                         override fun onPrintSuccess() {
                             runOnUiThread {
+                                progressDialog.stop()
+                                when(btnFlag){
+                                   0 -> {biding.printBtn.visibility = View.GONE}
+                                    1 -> {biding.printBtnMerchant.visibility = View.GONE}
+                                    2 -> {biding.oneView.visibility = View.GONE}
+                                }
                                 ShowMessage(getString(R.string.msg_print_succ))
                             }
 
