@@ -33,6 +33,7 @@ import com.horizonpay.smartpossdk.aidl.emv.*
 import com.horizonpay.smartpossdk.aidl.pinpad.IAidlPinpad
 import com.horizonpay.smartpossdk.data.PinpadConst
 import kotlinx.coroutines.*
+import okhttp3.ResponseBody
 import retrofit2.Response
 import java.io.IOException
 import java.net.SocketTimeoutException
@@ -1001,6 +1002,7 @@ class DashboardRepository(private val context: Context) {
         var msg = "Unknown Error"
         var purcahseresponse: IntellifinNibssResponse? = null
         var mresul: Response<IntellifinNibssResponse?>? = null
+        var mresultv2: Response<ResponseBody?>? = null
         var mresultInterswitch: Response<InterswitchResponse?>? = null
        val setupProfile = retrievedProfileSetup()
         try {
@@ -1024,6 +1026,7 @@ class DashboardRepository(private val context: Context) {
                 val baseurlAndAct = setupProfile?.nus?.let { parseUrl(it) }   //nus purchase is 0
                 val requeryService = RequeryService.getInstance(context, baseurlAndAct?.baseUrl, true)
                 mresul = baseurlAndAct?.actionName?.let { requeryService.genericAPI(it, payload) }
+                //mresultv2 = baseurlAndAct?.actionName?.let { requeryService.genericAPISringBody(it, payload) }
                 //mresul = mproxyRequery.NissPurchase(payload)
             }
             if (mresultInterswitch != null) {
@@ -1039,12 +1042,24 @@ class DashboardRepository(private val context: Context) {
                     msg = "An error occurred due to the sending of the purchase transaction request."
                 }
             }
+            if (mresultv2 != null) {
+                if (mresultv2.isSuccessful) {
+                    code = "00"
+                    msg = "Successful"
+                    val rawString = mresultv2.body()?.string()
+                    val mm = rawString
+                    //purcahseresponse = mresul.body()
+                } else if (!mresultv2.isSuccessful) {
+                    msg = "An error occurred due to the sending of the purchase transaction request."
+                }
+            }
             if (mresul != null) {
                 if (mresul.isSuccessful) {
                     code = "00"
                     msg = "Successful"
                     purcahseresponse = mresul.body()
                 } else if (!mresul.isSuccessful) {
+                    val errobody = mresul.errorBody()?.string()
                     msg = "An error occurred due to the sending of the purchase transaction request."
                 }
             }
@@ -1053,7 +1068,8 @@ class DashboardRepository(private val context: Context) {
             msg = e.message ?: "Socket Timeout Exception"
         }
         catch (e: MalformedJsonException){
-            code = "05"
+           val mesge =  e.message
+            code = "505"
             msg = "An error occurred due to a serialized response model."
         }
         catch (e: Exception) {
@@ -1121,7 +1137,7 @@ class DashboardRepository(private val context: Context) {
         val actionName = pathSegments.lastOrNull() ?: ""
         return UrlInfo(baseUrl, actionName)
     }
-    suspend fun NotifyIntellifinJournal(request: IntellifinWebHookNotification): Triple<String, String, IntellifinWebHookResponse?>  {
+   suspend fun NotifyIntellifinJournal(request: IntellifinWebHookNotification): Triple<String, String, IntellifinWebHookResponse?>  {
         var mresponse: IntellifinWebHookResponse? = null
         var code = "505" // Default code for an
         var msg = "Unknown Error"
@@ -1236,6 +1252,33 @@ class DashboardRepository(private val context: Context) {
             // File does not exist or an error occurred
             return false
         }
+    }
+
+   suspend fun requeryNibssTransaction(request: NibssRequeryRequest): Triple<String, String, NibssRequeryResponse?>  {
+        var mresponse: NibssRequeryResponse? = null
+        var code = "505" // Default code for an
+        var msg = "Unknown Error"
+        try {
+            val setupProfile = retrievedProfileSetup()
+            val baseurlAndAct = setupProfile?.requery?.let { parseUrl(it) }
+            val requeryService = RequeryService.getInstance(context, baseurlAndAct?.baseUrl, true)
+            val mresul = baseurlAndAct?.actionName?.let { requeryService.genericAPI(it,request) }
+            if (mresul != null){
+                if (mresul.isSuccessful){
+                    mresponse = mresul.body()
+                    code = "00"
+                }else if (!mresul.isSuccessful){
+                    code = "00"
+                    msg  = mresul.errorBody()?.string().toString()
+                }
+            }
+        }catch (e: SocketTimeoutException){
+            msg = e.message.toString()
+        }
+        catch (e:Exception){
+            msg = e.message.toString()
+        }
+        return  Triple(code, msg, mresponse)
     }
 
 }

@@ -263,7 +263,7 @@ class PurchaseActivity : AppCompatActivity() {
            //sendToWeb(failedResponse, textMessage!!,false)
            //showMessage(textMessage!!)
            showDialog(textMessage!!)
-           updateUIWithMessage("0")
+           //updateUIWithMessage("0")
            showSnack(biding.mainme, textMessage)
        }catch (ex:Exception){}
     }
