@@ -150,6 +150,7 @@ class PurchaseActivity : AppCompatActivity() {
                 }
                 var intent = Intent(this@PurchaseActivity, PaymentReceiptActivity::class.java)
                 intent.putExtra(WPConvars.receipt, response)
+                intent.putExtra(WPConvars.receipt_view_type, "1")
                 startActivity(intent)
                 finish()
 
@@ -234,6 +235,7 @@ class PurchaseActivity : AppCompatActivity() {
                     //showDashboard(activityName)
                     var intent = Intent(this@PurchaseActivity, PaymentReceiptActivity::class.java)
                     intent.putExtra(WPConvars.receipt, his)
+                    intent.putExtra(WPConvars.receipt_view_type, "1")
                     startActivity(intent)
                     finish()
                 }

@@ -657,7 +657,7 @@ class DashboardRepository(private val context: Context) {
         combBitmap.addBitmap(GenerateBitmap.generateGap(60)) // print row gap
         return combBitmap.getCombBitmap()
     }
-     fun generateTestBitmap(it:POSTransactionResponse): Bitmap? {
+     fun generateTestBitmap(it:POSTransactionResponse, title:String): Bitmap? {
          val jsonString = sharedPreferencesManager.getString(WPConvars.intellifin_profile_setup_key, "")
          val setupProfile = Gson().fromJson(jsonString, SetupProfiled::class.java)
          //val merchantName = setupProfile?.merchantLocation.takeIf { it?.isNotBlank() == true } ?: it?.customerName.orEmpty()
@@ -680,6 +680,8 @@ class DashboardRepository(private val context: Context) {
          if (isAssetFileExists(context, sCode!!)) {
              bitmap = getImageFromAssetsFile(context, sCode)!!
          }
+         var title_text = ""
+         if(!title.isNullOrBlank()){title_text = "**** $title ****"}
 
          //val bitmap: Bitmap = getImageFromAssetsFile(context, "coral_app_icon.bmp")!!
 
@@ -743,7 +745,7 @@ class DashboardRepository(private val context: Context) {
              )
          )
          combBitmap.addBitmap(GenerateBitmap.generateGap(5))
-         combBitmap.addBitmap(GenerateBitmap.str2Bitmap("**** CUSTOMER COPY ****", 26, GenerateBitmap.AlignEnum.CENTER, true, false));
+         combBitmap.addBitmap(GenerateBitmap.str2Bitmap(title_text, 26, GenerateBitmap.AlignEnum.CENTER, true, false));
 
          combBitmap.addBitmap(
              GenerateBitmap.str2Bitmap(
