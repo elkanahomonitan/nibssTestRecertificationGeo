@@ -39,18 +39,22 @@ data class app_version(val mversion:Double, val mType:Int)
 
 data class PosDeviceInitializationResult(val isSupport: Boolean, val devInfo: Bundle)
 
-data class SetupProfiled(var nus:String? = null, var povas:String? = null, var interswitch:String? = null, var journal:String? = null, var merchantLocation: String? = null, var terminalId: String? = null, var defaultprocessor: Int? = 0)
+data class SetupProfiled(var nus:String? = null, var povas:String? = null, var interswitch:String? = null, var journal:String? = null, var merchantLocation: String? = null, var terminalId: String? = null, var requery:String? = null, var defaultprocessor: Int? = 0)
 data class RadioCheckProcessor(var nus:Boolean? = false, var povas:Boolean? = false, var interswitch:Boolean? = false)
 data class DownloadParameterModel(val terminalid:String? = null, val serialno:String? = null)
 data class NusDownloadParameter(val callhome:String? = null, val masterkey:String?, val merchant_category_code:String? = null, val epin_key: String? = null, val description:String? = null, val terminalid:String? = null, val currency_code:String? = null, val timeout:String? = null, val country_code:String? = null, val datetime:String? = null, val pin_key:String? = null, val merchantid: String? = null, val response: String? = null, val merchant_address: String? = null)
 data class PosDownloadParameter(val callhome:String? = null, val masterkey:String?, val merchant_category_code:String? = null, val epin_key: String? = null, val description:String? = null, val terminalid:String? = null, val currency_code:String? = null, val timeout:String? = null, val country_code:String? = null, val datetime:String? = null, val pin_key:String? = null, val merchantid: String? = null, val response: String? = null, val merchant_address: String? = null)
-data class IntellifinPurchaseRequest(var terminalid: String? = null, var merchantid: String? = null, var amount: String? = null, var cashback: String? = "0", var transtype: String? = "1", var merchant_category_code: String? = null, var iccdata: String? = "", var panseqno:String? = "", var track2: String? = null, var merchant_address: String? = null, var currency_code: String? = null, var pinblock: String? = null)
+data class IntellifinPurchaseRequest(var terminalid: String? = null, var merchantid: String? = null, var amount: String? = null, var cashback: String? = "0", var transtype: String? = "1", var merchant_category_code: String? = null, var iccdata: String? = "", var panseqno:String? = "", var track2: String? = null, var merchant_address: String? = null, var currency_code: String? = null, var pinblock: String? = null, var rrn: String? = "")
 data class IntellifinNibssResponse(var response: String? = null, var stan: String? = null, var rrn: String? = null, var authid: String? = null, var iccresponse: String? = null, val description:String? = null)
 data class IntellifinWebHookNotification(var merchantaddress: String? = "", var terminalid: String? = "", var datetime: String? = "", var transactiontype: String? = "PURCHASE", var transactionstatus: String? = "", var card: String? = "", var aid: String? = "", var pan: String? = "", var expirydate: String? = "", var client: String? = "", var rrn:String? = "", var authcode:String? = "", var accounttype: String? = "", var amount: String? = "", var fee: String? = "0,00", var total:String? = "", var message: String? = "", var phonenumber: String? = "")
 data class IntellifinWebHookResponse(var responsecode:String? = null, var responsemessage: String? = null)
 data class CallHomeRequest(var terminalid: String? = null, var serialno: String? = null)
 data class CallHomeResponse(var response: String? = null, var description: String? = null)
 data class InterswitchResponse(var Response: String? = "", var Status: String? = "", var ToAccount: String? = "", var amount: String? = "", var Message: String? = "", var FromAccount: String? = "", var iccResponse: String? = "", var REFNO: String? = "", var STAN: String? = "", var Data: String? = "", var Result: String? = "")
+
+data class NibssRequeryResponse(var response: String? = null, var actual_response_code: String? = null, var description: String? = null)
+
+data class NibssRequeryRequest(val rrn:String? = null)
 
 data class UrlInfo(val baseUrl: String, val actionName: String)
 

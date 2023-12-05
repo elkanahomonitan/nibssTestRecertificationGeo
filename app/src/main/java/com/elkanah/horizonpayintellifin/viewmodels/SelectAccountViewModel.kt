@@ -73,7 +73,7 @@ class SelectAccountViewModel(private val mproxy: DashboardRepository): ViewModel
     init {
         accountType.value = "00" ;  processorType.value = "00"
         accountType.value = "00"; profileButtonLabel.value = "Save"
-        setupProfile.value = SetupProfiled("", "", "", "","", "",0)
+        setupProfile.value = SetupProfiled("", "", "", "","", "", "",0)
         radioButtonDefault.value = RadioCheckProcessor(true)
         emptyIndicator.value = true; getViewTransaction(); getMerchantInfoFromFlatFile(); getViewTransactionEOD(); getViewTransactionTotal()
     }
@@ -366,7 +366,7 @@ class SelectAccountViewModel(private val mproxy: DashboardRepository): ViewModel
             setupProfile.value = mresponse
             profileButtonLabel.value = "Update"
         }else{
-            setupProfile.value = SetupProfiled("http://nibssepms.intellifin.com.ng/nibss/api/transaction_nus", "http://nibssepms.intellifin.com.ng/nibss/api/transaction_povas", "http://104.130.26.206/interswitch/api/transaction", "http://104.130.26.206:2020/api/e_journal/addTransactions")
+            setupProfile.value = SetupProfiled("http://nibssepms.intellifin.com.ng/nibss/api/transaction_nus", "http://nibssepms.intellifin.com.ng/nibss/api/transaction_povas", "http://104.130.26.206/interswitch/api/transaction", "http://104.130.26.206:2020/api/e_journal/addTransactions", "", "", "http://104.130.26.206:8080//nibss/api/requery")
         }
     }
 
@@ -417,6 +417,23 @@ class SelectAccountViewModel(private val mproxy: DashboardRepository): ViewModel
                                             if (code == "00" ){
                                                 mresposne = prepPOSResponse(emvData, purchaseRequest, mresult!!)
                                                 mresposne?.amount = mresposne?.amount?.takeIf { it.isNotBlank() }?.toDouble()?.div(100)?.toString() ?: "0"
+                                                if (mresposne?.responseCode == "P01"){
+
+                                                    if (setupProfile.value?.defaultprocessor == 1 || setupProfile.value?.defaultprocessor == 0){
+                                                        withContext(Dispatchers.Main){  _viewModelEvent.value = VMEvent.PROGRESSDIALOG("Transaction timed out after 80 seconds. Please wait, then re-requery the transaction to obtain the final transaction status.", 1) }
+                                                        val requeryRequest = NibssRequeryRequest(purchaseRequest.rrn)
+                                                        val (codereq, msgreq, mresultreq) =  mproxy.requeryNibssTransaction(requeryRequest);
+                                                        if (codereq == "00"){
+                                                            mresposne?.responseCode = mresultreq?.actual_response_code; mresposne?.responseDescription = mresultreq?.description
+                                                        }else{
+                                                            mresposne?.responseCode = "99"; mresposne?.responseDescription = "No response from server"
+                                                        }
+                                                    }else {
+                                                        mresposne?.responseCode = "99"; mresposne?.responseDescription = "No response from server"
+                                                    }
+
+                                                }
+
                                                 GlobalScope.launch {
                                                     mresposne?.let { notifyingIntellifinWebhook(it)}
                                                 }
@@ -430,7 +447,7 @@ class SelectAccountViewModel(private val mproxy: DashboardRepository): ViewModel
 
                                             }else {
                                                 withContext(Dispatchers.Main) {
-                                                    _viewModelEvent.value = VMEvent.STOP_PROGRESSDIALOG_DISPLAYERROMSG(222, "Unable to received response")
+                                                    _viewModelEvent.value = VMEvent.STOP_PROGRESSDIALOG_DISPLAYERROMSG(222, msg)
                                                 }
                                             }
                                         }else{
@@ -576,6 +593,7 @@ class SelectAccountViewModel(private val mproxy: DashboardRepository): ViewModel
 
     private fun getPurchaseRequest(emvData: EmvCardData): IntellifinPurchaseRequest {
         var mresponse: IntellifinPurchaseRequest = IntellifinPurchaseRequest("")
+        val vrrn = "${mproxy.padMerchantValue( mproxy.getCurrentUnixTime11Digits().toString(), 12) }"
         try {
             val jsonString:String = mproxy.sharedPreferencesManager.getString(WPConvars.download_nus_key, "")
             if (!jsonString.isNullOrBlank()){
@@ -584,7 +602,7 @@ class SelectAccountViewModel(private val mproxy: DashboardRepository): ViewModel
                     mresponse.terminalid = nus.terminalid; mresponse.amount = formatDoubleToTwoDigitString(amount.value!!); mresponse.iccdata = emvData.iccData
                     mresponse.currency_code = nus.currency_code; mresponse.merchant_address = nus.merchant_address; mresponse.merchantid = nus.merchantid
                     mresponse.merchant_category_code = nus.merchant_category_code; mresponse.panseqno = emvData.cardSequenceNo; mresponse.pinblock = emvData.pindata
-                    mresponse.track2 = emvData.track2; mresponse.transtype
+                    mresponse.track2 = emvData.track2; mresponse.transtype; mresponse.rrn = vrrn
                 }
             }
 

@@ -3,7 +3,9 @@ package com.elkanah.horizonpayintellifin.services
 import android.content.Context
 import com.elkanah.horizonpayintellifin.etlutil.NetworkConnectionInterceptor
 import com.elkanah.horizonpayintellifin.models.*
+import com.google.gson.GsonBuilder
 import okhttp3.OkHttpClient
+import okhttp3.ResponseBody
 import retrofit2.Response
 import retrofit2.Retrofit
 import retrofit2.converter.gson.GsonConverterFactory
@@ -12,6 +14,7 @@ import retrofit2.http.Body
 import retrofit2.http.POST
 import retrofit2.http.Path
 import java.util.concurrent.TimeUnit
+
 
 interface RequeryService {
 
@@ -47,29 +50,26 @@ interface RequeryService {
     suspend fun genericAPI(@Path("actionName") actionName:String,  @Body encbody: IntellifinPurchaseRequest): Response<IntellifinNibssResponse?>
 
     @POST("{actionName}")
+    suspend fun genericAPI(@Path("actionName") actionName:String,  @Body encbody: NibssRequeryRequest): Response<NibssRequeryResponse?>
+
+    @POST("{actionName}")
+    suspend fun genericAPISringBody(@Path("actionName") actionName:String,  @Body encbody: IntellifinPurchaseRequest): Response<ResponseBody?>
+
+
+
+    @POST("{actionName}")
     suspend fun genericAPI(@Path("actionName") actionName:String,  @Body encbody: DownloadParameterModel): Response<NusDownloadParameter?>
-
-
-
-
-
-
-
-
-
-
-
 
     companion object {
         var retrofitService: RequeryService? = null
+        val timeout: Long = 80
         fun getInstance(context: Context, baseUrl:String? = "http://nibssepms.intellifin.com.ng/nibss/api/", mflag:Boolean = false) : RequeryService {
             if (retrofitService == null) {
                 val okHttpClient = OkHttpClient.Builder()
-                    .connectTimeout(60, TimeUnit.SECONDS)
-                    .writeTimeout(60, TimeUnit.SECONDS)
-                    .readTimeout(60, TimeUnit.SECONDS).addInterceptor(NetworkConnectionInterceptor(context))
+                    .connectTimeout(timeout, TimeUnit.SECONDS)
+                    .writeTimeout(timeout, TimeUnit.SECONDS)
+                    .readTimeout(timeout, TimeUnit.SECONDS).addInterceptor(NetworkConnectionInterceptor(context))
                     .build()
-
                 val retrofit = Retrofit.Builder()
                     .baseUrl(baseUrl)
                     /*val mm = "yes"*/
@@ -81,9 +81,9 @@ interface RequeryService {
             }else if (mflag == true)
             {
                 val okHttpClient = OkHttpClient.Builder()
-                    .connectTimeout(60, TimeUnit.SECONDS)
-                    .writeTimeout(60, TimeUnit.SECONDS)
-                    .readTimeout(60, TimeUnit.SECONDS).addInterceptor(NetworkConnectionInterceptor(context))
+                    .connectTimeout(timeout, TimeUnit.SECONDS)
+                    .writeTimeout(timeout, TimeUnit.SECONDS)
+                    .readTimeout(timeout, TimeUnit.SECONDS).addInterceptor(NetworkConnectionInterceptor(context))
                     .build()
 
                 val retrofit = Retrofit.Builder()
