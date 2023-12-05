@@ -416,7 +416,8 @@ class SelectAccountViewModel(private val mproxy: DashboardRepository): ViewModel
                                             val (code, msg, mresult) = mproxy.processNibbsPurchase(purchaseRequest, setupProfile.value?.defaultprocessor)
                                             if (code == "00" ){
                                                 mresposne = prepPOSResponse(emvData, purchaseRequest, mresult!!)
-                                                mresposne?.amount = mresposne?.amount?.takeIf { it.isNotBlank() }?.toDouble()?.div(100)?.toString() ?: "0"
+                                                mresposne?.amount = mresposne?.amount?.takeIf { it.isNotBlank() }?.toDouble()?.div(100)?.toString()  ?: emvData.realamount
+                                                    ?.takeIf { it.isNotBlank() } ?.toDouble()?.div(100) ?.toString() ?: "0"
                                                 if (mresposne?.responseCode == "P01"){
 
                                                     if (setupProfile.value?.defaultprocessor == 1 || setupProfile.value?.defaultprocessor == 0){
@@ -640,6 +641,7 @@ class SelectAccountViewModel(private val mproxy: DashboardRepository): ViewModel
             val history = Transaction_History(0, emvModel?.studentdata?.client_trans_id, emvModel?.studentdata?.macAddress, 4, emvModel?.studentdata?.client_trans_id, amount.value?.toDouble(), "POS Transaction", "", "P01"
                 , "Pending...")
             val mresult = mproxy.logTransactionHistory(history)
+
             if (mresult == true) mresponse = history
         }catch (e:Exception){
             _viewModelEvent.value = VMEvent.STOP_PROGRESSDIALOG_DISPLAYERROMSG(222, e.message)
