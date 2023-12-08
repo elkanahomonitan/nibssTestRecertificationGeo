@@ -435,6 +435,9 @@ class SelectAccountViewModel(private val mproxy: DashboardRepository): ViewModel
                                                 mresposne = prepPOSResponse(emvData, purchaseRequest, mresult!!)
                                                 mresposne?.amount = mresposne?.amount?.takeIf { it.isNotBlank() }?.toDouble()?.div(100)?.toString() ?: "0"
                                                 if (code == "P01"){
+                                                mresposne?.amount = mresposne?.amount?.takeIf { it.isNotBlank() }?.toDouble()?.div(100)?.toString()  ?: emvData.realamount
+                                                    ?.takeIf { it.isNotBlank() } ?.toDouble()?.div(100) ?.toString() ?: "0"
+                                                if (mresposne?.responseCode == "P01"){
 
                                                     if (setupProfile.value?.defaultprocessor == 1 || setupProfile.value?.defaultprocessor == 0){
                                                         withContext(Dispatchers.Main){  _viewModelEvent.value = VMEvent.PROGRESSDIALOG("Transaction timed out after 80 seconds. Please wait,while  re-requery.", 1) } //Transaction timed out after 80 seconds. Please wait, then re-requery the transaction to obtain the final transaction status.
@@ -666,6 +669,7 @@ class SelectAccountViewModel(private val mproxy: DashboardRepository): ViewModel
                 , "Pending...",)
 
             val mresult = mproxy.logTransactionHistory(history)
+
             if (mresult == true) mresponse = history
         }catch (e:Exception){
             _viewModelEvent.value = VMEvent.STOP_PROGRESSDIALOG_DISPLAYERROMSG(222, e.message)
