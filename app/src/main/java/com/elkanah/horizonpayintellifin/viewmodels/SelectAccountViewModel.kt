@@ -423,6 +423,7 @@ class SelectAccountViewModel(private val mproxy: DashboardRepository): ViewModel
                                                     mresposne?.let { notifyingIntellifinWebhook(it)}
                                                 }
                                                 withContext(Dispatchers.Main) {
+                                                    emvData.RRN = purchaseRequest.rrn; mresposne!!.rrn = purchaseRequest.rrn
                                                     val mresult2 =  saveHistoryLog(emvData, mresposne!!)
                                                     mresposne?.transRef = emvData.studentdata?.client_trans_id
                                                     _viewModelEvent.value = VMEvent.STOP_PROGRESSDIALOG_DISPLAYRESPONSE(222, mresposne!!)
