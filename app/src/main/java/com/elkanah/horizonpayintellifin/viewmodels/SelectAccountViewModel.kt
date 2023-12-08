@@ -8,6 +8,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.elkanah.horizonpayintellifin.DeviceHelper
 import com.elkanah.horizonpayintellifin.callbackinterface.EmvCallbackInterface
+import com.elkanah.horizonpayintellifin.etlutil.Counter
 import com.elkanah.horizonpayintellifin.etlutil.ETLPerform
 import com.elkanah.horizonpayintellifin.models.*
 import com.elkanah.horizonpayintellifin.repository.DashboardRepository
@@ -412,48 +413,74 @@ class SelectAccountViewModel(private val mproxy: DashboardRepository): ViewModel
                                         emvData?.studentdata?.client_id = posSerialNo.value
                                         val logHistory = LogTransaction(emvData)
                                         if (logHistory != null){
+                                        if(setupProfile.value?.requery != null){
                                             val purchaseRequest:IntellifinPurchaseRequest = getPurchaseRequest(emvData)
-                                            val (code, msg, mresult) = mproxy.processNibbsPurchase(purchaseRequest, setupProfile.value?.defaultprocessor)
+                                            var (code, msg, mresult) = mproxy.processNibbsPurchase(purchaseRequest, setupProfile.value?.defaultprocessor)
                                             if (code == "00" ){
                                                 mresposne = prepPOSResponse(emvData, purchaseRequest, mresult!!)
                                                 mresposne?.amount = mresposne?.amount?.takeIf { it.isNotBlank() }?.toDouble()?.div(100)?.toString() ?: "0"
-                                                if (mresposne?.responseCode == "P01"){
-
-                                                    if (setupProfile.value?.defaultprocessor == 1 || setupProfile.value?.defaultprocessor == 0){
-                                                        withContext(Dispatchers.Main){  _viewModelEvent.value = VMEvent.PROGRESSDIALOG("Transaction timed out after 80 seconds. Please wait, then re-requery the transaction to obtain the final transaction status.", 1) }
-                                                        val requeryRequest = NibssRequeryRequest(purchaseRequest.rrn)
-                                                        val (codereq, msgreq, mresultreq) =  mproxy.requeryNibssTransaction(requeryRequest);
-                                                        if (codereq == "00"){
-                                                            mresposne?.responseCode = mresultreq?.actual_response_code; mresposne?.responseDescription = mresultreq?.description
-                                                        }else{
-                                                            mresposne?.responseCode = "99"; mresposne?.responseDescription = "No response from server"
-                                                        }
-                                                    }else {
-                                                        mresposne?.responseCode = "99"; mresposne?.responseDescription = "No response from server"
-                                                    }
-
-                                                }
-
                                                 GlobalScope.launch {
                                                     mresposne?.let { notifyingIntellifinWebhook(it)}
                                                 }
                                                 withContext(Dispatchers.Main) {
                                                     val mresult2 =  saveHistoryLog(emvData, mresposne!!)
-                                                    mresposne?.rrn = mresposne?.transRef
                                                     mresposne?.transRef = emvData.studentdata?.client_trans_id
                                                     _viewModelEvent.value = VMEvent.STOP_PROGRESSDIALOG_DISPLAYRESPONSE(222, mresposne!!)
                                                 }
 
 
-                                            }else {
-                                                withContext(Dispatchers.Main) {
-                                                    _viewModelEvent.value = VMEvent.STOP_PROGRESSDIALOG_DISPLAYERROMSG(222, msg)
+                                            }
+                                            else
+                                            {
+                                                mresposne = prepPOSResponse(emvData, purchaseRequest, mresult!!)
+                                                mresposne?.amount = mresposne?.amount?.takeIf { it.isNotBlank() }?.toDouble()?.div(100)?.toString() ?: "0"
+                                                if (code == "P01"){
+
+                                                    if (setupProfile.value?.defaultprocessor == 1 || setupProfile.value?.defaultprocessor == 0){
+                                                        withContext(Dispatchers.Main){  _viewModelEvent.value = VMEvent.PROGRESSDIALOG("Transaction timed out after 80 seconds. Please wait,while  re-requery.", 1) } //Transaction timed out after 80 seconds. Please wait, then re-requery the transaction to obtain the final transaction status.
+                                                        val requeryRequest = NibssRequeryRequest(purchaseRequest.rrn)
+                                                        val (codereq, msgreq, mresultreq) =  mproxy.requeryNibssTransaction(requeryRequest);
+                                                        msg = msgreq
+                                                        if (codereq == "00"){
+                                                            mresposne?.responseCode = mresultreq?.actual_response_code; mresposne?.responseDescription = mresultreq?.description
+                                                            mresposne?.rrn = purchaseRequest.rrn
+                                                        }else{
+                                                            mresposne?.responseCode = "99"; mresposne?.responseDescription = "No response from server"
+                                                            GlobalScope.launch {
+                                                                val (codev, msgv, mresultv) = mproxy.processNibbsPurchase(purchaseRequest, setupProfile.value?.defaultprocessor, 4)
+                                                            }
+                                                        }
+                                                    }else {
+                                                        mresposne?.responseCode = "99"; mresposne?.responseDescription = "No response from server"
+                                                        GlobalScope.launch {
+                                                            val (codev, msgv, mresultv) = mproxy.processNibbsPurchase(purchaseRequest, setupProfile.value?.defaultprocessor, 4)
+                                                        }
+                                                    }
+                                                    withContext(Dispatchers.Main) {
+                                                        val mresult2 =  saveHistoryLog(emvData, mresposne!!)
+                                                        mresposne?.transRef = emvData.studentdata?.client_trans_id
+                                                        //mresposne?.transRef = mresposne?.rrn
+                                                        _viewModelEvent.value = VMEvent.STOP_PROGRESSDIALOG_DISPLAYRESPONSE(222, mresposne!!)
+                                                    }
+
                                                 }
+                                                else
+                                                {
+                                                    withContext(Dispatchers.Main) {
+                                                        _viewModelEvent.value = VMEvent.STOP_PROGRESSDIALOG_DISPLAYERROMSG(222, msg)
+                                                    }
+                                                }
+
+
                                             }
                                         }else{
                                             withContext(Dispatchers.Main) {
-                                                _viewModelEvent.value = VMEvent.STOP_PROGRESSDIALOG_DISPLAYERROMSG(222, "Unable to log transaction")
+                                                _viewModelEvent.value = VMEvent.STOP_PROGRESSDIALOG_DISPLAYERROMSG(222, "Please make sure you setup requery endpoint")
                                             }
+                                        }
+
+                                        }else{
+                                                //Log history cannot be null
                                         }
 
                                     }catch (e : Exception){
@@ -461,9 +488,7 @@ class SelectAccountViewModel(private val mproxy: DashboardRepository): ViewModel
                                             e.message.let { _viewModelEvent.value = VMEvent.STOP_PROGRESSDIALOG_DISPLAYERROMSG(222, it.toString()) }
                                         }
                                     }
-                                    withContext(Dispatchers.Main) {
-                                        _viewModelEvent.value = VMEvent.PROGRESSDIALOG("Transaction online processing", 0)
-                                    }
+
 
                                 }
                             }
@@ -593,7 +618,7 @@ class SelectAccountViewModel(private val mproxy: DashboardRepository): ViewModel
 
     private fun getPurchaseRequest(emvData: EmvCardData): IntellifinPurchaseRequest {
         var mresponse: IntellifinPurchaseRequest = IntellifinPurchaseRequest("")
-        val vrrn = "${mproxy.padMerchantValue( mproxy.getCurrentUnixTime11Digits().toString(), 12) }"
+        val vrrn = "${mproxy.extractCharactersAndPad( mproxy.getCurrentUnixTime11Digits().toString(), 9)}${Counter.generateCount()}"
         try {
             val jsonString:String = mproxy.sharedPreferencesManager.getString(WPConvars.download_nus_key, "")
             if (!jsonString.isNullOrBlank()){
@@ -623,7 +648,7 @@ class SelectAccountViewModel(private val mproxy: DashboardRepository): ViewModel
         try {
             his?.aid = posRes.aid; his?.responseCode = posRes.responseCode; his?.responseMessage = posRes.responseDescription; his?.cardHolderName = posRes.cardHolderName
             his?.transactionType = posRes.transactionType; his?.expireDate = posRes.expireDate; his?.accountType = posRes.accountType; his?.cardType = posRes.cardType; his?.terminalId = posRes.terminalId; his?.transTime = posRes.transTime; his?.transDate = posRes.transDate; his?.customerName = posRes.merchantName
-            his?.rrn = posRes.transRef; his?.authCode = posRes.authcode; his?.stan = posRes.stan; his?.pan = posRes.pan; his?.remote_reference = posRes.transRef;
+            his?.rrn = posRes.rrn; his?.authCode = posRes.authcode; his?.stan = posRes.stan; his?.pan = posRes.pan; his?.remote_reference = posRes.rrn;
             his?.amount = if (!posRes.amount.toString().isNullOrBlank() && !posRes.amount.toString().contains("null")) { posRes.amount?.toDoubleOrNull() } else { amount.value }
 
             _viewModelEvent.value = his?.let { VMEvent.SHOW_RECEIPT(it) }
@@ -638,7 +663,8 @@ class SelectAccountViewModel(private val mproxy: DashboardRepository): ViewModel
         var mresponse:Transaction_History? = null;
         try {
             val history = Transaction_History(0, emvModel?.studentdata?.client_trans_id, emvModel?.studentdata?.macAddress, 4, emvModel?.studentdata?.client_trans_id, amount.value?.toDouble(), "POS Transaction", "", "P01"
-                , "Pending...")
+                , "Pending...",)
+
             val mresult = mproxy.logTransactionHistory(history)
             if (mresult == true) mresponse = history
         }catch (e:Exception){

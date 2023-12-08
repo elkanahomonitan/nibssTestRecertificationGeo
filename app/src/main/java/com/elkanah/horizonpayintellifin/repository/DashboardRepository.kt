@@ -997,7 +997,7 @@ class DashboardRepository(private val context: Context) {
         return Triple(code, msg, nusDownloadParameter)
     }
     ///upodate for the journal
-   suspend fun processNibbsPurchase(payload: IntellifinPurchaseRequest, processorID: Int?): Triple<String, String, IntellifinNibssResponse?> {
+   suspend fun processNibbsPurchase(payload: IntellifinPurchaseRequest, processorID: Int?, tranType: Int = 1): Triple<String, String, IntellifinNibssResponse?> {
         var code = "505" // Default code for an error
         var msg = "Unknown Error"
         var purcahseresponse: IntellifinNibssResponse? = null
@@ -1009,6 +1009,7 @@ class DashboardRepository(private val context: Context) {
             if (processorID != null && processorID == 1)  { // 1 means povas
                 val baseurlAndAct = setupProfile?.povas?.let { parseUrl(it) }
                 val requeryService = RequeryService.getInstance(context, baseurlAndAct?.baseUrl, true)
+                payload.transtype = tranType.toString()
                 mresul = baseurlAndAct?.actionName?.let { requeryService.genericAPI(it, payload) }
                 //mresul = mproxyRequery.NissPurchasePosvas(payload)
             } else if (processorID != null && processorID == 2 ) // 2 means Interswitch
@@ -1020,11 +1021,13 @@ class DashboardRepository(private val context: Context) {
                 requestIntsw.CardSeqNo = requestIntsw.CardSeqNo?.takeLast(3)
                 requestIntsw.LocCity = requestIntsw.LocCity?.let { extractCharactersAndPad(it, 13) }
                 requestIntsw.LocInfo = requestIntsw.LocInfo?.let {  extractCharactersAndPad(it, 23) }
+                requestIntsw.TranType = tranType.toString()
                 mresultInterswitch = baseurlAndAct?.actionName?.let { requeryService.genericAPIString(it, requestIntsw) }
             }
             else{
                 val baseurlAndAct = setupProfile?.nus?.let { parseUrl(it) }   //nus purchase is 0
                 val requeryService = RequeryService.getInstance(context, baseurlAndAct?.baseUrl, true)
+                payload.transtype = tranType.toString()
                 mresul = baseurlAndAct?.actionName?.let { requeryService.genericAPI(it, payload) }
                 //mresultv2 = baseurlAndAct?.actionName?.let { requeryService.genericAPISringBody(it, payload) }
                 //mresul = mproxyRequery.NissPurchase(payload)
@@ -1066,29 +1069,32 @@ class DashboardRepository(private val context: Context) {
         } catch (e: SocketTimeoutException) {
             code = "P01"
             msg = e.message ?: "Socket Timeout Exception"
+            purcahseresponse = IntellifinNibssResponse(code, "", payload.rrn, "", msg)
         }
         catch (e: MalformedJsonException){
            val mesge =  e.message
             code = "505"
             msg = "An error occurred due to a serialized response model."
+            purcahseresponse = IntellifinNibssResponse(code, "", payload.rrn, "", msg)
         }
         catch (e: Exception) {
             code = "505"
             msg = e.message ?: "Unknown Error"
+            purcahseresponse = IntellifinNibssResponse(code, "", payload.rrn, "", msg)
         }
         return Triple(code, msg, purcahseresponse)
     }
-    private fun extractCharactersAndPad(input: String, minLength: Int): String {
+    fun extractCharactersAndPad(input: String, minLength: Int): String {
         require(minLength >= 0) { "Minimum length must be non-negative" }
 
         return input.take(minLength).padEnd(minLength, '0')
     }
-    private fun getInterswitchPrep(payload: IntellifinPurchaseRequest): IntellifinInterSwitchRequest {
+    private fun getInterswitchPrep(payload: IntellifinPurchaseRequest, tranType : Int = 1): IntellifinInterSwitchRequest {
         return IntellifinInterSwitchRequest(
             payload.merchantid, payload.pinblock ?: "", "370011", payload.amount, getCurrentUnixTime11Digits().toString(),
             payload.merchant_address?.let { padMerchantValue(it, 23) }, payload.merchant_address?.let {  padMerchantValue(it, 13) },
             "LA", "NG", "", payload.track2, payload.panseqno, "0", getCurrentUnixTime11Digits().toString().substring(0, 6),
-            "${padMerchantValue(getCurrentUnixTime11Digits().toString(), 12) }", payload.iccdata, "1", "566","566","5999", "0", payload.terminalid, "0"
+            "${padMerchantValue(getCurrentUnixTime11Digits().toString(), 12) }", payload.iccdata, tranType.toString(), "566","566","5999", "0", payload.terminalid, "0"
         )
     }
     fun padMerchantValue(merchantValue: String, paddingValue: Int): String {
