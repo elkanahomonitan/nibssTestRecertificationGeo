@@ -1042,7 +1042,7 @@ class DashboardRepository(private val context: Context) {
                     }
                 } else if (!mresultInterswitch.isSuccessful) {
                     val mm5 = mresultInterswitch.errorBody().toString()
-                    msg = "An error occurred due to the sending of the purchase transaction request."
+                    msg = "An error occurred due to the sending of the purchase transaction request." //jjh
                 }
             }
             if (mresultv2 != null) {
