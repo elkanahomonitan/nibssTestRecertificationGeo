@@ -1062,7 +1062,7 @@ class DashboardRepository(private val context: Context) {
                     msg = "Successful"
                     purcahseresponse = mresul.body()
                 } else if (!mresul.isSuccessful) {
-                    val errobody = mresul.errorBody()?.string()
+                    val errobody = mresul.errorBody()?.string() //j
                     msg = "An error occurred due to the sending of the purchase transaction request."
                 }
             }
