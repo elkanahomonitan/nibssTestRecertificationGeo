@@ -1041,7 +1041,7 @@ class DashboardRepository(private val context: Context) {
                         purcahseresponse = IntellifinNibssResponse(mresult2.Response, mresult2.STAN, mresult2.REFNO, mresult2.STAN, mresult2.iccResponse, mresult2.Message)
                     }
                 } else if (!mresultInterswitch.isSuccessful) {
-                    val mm5 = mresultInterswitch.errorBody().toString()
+                    val mm5 = mresultInterswitch.errorBody().toString() //m
                     msg = "An error occurred due to the sending of the purchase transaction request."
                 }
             }
