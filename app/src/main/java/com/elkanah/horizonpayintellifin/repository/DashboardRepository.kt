@@ -39,6 +39,10 @@ import java.io.IOException
 import java.net.SocketTimeoutException
 import java.net.URL
 import java.nio.charset.Charset
+import java.text.SimpleDateFormat
+import java.time.LocalDate
+import java.time.format.DateTimeFormatter
+import java.util.*
 
 
 class DashboardRepository(private val context: Context) {
@@ -1286,5 +1290,20 @@ class DashboardRepository(private val context: Context) {
         }
         return  Triple(code, msg, mresponse)
     }
+    fun getCurrentDate(): String {
+        val dateFormat = SimpleDateFormat("yyyy-MM-dd", Locale.getDefault())
+        val currentDate = Date()
+        println(dateFormat.format(currentDate))
+        return dateFormat.format(currentDate)
+    }
 
+    fun getYesterdayDate(): String {
+        val dateFormat = SimpleDateFormat("yyyy-MM-dd", Locale.getDefault())
+        val currentDate = Date()
+        val yesterdayDate = Calendar.getInstance()
+        yesterdayDate.time = currentDate
+        yesterdayDate.add(Calendar.DAY_OF_YEAR, -1)
+       println(dateFormat.format(yesterdayDate.time))
+        return dateFormat.format(yesterdayDate.time)
+    }
 }

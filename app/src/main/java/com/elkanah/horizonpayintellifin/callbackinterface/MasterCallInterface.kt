@@ -15,6 +15,10 @@ interface DialogBoxCallBackInterfacePrint {
     fun onEndClick()
     fun onCancelClick()
 }
+interface RadioDialogBox {
+    fun onOk()
+    fun onCancel()
+}
 interface BankItemCallBackInterface {
     fun ItemClick(bankItem: Banks_entity?)
 }

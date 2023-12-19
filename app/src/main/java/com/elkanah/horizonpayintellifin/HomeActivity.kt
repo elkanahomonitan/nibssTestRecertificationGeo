@@ -1,6 +1,7 @@
 package com.elkanah.horizonpayintellifin
 
 import android.app.Activity
+import android.app.DatePickerDialog
 import android.app.Dialog
 import android.content.Intent
 import android.content.SharedPreferences
@@ -10,23 +11,23 @@ import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
 import android.os.RemoteException
+import android.provider.MediaStore.Audio.Radio
 import android.view.View
 import android.widget.TextView
 import android.widget.Toast
+import androidx.appcompat.app.AlertDialog
 import androidx.lifecycle.Observer
 import androidx.lifecycle.ViewModelProvider
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.elkanah.horizonpayintellifin.adapters.TransactionHistoryAdapter
-import com.elkanah.horizonpayintellifin.callbackinterface.DialogBoxCallBackInterface
-import com.elkanah.horizonpayintellifin.callbackinterface.DialogBoxCallBackInterfacePrint
-import com.elkanah.horizonpayintellifin.callbackinterface.DialogOkBoxCallBackInterface
-import com.elkanah.horizonpayintellifin.callbackinterface.HistoryItemCallBackInterface
+import com.elkanah.horizonpayintellifin.callbackinterface.*
 import com.elkanah.horizonpayintellifin.databinding.ActivityHomeBinding
 import com.elkanah.horizonpayintellifin.databinding.ActivityPurchaseBinding
 import com.elkanah.horizonpayintellifin.etlutil.CustomProgressDialog
 import com.elkanah.horizonpayintellifin.factory.SelectAccountFactory
 import com.elkanah.horizonpayintellifin.modalsheet.AdminLoginDialog
 import com.elkanah.horizonpayintellifin.modalsheet.BottomSheetPrint
+import com.elkanah.horizonpayintellifin.modalsheet.RadioDialog
 import com.elkanah.horizonpayintellifin.models.Banks_entity
 import com.elkanah.horizonpayintellifin.models.POSTransactionResponse
 import com.elkanah.horizonpayintellifin.models.WPConvars
@@ -41,6 +42,8 @@ import com.horizonpay.smartpossdk.data.PrinterConst
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import java.text.SimpleDateFormat
+import java.util.*
 
 class HomeActivity : AppCompatActivity() {
     private lateinit var posViewModel: SelectAccountViewModel
@@ -64,6 +67,9 @@ class HomeActivity : AppCompatActivity() {
     private var isDialogShowing: Boolean = false
     private var bottomSheetDialog: BottomSheetPrint? = null
     private var isBottomDialogShowing: Boolean = false
+    private var isRadioDialogShowing: Boolean = false
+    private var radioDialog: RadioDialog? = null
+
 
 //
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -275,20 +281,12 @@ class HomeActivity : AppCompatActivity() {
                     isBottomDialogShowing = false
                 }
                 override fun onEndClick() {
-                    if(listofVewHistoryTransacEOD != null && listofVewHistoryTransacEOD!!.isNotEmpty()){
-                        print(listofVewHistoryTransacEOD, true)
-                    }else{
-                        showMessage("No transaction found")
-                    }
+                    showRadioButtonDialog(true)
                     isBottomDialogShowing = false
                 }
 
                 override fun onEndSummaryClick() {
-                    if(listofVewHistoryTransacEOD != null && listofVewHistoryTransacEOD!!.isNotEmpty()){
-                        print(listofVewHistoryTransacEOD, false)
-                    }else{
-                        showMessage("No transaction found")
-                    }
+                    showRadioButtonDialog(false)
                     isBottomDialogShowing = false
                 }
                 override fun onCancelClick() {
@@ -360,6 +358,116 @@ class HomeActivity : AppCompatActivity() {
 
     private fun ShowMessage(message: String){
         Toast.makeText(this, message, Toast.LENGTH_SHORT).show()
+    }
+    private fun showRadioButtonDialogNew(title:String?, message:String?, hint_text:String?, type:Int?, flag:Int?) {
+        if (!isRadioDialogShowing) {
+            val alert = RadioDialog(this)
+            alert.showRadioDialog(title, message, hint_text, type, object : RadioDialogBox {
+                override fun onCancel() {
+                    isRadioDialogShowing = false
+                }
+
+                override fun onOk() {
+
+                    isRadioDialogShowing = false
+                }
+            })
+
+            radioDialog = alert
+            isRadioDialogShowing = true
+        }
+    }
+    private fun showRadioButtonDialog(flag: Boolean?) {
+        val options = arrayOf("TODAY", "YESTERDAY", "ENTER DATE")
+
+        val builder = AlertDialog.Builder(this)
+        builder.setTitle("Choose an option")
+
+        // Set up radio buttons
+        builder.setSingleChoiceItems(options, -1) { dialog, which ->
+            // Handle radio button selection
+            // 'which' parameter contains the index of the selected item
+        }
+
+        // Set up "OK" button
+        builder.setPositiveButton("OK") { dialog, which ->
+            // Handle OK button click
+            val selectedPosition = (dialog as AlertDialog).listView.checkedItemPosition
+            if (selectedPosition != -1) {
+                val selectedOption = options[selectedPosition]
+                when(selectedPosition){
+
+                    0 ->{
+                      if(listofVewHistoryTransac != null && listofVewHistoryTransac!!.isNotEmpty()){
+                          val currentDate = repoMaster.getCurrentDate()
+                          val filteredTransactions = listofVewHistoryTransac!!.filter { it.transDate == currentDate }
+                         if(!filteredTransactions.isEmpty() && filteredTransactions.size >= 1 ){
+                             print(filteredTransactions, flag!!)
+                         }else{
+                             showMessage("No transaction found")
+                         }
+                         }else{
+                             showMessage("No transaction found")
+                         }
+                    }
+                    1 -> {
+                        if(listofVewHistoryTransac != null && listofVewHistoryTransac!!.isNotEmpty()){
+                            val yesterdayDate = repoMaster.getYesterdayDate()
+                            val filteredTransactions = listofVewHistoryTransac!!.filter { it.transDate == yesterdayDate }
+                            if(!filteredTransactions.isEmpty() && filteredTransactions.size >= 1 ){
+                                print(filteredTransactions, flag!!)
+                            }else{
+                                showMessage("No transaction found")
+                            }
+                        }else{
+                            showMessage("No transaction found")
+                        }
+                    }
+                    2 -> {
+                        val calendar = Calendar.getInstance()
+
+                        val datePickerDialog = DatePickerDialog(
+                            this,
+                            { _, year, month, dayOfMonth ->
+                                val selectedDate = formatDate(year, month, dayOfMonth)
+                                //selectedDateButton.text = selectedDate
+                                if(listofVewHistoryTransac != null && listofVewHistoryTransac!!.isNotEmpty()){
+                                    val filteredTransactions = listofVewHistoryTransac!!.filter { it.transDate == selectedDate }
+                                    if(!filteredTransactions.isEmpty() && filteredTransactions.size >= 1 ){
+                                        print(filteredTransactions, flag!!)
+                                    }else{
+                                        showMessage("No transaction found")
+                                    }
+                                }else{
+                                    showMessage("No transaction found")
+                                }
+                            },
+                            calendar.get(Calendar.YEAR),
+                            calendar.get(Calendar.MONTH),
+                            calendar.get(Calendar.DAY_OF_MONTH)
+                        )
+
+                        datePickerDialog.show()
+                    }
+                    else -> {}
+                }
+            } else {
+                // No option selected
+                showMessage("No option selected")
+            }
+            dialog.dismiss()
+        }
+        builder.setNegativeButton("Cancel") { dialog, which ->
+            dialog.dismiss()
+        }
+        val dialog: AlertDialog = builder.create()
+        dialog.show()
+    }
+    private fun formatDate(year: Int, month: Int, day: Int): String {
+        val calendar = Calendar.getInstance()
+        calendar.set(year, month, day)
+        val dateFormat = SimpleDateFormat("yyyy-MM-dd", Locale.getDefault())
+        return dateFormat.format(calendar.time)
     }
 
     var doubleBackToExitPressedOnce = false
