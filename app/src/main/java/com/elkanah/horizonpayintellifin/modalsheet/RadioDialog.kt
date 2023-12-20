@@ -10,6 +10,7 @@ import android.view.View
 import android.view.ViewGroup
 import android.view.Window
 import android.widget.ImageView
+import android.widget.RadioButton
 import androidx.appcompat.widget.LinearLayoutCompat
 import com.elkanah.horizonpayintellifin.R
 import com.elkanah.horizonpayintellifin.callbackinterface.DialogBoxCallBackInterface
@@ -32,11 +33,21 @@ class RadioDialog(private val activity: Activity) {
 
 
         binding.buttonOk.setOnClickListener { v ->
-            callback?.onCancel()
+            val selectedPosition = binding.radioGroup.checkedRadioButtonId
+            if (selectedPosition != -1) {
+                val selectedRadioButton = binding.radioGroup.findViewById<RadioButton>(selectedPosition)
+                val selectedIndex = binding.radioGroup.indexOfChild(selectedRadioButton)
+                val selectedValue = selectedRadioButton.text.toString()
+                callback?.onOptionSelected(selectedIndex, selectedValue)
+            } else {
+                // No option selected
+                callback?.onOptionSelected(selectedPosition, "")
+            }
+            callback?.onOk()
             dialog.dismiss()
         }
         binding.buttonCancel.setOnClickListener { v ->
-            callback?.onOk()
+            callback?.onCancel()
             dialog.dismiss()
         }
 

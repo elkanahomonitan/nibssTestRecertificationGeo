@@ -281,12 +281,13 @@ class HomeActivity : AppCompatActivity() {
                     isBottomDialogShowing = false
                 }
                 override fun onEndClick() {
-                    showRadioButtonDialog(true)
+                    showRadioButtonDialogNew("Choose an option", "Choose an option", "Choose an option", 0, true)
                     isBottomDialogShowing = false
                 }
 
                 override fun onEndSummaryClick() {
-                    showRadioButtonDialog(false)
+                    //showRadioButtonDialog(false)
+                    showRadioButtonDialogNew("Choose an option", "Choose an option", "Choose an option", 0, false)
                     isBottomDialogShowing = false
                 }
                 override fun onCancelClick() {
@@ -359,18 +360,75 @@ class HomeActivity : AppCompatActivity() {
     private fun ShowMessage(message: String){
         Toast.makeText(this, message, Toast.LENGTH_SHORT).show()
     }
-    private fun showRadioButtonDialogNew(title:String?, message:String?, hint_text:String?, type:Int?, flag:Int?) {
+    private fun showRadioButtonDialogNew(title:String?, message:String?, hint_text:String?, type:Int?, flag:Boolean) {
         if (!isRadioDialogShowing) {
             val alert = RadioDialog(this)
             alert.showRadioDialog(title, message, hint_text, type, object : RadioDialogBox {
                 override fun onCancel() {
                     isRadioDialogShowing = false
                 }
-
                 override fun onOk() {
-
                     isRadioDialogShowing = false
                 }
+                override fun onOptionSelected(selectedIndex: Int, selectedValue: String) {
+
+                    when(selectedIndex){
+                        0 ->{
+                            if(listofVewHistoryTransac != null && listofVewHistoryTransac!!.isNotEmpty()){
+                                val currentDate = repoMaster.getCurrentDate()
+                                val filteredTransactions = listofVewHistoryTransac!!.filter { it.transDate == currentDate }
+                                if(!filteredTransactions.isEmpty() && filteredTransactions.size >= 1 ){
+                                    print(filteredTransactions, flag!!)
+                                }else{
+                                    showMessage("No transaction found")
+                                }
+                            }else{
+                                showMessage("No transaction found")
+                            }
+                        }
+                        1 -> {
+                            if(listofVewHistoryTransac != null && listofVewHistoryTransac!!.isNotEmpty()){
+                                val yesterdayDate = repoMaster.getYesterdayDate()
+                                val filteredTransactions = listofVewHistoryTransac!!.filter { it.transDate == yesterdayDate }
+                                if(!filteredTransactions.isEmpty() && filteredTransactions.size >= 1 ){
+                                    print(filteredTransactions, flag!!)
+                                }else{
+                                    showMessage("No transaction found")
+                                }
+                            }else{
+                                showMessage("No transaction found")
+                            }
+                        }
+                        2 -> {
+                            val calendar = Calendar.getInstance()
+
+                            val datePickerDialog = DatePickerDialog(
+                                this@HomeActivity,
+                                { _, year, month, dayOfMonth ->
+                                    val selectedDate = formatDate(year, month, dayOfMonth)
+                                    //selectedDateButton.text = selectedDate
+                                    if(listofVewHistoryTransac != null && listofVewHistoryTransac!!.isNotEmpty()){
+                                        val filteredTransactions = listofVewHistoryTransac!!.filter { it.transDate == selectedDate }
+                                        if(!filteredTransactions.isEmpty() && filteredTransactions.size >= 1 ){
+                                            print(filteredTransactions, flag!!)
+                                        }else{
+                                            showMessage("No transaction found")
+                                        }
+                                    }else{
+                                        showMessage("No transaction found")
+                                    }
+                                },
+                                calendar.get(Calendar.YEAR),
+                                calendar.get(Calendar.MONTH),
+                                calendar.get(Calendar.DAY_OF_MONTH)
+                            )
+
+                            datePickerDialog.show()
+                        }
+                        else -> { showMessage("No option selected")}
+                    }
+                }
+
             })
 
             radioDialog = alert

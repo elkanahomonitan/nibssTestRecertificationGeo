@@ -52,7 +52,7 @@ interface WiderpayDAO {
     @Query("SELECT * FROM Transaction_History WHERE local_reference = :vlocal_reference LIMIT 1")
     suspend fun getUssdTransactionResponseByLocalRef(vlocal_reference: String) : Transaction_History?
 
-    @Query("SELECT local_reference, remote_reference, responseCode, responseMessage, ifnull(amount, 0) AS amount, gatewayID, transDate, transTime, narration, additionalinfo, customerName, customerPhoneNo, cardType, cardHolderName, terminalId, pan, authCode, stan, aid, responseMessage as responseDescription,transactionType, expireDate, local_reference as transRef, rrn, accountType FROM Transaction_History WHERE api_id = :vapi_id ORDER BY id DESC LIMIT 500")
+    @Query("SELECT local_reference, remote_reference, responseCode, responseMessage, ifnull(amount, 0) AS amount, gatewayID, transDate, transTime, narration, additionalinfo, customerName, customerPhoneNo, cardType, cardHolderName, terminalId, pan, authCode, stan, aid, responseMessage as responseDescription,transactionType, expireDate, local_reference as transRef, rrn, accountType FROM Transaction_History WHERE api_id = :vapi_id ORDER BY id DESC LIMIT 5000")
     suspend fun getTransactionHistoryAllLimitTwenty(vapi_id: String):List<POSTransactionResponse>?
 
     @Query("SELECT local_reference, remote_reference, responseCode, responseMessage, ifnull(amount, 0) AS amount, gatewayID, transDate, transTime, narration, additionalinfo, customerName, customerPhoneNo, cardType, cardHolderName, terminalId, pan, authCode, stan, aid, responseMessage as responseDescription,transactionType, expireDate, local_reference as transRef, rrn, accountType FROM Transaction_History WHERE api_id = :vapi_id ORDER BY id DESC LIMIT 1")
