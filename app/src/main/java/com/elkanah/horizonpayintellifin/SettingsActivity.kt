@@ -89,6 +89,7 @@ class SettingsActivity : AppCompatActivity() {
                 val intent = Intent(this, DeviceInfoActivity::class.java)
                 startActivity(intent)
             }
+            8 -> {clearData() }
             else -> {}
         }
     }
@@ -113,7 +114,25 @@ class SettingsActivity : AppCompatActivity() {
         Toast.makeText(this, message, Toast.LENGTH_SHORT).show()
     }
 
+    private fun clearData(){
 
+        val alertDialogBuilder = AlertDialog.Builder(this)
+        alertDialogBuilder.setMessage("Do you want to Delete Transaction Data?")
+        alertDialogBuilder.setPositiveButton("Yes") { dialog, which ->
+            dialog.dismiss()
+            showProgressBar("Deleting Data, please wait...", 1)
+            posViewModel.clearTransaction()
+            showAlert("Information!", "Transaction data deleted successfully.");
+            showProgressBar("Deleting Data, please wait...", 0)
+        }
+        alertDialogBuilder.setNegativeButton("No") { dialog, which ->
+            dialog.dismiss()
+        }
+
+        val alertDialog = alertDialogBuilder.create()
+        alertDialog.show()
+
+    }
 
 
 

@@ -44,12 +44,12 @@ class TransactionHistoryAdapter(private var transHistorys:List<POSTransactionRes
     class TranHistoryViewHolder(private val binding: ListItemBinding) : RecyclerView.ViewHolder(binding.root) {
 
         fun bind(ViewHistory: POSTransactionResponse) {
-            if (ViewHistory.amount?.isNullOrBlank() == true && ViewHistory.amount.toString() != "null"){binding.transactionAmount.text = "₦0.00"}
-            else{
-                var tAmount = ViewHistory.amount?.let { currencyFormatter(it) }
-                if(!tAmount!!.contains(".")){tAmount = "$tAmount.00"}
-                binding.transactionAmount.text = "₦$tAmount"
-            }
+            val amount = ViewHistory.realAmount?.let {
+                val formattedAmount = currencyFormatter(it)
+                if (!formattedAmount?.contains(".")!!) "$formattedAmount.00" else formattedAmount
+            } ?: "0.00"
+            binding.transactionAmount.text = "₦$amount"
+
             if(ViewHistory.responseCode.equals("00")){
                 binding.transactionStatus.setTextColor(Color.parseColor("#006400"))
             }else{ binding.transactionStatus.setTextColor(Color.parseColor("#FF0000")) }
@@ -68,11 +68,10 @@ class TransactionHistoryAdapter(private var transHistorys:List<POSTransactionRes
 
 }
 
-fun currencyFormatter(input: String): String? {
+fun currencyFormatter(input: Double): String? {
     try {
-        val num = input.toDouble()
         val formatter = DecimalFormat("#,##0.00")
-        return formatter.format(num)
+        return formatter.format(input)
     } catch (e: NumberFormatException) {
         // Handle the case where the input is not a valid number
         e.printStackTrace()

@@ -39,9 +39,8 @@ import java.io.IOException
 import java.net.SocketTimeoutException
 import java.net.URL
 import java.nio.charset.Charset
+import java.text.DecimalFormat
 import java.text.SimpleDateFormat
-import java.time.LocalDate
-import java.time.format.DateTimeFormatter
 import java.util.*
 
 
@@ -397,7 +396,7 @@ class DashboardRepository(private val context: Context) {
         val specificTransaction = it.getOrNull(0)
         var formattedTotalAmountSuccess = ""
         var formattedTotalAmountFailure = ""
-        var totalAmountDifference = 0
+        var totalAmountDifference = 0.00
         var formattedTotalAmountDifference = ""
 
         val transDate = specificTransaction?.transDate ?: ""
@@ -415,6 +414,9 @@ class DashboardRepository(private val context: Context) {
         val setupProfile = Gson().fromJson(jsonString, SetupProfiled::class.java)
         val merchantName = setupProfile?.merchantLocation.takeIf { it?.isNotBlank() == true } ?: specificTransaction?.customerName.orEmpty()
         var sCode = getSortCodeThreeDigits(specificTransaction?.terminalId!!)
+        if(!setupProfile?.merchantLogoCode.isNullOrBlank()){
+            sCode = setupProfile?.merchantLogoCode
+        }
         sCode += ".bmp"
 
 
@@ -471,20 +473,29 @@ class DashboardRepository(private val context: Context) {
         combBitmap.addBitmap(GenerateBitmap.generateGap(10))
         for (transaction in it) {
             mamount = transaction.amount?.let { "₦" + String.format("%.2f", it.toDouble()) } ?: ""
-
+            /*
             totalAmountSuccess = it.filter { it.responseCode == "00" }
-                .mapNotNull { it.amount?.toDoubleOrNull() ?: 0.0 }
+                .mapNotNull { it.realAmount ?: 0.00 }
                 .sum()
 
             totalAmountFailure = it.filter { it.responseCode != "00" }
-                .mapNotNull { it.amount?.toDoubleOrNull() ?: 0.0 }
+                .mapNotNull { it.realAmount ?: 0.00 }
                 .sum()
+              */
+            totalAmountSuccess = it.filter { it.responseCode == "00" }
+                .sumOf { it.realAmount ?: 0.00 }
 
-            formattedTotalAmountSuccess = "₦ " + String.format("%.2f", totalAmountSuccess)
-            formattedTotalAmountFailure = "₦ " + String.format("%.2f", totalAmountFailure)
+            totalAmountFailure = it.filter { it.responseCode != "00" }
+                .sumOf { it.realAmount ?: 0.00 }
 
-            totalAmountDifference = (totalAmountSuccess + totalAmountFailure).toInt()
-            formattedTotalAmountDifference = "₦ " + String.format("%.2f", totalAmountDifference.toDouble())
+            //formattedTotalAmountSuccess = "₦ " + String.format("%.2f", totalAmountSuccess)
+            //formattedTotalAmountFailure = "₦ " + String.format("%.2f", totalAmountFailure)
+            formattedTotalAmountSuccess = "₦ " + currencyFormatter( totalAmountSuccess )
+            formattedTotalAmountFailure = "₦ " + currencyFormatter( totalAmountFailure )
+
+            totalAmountDifference = ( totalAmountSuccess + totalAmountFailure )
+            //formattedTotalAmountDifference = "₦ " + String.format("%.2f", totalAmountDifference.toDouble())
+            formattedTotalAmountDifference = "₦ " + currencyFormatter( totalAmountDifference )
 
             if(!transaction.responseCode.isNullOrBlank() && transaction.responseCode == "00"){
                 approvedCount++
@@ -547,7 +558,7 @@ class DashboardRepository(private val context: Context) {
         for (transaction in it) {
 
             if(flag  && !transaction.responseCode.isNullOrBlank() && transaction.responseCode == "00"){
-                mamount = transaction.amount?.let { "₦" + String.format("%.2f", it.toDouble()) } ?: ""
+                mamount = transaction.realAmount?.let { "₦" + currencyFormatter(it) } ?: ""
                 combBitmap.addBitmap(GenerateBitmap.str2Bitmap(transaction.transTime, transaction.rrn?: "",mamount, 21, true, false))
 /*
                 combBitmap.addBitmap(GenerateBitmap.str2Bitmap("STATUS", transaction.responseDescription?: "", 26, true, false))
@@ -624,7 +635,7 @@ class DashboardRepository(private val context: Context) {
             for (transaction in it) {
 
                 if(flag && !transaction.responseCode.isNullOrBlank() && transaction.responseCode != "00"){
-                    mamount = transaction.amount?.let { "₦" + String.format("%.2f", it.toDouble()) } ?: ""
+                    mamount = transaction.realAmount?.let { "₦" + currencyFormatter(it) } ?: ""
                     combBitmap.addBitmap(GenerateBitmap.str2Bitmap(transaction.transTime, transaction.rrn?: "",mamount, 21, true, false))
                     combBitmap.addBitmap(
                         GenerateBitmap.str2Bitmap(
@@ -678,12 +689,20 @@ class DashboardRepository(private val context: Context) {
              it.transDate + " " + transTime
          } else { "" }
          var sCode = getSortCodeThreeDigits(it?.terminalId?:"")
+
+         if(!setupProfile?.merchantLogoCode.isNullOrBlank()){
+             sCode = setupProfile?.merchantLogoCode
+         }
+
          sCode += ".bmp"
 
          var bitmap: Bitmap = getImageFromAssetsFile(context, "coral_app_icon.bmp")!!
          if (isAssetFileExists(context, sCode!!)) {
              bitmap = getImageFromAssetsFile(context, sCode)!!
          }
+
+
+
          var title_text = ""
          if(!title.isNullOrBlank()){title_text = "**** $title ****"}
 
@@ -958,7 +977,14 @@ class DashboardRepository(private val context: Context) {
     suspend fun getViewTransactionHistoryTotal() : TransactionTotal? {
         return mproxyDAOR.getTransactionHistoryTotal(pri_api_id)
     }
+    suspend fun deleteAllTransactionHistory() : Int? {
+        return mproxyDAOR.deleteAllTransactionHistory()
+    }
 
+    suspend fun getViewTransactionHistoryByDate(startDate:String,endDate:String) : List<POSTransactionResponse>? {
+        /*val mm = mproxyDAOR.deleteAllTransactionHistory()*/
+        return mproxyDAOR.getTransactionHistoryAllByDate(pri_api_id, startDate,endDate)
+    }
        suspend fun processDownloadNusParameter(payload: DownloadParameterModel, processorID: Int? = 0): Triple<String, String, NusDownloadParameter?> {
         var code = "505" // Default code for an error
         var msg = "Unknown Error"
@@ -1305,5 +1331,16 @@ class DashboardRepository(private val context: Context) {
         yesterdayDate.add(Calendar.DAY_OF_YEAR, -1)
        println(dateFormat.format(yesterdayDate.time))
         return dateFormat.format(yesterdayDate.time)
+    }
+
+    fun currencyFormatter(input: Double): String? {
+        try {
+            val formatter = DecimalFormat("#,##0.00")
+            return formatter.format(input)
+        } catch (e: NumberFormatException) {
+            // Handle the case where the input is not a valid number
+            e.printStackTrace()
+            return null
+        }
     }
 }

@@ -170,11 +170,12 @@
                     </LinearLayout>
                 </LinearLayout>
                 <LinearLayout
-                    android:id="@+id/last_btn"
+                    android:id="@+id/clear_data_btn"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:paddingEnd="0sp"
-                    android:paddingStart="5sp">
+                    android:paddingStart="5sp"
+                    android:onClick="@{() -> vmSettings.navigateClearData()}">
                     <ImageView
                         android:layout_width="35sp"
                         android:layout_height="35sp"
@@ -182,7 +183,7 @@
 
                         android:paddingTop="10sp"
                         android:paddingStart="5sp"
-                        android:src="@drawable/password_reset"/>
+                        android:src="@drawable/setup_profile"/>
                     <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
@@ -193,7 +194,7 @@
                         <TextView
                             android:layout_width="match_parent"
                             android:layout_height="match_parent"
-                            android:text="Change Admin Password"
+                            android:text="Clear Transaction Data"
                             android:textColor="@color/black"
                             android:textStyle="bold"
                             android:textSize="16sp"/>
@@ -201,7 +202,7 @@
                             android:layout_width="match_parent"
                             android:layout_height="match_parent"
                             android:paddingEnd="20dp"
-                            android:text="Here you can setup or change Admin password."
+                            android:text="You can delete logged transaction data here."
                             android:textSize="12sp"/>
                         <View
                             android:layout_width="match_parent"

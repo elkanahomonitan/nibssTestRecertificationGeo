@@ -89,7 +89,7 @@
                         android:inputType="numberDecimal"
                         android:longClickable="false"
                         android:text="@={vmPos.amountText}"
-                        android:maxLength="8"
+                        android:maxLength="15"
                         android:textColorHint="@color/black"
                         android:textColor="@color/black"
                         android:textSize="40dp" />

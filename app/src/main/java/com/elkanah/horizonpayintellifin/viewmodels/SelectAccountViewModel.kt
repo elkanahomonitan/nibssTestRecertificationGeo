@@ -7,6 +7,7 @@ import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.elkanah.horizonpayintellifin.DeviceHelper
+import com.elkanah.horizonpayintellifin.adapters.currencyFormatter
 import com.elkanah.horizonpayintellifin.callbackinterface.EmvCallbackInterface
 import com.elkanah.horizonpayintellifin.etlutil.Counter
 import com.elkanah.horizonpayintellifin.etlutil.ETLPerform
@@ -74,7 +75,7 @@ class SelectAccountViewModel(private val mproxy: DashboardRepository): ViewModel
     init {
         accountType.value = "00" ;  processorType.value = "00"
         accountType.value = "00"; profileButtonLabel.value = "Save"
-        setupProfile.value = SetupProfiled("", "", "", "","", "", "",0)
+        setupProfile.value = SetupProfiled("", "", "", "","", "", "","",0)
         radioButtonDefault.value = RadioCheckProcessor(true)
         emptyIndicator.value = true; getViewTransaction(); getMerchantInfoFromFlatFile(); getViewTransactionEOD(); getViewTransactionTotal()
     }
@@ -112,6 +113,9 @@ class SelectAccountViewModel(private val mproxy: DashboardRepository): ViewModel
     fun getTotal() {
         getViewTransactionTotal()
     }
+    fun clearTransaction() {
+        clearAllTransaction()
+    }
     private fun getViewTransaction(){
         viewModelScope.launch {
             try {
@@ -144,13 +148,19 @@ class SelectAccountViewModel(private val mproxy: DashboardRepository): ViewModel
         }
     }
     private fun getViewTransactionTotal(){
-        viewModelScope.launch {
-            try {
-                val mresponse = mproxy.getViewTransactionHistoryTotal()
-                if (mresponse != null){
-                    _transaction_history_total.value = mresponse
-                    totCount.value = mresponse.totCount
-                    totAmount.value = mresponse.totamount?.let { "NGN " + String.format("%.2f", it.toDouble()) } ?: ""
+                viewModelScope.launch {
+                    try {
+
+                        val mresponse = mproxy.getViewTransactionHistoryTotal()
+                        if (mresponse != null){
+
+                            _transaction_history_total.value = mresponse
+                            totCount.value = mresponse.totCount
+                            var mamount = mresponse.totamount?.let { currencyFormatter(it) } ?: ""
+                            if(!mamount!!.contains(".")){mamount = "$mamount.00"}
+
+                            totAmount.value = mamount?.let { "NGN $it" } ?: ""
+
                 }
             } catch (e:Exception){
                 e.message.let {
@@ -158,6 +168,8 @@ class SelectAccountViewModel(private val mproxy: DashboardRepository): ViewModel
                 }
             }
         }
+
+
     }
 
     private fun getViewLastTransaction(){
@@ -186,6 +198,20 @@ class SelectAccountViewModel(private val mproxy: DashboardRepository): ViewModel
             if(!jsonStringS.isNullOrBlank()){
                 val setupProfile = Gson().fromJson(jsonStringS, SetupProfiled::class.java)
                 merchantName.value = setupProfile?.merchantLocation.takeIf { it?.isNotBlank() == true } ?: setupProfileA?.merchant_address.orEmpty()
+            }
+        }
+    }
+    private fun clearAllTransaction(){
+        viewModelScope.launch {
+            try {
+                val mresponse = mproxy.deleteAllTransactionHistory()
+                if (mresponse != null){
+                    _viewModelEvent.value = VMEvent.TOASTDIALOG("Transactions Deleted.")
+                }
+            } catch (e:Exception){
+                e.message.let {
+                    _viewModelEvent.value = VMEvent.TOASTDIALOG(it.toString())
+                }
             }
         }
     }
@@ -680,7 +706,12 @@ class SelectAccountViewModel(private val mproxy: DashboardRepository): ViewModel
             //amount.value = 2.00
             //paymentref.value = "23823823"
 
-            val mamount = String.format("%.2f", amount.value)
+
+            //val mamount = String.format("%.2f", amount.value)
+
+            var mamount = currencyFormatter(amount.value!!.toDouble())
+            if(!mamount!!.contains(".")){mamount = "$mamount.00"}
+
             amount.value.let { amountText.value = "₦${mamount}" }
             job = viewModelScope.launch {
                 val result = withContext(Dispatchers.IO) {
@@ -746,6 +777,10 @@ class SelectAccountViewModel(private val mproxy: DashboardRepository): ViewModel
     }
     fun transHistory(){
         _viewModelEvent.value = VMEvent.NAVIGATETOACTIVITY("transHistory", 5)
+    }
+
+    fun  navigateClearData(){
+        viewModelEvent.value = VMEvent.NAVIGATETOACTIVITY("navigateClearData", 8)
     }
 
     override fun onCleared() {
