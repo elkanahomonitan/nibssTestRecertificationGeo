@@ -20,6 +20,7 @@ import androidx.lifecycle.Observer
 import androidx.lifecycle.ViewModelProvider
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.elkanah.horizonpayintellifin.adapters.TransactionHistoryAdapter
+import com.elkanah.horizonpayintellifin.adapters.currencyFormatter
 import com.elkanah.horizonpayintellifin.callbackinterface.*
 import com.elkanah.horizonpayintellifin.databinding.ActivityHomeBinding
 import com.elkanah.horizonpayintellifin.databinding.ActivityPurchaseBinding
@@ -54,7 +55,6 @@ class HomeActivity : AppCompatActivity() {
 
     private val progressDialog by lazy { CustomProgressDialog(this) }
 
-
     private var listofVewHistoryTransac:List<POSTransactionResponse>? = null
     private var listofVewHistoryTransacEOD:List<POSTransactionResponse>? = null
     private var listofVewHistoryTransacOne:POSTransactionResponse? = null
@@ -70,7 +70,6 @@ class HomeActivity : AppCompatActivity() {
     private var isRadioDialogShowing: Boolean = false
     private var radioDialog: RadioDialog? = null
 
-
 //
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -81,11 +80,8 @@ class HomeActivity : AppCompatActivity() {
         repoMaster = DashboardRepository(this)
         posViewModel = ViewModelProvider(this, SelectAccountFactory(repoMaster)).get(SelectAccountViewModel::class.java)
 
-
         biding.vmHome = posViewModel
         biding.lifecycleOwner = this
-
-
 
         initialisedActions()
 
@@ -195,43 +191,52 @@ class HomeActivity : AppCompatActivity() {
     }
 
 
-
     override fun onResume() {
         super.onResume()
+        reloadTransaction()
+    }
 
-        posViewModel.getEOD()
-        posViewModel.ViewTransactionHistoryEOD.observe(this, Observer { data ->
-            if(data != null && !data.isEmpty()) listofVewHistoryTransacEOD = data
-        })
+    private fun reloadTransaction(){
+        try {
 
-        lastClickExecuted = false; lastClickAlreadyObserved = false;
-        posViewModel.ViewTransactionHistory.observe(this){
-            listofVewHistoryTransac = it
-            vAdapter = listofVewHistoryTransac?.let { TransactionHistoryAdapter(it, object :
-                HistoryItemCallBackInterface {
-                override fun ItemClick(transHistory: POSTransactionResponse) {
-                    var intent = Intent(this@HomeActivity, PaymentReceiptActivity::class.java)
-                    intent.putExtra(WPConvars.receipt, transHistory)
-                    intent.putExtra(WPConvars.pos_Interface_title, "")
-                    intent.putExtra(WPConvars.otp_key, posViewModel.customerPhonenumber.value)
-                    startActivity(intent)
-                    //Toast.makeText(requireContext(), "Selected Item is ${transHistory.local_reference} and ${transHistory.remote_reference} and ${transHistory.amount}", Toast.LENGTH_SHORT).show()
-                }
-            }) }
+            posViewModel.getLatest(); posViewModel.getEOD()
+            posViewModel.ViewTransactionHistoryEOD.observe(this, Observer { data ->
+                if(data != null && !data.isEmpty()) listofVewHistoryTransacEOD = data
+            })
 
-            biding.homeLayoutTwo.recyclerView?.adapter = vAdapter
-        }
-        biding.homeLayoutTwo.recyclerView?.setHasFixedSize(true)
-        biding.homeLayoutTwo.recyclerView?.layoutManager = LinearLayoutManager(this)
+            lastClickExecuted = false; lastClickAlreadyObserved = false;
+            posViewModel.ViewTransactionHistory.observe(this){
+                listofVewHistoryTransac = it
+                vAdapter = listofVewHistoryTransac?.let { TransactionHistoryAdapter(it, object :
+                    HistoryItemCallBackInterface {
+                    override fun ItemClick(transHistory: POSTransactionResponse) {
+                        var intent = Intent(this@HomeActivity, PaymentReceiptActivity::class.java)
+                        intent.putExtra(WPConvars.receipt, transHistory)
+                        intent.putExtra(WPConvars.pos_Interface_title, "")
+                        intent.putExtra(WPConvars.otp_key, posViewModel.customerPhonenumber.value)
+                        startActivity(intent)
+                        //Toast.makeText(requireContext(), "Selected Item is ${transHistory.local_reference} and ${transHistory.remote_reference} and ${transHistory.amount}", Toast.LENGTH_SHORT).show()
+                    }
+                }) }
 
-        posViewModel.getTotal()
-        posViewModel.ViewTransactionHistoryTotal.observe(this, Observer { data ->
-            if(data != null){
-                var totAmt = data.totamount?.let { "NGN " + String.format("%.2f", it.toDouble()) } ?: "NGN 0.00"
-                biding.homeLayoutOne.totAmount.setText(totAmt)
-                biding.homeLayoutOne.totCount.setText(data.totCount)
+                biding.homeLayoutTwo.recyclerView?.adapter = vAdapter
             }
-        })
+            biding.homeLayoutTwo.recyclerView?.setHasFixedSize(true)
+            biding.homeLayoutTwo.recyclerView?.layoutManager = LinearLayoutManager(this)
+
+            posViewModel.getTotal()
+            posViewModel.ViewTransactionHistoryTotal.observe(this, Observer { data ->
+                if(data != null){
+                    val mAmount = data.totamount?.let {
+                        val formattedAmount = currencyFormatter(it)
+                        if (!formattedAmount?.contains(".")!!) "$formattedAmount.00" else formattedAmount
+                    } ?: "0.00"
+                    val totAmt = "NGN $mAmount"
+                    biding.homeLayoutOne.totAmount.setText(totAmt)
+                    biding.homeLayoutOne.totCount.setText(data.totCount)
+                }
+            })
+        }catch (ex:Exception){}
     }
 
     private fun showProgressBar(message: String, flag: Int?) {
@@ -246,7 +251,7 @@ class HomeActivity : AppCompatActivity() {
     }
 
     private fun showSupportBottomSheet() {
-
+        reloadTransaction()
         if (!isBottomDialogShowing) {
             val bottomSheet = BottomSheetPrint(object :
                 DialogBoxCallBackInterfacePrint {
@@ -374,9 +379,10 @@ class HomeActivity : AppCompatActivity() {
 
                     when(selectedIndex){
                         0 ->{
-                            if(listofVewHistoryTransac != null && listofVewHistoryTransac!!.isNotEmpty()){
+                            //Today
+                            if(listofVewHistoryTransacEOD != null && listofVewHistoryTransacEOD!!.isNotEmpty()){
                                 val currentDate = repoMaster.getCurrentDate()
-                                val filteredTransactions = listofVewHistoryTransac!!.filter { it.transDate == currentDate }
+                                val filteredTransactions = listofVewHistoryTransacEOD!!.filter { it.transDate == currentDate }
                                 if(!filteredTransactions.isEmpty() && filteredTransactions.size >= 1 ){
                                     print(filteredTransactions, flag!!)
                                 }else{
@@ -387,6 +393,7 @@ class HomeActivity : AppCompatActivity() {
                             }
                         }
                         1 -> {
+                            //Yesterday
                             if(listofVewHistoryTransac != null && listofVewHistoryTransac!!.isNotEmpty()){
                                 val yesterdayDate = repoMaster.getYesterdayDate()
                                 val filteredTransactions = listofVewHistoryTransac!!.filter { it.transDate == yesterdayDate }
@@ -400,6 +407,7 @@ class HomeActivity : AppCompatActivity() {
                             }
                         }
                         2 -> {
+                            //calender
                             val calendar = Calendar.getInstance()
 
                             val datePickerDialog = DatePickerDialog(

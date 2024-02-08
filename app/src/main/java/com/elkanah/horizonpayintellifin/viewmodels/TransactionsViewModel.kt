@@ -21,23 +21,30 @@ class TransactionsViewModel(private val mproxy: DashboardRepository): ViewModel(
     private val _viewModelEvent = SingleLiveEvent<VMEvent>()
     val viewModelEvent: SingleLiveEvent<VMEvent>
         get() = _viewModelEvent
-
+    val startDate = MutableLiveData<String?>()
+    val endDate = MutableLiveData<String?>()
     init {
         emptyIndicator.value = true
     }
 
     fun getLatest() {
-        getViewTransaction()
+        getViewTransaction(startDate.value, endDate.value)
     }
 
-    private fun getViewTransaction(){
+
+
+    private fun getViewTransaction(startDate:String?, endDate:String?){
         viewModelScope.launch {
             try {
-                val mresponse = mproxy.getViewTransactionHistoryLimitedFivethy()
+                var mresponse = mproxy.getViewTransactionHistoryLimitedFivethy()
+                if(!startDate.isNullOrBlank() && !endDate.isNullOrBlank()){
+                    mresponse = mproxy.getViewTransactionHistoryByDate(startDate,endDate)
+                }
                 if (mresponse != null){
                     _transaction_history.value = mresponse
                     emptyIndicator.value = mresponse.isEmpty()
                 }
+
             } catch (e:Exception){
                 e.message.let {
                     _viewModelEvent.value = VMEvent.TOASTDIALOG(it.toString())

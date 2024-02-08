@@ -2,10 +2,14 @@ package com.elkanah.horizonpayintellifin
 
 import android.app.DatePickerDialog
 import android.content.Intent
+import android.content.res.Resources
 import androidx.appcompat.app.AppCompatActivity
 import android.os.Bundle
+import android.text.Editable
+import android.text.TextWatcher
 import android.view.View
 import android.widget.Toast
+import androidx.coordinatorlayout.widget.CoordinatorLayout
 import androidx.lifecycle.ViewModelProvider
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.elkanah.horizonpayintellifin.adapters.TransactionHistoryAdapter
@@ -18,6 +22,7 @@ import com.elkanah.horizonpayintellifin.models.WPConvars
 import com.elkanah.horizonpayintellifin.repository.DashboardRepository
 import com.elkanah.horizonpayintellifin.viewmodels.TransactionsViewModel
 import com.elkanah.horizonpayintellifin.viewmodels.viewModelEvent.VMEvent
+import java.text.SimpleDateFormat
 import java.util.*
 
 class TransactionHistoryActivity : AppCompatActivity() {
@@ -59,12 +64,21 @@ class TransactionHistoryActivity : AppCompatActivity() {
             refreshAction()
             biding.transactionLayoutTwo.mainRecycler.isRefreshing = false   // reset the SwipeRefreshLayout (stop the loading spinner)
         }
+
+        biding.transactionLayoutOne.rrnTid.addTextChangedListener(object : TextWatcher {
+            override fun afterTextChanged(s: Editable) {}
+            override fun beforeTextChanged(s: CharSequence, start: Int, count: Int, after: Int) {}
+            override fun onTextChanged(s: CharSequence, start: Int, before: Int, count: Int) {
+                filter(s.toString())
+            }
+        })
     }
 
     private fun refreshAction() {
         transactionViewModel.getLatest()
         initialisedActions()
     }
+
 
     private fun initialisedActions() {
         transactionViewModel.ViewTransactionHistory.observe(this){
@@ -129,17 +143,64 @@ class TransactionHistoryActivity : AppCompatActivity() {
         when(flag){
             1 -> {
                 //"Date from"
+
                 picker = DatePickerDialog(root.context, { view, year, monthOfYear, dayOfMonth -> biding.transactionLayoutOne.dateFrom.setText(dayOfMonth.toString() + "/" + (monthOfYear + 1) + "/" + year)
-                    toastMessage(dayOfMonth.toString() + "/" + (monthOfYear + 1) + "/" + year)
+                    //toastMessage(year.toString() + "-" + (monthOfYear + 1) + "-" + dayOfMonth.toString() )
+                    transactionViewModel.startDate.value = year.toString() + "-" + String.format("%02d", monthOfYear + 1)+ "-" + String.format("%02d", dayOfMonth)
                 }, year, month, day)
                 picker!!.show()
             }
             2 -> {
-                picker = DatePickerDialog(root.context, { view, year, monthOfYear, dayOfMonth -> biding.transactionLayoutOne.dateTo.setText(dayOfMonth.toString() + "/" + (monthOfYear + 1) + "/" + year) }, year, month, day)
+
+                picker = DatePickerDialog(root.context, { view, year, monthOfYear, dayOfMonth -> biding.transactionLayoutOne.dateTo.setText(dayOfMonth.toString() + "/" + (monthOfYear + 1) + "/" + year)
+                    //toastMessage(year.toString() + "-" + (monthOfYear + 1) + "-" + dayOfMonth.toString() )
+                    transactionViewModel.endDate.value = year.toString() + "-" + String.format("%02d", monthOfYear + 1) + "-" + String.format("%02d", dayOfMonth)
+                }, year, month, day)
                 picker!!.show()
+            }
+            3 -> {
+                try{
+                    if(!transactionViewModel.startDate.value.isNullOrBlank() && !transactionViewModel.endDate.value.isNullOrBlank()){
+                        val sdf = SimpleDateFormat("yyyy-MM-dd", Locale.getDefault())
+                        val startDate = sdf.parse(transactionViewModel.startDate.value)
+                        val endDate = sdf.parse(transactionViewModel.endDate.value)
+
+                        if (endDate.before(startDate)) {
+                            toastMessage("End date is earlier than start date.")
+                        } else {
+                            refreshAction()
+                            //toastMessage("End date is not earlier than start date.")
+                        }
+                    }else{
+                        toastMessage("Please select valid dates and try again.")
+                    }
+                }catch (ex:Exception){}
             }
         }
     }
 
+    private fun filter(text: String) {
+        // creating a new array list to filter our data.
+        val filteredlist: ArrayList<POSTransactionResponse> = ArrayList<POSTransactionResponse>()
+
+        // running a for loop to compare elements.
+        for (item in listofVewHistoryTransac!!) {
+            if (item.rrn?.lowercase(Locale.getDefault())!!.contains(text.lowercase(Locale.getDefault()))) {
+                filteredlist.add(item)
+            }
+        }
+        if (filteredlist.isEmpty() && text.length >= 2) {
+            toastMessage("No Data Found..")
+            biding.transactionLayoutTwo.emptyBox.visibility = View.VISIBLE
+            biding.transactionLayoutTwo.recyclerView?.visibility = View.GONE
+        } else {
+            biding.transactionLayoutTwo.emptyBox.visibility = View.GONE
+            biding.transactionLayoutTwo.recyclerView?.visibility = View.VISIBLE
+            vAdapter?.filterList(filteredlist)
+            biding.transactionLayoutTwo.recyclerView?.adapter = vAdapter
+            biding.transactionLayoutTwo.recyclerView?.setHasFixedSize(true)
+            biding.transactionLayoutTwo.recyclerView?.setLayoutManager(LinearLayoutManager(this))
+        }
+    }
 
 }

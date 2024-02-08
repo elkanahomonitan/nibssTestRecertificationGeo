@@ -12,6 +12,7 @@ import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 import androidx.lifecycle.Observer
 import androidx.lifecycle.ViewModelProvider
+import com.elkanah.horizonpayintellifin.adapters.currencyFormatter
 import com.elkanah.horizonpayintellifin.databinding.ActivityPaymentReceiptBinding
 import com.elkanah.horizonpayintellifin.etlutil.CustomProgressDialog
 import com.elkanah.horizonpayintellifin.factory.SelectAccountFactory
@@ -73,7 +74,7 @@ class PaymentReceiptActivity : AppCompatActivity() {
         initialisedActions()
         changeViewReceit(response, viewType!!)
         //print(response)
-        ShowMessage(response?.responseDescription!!)
+        //ShowMessage(response?.responseDescription!!)
         biding.printBtn.setOnClickListener{
             printBtnFlag = 0; progressDialog.start("Printing Customer Copy")
             print(response, "CUSTOMER COPY", printBtnFlag)
@@ -94,9 +95,10 @@ class PaymentReceiptActivity : AppCompatActivity() {
 
     private fun initialisedActions() {
         posViewModel.modelToshowReceipt.value = response
-        if(!response!!.amount.isNullOrBlank()){
-            val amount = response!!.amount!!.toDouble()
-            posViewModel.modelToshowReceipt.value!!.amount = String.format("%.2f", amount)
+        if(response!!.amount != null){
+            val amount = response!!.realAmount!!
+            posViewModel.modelToshowReceipt.value!!.amount = amount
+                ?.let { currencyFormatter(it) }
         }
 
         //posViewModel.modelToshowReceipt.value!!.amount =  String.format("%.2f", response!!.amount)
