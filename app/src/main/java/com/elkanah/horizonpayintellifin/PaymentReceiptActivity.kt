@@ -96,7 +96,7 @@ class PaymentReceiptActivity : AppCompatActivity() {
     private fun initialisedActions() {
         posViewModel.modelToshowReceipt.value = response
         if(response!!.amount != null){
-            val amount = response!!.realAmount!!
+            val amount = response!!.amount?.toDoubleOrNull()!!
             posViewModel.modelToshowReceipt.value!!.amount = amount
                 ?.let { currencyFormatter(it) }
         }
