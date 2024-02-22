@@ -35,7 +35,7 @@ import kotlinx.coroutines.withContext
 
 
 class PurchaseActivity : AppCompatActivity() {
-    ////My Comment 234
+    ///My Comment 234
     private lateinit var posViewModel: SelectAccountViewModel
     private lateinit var biding: ActivityPurchaseBinding
     private lateinit var repoMaster: DashboardRepository
