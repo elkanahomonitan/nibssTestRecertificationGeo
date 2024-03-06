@@ -472,7 +472,7 @@ class DashboardRepository(private val context: Context) {
         )
         combBitmap.addBitmap(GenerateBitmap.generateGap(10))
         for (transaction in it) {
-            mamount = transaction.amount?.let { "₦" + String.format("%.2f", it.toDouble()) } ?: ""
+            mamount = transaction.amount?.let { "₦$it" } ?: ""
             /*
             totalAmountSuccess = it.filter { it.responseCode == "00" }
                 .mapNotNull { it.realAmount ?: 0.00 }
@@ -683,7 +683,7 @@ class DashboardRepository(private val context: Context) {
          }
          ///Print Logo
          val combBitmap = CombBitmap()
-         val mamount = it.amount?.let { "NGN " + String.format("%.2f", it.toDouble()) } ?: ""
+         val mamount = it.amount?.let { "NGN $it" } ?: ""
          val transTime = it.transTime?.takeIf { it.length > 8 }?.substring(0, it.transTime!!.length - 8) ?: ""
          val dateTime = if (it.transDate != null) {
              it.transDate + " " + transTime

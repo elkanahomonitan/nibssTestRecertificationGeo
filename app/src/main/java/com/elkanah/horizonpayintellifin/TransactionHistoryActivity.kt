@@ -86,6 +86,8 @@ class TransactionHistoryActivity : AppCompatActivity() {
             vAdapter = listofVewHistoryTransac?.let { TransactionHistoryAdapter(it, object :
                 HistoryItemCallBackInterface {
                 override fun ItemClick(transHistory: POSTransactionResponse) {
+                    //transHistory.realAmount = 2000.00; transHistory.amount = "2000"
+                    transHistory.amount = transHistory.realAmount?.toString() ?: transHistory.amount
                     var intent = Intent(this@TransactionHistoryActivity, PaymentReceiptActivity::class.java)
                     intent.putExtra(WPConvars.receipt, transHistory)
                     intent.putExtra(WPConvars.pos_Interface_title, "")
@@ -180,27 +182,33 @@ class TransactionHistoryActivity : AppCompatActivity() {
     }
 
     private fun filter(text: String) {
-        // creating a new array list to filter our data.
-        val filteredlist: ArrayList<POSTransactionResponse> = ArrayList<POSTransactionResponse>()
+      try{
+          // creating a new array list to filter our data.
+          val filteredlist: ArrayList<POSTransactionResponse> = ArrayList<POSTransactionResponse>()
 
-        // running a for loop to compare elements.
-        for (item in listofVewHistoryTransac!!) {
-            if (item.rrn?.lowercase(Locale.getDefault())!!.contains(text.lowercase(Locale.getDefault()))) {
-                filteredlist.add(item)
-            }
-        }
-        if (filteredlist.isEmpty() && text.length >= 2) {
-            toastMessage("No Data Found..")
-            biding.transactionLayoutTwo.emptyBox.visibility = View.VISIBLE
-            biding.transactionLayoutTwo.recyclerView?.visibility = View.GONE
-        } else {
-            biding.transactionLayoutTwo.emptyBox.visibility = View.GONE
-            biding.transactionLayoutTwo.recyclerView?.visibility = View.VISIBLE
-            vAdapter?.filterList(filteredlist)
-            biding.transactionLayoutTwo.recyclerView?.adapter = vAdapter
-            biding.transactionLayoutTwo.recyclerView?.setHasFixedSize(true)
-            biding.transactionLayoutTwo.recyclerView?.setLayoutManager(LinearLayoutManager(this))
-        }
+          // running a for loop to compare elements.
+          for (item in listofVewHistoryTransac!!) {
+          if(!item.rrn.isNullOrBlank()){
+              if (item.rrn?.lowercase(Locale.getDefault())!!.contains(text.lowercase(Locale.getDefault()))) {
+                  filteredlist.add(item)
+              }
+          }
+          }
+          if (filteredlist.isEmpty() && text.length >= 2) {
+              toastMessage("No Data Found..")
+              biding.transactionLayoutTwo.emptyBox.visibility = View.VISIBLE
+              biding.transactionLayoutTwo.recyclerView?.visibility = View.GONE
+          } else {
+              biding.transactionLayoutTwo.emptyBox.visibility = View.GONE
+              biding.transactionLayoutTwo.recyclerView?.visibility = View.VISIBLE
+              vAdapter?.filterList(filteredlist)
+              biding.transactionLayoutTwo.recyclerView?.adapter = vAdapter
+              biding.transactionLayoutTwo.recyclerView?.setHasFixedSize(true)
+              biding.transactionLayoutTwo.recyclerView?.setLayoutManager(LinearLayoutManager(this))
+          }
+      }catch (ex:Exception){
+          var err = ex.message
+      }
     }
 
 }

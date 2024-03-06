@@ -265,7 +265,7 @@ class HomeActivity : AppCompatActivity() {
                         posViewModel.ViewTransactionHistoryOne.observe(this@HomeActivity) { listofViewHistoryTransacOne ->
                             if (!lastClickExecuted && listofViewHistoryTransacOne != null) {
                                 lastClickExecuted = true
-
+                                listofViewHistoryTransacOne.amount = listofViewHistoryTransacOne.realAmount?.toString() ?: listofViewHistoryTransacOne.amount
                                 val intent =
                                     Intent(this@HomeActivity, PaymentReceiptActivity::class.java)
                                 intent.putExtra(WPConvars.receipt, listofViewHistoryTransacOne)
@@ -376,7 +376,6 @@ class HomeActivity : AppCompatActivity() {
                     isRadioDialogShowing = false
                 }
                 override fun onOptionSelected(selectedIndex: Int, selectedValue: String) {
-
                     when(selectedIndex){
                         0 ->{
                             //Today

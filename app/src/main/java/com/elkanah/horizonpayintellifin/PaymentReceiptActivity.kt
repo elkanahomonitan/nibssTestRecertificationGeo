@@ -71,6 +71,7 @@ class PaymentReceiptActivity : AppCompatActivity() {
         if(viewType.isNullOrBlank()){viewType = "0"}
 
         response = intent.getParcelableExtra<POSTransactionResponse>(WPConvars.receipt)
+        //response?.realAmount = 2000.00; response?.amount = "2000"
         initialisedActions()
         changeViewReceit(response, viewType!!)
         //print(response)

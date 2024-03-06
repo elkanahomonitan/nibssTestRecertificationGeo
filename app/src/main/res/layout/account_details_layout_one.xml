@@ -193,6 +193,29 @@
                             android:textSize="15sp"/>
 
                     </androidx.appcompat.widget.LinearLayoutCompat>
+                    <androidx.appcompat.widget.LinearLayoutCompat
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:paddingHorizontal="20sp"
+                        android:paddingVertical="2sp"
+                        android:orientation="horizontal">
+
+                        <TextView
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:text="Version Code"
+                            android:textColor="@color/white"
+                            android:textSize="15sp"/>
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="V1.3"
+                            android:textColor="@color/gray_light"
+                            android:textStyle="bold"
+                            android:textSize="15sp"/>
+
+                    </androidx.appcompat.widget.LinearLayoutCompat>
 
 
 
