@@ -43,6 +43,7 @@ class PaymentReceiptActivity : AppCompatActivity() {
     private var printBtnFlag: Int = 0
     private var printBtnMerchant: Int = 1
     private var oneViewFlag: Int = 2
+    private var isFirstClick = true
 
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -82,7 +83,13 @@ class PaymentReceiptActivity : AppCompatActivity() {
         }
         biding.printBtnMerchant.setOnClickListener{
             printBtnMerchant = 1; progressDialog.start("Printing Merchant Copy")
-            print(response, "MERCHANT COPY", printBtnMerchant)
+            val printLabel = if (isFirstClick) {
+                isFirstClick = false
+                "MERCHANT COPY"
+            } else {
+                "RE-PRINT"
+            }
+            print(response, printLabel, printBtnMerchant)
         }
         biding.oneView.setOnClickListener{
             oneViewFlag = 2; progressDialog.start("Printing Re-print Copy")
@@ -173,6 +180,8 @@ class PaymentReceiptActivity : AppCompatActivity() {
                                         getString(R.string.msg_print_device)
                                     )
                                     PrinterConst.RetCode.ERROR_DEV_IS_BUSY -> ShowMessage( getString(R.string.msg_print_busy))
+                                    PrinterConst.RetCode.ERROR_BATTERY_LOW -> ShowMessage( getString(R.string.msg_print_battery_low))
+                                    PrinterConst.RetCode.ERROR_PRINT_ILLIGALARGUMENT -> ShowMessage( getString(R.string.msg_print_illegal_arg))
                                     PrinterConst.RetCode.ERROR_OTHER -> ShowMessage(getString(R.string.msg_print_other))
                                     else ->  ShowMessage(getString(R.string.msg_print_other))
                                 }

@@ -18,6 +18,7 @@ import android.widget.Toast
 import androidx.appcompat.app.AlertDialog
 import androidx.lifecycle.Observer
 import androidx.lifecycle.ViewModelProvider
+import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.elkanah.horizonpayintellifin.adapters.TransactionHistoryAdapter
 import com.elkanah.horizonpayintellifin.adapters.currencyFormatter
@@ -69,6 +70,8 @@ class HomeActivity : AppCompatActivity() {
     private var isBottomDialogShowing: Boolean = false
     private var isRadioDialogShowing: Boolean = false
     private var radioDialog: RadioDialog? = null
+    private var isPrintDone: Boolean = false
+
 
 //
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -199,7 +202,11 @@ class HomeActivity : AppCompatActivity() {
     private fun reloadTransaction(){
         try {
 
-            posViewModel.getLatest(); posViewModel.getEOD()
+            posViewModel.getLatest();
+            lifecycleScope.launch {
+                posViewModel.getEOD(repoMaster.getCurrentDate())
+            }
+
             posViewModel.ViewTransactionHistoryEOD.observe(this, Observer { data ->
                 if(data != null && !data.isEmpty()) listofVewHistoryTransacEOD = data
             })
@@ -256,33 +263,40 @@ class HomeActivity : AppCompatActivity() {
             val bottomSheet = BottomSheetPrint(object :
                 DialogBoxCallBackInterfacePrint {
                 override fun onLastClick() {
+                    lifecycleScope.launch {
+                       var resp =  posViewModel.getLast()
+                        if(!resp?.responseCode.isNullOrBlank()){
+                            if (!lastClickAlreadyObserved) {
+                                lastClickAlreadyObserved = true
 
-                    posViewModel.getLast()
-                    if (!lastClickAlreadyObserved) {
-                        lastClickAlreadyObserved = true
+                                // Observe the LiveData on the main thread
+                                posViewModel.ViewTransactionHistoryOne.observe(this@HomeActivity) { listofViewHistoryTransacOne ->
+                                    if (!lastClickExecuted && listofViewHistoryTransacOne != null) {
+                                        lastClickExecuted = true
+                                        listofViewHistoryTransacOne.amount = listofViewHistoryTransacOne.realAmount?.toString() ?: listofViewHistoryTransacOne.amount
+                                        val intent =
+                                            Intent(this@HomeActivity, PaymentReceiptActivity::class.java)
+                                        intent.putExtra(WPConvars.receipt, listofViewHistoryTransacOne)
+                                        intent.putExtra(WPConvars.pos_Interface_title, "")
+                                        intent.putExtra(
+                                            WPConvars.otp_key,
+                                            posViewModel.customerPhonenumber.value
+                                        )
+                                        startActivity(intent)
+                                    }else{
+                                        //showMessage("No transaction found")
+                                    }
+                                }
 
-                        // Observe the LiveData on the main thread
-                        posViewModel.ViewTransactionHistoryOne.observe(this@HomeActivity) { listofViewHistoryTransacOne ->
-                            if (!lastClickExecuted && listofViewHistoryTransacOne != null) {
-                                lastClickExecuted = true
-                                listofViewHistoryTransacOne.amount = listofViewHistoryTransacOne.realAmount?.toString() ?: listofViewHistoryTransacOne.amount
-                                val intent =
-                                    Intent(this@HomeActivity, PaymentReceiptActivity::class.java)
-                                intent.putExtra(WPConvars.receipt, listofViewHistoryTransacOne)
-                                intent.putExtra(WPConvars.pos_Interface_title, "")
-                                intent.putExtra(
-                                    WPConvars.otp_key,
-                                    posViewModel.customerPhonenumber.value
-                                )
-                                startActivity(intent)
-                            }else{
-                                //showMessage("No transaction found")
+                                // Trigger the LiveData observation
+                                //posViewModel.getLast()
                             }
+                        }else{
+                            showMessage("No transaction found")
                         }
-
-                        // Trigger the LiveData observation
-                        posViewModel.getLast()
                     }
+
+
                     isBottomDialogShowing = false
                 }
                 override fun onEndClick() {
@@ -308,48 +322,152 @@ class HomeActivity : AppCompatActivity() {
         }
 
     }
+    private fun print(it: List<POSTransactionResponse>?, flag: Boolean) {
+        val scope = CoroutineScope(Dispatchers.IO)
+        scope.launch {
+            try {
+                var printerR = DeviceHelper.getPrinter()
+                var endOfDaySummarryText = if (flag) "Printing END OF DAY" else "Printing END OF DAY SUMMARY"
 
-    private fun print(it: List<POSTransactionResponse>?, flag:Boolean) {
+                val chunkSize = if (flag && it!!.size >= 100) 100 else it!!.size
+                val chunks = it!!.chunked(chunkSize)
+                var currentChunkIndex = 0
+
+                fun printChunk(index: Int) {
+                    if (index >= chunks.size) {
+                        runOnUiThread {
+                            progressDialog.stop()
+                            isPrintDone = false
+                            ShowMessage(getString(R.string.msg_print_succ))
+                        }
+                        return
+                    }
+
+                    val chunk = chunks[index]
+                    printerR!!.printBmp(
+                        true,
+                        false,
+                        repoMaster.generateEODBitmap(chunk!!, flag, index, chunks.size - 1),
+                        0,
+                        object : AidlPrinterListener.Stub() {
+
+                            @Throws(RemoteException::class)
+                            override fun onError(i: Int) {
+                                runOnUiThread {
+                                    when (i) {
+                                        PrinterConst.RetCode.ERROR_PRINT_NOPAPER -> ShowMessage(
+                                            getString(R.string.msg_print_paper)
+                                        )
+                                        PrinterConst.RetCode.ERROR_DEV -> ShowMessage(
+                                            getString(R.string.msg_print_device)
+                                        )
+                                        PrinterConst.RetCode.ERROR_DEV_IS_BUSY -> ShowMessage(
+                                            getString(R.string.msg_print_busy)
+                                        )
+                                        PrinterConst.RetCode.ERROR_BATTERY_LOW -> ShowMessage(
+                                            getString(R.string.msg_print_battery_low)
+                                        )
+                                        PrinterConst.RetCode.ERROR_PRINT_ILLIGALARGUMENT -> ShowMessage(
+                                            getString(R.string.msg_print_illegal_arg)
+                                        )
+                                        PrinterConst.RetCode.ERROR_OTHER -> ShowMessage(
+                                            getString(R.string.msg_print_other)
+                                        )
+                                        else -> ShowMessage(getString(R.string.msg_print_other))
+                                    }
+                                    progressDialog.stop()
+                                    isPrintDone = false
+                                }
+                            }
+
+                            @Throws(RemoteException::class)
+                            override fun onPrintSuccess() {
+                                runOnUiThread {
+                                    if (index != chunks.size - 1) {
+                                        progressDialog.start(endOfDaySummarryText)
+                                    }
+                                    printChunk(index + 1)
+                                }
+                            }
+                        })
+                }
+
+                // Start the printing process with the first chunk
+                printChunk(currentChunkIndex)
+
+            } catch (e: RemoteException) {
+                e.printStackTrace()
+            } finally {
+                //button.setEnabled(true)
+            }
+        }
+    }
+
+    private fun printOld(it: List<POSTransactionResponse>?, flag:Boolean) {
         val scope = CoroutineScope(Dispatchers.IO)
         scope.launch {
             try {
                 var printerR = DeviceHelper.getPrinter()
                 //ShowMessage(it?.responseDescription!!)
+                var endOfDaySummarryText =  if (flag) "Printing END OF DAY" else "Printing END OF DAY SUMMARY"
 
-                printerR!!.printBmp(
-                    true,
-                    false,
-                    repoMaster.generateEODBitmap(it!!, flag),
-                    0,
-                    object : AidlPrinterListener.Stub() {
+                val  chunkSize = if(flag) 5 else it!!.size
+                val chunks = it!!.chunked(chunkSize)
+                var countz = 0
 
-                        @Throws(RemoteException::class)
-                        override fun onError(i: Int) {
-                            runOnUiThread {
-                                when (i) {
-                                    PrinterConst.RetCode.ERROR_PRINT_NOPAPER -> ShowMessage(
-                                        getString(R.string.msg_print_paper)
-                                    )
-                                    PrinterConst.RetCode.ERROR_DEV -> ShowMessage(
-                                        getString(R.string.msg_print_device)
-                                    )
-                                    PrinterConst.RetCode.ERROR_DEV_IS_BUSY -> ShowMessage( getString(R.string.msg_print_busy))
-                                    PrinterConst.RetCode.ERROR_OTHER -> ShowMessage(getString(R.string.msg_print_other))
-                                    else ->  ShowMessage(getString(R.string.msg_print_other))
+                for (chunk in chunks) {
+                    ++countz
+                    printerR!!.printBmp(
+                        true,
+                        false,
+                        repoMaster.generateEODBitmap(chunk!!, flag,3, chunkSize),
+                        0,
+                        object : AidlPrinterListener.Stub() {
+
+                            @Throws(RemoteException::class)
+                            override fun onError(i: Int) {
+                                runOnUiThread {
+                                    when (i) {
+                                        PrinterConst.RetCode.ERROR_PRINT_NOPAPER -> ShowMessage(
+                                            getString(R.string.msg_print_paper)
+                                        )
+                                        PrinterConst.RetCode.ERROR_DEV -> ShowMessage(
+                                            getString(R.string.msg_print_device)
+                                        )
+                                        PrinterConst.RetCode.ERROR_DEV_IS_BUSY -> ShowMessage( getString(R.string.msg_print_busy))
+                                        PrinterConst.RetCode.ERROR_BATTERY_LOW -> ShowMessage( getString(R.string.msg_print_battery_low))
+                                        PrinterConst.RetCode.ERROR_PRINT_ILLIGALARGUMENT -> ShowMessage( getString(R.string.msg_print_illegal_arg))
+                                        PrinterConst.RetCode.ERROR_OTHER -> ShowMessage(getString(R.string.msg_print_other))
+                                        else ->  ShowMessage(getString(R.string.msg_print_other))
+                                    }
+                                    progressDialog.stop()
+                                    isPrintDone = false
                                 }
+
                             }
 
-                        }
+                            @Throws(RemoteException::class)
+                            override fun onPrintSuccess() {
+                                runOnUiThread {
 
-                        @Throws(RemoteException::class)
-                        override fun onPrintSuccess() {
-                            runOnUiThread {
-                                ShowMessage(getString(R.string.msg_print_succ))
+
+                                    if(countz != chunks.size) {
+                                        progressDialog.start(endOfDaySummarryText)
+                                    }else{
+
+                                        progressDialog.stop()
+                                        isPrintDone = false
+                                        ShowMessage(getString(R.string.msg_print_succ))
+                                    }
+
+                                }
+
+
                             }
+                        })
+                }
 
 
-                        }
-                    })
 
 
             } catch (e: RemoteException) {
@@ -367,6 +485,7 @@ class HomeActivity : AppCompatActivity() {
     }
     private fun showRadioButtonDialogNew(title:String?, message:String?, hint_text:String?, type:Int?, flag:Boolean) {
         if (!isRadioDialogShowing) {
+            var endOfDaySummarryText =  if (flag) "Printing END OF DAY" else "Printing END OF DAY SUMMARY"
             val alert = RadioDialog(this)
             alert.showRadioDialog(title, message, hint_text, type, object : RadioDialogBox {
                 override fun onCancel() {
@@ -379,31 +498,53 @@ class HomeActivity : AppCompatActivity() {
                     when(selectedIndex){
                         0 ->{
                             //Today
-                            if(listofVewHistoryTransacEOD != null && listofVewHistoryTransacEOD!!.isNotEmpty()){
-                                val currentDate = repoMaster.getCurrentDate()
-                                val filteredTransactions = listofVewHistoryTransacEOD!!.filter { it.transDate == currentDate }
-                                if(!filteredTransactions.isEmpty() && filteredTransactions.size >= 1 ){
-                                    print(filteredTransactions, flag!!)
-                                }else{
-                                    showMessage("No transaction found")
-                                }
-                            }else{
-                                showMessage("No transaction found")
+                            val currentDate = repoMaster.getCurrentDate()
+                            lifecycleScope.launch {
+                               var resp =  posViewModel.getEOD(currentDate)
+
+                                if(!resp.isNullOrEmpty()){
+                                    posViewModel.ViewTransactionHistoryEOD.observe(this@HomeActivity, Observer { data ->
+                                        if(data != null && !data.isEmpty()) listofVewHistoryTransacEOD = data
+                                    })
+                                    if(listofVewHistoryTransacEOD != null && listofVewHistoryTransacEOD!!.isNotEmpty()){
+
+                                        val filteredTransactions = listofVewHistoryTransacEOD!!.filter { it.transDate == currentDate }
+                                        val chunkSize = 200
+                                        if( !isPrintDone && !filteredTransactions.isEmpty() && filteredTransactions.size >= 1 ){
+                                            progressDialog.start(endOfDaySummarryText)
+                                            print(filteredTransactions, flag!!)
+                                        }else{
+                                            showMessage("No transaction found")
+                                        }
+                                    }else{
+                                        showMessage("No transaction found")
+                                    }
+                                }else{showMessage("No transaction found")}
                             }
+
+
                         }
                         1 -> {
                             //Yesterday
-                            if(listofVewHistoryTransac != null && listofVewHistoryTransac!!.isNotEmpty()){
-                                val yesterdayDate = repoMaster.getYesterdayDate()
-                                val filteredTransactions = listofVewHistoryTransac!!.filter { it.transDate == yesterdayDate }
-                                if(!filteredTransactions.isEmpty() && filteredTransactions.size >= 1 ){
-                                    print(filteredTransactions, flag!!)
-                                }else{
-                                    showMessage("No transaction found")
-                                }
-                            }else{
-                                showMessage("No transaction found")
+                            val yesterdayDate = repoMaster.getYesterdayDate()
+                            lifecycleScope.launch {
+                                var resp =  posViewModel.getEOD(yesterdayDate)
+                                if(!resp.isNullOrEmpty()){
+                                    if(listofVewHistoryTransacEOD != null && listofVewHistoryTransacEOD!!.isNotEmpty()){
+
+                                        val filteredTransactions = listofVewHistoryTransacEOD!!.filter { it.transDate == yesterdayDate }
+                                        if(!filteredTransactions.isEmpty() && filteredTransactions.size >= 1 ){
+                                            progressDialog.start(endOfDaySummarryText)
+                                            print(filteredTransactions, flag!!)
+                                        }else{
+                                            showMessage("No transaction found")
+                                        }
+                                    }else{
+                                        showMessage("No transaction found")
+                                    }
+                                }else{showMessage("No transaction found")}
                             }
+
                         }
                         2 -> {
                             //calender
@@ -414,16 +555,29 @@ class HomeActivity : AppCompatActivity() {
                                 { _, year, month, dayOfMonth ->
                                     val selectedDate = formatDate(year, month, dayOfMonth)
                                     //selectedDateButton.text = selectedDate
-                                    if(listofVewHistoryTransac != null && listofVewHistoryTransac!!.isNotEmpty()){
-                                        val filteredTransactions = listofVewHistoryTransac!!.filter { it.transDate == selectedDate }
-                                        if(!filteredTransactions.isEmpty() && filteredTransactions.size >= 1 ){
-                                            print(filteredTransactions, flag!!)
-                                        }else{
-                                            showMessage("No transaction found")
-                                        }
-                                    }else{
-                                        showMessage("No transaction found")
+                                    lifecycleScope.launch {
+                                        var resp =  posViewModel.getEOD(selectedDate)
+                                        if(!resp.isNullOrEmpty()){
+                                            posViewModel.ViewTransactionHistoryEOD.observe(this@HomeActivity, Observer { data ->
+                                                if(data != null && !data.isEmpty()) {
+                                                    listofVewHistoryTransacEOD = data
+                                                }
+                                            })
+                                            if(listofVewHistoryTransacEOD != null && listofVewHistoryTransacEOD!!.isNotEmpty()){
+                                                val filteredTransactions = listofVewHistoryTransacEOD!!.filter { it.transDate == selectedDate }
+                                                if(!filteredTransactions.isEmpty() && filteredTransactions.size >= 1 ){
+                                                    progressDialog.start(endOfDaySummarryText)
+                                                    print(filteredTransactions, flag!!)
+                                                }else{
+                                                    showMessage("No transaction found")
+                                                }
+                                            }else{
+                                                showMessage("No transaction found")
+                                            }
+                                        }else{showMessage("No transaction found")}
                                     }
+
+
                                 },
                                 calendar.get(Calendar.YEAR),
                                 calendar.get(Calendar.MONTH),
