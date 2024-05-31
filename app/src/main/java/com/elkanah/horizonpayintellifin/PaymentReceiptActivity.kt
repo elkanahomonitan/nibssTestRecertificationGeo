@@ -45,6 +45,8 @@ class PaymentReceiptActivity : AppCompatActivity() {
     private var oneViewFlag: Int = 2
     private var isFirstClick = true
 
+    private var printCount: Int = 0
+
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -87,7 +89,7 @@ class PaymentReceiptActivity : AppCompatActivity() {
                 isFirstClick = false
                 "MERCHANT COPY"
             } else {
-                "RE-PRINT"
+                "RE-PRINT $printCount"
             }
             print(response, printLabel, printBtnMerchant)
         }
@@ -172,6 +174,7 @@ class PaymentReceiptActivity : AppCompatActivity() {
                         override fun onError(i: Int) {
                             runOnUiThread {
                                 progressDialog.stop()
+                                printCount++
                                 when (i) {
                                     PrinterConst.RetCode.ERROR_PRINT_NOPAPER -> ShowMessage(
                                         getString(R.string.msg_print_paper)
@@ -193,6 +196,7 @@ class PaymentReceiptActivity : AppCompatActivity() {
                         override fun onPrintSuccess() {
                             runOnUiThread {
                                 progressDialog.stop()
+                                printCount = 0
                                 when(btnFlag){
                                    0 -> {biding.printBtn.visibility = View.GONE}
                                     1 -> {biding.printBtnMerchant.visibility = View.GONE}
