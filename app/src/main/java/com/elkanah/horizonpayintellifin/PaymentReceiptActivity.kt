@@ -43,6 +43,9 @@ class PaymentReceiptActivity : AppCompatActivity() {
     private var printBtnFlag: Int = 0
     private var printBtnMerchant: Int = 1
     private var oneViewFlag: Int = 2
+    private var isFirstClick = true
+
+    private var printCount: Int = 0
 
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -71,6 +74,7 @@ class PaymentReceiptActivity : AppCompatActivity() {
         if(viewType.isNullOrBlank()){viewType = "0"}
 
         response = intent.getParcelableExtra<POSTransactionResponse>(WPConvars.receipt)
+        //response?.realAmount = 2000.00; response?.amount = "2000"
         initialisedActions()
         changeViewReceit(response, viewType!!)
         //print(response)
@@ -81,7 +85,13 @@ class PaymentReceiptActivity : AppCompatActivity() {
         }
         biding.printBtnMerchant.setOnClickListener{
             printBtnMerchant = 1; progressDialog.start("Printing Merchant Copy")
-            print(response, "MERCHANT COPY", printBtnMerchant)
+            val printLabel = if (isFirstClick) {
+                isFirstClick = false
+                "MERCHANT COPY"
+            } else {
+                "RE-PRINT $printCount"
+            }
+            print(response, printLabel, printBtnMerchant)
         }
         biding.oneView.setOnClickListener{
             oneViewFlag = 2; progressDialog.start("Printing Re-print Copy")
@@ -96,7 +106,7 @@ class PaymentReceiptActivity : AppCompatActivity() {
     private fun initialisedActions() {
         posViewModel.modelToshowReceipt.value = response
         if(response!!.amount != null){
-            val amount = response!!.realAmount!!
+            val amount = response!!.amount?.toDoubleOrNull()!!
             posViewModel.modelToshowReceipt.value!!.amount = amount
                 ?.let { currencyFormatter(it) }
         }
@@ -164,6 +174,7 @@ class PaymentReceiptActivity : AppCompatActivity() {
                         override fun onError(i: Int) {
                             runOnUiThread {
                                 progressDialog.stop()
+                                printCount++
                                 when (i) {
                                     PrinterConst.RetCode.ERROR_PRINT_NOPAPER -> ShowMessage(
                                         getString(R.string.msg_print_paper)
@@ -172,6 +183,8 @@ class PaymentReceiptActivity : AppCompatActivity() {
                                         getString(R.string.msg_print_device)
                                     )
                                     PrinterConst.RetCode.ERROR_DEV_IS_BUSY -> ShowMessage( getString(R.string.msg_print_busy))
+                                    PrinterConst.RetCode.ERROR_BATTERY_LOW -> ShowMessage( getString(R.string.msg_print_battery_low))
+                                    PrinterConst.RetCode.ERROR_PRINT_ILLIGALARGUMENT -> ShowMessage( getString(R.string.msg_print_illegal_arg))
                                     PrinterConst.RetCode.ERROR_OTHER -> ShowMessage(getString(R.string.msg_print_other))
                                     else ->  ShowMessage(getString(R.string.msg_print_other))
                                 }
@@ -183,6 +196,7 @@ class PaymentReceiptActivity : AppCompatActivity() {
                         override fun onPrintSuccess() {
                             runOnUiThread {
                                 progressDialog.stop()
+                                printCount = 0
                                 when(btnFlag){
                                    0 -> {biding.printBtn.visibility = View.GONE}
                                     1 -> {biding.printBtnMerchant.visibility = View.GONE}

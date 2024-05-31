@@ -62,7 +62,7 @@ class PurchaseActivity : AppCompatActivity() {
         repoMaster = DashboardRepository(this)
         posViewModel = ViewModelProvider(this, SelectAccountFactory(repoMaster)).get(SelectAccountViewModel::class.java)
 
-        ///textView = biding.fragmentOne.mainAmount
+        //textView = biding.fragmentOne.mainAmount
         biding.vmSelectAccount = posViewModel
         biding.lifecycleOwner = this
 
