@@ -469,6 +469,7 @@ class SelectAccountViewModel(private val mproxy: DashboardRepository): ViewModel
     fun getProcessorValue(selectValue :String){
         processorType.value = selectValue
     }
+    //yes
     private fun preparedInizialedmodel(): EmvCardData? {
         val student = StudentData("", "", "", "", "", "", "", "",ETLPerform.getTrx())
         val emv = EmvCardData(""); emv.studentdata = student; emv.realamount = amountText.value.toString().replace("₦", "").replace(".", "").replace(",", "")

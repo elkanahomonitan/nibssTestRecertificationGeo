@@ -928,7 +928,6 @@ class DashboardRepository(private val context: Context) {
          combBitmap.addBitmap(GenerateBitmap.generateGap(60)) // print row gap
         return combBitmap.getCombBitmap()
     }
-
     fun convertHexToString(hex: String): String? {
         val sb = java.lang.StringBuilder()
         val temp = java.lang.StringBuilder()
@@ -949,8 +948,6 @@ class DashboardRepository(private val context: Context) {
         }
         return sb.toString()
     }
-
-
     fun injectPOSWithAIDAndCaps(mflag : Boolean = false): Boolean {
 
         //see the update here in this section  Get another push check  v9
@@ -990,8 +987,6 @@ class DashboardRepository(private val context: Context) {
         }
         return false
     }
-
-
     suspend fun getTransactionHistoryByLocalref(vlocal_ref : String): Transaction_History? {
         return mproxyDAOR.getUssdTransactionResponseByLocalRef(vlocal_ref)
     }
