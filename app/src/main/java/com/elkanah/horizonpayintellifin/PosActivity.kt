@@ -8,6 +8,7 @@ import android.widget.TextView
 import android.widget.Toast
 import androidx.lifecycle.Observer
 import androidx.lifecycle.ViewModelProvider
+import com.elkanah.horizonpayintellifin.adapters.currencyFormatter
 import com.elkanah.horizonpayintellifin.databinding.ActivityHomeBinding
 import com.elkanah.horizonpayintellifin.databinding.ActivityPosBinding
 import com.elkanah.horizonpayintellifin.etlutil.CustomProgressDialog
@@ -25,6 +26,7 @@ class PosActivity : AppCompatActivity() {
     private lateinit var repoMaster: DashboardRepository
     private lateinit var root: View
     private lateinit var textView: TextView
+    private lateinit var textViewOne: TextView
 
     private val progressDialog by lazy { CustomProgressDialog(this) }
 
@@ -38,6 +40,7 @@ class PosActivity : AppCompatActivity() {
         posViewModel = ViewModelProvider(this, PosFactory(repoMaster)).get(PosViewModel::class.java)
 
         textView = biding.fragmentOne.mainAmount
+        textViewOne = biding.fragmentOne.mainAmountOne
         biding.vmPos = posViewModel
         biding.lifecycleOwner = this
 
@@ -65,19 +68,40 @@ class PosActivity : AppCompatActivity() {
                     doAppendValue(".")
                 }
                 11 -> {
-                    doAppendValue("0")
+                    textView.text.takeIf { it.contains('.') && it.endsWith('0') } ?: doAppendValue("0")
                 }
                 12 -> {
                     val text: String = textView.text.toString()
                     if (text.isNotEmpty()) {
-                        textView.text = text.substring(0,text.length - 1)
+                        when {
+                            textViewOne.text.length == 4 && !textViewOne.text.endsWith('0') && textViewOne.text.contains(".") -> {
+                                if (text.startsWith('.')) {
+                                    emptyFields()
+                                } else {
+                                    textView.text = repoMaster.takeFirstThreeCharacters(text)
+                                }
+                            }
+                            text.length == 2 && text.endsWith('.') || text.length == 1 -> {
+                                emptyFields()
+                            }
+                            else -> {
+                                textView.text = text.dropLast(1)
+                            }
+                        }
+                    } else {
+                        emptyFields()
                     }
+
                 }
                 13 -> {
-                    textView.text = ""
+                    emptyFields()
                 }
                 14 -> {
-                    if(!posViewModel.amountText.value.isNullOrBlank()){
+                    val amt = posViewModel.amountText.value
+                    if(!amt.isNullOrBlank() && (amt.toDoubleOrNull()?.let { it < 1 } == false) && (!amt!!.all { it == '0' || it == '.' })){
+                        if (textView.text.endsWith('.')) {
+                            posViewModel.amountText.value = "${textView.text}00"
+                        }
                         val intent = Intent(this, PurchaseActivity::class.java)
                         intent.putExtra("amount", posViewModel.amountText.value)
                         startActivity(intent)
@@ -93,8 +117,20 @@ class PosActivity : AppCompatActivity() {
                     doAppendValue(flag.toString())
                 }
             }
+            var dd = textView.text
+            //posViewModel.amountText.value = currencyFormatter(textView.text.toString()!!.toDouble())
+            var mamount = currencyFormatter(textView.text.toString()!!.toDouble())
+            if(!mamount!!.contains(".")){mamount = "$mamount.00"}
+            textViewOne.text = mamount
         }catch(e:Exception) { }
     }
+
+    private fun emptyFields() {
+        textView.text = ""
+        textViewOne.text = ""
+        posViewModel.amountText.value = ""
+    }
+
     private fun goToNextActivity(activityName: String?) {
         try{
             showProgressBar("Stop", 0)
@@ -120,7 +156,10 @@ class PosActivity : AppCompatActivity() {
         }
     }
     fun doAppendValue(btnValue: String?) {
-        textView.append(btnValue)
+        val amt = if (textViewOne.text.isNullOrBlank()) btnValue!! else textViewOne.text.toString()
+        if (amt.length <= 11) {
+            textView.append(btnValue)
+        }
     }
 
     private fun showMessage(message: String){

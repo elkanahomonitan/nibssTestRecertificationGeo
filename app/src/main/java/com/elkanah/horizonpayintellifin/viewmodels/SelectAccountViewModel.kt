@@ -139,7 +139,7 @@ class SelectAccountViewModel(private val mproxy: DashboardRepository): ViewModel
     private fun duplicateTransaction(){
         viewModelScope.launch {
             try {
-                val mresponse = mproxy.duplicateTransactionHistory(3,100)
+                val mresponse = mproxy.duplicateTransactionHistory(10,59)
                 //val mresponse = mproxy.getViewTransactionHistoryEOD()
                 if (mresponse){
                     _viewModelEvent.value = VMEvent.TOASTDIALOG("Dup Done")

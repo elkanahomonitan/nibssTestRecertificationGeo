@@ -1,21 +1,17 @@
 package com.elkanah.horizonpayintellifin
 
-import android.app.Activity
 import android.app.DatePickerDialog
 import android.app.Dialog
 import android.content.Intent
-import android.content.SharedPreferences
-import android.media.MediaPlayer
-import androidx.appcompat.app.AppCompatActivity
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
 import android.os.RemoteException
-import android.provider.MediaStore.Audio.Radio
 import android.view.View
 import android.widget.TextView
 import android.widget.Toast
 import androidx.appcompat.app.AlertDialog
+import androidx.appcompat.app.AppCompatActivity
 import androidx.lifecycle.Observer
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.lifecycleScope
@@ -24,18 +20,15 @@ import com.elkanah.horizonpayintellifin.adapters.TransactionHistoryAdapter
 import com.elkanah.horizonpayintellifin.adapters.currencyFormatter
 import com.elkanah.horizonpayintellifin.callbackinterface.*
 import com.elkanah.horizonpayintellifin.databinding.ActivityHomeBinding
-import com.elkanah.horizonpayintellifin.databinding.ActivityPurchaseBinding
 import com.elkanah.horizonpayintellifin.etlutil.CustomProgressDialog
 import com.elkanah.horizonpayintellifin.factory.SelectAccountFactory
 import com.elkanah.horizonpayintellifin.modalsheet.AdminLoginDialog
 import com.elkanah.horizonpayintellifin.modalsheet.BottomSheetPrint
 import com.elkanah.horizonpayintellifin.modalsheet.RadioDialog
-import com.elkanah.horizonpayintellifin.models.Banks_entity
 import com.elkanah.horizonpayintellifin.models.POSTransactionResponse
 import com.elkanah.horizonpayintellifin.models.WPConvars
 import com.elkanah.horizonpayintellifin.repository.DashboardRepository
 import com.elkanah.horizonpayintellifin.services.BroadcastReceiverManager
-import com.elkanah.horizonpayintellifin.viewmodels.MessageViewModel
 import com.elkanah.horizonpayintellifin.viewmodels.SelectAccountViewModel
 import com.elkanah.horizonpayintellifin.viewmodels.viewModelEvent.VMEvent
 import com.horizonpay.smartpossdk.aidl.printer.AidlPrinterListener
@@ -329,7 +322,7 @@ class HomeActivity : AppCompatActivity() {
                 var printerR = DeviceHelper.getPrinter()
                 var endOfDaySummarryText = if (flag) "Printing END OF DAY" else "Printing END OF DAY SUMMARY"
 
-                val chunkSize = if (flag && it!!.size >= 100) 100 else it!!.size
+                val chunkSize = if (flag && it!!.size >= 70) 70 else it!!.size
                 val chunks = it!!.chunked(chunkSize)
                 var currentChunkIndex = 0
 
@@ -370,11 +363,24 @@ class HomeActivity : AppCompatActivity() {
                                         PrinterConst.RetCode.ERROR_PRINT_ILLIGALARGUMENT -> ShowMessage(
                                             getString(R.string.msg_print_illegal_arg)
                                         )
-                                        PrinterConst.RetCode.ERROR_OTHER -> ShowMessage(
-                                            getString(R.string.msg_print_other)
+                                        PrinterConst.RetCode.ERROR_HIGHTEMP -> ShowMessage(
+                                            getString(R.string.msg_print_high_temp)
                                         )
-                                        else -> ShowMessage(getString(R.string.msg_print_other))
+                                        PrinterConst.RetCode.ERROR_PRINT_BITMAP_WIDTH_OVERFLOW -> ShowMessage(
+                                            getString(R.string.msg_print_width_overflow)
+                                        )
+                                        PrinterConst.RetCode.ERROR_OTHER -> {
+                                            //Push Log
+                                            ShowMessage(
+                                                getString(R.string.msg_print_other)
+                                            )
+                                        }
+                                        else -> {
+                                            //Push Log
+                                            ShowMessage(getString(R.string.msg_print_other_unknown))
+                                        }
                                     }
+
                                     progressDialog.stop()
                                     isPrintDone = false
                                 }

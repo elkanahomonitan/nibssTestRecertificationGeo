@@ -1038,7 +1038,7 @@ class DashboardRepository(private val context: Context) {
                  local_reference = generateRandomNumber(17); rrn = generateRandomNumber(12); remote_reference = rrn.toString()
                  val newTransaction = originalTransaction.copy(id = 0 )
                  newTransaction.rrn = rrn; newTransaction.local_reference = local_reference; newTransaction.remote_reference = remote_reference
-                 newTransaction.transDate = "2024-05-23"
+                 newTransaction.transDate = "2024-05-31"
                  // Insert the new transaction into the database
                  mproxyDAOR.addTransactionHistory(newTransaction)
              }
@@ -1426,5 +1426,13 @@ class DashboardRepository(private val context: Context) {
         }
 
         return randomNumber.toString()
+    }
+
+    fun takeFirstThreeCharacters(str: String): String {
+        return if (str.length > 3) {
+            str.take(3)
+        } else {
+            str
+        }
     }
 }
