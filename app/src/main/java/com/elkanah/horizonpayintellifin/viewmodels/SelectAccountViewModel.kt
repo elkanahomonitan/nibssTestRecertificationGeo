@@ -71,6 +71,7 @@ class SelectAccountViewModel(private val mproxy: DashboardRepository): ViewModel
     var merchantName = MutableLiveData<String?>()
     private var isButtonClicked = false
     var isMerchantViewVisible: Boolean = false
+    var versionCode = "V1.5"
 
     init {
         accountType.value = "00" ;  processorType.value = "00"

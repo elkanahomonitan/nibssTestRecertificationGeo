@@ -166,4 +166,9 @@ class PosActivity : AppCompatActivity() {
         Toast.makeText(this, message, Toast.LENGTH_SHORT).show()
     }
 
+    override fun onResume() {
+        super.onResume()
+        emptyFields()
+    }
+
 }
