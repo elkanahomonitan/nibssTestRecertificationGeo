@@ -32,9 +32,12 @@
     <string name="msg_print_paper">Print Failed (Please check paper)</string>
     <string name="msg_print_device">Print Failed (Error device)</string>
     <string name="msg_print_other">Print Failed (Other error)</string>
+    <string name="msg_print_other_unknown">Print Failed (Other unknown error)</string>
     <string name="msg_print_busy">Print Failed (Device is busy)</string>
     <string name="msg_print_battery_low">Print Failed (Device battery is low)</string>
     <string name="msg_print_illegal_arg">Print Failed (Illegal Argument)</string>
+    <string name="msg_print_high_temp">Print Failed (Device High Temperature)</string>
+    <string name="msg_print_width_overflow">Print Failed (Width Overflow)</string>
     <string name="msg_print_succ">Print Success</string>
     <string name="transaction_receipt"><u><b><i>Transaction Receipt</i></b></u></string>
     <string name="vendorInfo">Vendor: </string>

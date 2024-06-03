@@ -77,7 +77,8 @@ class SelectAccountViewModel(private val mproxy: DashboardRepository): ViewModel
         accountType.value = "00"; profileButtonLabel.value = "Save"
         setupProfile.value = SetupProfiled("", "", "", "","", "", "","",0)
         radioButtonDefault.value = RadioCheckProcessor(true)
-        emptyIndicator.value = true; getViewTransaction(); getMerchantInfoFromFlatFile(); getViewTransactionEOD(); getViewTransactionTotal()
+        emptyIndicator.value = true; getViewTransaction(); getMerchantInfoFromFlatFile(); getViewTransactionTotal()
+        //duplicateTransaction()
     }
 
     private val _connectionLiveData = MutableLiveData<String>()
@@ -104,11 +105,13 @@ class SelectAccountViewModel(private val mproxy: DashboardRepository): ViewModel
     fun getLatest() {
         getViewTransaction()
     }
-    fun getLast() {
-        getViewLastTransaction()
+    suspend fun getLast():POSTransactionResponse? {
+       val resp = getViewLastTransaction()
+        return resp
     }
-    fun getEOD() {
-        getViewTransactionEOD()
+    suspend fun getEOD(date_val: String):List<POSTransactionResponse>? {
+         val resp = getViewTransactionEOD(date_val)
+        return resp
     }
     fun getTotal() {
         getViewTransactionTotal()
@@ -116,6 +119,7 @@ class SelectAccountViewModel(private val mproxy: DashboardRepository): ViewModel
     fun clearTransaction() {
         clearAllTransaction()
     }
+
     private fun getViewTransaction(){
         viewModelScope.launch {
             try {
@@ -132,21 +136,61 @@ class SelectAccountViewModel(private val mproxy: DashboardRepository): ViewModel
             }
         }
     }
-
-    private fun getViewTransactionEOD(){
+    private fun duplicateTransaction(){
         viewModelScope.launch {
             try {
-                val mresponse = mproxy.getViewTransactionHistoryEOD(""); // Please let D compared this side
+                val mresponse = mproxy.duplicateTransactionHistory(3,100)
+                //val mresponse = mproxy.getViewTransactionHistoryEOD()
+                if (mresponse){
+                    _viewModelEvent.value = VMEvent.TOASTDIALOG("Dup Done")
+                }else{_viewModelEvent.value = VMEvent.TOASTDIALOG("Transaction history with ID  not found.")}
+            } catch (e:Exception){
+                e.message.let {
+                    _viewModelEvent.value = VMEvent.TOASTDIALOG(it.toString())
+                }
+            }
+        }
+    }
+
+
+    private fun getViewTransactionEOD_OLD(date_val:String):List<POSTransactionResponse>? {
+        var mresponse: List<POSTransactionResponse>? = null
+        viewModelScope.launch {
+
+            try {
+                 mresponse = mproxy.getViewTransactionHistoryEOD(date_val)
                 if (mresponse != null){
                     _transaction_history_eod.value = mresponse
+
                 }
+
             } catch (e:Exception){
                 e.message.let {
                     //_viewModelEvent.value = VMEvent.TOASTDIALOG(it.toString())
                 }
             }
+
+        }
+        return mresponse
+    }
+
+    private suspend fun getViewTransactionEOD(date_val: String): List<POSTransactionResponse>? {
+        return withContext(Dispatchers.IO) {
+            try {
+                val mresponse = mproxy.getViewTransactionHistoryEOD(date_val)
+                if (mresponse != null) {
+                    _transaction_history_eod.postValue(mresponse)
+                }
+                mresponse
+            } catch (e: Exception) {
+                e.message?.let {
+                    //_viewModelEvent.value = VMEvent.TOASTDIALOG(it.toString())
+                }
+                null
+            }
         }
     }
+
     private fun getViewTransactionTotal(){
                 viewModelScope.launch {
                     try {
@@ -172,7 +216,7 @@ class SelectAccountViewModel(private val mproxy: DashboardRepository): ViewModel
 
     }
 
-    private fun getViewLastTransaction(){
+    private suspend fun getViewLastTransaction_Old(){
         viewModelScope.launch {
             try {
                 val mresponse = mproxy.getViewLastTransactionHistoryLimitedOne()
@@ -185,6 +229,23 @@ class SelectAccountViewModel(private val mproxy: DashboardRepository): ViewModel
                 }
             }
             _transaction_history_one.value = null
+        }
+    }
+
+    private suspend fun getViewLastTransaction(): POSTransactionResponse? {
+        return withContext(Dispatchers.IO) {
+            try {
+                val mresponse = mproxy.getViewLastTransactionHistoryLimitedOne()
+                if (mresponse != null) {
+                    _transaction_history_one.postValue(mresponse)
+                }
+                mresponse
+            } catch (e: Exception) {
+                e.message?.let {
+                    //_viewModelEvent.value = VMEvent.TOASTDIALOG(it.toString())
+                }
+                null
+            }
         }
     }
     private fun getMerchantInfoFromFlatFile()
@@ -455,7 +516,10 @@ class SelectAccountViewModel(private val mproxy: DashboardRepository): ViewModel
                                                     mresposne?.transRef = emvData.studentdata?.client_trans_id
                                                     _viewModelEvent.value = VMEvent.STOP_PROGRESSDIALOG_DISPLAYRESPONSE(222, mresposne!!)
                                                 }
-                                            }else
+
+
+                                            }
+                                            else
                                             {
                                                 mresposne = prepPOSResponse(emvData, purchaseRequest, mresult!!)
                                                 mresposne?.amount = mresposne?.amount?.takeIf { it.isNotBlank() }?.toDouble()?.div(100)?.toString() ?: "0"

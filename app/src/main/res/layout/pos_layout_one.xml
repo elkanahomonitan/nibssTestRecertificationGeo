@@ -59,6 +59,16 @@
                     android:textStyle="bold"
                     android:padding="5sp"
                     android:textSize="18sp"/>
+                <EditText
+                    android:visibility="gone"
+                    android:id="@+id/main_amount"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:paddingVertical="10sp"
+                    android:background="@color/red"
+                    android:text="@={vmPos.amountText}"
+                    android:maxLength="12"
+                    android:inputType="numberDecimal"/>
 
                 <androidx.appcompat.widget.LinearLayoutCompat
                     android:layout_width="match_parent"
@@ -78,8 +88,9 @@
                         android:stateListAnimator="@null"
                         android:textSize="22dp" />
 
+
                     <EditText
-                        android:id="@+id/main_amount"
+                        android:id="@+id/main_amount_one"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
@@ -88,8 +99,7 @@
                         android:hint="0.00"
                         android:inputType="numberDecimal"
                         android:longClickable="false"
-                        android:text="@={vmPos.amountText}"
-                        android:maxLength="15"
+                        android:maxLength="12"
                         android:textColorHint="@color/black"
                         android:textColor="@color/black"
                         android:textSize="40dp" />

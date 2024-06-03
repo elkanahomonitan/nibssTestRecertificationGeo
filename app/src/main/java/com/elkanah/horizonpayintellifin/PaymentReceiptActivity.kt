@@ -182,11 +182,25 @@ class PaymentReceiptActivity : AppCompatActivity() {
                                     PrinterConst.RetCode.ERROR_DEV -> ShowMessage(
                                         getString(R.string.msg_print_device)
                                     )
-                                    PrinterConst.RetCode.ERROR_DEV_IS_BUSY -> ShowMessage( getString(R.string.msg_print_busy))
-                                    PrinterConst.RetCode.ERROR_BATTERY_LOW -> ShowMessage( getString(R.string.msg_print_battery_low))
-                                    PrinterConst.RetCode.ERROR_PRINT_ILLIGALARGUMENT -> ShowMessage( getString(R.string.msg_print_illegal_arg))
-                                    PrinterConst.RetCode.ERROR_OTHER -> ShowMessage(getString(R.string.msg_print_other))
-                                    else ->  ShowMessage(getString(R.string.msg_print_other))
+                                    PrinterConst.RetCode.ERROR_DEV_IS_BUSY -> ShowMessage(
+                                        getString(R.string.msg_print_busy)
+                                    )
+                                    PrinterConst.RetCode.ERROR_BATTERY_LOW -> ShowMessage(
+                                        getString(R.string.msg_print_battery_low)
+                                    )
+                                    PrinterConst.RetCode.ERROR_PRINT_ILLIGALARGUMENT -> ShowMessage(
+                                        getString(R.string.msg_print_illegal_arg)
+                                    )
+                                    PrinterConst.RetCode.ERROR_HIGHTEMP -> ShowMessage(
+                                        getString(R.string.msg_print_high_temp)
+                                    )
+                                    PrinterConst.RetCode.ERROR_PRINT_BITMAP_WIDTH_OVERFLOW -> ShowMessage(
+                                        getString(R.string.msg_print_width_overflow)
+                                    )
+                                    PrinterConst.RetCode.ERROR_OTHER -> ShowMessage(
+                                        getString(R.string.msg_print_other)
+                                    )
+                                    else -> ShowMessage(getString(R.string.msg_print_other_unknown))
                                 }
                             }
 
