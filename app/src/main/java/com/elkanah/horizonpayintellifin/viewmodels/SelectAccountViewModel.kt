@@ -77,8 +77,7 @@ class SelectAccountViewModel(private val mproxy: DashboardRepository): ViewModel
         accountType.value = "00"; profileButtonLabel.value = "Save"
         setupProfile.value = SetupProfiled("", "", "", "","", "", "","",0)
         radioButtonDefault.value = RadioCheckProcessor(true)
-        emptyIndicator.value = true; getViewTransaction(); getMerchantInfoFromFlatFile(); getViewTransactionTotal()
-        //duplicateTransaction()
+        emptyIndicator.value = true; getViewTransaction(); getMerchantInfoFromFlatFile(); getViewTransactionEOD(); getViewTransactionTotal()
     }
 
     private val _connectionLiveData = MutableLiveData<String>()
@@ -105,13 +104,11 @@ class SelectAccountViewModel(private val mproxy: DashboardRepository): ViewModel
     fun getLatest() {
         getViewTransaction()
     }
-    suspend fun getLast():POSTransactionResponse? {
-       val resp = getViewLastTransaction()
-        return resp
+    fun getLast() {
+        getViewLastTransaction()
     }
-    suspend fun getEOD(date_val: String):List<POSTransactionResponse>? {
-         val resp = getViewTransactionEOD(date_val)
-        return resp
+    fun getEOD() {
+        getViewTransactionEOD()
     }
     fun getTotal() {
         getViewTransactionTotal()
@@ -119,7 +116,6 @@ class SelectAccountViewModel(private val mproxy: DashboardRepository): ViewModel
     fun clearTransaction() {
         clearAllTransaction()
     }
-
     private fun getViewTransaction(){
         viewModelScope.launch {
             try {
@@ -136,61 +132,21 @@ class SelectAccountViewModel(private val mproxy: DashboardRepository): ViewModel
             }
         }
     }
-    private fun duplicateTransaction(){
+
+    private fun getViewTransactionEOD(){
         viewModelScope.launch {
             try {
-                val mresponse = mproxy.duplicateTransactionHistory(3,100)
-                //val mresponse = mproxy.getViewTransactionHistoryEOD()
-                if (mresponse){
-                    _viewModelEvent.value = VMEvent.TOASTDIALOG("Dup Done")
-                }else{_viewModelEvent.value = VMEvent.TOASTDIALOG("Transaction history with ID  not found.")}
-            } catch (e:Exception){
-                e.message.let {
-                    _viewModelEvent.value = VMEvent.TOASTDIALOG(it.toString())
-                }
-            }
-        }
-    }
-
-
-    private fun getViewTransactionEOD_OLD(date_val:String):List<POSTransactionResponse>? {
-        var mresponse: List<POSTransactionResponse>? = null
-        viewModelScope.launch {
-
-            try {
-                 mresponse = mproxy.getViewTransactionHistoryEOD(date_val)
+                val mresponse = mproxy.getViewTransactionHistoryEOD(""); // Please let D compared this side
                 if (mresponse != null){
                     _transaction_history_eod.value = mresponse
-
                 }
-
             } catch (e:Exception){
                 e.message.let {
                     //_viewModelEvent.value = VMEvent.TOASTDIALOG(it.toString())
                 }
             }
-
-        }
-        return mresponse
-    }
-
-    private suspend fun getViewTransactionEOD(date_val: String): List<POSTransactionResponse>? {
-        return withContext(Dispatchers.IO) {
-            try {
-                val mresponse = mproxy.getViewTransactionHistoryEOD(date_val)
-                if (mresponse != null) {
-                    _transaction_history_eod.postValue(mresponse)
-                }
-                mresponse
-            } catch (e: Exception) {
-                e.message?.let {
-                    //_viewModelEvent.value = VMEvent.TOASTDIALOG(it.toString())
-                }
-                null
-            }
         }
     }
-
     private fun getViewTransactionTotal(){
                 viewModelScope.launch {
                     try {
@@ -216,7 +172,7 @@ class SelectAccountViewModel(private val mproxy: DashboardRepository): ViewModel
 
     }
 
-    private suspend fun getViewLastTransaction_Old(){
+    private fun getViewLastTransaction(){
         viewModelScope.launch {
             try {
                 val mresponse = mproxy.getViewLastTransactionHistoryLimitedOne()
@@ -229,23 +185,6 @@ class SelectAccountViewModel(private val mproxy: DashboardRepository): ViewModel
                 }
             }
             _transaction_history_one.value = null
-        }
-    }
-
-    private suspend fun getViewLastTransaction(): POSTransactionResponse? {
-        return withContext(Dispatchers.IO) {
-            try {
-                val mresponse = mproxy.getViewLastTransactionHistoryLimitedOne()
-                if (mresponse != null) {
-                    _transaction_history_one.postValue(mresponse)
-                }
-                mresponse
-            } catch (e: Exception) {
-                e.message?.let {
-                    //_viewModelEvent.value = VMEvent.TOASTDIALOG(it.toString())
-                }
-                null
-            }
         }
     }
     private fun getMerchantInfoFromFlatFile()
@@ -516,10 +455,7 @@ class SelectAccountViewModel(private val mproxy: DashboardRepository): ViewModel
                                                     mresposne?.transRef = emvData.studentdata?.client_trans_id
                                                     _viewModelEvent.value = VMEvent.STOP_PROGRESSDIALOG_DISPLAYRESPONSE(222, mresposne!!)
                                                 }
-
-
-                                            }
-                                            else
+                                            }else
                                             {
                                                 mresposne = prepPOSResponse(emvData, purchaseRequest, mresult!!)
                                                 mresposne?.amount = mresposne?.amount?.takeIf { it.isNotBlank() }?.toDouble()?.div(100)?.toString() ?: "0"
@@ -535,18 +471,18 @@ class SelectAccountViewModel(private val mproxy: DashboardRepository): ViewModel
                                                             mresposne?.rrn = purchaseRequest.rrn
                                                         }else{
                                                             mresposne?.responseCode = "99"; mresposne?.responseDescription = "No response from server"
-                                                            GlobalScope.launch {
+                                                          /*  GlobalScope.launch {
                                                                 val (codev, msgv, mresultv) = mproxy.processNibbsPurchase(purchaseRequest, setupProfile.value?.defaultprocessor, 4)
-                                                            }
+                                                            }*/
                                                         }
                                                     }else {
                                                         mresposne?.responseCode = "99"; mresposne?.responseDescription = "No response from server"
-                                                        GlobalScope.launch {
+                                                        /*GlobalScope.launch {
                                                             val (codev, msgv, mresultv) = mproxy.processNibbsPurchase(purchaseRequest, setupProfile.value?.defaultprocessor, 4)
-                                                        }
+                                                        }*/
                                                     }
                                                     withContext(Dispatchers.Main) {
-                                                        val mresult2 =  saveHistoryLog(emvData, mresposne!!)
+                                                        val mresult2 =  saveHistoryLog(emvData, mresposne!!, purchaseRequest)
                                                         mresposne?.transRef = emvData.studentdata?.client_trans_id
                                                         //mresposne?.transRef = mresposne?.rrn
                                                         _viewModelEvent.value = VMEvent.STOP_PROGRESSDIALOG_DISPLAYRESPONSE(222, mresposne!!)
@@ -739,6 +675,31 @@ class SelectAccountViewModel(private val mproxy: DashboardRepository): ViewModel
             his?.transactionType = posRes.transactionType; his?.expireDate = posRes.expireDate; his?.accountType = posRes.accountType; his?.cardType = posRes.cardType; his?.terminalId = posRes.terminalId; his?.transTime = posRes.transTime; his?.transDate = posRes.transDate; his?.customerName = posRes.merchantName
             his?.rrn = posRes.rrn; his?.authCode = posRes.authcode; his?.stan = posRes.stan; his?.pan = posRes.pan; his?.remote_reference = posRes.rrn;
             his?.amount = if (!posRes.amount.toString().isNullOrBlank() && !posRes.amount.toString().contains("null")) { posRes.amount?.toDoubleOrNull() } else { amount.value }
+
+            _viewModelEvent.value = his?.let { VMEvent.SHOW_RECEIPT(it) }
+            val mresult = his?.let { mproxy.logTransactionHistory(it) }
+        }catch (e:Exception){
+            _viewModelEvent.value = VMEvent.STOP_PROGRESSDIALOG_DISPLAYERROMSG(222, e.message)
+        }
+        return  mresponse
+    }
+    private suspend fun saveHistoryLog(emvModel: EmvCardData?, posRes: POSTransactionResponse, request: IntellifinPurchaseRequest ): Boolean {
+        var mresponse:Boolean = false
+        var his = emvModel?.studentdata?.client_trans_id?.let { mproxy.getTransactionHistoryByLocalref(it) };
+        try {
+            if (posRes?.responseCode == "99" || posRes?.responseCode == "P01" ||  posRes?.responseCode?.isNullOrBlank() == true){
+                val (formattedDate, formattedTime, combinedDateTime) = getCurrentDateTime()
+                his?.aid = emvModel?.aid; his?.responseCode = "99"; his?.responseMessage = "No response"; his?.cardHolderName = emvModel?.cardHolderName;
+                his?.transactionType = request?.transtype; his?.expireDate = emvModel?.cardExpiryDate; his?.accountType = "00"; his?.cardType = posRes.cardType; his?.terminalId = request.terminalid; his?.transDate = formattedDate; his?.transTime = formattedTime; his?.customerName = posRes.merchantName
+                his?.rrn = request.rrn; his?.authCode = posRes.authcode; his?.stan = posRes?.stan; his?.pan = posRes.pan; his?.remote_reference = posRes.rrn;
+                his?.amount = if (!posRes.amount.toString().isNullOrBlank() && !posRes.amount.toString().contains("null")) { posRes.amount?.toDoubleOrNull() } else { amount.value }
+            }else {
+                his?.aid = posRes.aid; his?.responseCode = posRes.responseCode; his?.responseMessage = posRes.responseDescription; his?.cardHolderName = posRes.cardHolderName
+                his?.transactionType = posRes.transactionType; his?.expireDate = posRes.expireDate; his?.accountType = posRes.accountType; his?.cardType = posRes.cardType; his?.terminalId = posRes.terminalId; his?.transTime = posRes.transTime; his?.transDate = posRes.transDate; his?.customerName = posRes.merchantName
+                his?.rrn = posRes.rrn; his?.authCode = posRes.authcode; his?.stan = posRes.stan; his?.pan = posRes.pan; his?.remote_reference = posRes.rrn;
+                his?.amount = if (!posRes.amount.toString().isNullOrBlank() && !posRes.amount.toString().contains("null")) { posRes.amount?.toDoubleOrNull() } else { amount.value }
+
+            }
 
             _viewModelEvent.value = his?.let { VMEvent.SHOW_RECEIPT(it) }
             val mresult = his?.let { mproxy.logTransactionHistory(it) }
