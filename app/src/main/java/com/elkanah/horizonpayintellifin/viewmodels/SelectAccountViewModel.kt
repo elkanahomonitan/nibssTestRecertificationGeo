@@ -121,6 +121,7 @@ class SelectAccountViewModel(private val mproxy: DashboardRepository): ViewModel
         clearAllTransaction()
     }
 
+
     private fun getViewTransaction(){
         viewModelScope.launch {
             try {
@@ -828,6 +829,25 @@ class SelectAccountViewModel(private val mproxy: DashboardRepository): ViewModel
             _viewModelEvent.value = VMEvent.TOASTDIALOG(e.message!!)
         }
 
+    }
+
+    suspend fun logPrintFailed(request: List<POSTransactionResponse>, errorCode:Int, printType:String){
+        if (!request.isEmpty()){
+
+                withContext(Dispatchers.Main){  _viewModelEvent.value = VMEvent.PROGRESSDIALOG("Logging print failure.", 1) } //Transaction timed out after 80 seconds. Please wait, then re-requery the transaction to obtain the final transaction status.
+                val (codereq, msgreq, mresultreq) =  mproxy.logFailedPrinting(request, errorCode, printType);
+
+                if (codereq == "00"){
+
+                }else{
+
+                }
+
+            withContext(Dispatchers.Main) {
+                _viewModelEvent.value = VMEvent.STOP_PROGRESSDIALOG_DISPLAYRESPONSE(222, POSTransactionResponse()!!)
+            }
+
+        }
     }
 
     fun goToSettings(){

@@ -27,6 +27,7 @@ import com.elkanah.horizonpayintellifin.utils.HexUtil
 import com.elkanah.horizonpayintellifin.viewmodels.viewModelEvent.SingleLiveEvent
 import com.elkanah.horizonpayintellifin.viewmodels.viewModelEvent.VMEvent
 import com.google.gson.Gson
+import com.google.gson.reflect.TypeToken
 import com.google.gson.stream.MalformedJsonException
 import com.horizonpay.smartpossdk.aidl.cardreader.IAidlCardReader
 import com.horizonpay.smartpossdk.aidl.emv.*
@@ -1383,6 +1384,44 @@ class DashboardRepository(private val context: Context) {
         }
         return  Triple(code, msg, mresponse)
     }
+    suspend fun logFailedPrinting(request: List <POSTransactionResponse>, errorCode:Int, printType:String): Triple<String, String, ResponseBody?>  {
+        var mresponse: ResponseBody? = null
+        var code = "505" // Default code for an
+        var msg = "Unknown Error"
+        var merch = ""
+        try {
+            val setupProfile = retrievedProfileSetup()
+            if(setupProfile != null){merch = setupProfile.terminalId!! + "_" + getCurrentDate2() + "_ErrorCode: " + errorCode + "_Flag:" + printType}
+            var baseUrl = "https://intellifin-840cb-default-rtdb.firebaseio.com/$merch.json/"
+            val jsonData = convertListToJson(request)
+            //val baseurlAndAct = setupProfile?.requery?.let { parseUrl(it) }
+            val requeryService = RequeryService.getInstance(context, baseUrl, true)
+            val mresul = "/".let { requeryService.genericAPI(it,jsonData) }
+            if (mresul != null){
+                if (mresul.isSuccessful){
+                    mresponse = mresul.body()
+                    code = "00"
+                }else if (!mresul.isSuccessful){
+                    code = "00"
+                    msg  = mresul.errorBody()?.string().toString()
+                }
+            }
+        }catch (e: SocketTimeoutException){
+            msg = e.message.toString()
+        }
+        catch (e:Exception){
+            msg = e.message.toString()
+        }
+        return  Triple(code, msg, mresponse)
+    }
+
+    fun getCurrentDate2(): String {
+        val dateFormat = SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.getDefault())
+        val currentDate = Date()
+        println(dateFormat.format(currentDate))
+        return dateFormat.format(currentDate)
+    }
+
     fun getCurrentDate(): String {
         val dateFormat = SimpleDateFormat("yyyy-MM-dd", Locale.getDefault())
         val currentDate = Date()
@@ -1429,5 +1468,11 @@ class DashboardRepository(private val context: Context) {
         } else {
             str
         }
+    }
+
+    fun convertListToJson(request: List<POSTransactionResponse>): String {
+        val gson = Gson()
+        val type = object : TypeToken<List<POSTransactionResponse>>() {}.type
+        return gson.toJson(request, type)
     }
 }

@@ -11,6 +11,7 @@ import retrofit2.Retrofit
 import retrofit2.converter.gson.GsonConverterFactory
 import retrofit2.converter.scalars.ScalarsConverterFactory
 import retrofit2.http.Body
+import retrofit2.http.Headers
 import retrofit2.http.POST
 import retrofit2.http.Path
 import java.util.concurrent.TimeUnit
@@ -59,6 +60,10 @@ interface RequeryService {
 
     @POST("{actionName}")
     suspend fun genericAPI(@Path("actionName") actionName:String,  @Body encbody: DownloadParameterModel): Response<NusDownloadParameter?>
+
+    @POST("{actionName}")
+    @Headers("Content-Type: application/json")
+    suspend fun genericAPI(@Path("actionName") actionName:String,  @Body encbody: String): Response<ResponseBody?>
 
     companion object {
         var retrofitService: RequeryService? = null

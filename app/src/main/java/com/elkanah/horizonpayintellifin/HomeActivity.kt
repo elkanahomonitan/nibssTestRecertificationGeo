@@ -348,9 +348,11 @@ class HomeActivity : AppCompatActivity() {
                             override fun onError(i: Int) {
                                 runOnUiThread {
                                     when (i) {
-                                        PrinterConst.RetCode.ERROR_PRINT_NOPAPER -> ShowMessage(
-                                            getString(R.string.msg_print_paper)
-                                        )
+                                        PrinterConst.RetCode.ERROR_PRINT_NOPAPER -> {
+                                            ShowMessage(
+                                                getString(R.string.msg_print_paper)
+                                            )
+                                        }
                                         PrinterConst.RetCode.ERROR_DEV -> ShowMessage(
                                             getString(R.string.msg_print_device)
                                         )
@@ -370,14 +372,24 @@ class HomeActivity : AppCompatActivity() {
                                             getString(R.string.msg_print_width_overflow)
                                         )
                                         PrinterConst.RetCode.ERROR_OTHER -> {
-                                            //Push Log
                                             ShowMessage(
                                                 getString(R.string.msg_print_other)
                                             )
                                         }
                                         else -> {
-                                            //Push Log
                                             ShowMessage(getString(R.string.msg_print_other_unknown))
+                                            lifecycleScope.launch {
+                                                repoMaster.logFailedPrinting(it, 0, endOfDaySummarryText)
+                                            }
+                                        }
+
+
+                                    }
+
+                                    if(i != -6){
+                                        //Push Log
+                                        lifecycleScope.launch {
+                                            repoMaster.logFailedPrinting(it, i, endOfDaySummarryText)
                                         }
                                     }
 
