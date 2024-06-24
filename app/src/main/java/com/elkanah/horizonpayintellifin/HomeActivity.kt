@@ -322,7 +322,7 @@ class HomeActivity : AppCompatActivity() {
                 var printerR = DeviceHelper.getPrinter()
                 var endOfDaySummarryText = if (flag) "Printing END OF DAY" else "Printing END OF DAY SUMMARY"
 
-                val chunkSize = if (flag && it!!.size >= 70) 70 else it!!.size
+                val chunkSize = if (flag && it!!.size >= 10) 10 else it!!.size
                 val chunks = it!!.chunked(chunkSize)
                 var currentChunkIndex = 0
 
