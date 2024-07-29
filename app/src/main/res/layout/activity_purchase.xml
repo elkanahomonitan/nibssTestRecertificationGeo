@@ -32,7 +32,7 @@
                 layout="@layout/select_account_layout_one"
                 android:layout_width="match_parent"
                 android:layout_height="0dp"
-                android:layout_weight="1.2"
+                android:layout_weight="1"
                 app:vmSelectAccount="@{vmSelectAccount}"
                 />
 
@@ -41,7 +41,7 @@
                 layout="@layout/select_account_layout_two"
                 android:layout_width="match_parent"
                 android:layout_height="0dp"
-                android:layout_weight="3"
+                android:layout_weight="4"
                 app:vmSelectAccount="@{vmSelectAccount}"
                 />
 

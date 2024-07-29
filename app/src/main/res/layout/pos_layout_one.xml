@@ -75,7 +75,8 @@
                     android:layout_height="wrap_content"
                     android:layout_marginHorizontal="10sp"
                     android:elevation="20sp"
-                    android:padding="10sp"
+                    android:paddingEnd="10sp"
+                    android:paddingVertical="3dp"
                     android:background="@drawable/curved_effects_one"
                     android:orientation="horizontal">
                     <androidx.appcompat.widget.AppCompatButton
@@ -102,7 +103,7 @@
                         android:maxLength="12"
                         android:textColorHint="@color/black"
                         android:textColor="@color/black"
-                        android:textSize="40dp" />
+                        android:textSize="35dp" />
 
                     <androidx.appcompat.widget.AppCompatButton
                         android:id="@+id/btnDelete"

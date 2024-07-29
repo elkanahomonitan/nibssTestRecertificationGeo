@@ -10,12 +10,12 @@
               <deviceKey>
                 <Key>
                   <type value="VIRTUAL_DEVICE_PATH" />
-                  <value value="$USER_HOME$/.android/avd/Small_Phone_API_34.avd" />
+                  <value value="$USER_HOME$/.android/avd/Horizonpay_S60_API_34.avd" />
                 </Key>
               </deviceKey>
             </Target>
           </targetSelectedWithDropDown>
-          <timeTargetWasSelectedWithDropDown value="2024-07-27T11:43:32.736154Z" />
+          <timeTargetWasSelectedWithDropDown value="2024-07-29T04:47:18.624621Z" />
         </State>
       </entry>
     </value>

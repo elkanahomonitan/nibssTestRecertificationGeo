@@ -52,7 +52,7 @@
                     layout="@layout/home_layout_one_new"
                     android:layout_width="match_parent"
                     android:layout_height="0dp"
-                    android:layout_weight="2.9"
+                    android:layout_weight="3.1"
                     app:vmHome="@{vmHome}"
                     />
 
