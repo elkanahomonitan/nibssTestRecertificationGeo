@@ -69,7 +69,7 @@ class MainActivity : AppCompatActivity() {
             payProcessor!!.pay(amount, processorListener)
             Log.d("HorizonPayCoraPay", "Amount is " + amount)
             /*Snackbar.make(view, isSupport.toString(), Snackbar.LENGTH_LONG)
-                .setAction("Action", null).show()*/
+                .setAction("Action", null).show() */
         }
     }
 
