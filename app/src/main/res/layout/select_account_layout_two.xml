@@ -6,7 +6,7 @@
     <data>
         <variable
             name="vmSelectAccount"
-            type="com.elkanah.horizonpayintellifin.viewmodels.SelectAccountViewModel" />
+            type="com.elkanah.horizonpaywiderpay.viewmodels.SelectAccountViewModel" />
     </data>
 
     <FrameLayout

@@ -3,13 +3,13 @@
     xmlns:app="http://schemas.android.com/apk/res-auto">
 
     <data>
-        <import type="com.elkanah.horizonpayintellifin.R"/>
+        <import type="com.elkanah.horizonpaywiderpay.R"/>
         <variable
             name="HistoryModel"
-            type="com.elkanah.horizonpayintellifin.models.POSTransactionResponse" />
+            type="com.elkanah.horizonpaywiderpay.models.POSTransactionResponse" />
         <variable
             name="vMHistoryModel"
-            type="com.elkanah.horizonpayintellifin.viewmodels.TransactionsViewModel" />
+            type="com.elkanah.horizonpaywiderpay.viewmodels.TransactionsViewModel" />
     </data>
 
 

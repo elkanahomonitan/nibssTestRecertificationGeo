@@ -8,7 +8,7 @@
     <data>
         <variable
             name="vmProfile"
-            type="com.elkanah.horizonpayintellifin.viewmodels.SelectAccountViewModel" />
+            type="com.elkanah.horizonpaywiderpay.viewmodels.SelectAccountViewModel" />
     </data>
 
     <androidx.constraintlayout.widget.ConstraintLayout

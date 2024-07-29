@@ -7,7 +7,7 @@
         <import type="android.view.View"/>
         <variable
             name="vmTransactions"
-            type="com.elkanah.horizonpayintellifin.viewmodels.TransactionsViewModel" />
+            type="com.elkanah.horizonpaywiderpay.viewmodels.TransactionsViewModel" />
     </data>
 
     <androidx.constraintlayout.widget.ConstraintLayout
@@ -64,7 +64,7 @@
                         android:scrollbars="vertical"
                         android:id="@+id/recyclerView"
                         android:layout_marginHorizontal="8sp"
-                        tools:context="com.elkanah.horizonpayintellifin.TransactionHistoryActivity" />
+                        tools:context="com.elkanah.horizonpaywiderpay.TransactionHistoryActivity" />
                 </androidx.swiperefreshlayout.widget.SwipeRefreshLayout>
 
             </RelativeLayout>

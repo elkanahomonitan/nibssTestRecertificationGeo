@@ -7,7 +7,7 @@
     <data>
         <variable
             name="vmTransactions"
-            type="com.elkanah.horizonpayintellifin.viewmodels.TransactionsViewModel" />
+            type="com.elkanah.horizonpaywiderpay.viewmodels.TransactionsViewModel" />
     </data>
 
     <androidx.constraintlayout.widget.ConstraintLayout

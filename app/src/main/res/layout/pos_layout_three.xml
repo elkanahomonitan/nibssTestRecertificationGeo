@@ -5,7 +5,7 @@
     <data>
         <variable
             name="vmPos"
-            type="com.elkanah.horizonpayintellifin.viewmodels.PosViewModel" />
+            type="com.elkanah.horizonpaywiderpay.viewmodels.PosViewModel" />
     </data>
     <FrameLayout xmlns:tools="http://schemas.android.com/tools"
         android:layout_width="match_parent"

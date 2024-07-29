@@ -147,7 +147,7 @@
 
         <provider
             android:name="androidx.core.content.FileProvider"
-            android:authorities="com.elkanah.horizonpayintellifin.fileprovider"
+            android:authorities="com.elkanah.horizonpaywiderpay.fileprovider"
             android:exported="false"
             android:grantUriPermissions="true">
             <meta-data

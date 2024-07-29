@@ -6,11 +6,11 @@ plugins {
 }
 
 android {
-    namespace 'com.elkanah.horizonpayintellifin'
+    namespace 'com.elkanah.horizonpaywiderpay'
     compileSdkVersion 33
 
     defaultConfig {
-        applicationId "com.elkanah.horizonpayintellifin"
+        applicationId "com.elkanah.horizonpaywiderpay"
         minSdkVersion 25
         targetSdkVersion 33
         versionCode 1

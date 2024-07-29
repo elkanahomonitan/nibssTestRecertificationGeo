@@ -29,7 +29,7 @@
 -keep class net.sqlcipher.database.** { *; }
 
 # POS SDK
--keep class com.elkanah.horizonpayintellifin.pay.** { *; }
+-keep class com.elkanah.horizonpaywiderpay.pay.** { *; }
 
 -libraryjars libs/horizon_utils_V1.9.jar
 -libraryjars libs/horizonpay_smartpossdk_V1.9.211112.jar

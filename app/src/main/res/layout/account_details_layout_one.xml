@@ -10,7 +10,7 @@
         <import type="android.view.View" />
         <variable
             name="vmSettings"
-            type="com.elkanah.horizonpayintellifin.viewmodels.SelectAccountViewModel" />
+            type="com.elkanah.horizonpaywiderpay.viewmodels.SelectAccountViewModel" />
 
     </data>
 
