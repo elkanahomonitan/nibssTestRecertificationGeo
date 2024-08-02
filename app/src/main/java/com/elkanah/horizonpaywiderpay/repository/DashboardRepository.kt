@@ -433,7 +433,7 @@ class DashboardRepository(private val context: Context) {
 
 
         if (isAssetFileExists(context, sCode!!)) {
-            bitmap = getImageFromAssetsFile(context, sCode)!!
+            //bitmap = getImageFromAssetsFile(context, sCode)!!
         }
 
 
@@ -748,7 +748,7 @@ class DashboardRepository(private val context: Context) {
 
          var bitmap: Bitmap = getImageFromAssetsFile(context, "coral_app_icon.bmp")!!
          if (isAssetFileExists(context, sCode!!)) {
-             bitmap = getImageFromAssetsFile(context, sCode)!!
+             //bitmap = getImageFromAssetsFile(context, sCode)!!
          }
 
 
