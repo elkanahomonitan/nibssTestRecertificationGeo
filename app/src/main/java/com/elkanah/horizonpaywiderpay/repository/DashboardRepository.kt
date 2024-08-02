@@ -1325,7 +1325,7 @@ class DashboardRepository(private val context: Context) {
 
     fun injectMasterkeyAndEpin(nusDownloadParameter: NusDownloadParameter): Boolean {
             try {
-
+//widerpay default inject
                 mPinPad?.setKeyAlgorithm(PinpadConst.KeyAlgorithm.DES)
                 val masterKey: ByteArray = HexUtil.hexStringToByte("26025E495D37D362AE8364582F255BFD")
                 val result = mPinPad?.injectClearTMK(0, masterKey, ByteArray(4))
