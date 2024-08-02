@@ -1099,23 +1099,21 @@ class DashboardRepository(private val context: Context) {
     }
     ///upodate for the journal
 
-    suspend fun processPurchase(request: EmvCardData): Triple<String, String, IntellifinNibssResponse?>
+    suspend fun processPurchase(request: EmvCardData): Triple<String, String, POSTransactionResponse?>
     {
         var code = "505" // Default code for an error
-        var msg = "Unknown Error" ;  var mresponse: POSTransactionResponse? = null
-        var purcahseresponse: IntellifinNibssResponse? = IntellifinNibssResponse("")
+        var msg = "Unknown Error" ;  var mresponse: POSTransactionResponse? = POSTransactionResponse("")
+
         val jsonbodyString:String = Gson().toJson(request)
         val encbody: String? = ETLPerform.encrypt(jsonbodyString, null, api_token!!, "macAddress", "")
         try {
           var mresult =   mproxyRemote.submitPOSPurchasedDesktop(encbody!!)
-          if (mresult == null) return Triple(code, "Empty response", purcahseresponse)
+          if (mresult == null) return Triple(code, "Empty response", mresponse)
 
           if (mresult?.isSuccessful == true){
               val mes = ETLPerform.decrypt(mresult.body().toString(), api_token!!)
               mresponse = Gson()?.fromJson(mes, POSTransactionResponse::class.java)
-              purcahseresponse?.rrn = mresponse?.rrn; purcahseresponse?.authid = mresponse?.authcode;
-              purcahseresponse?.stan = mresponse?.stan; purcahseresponse?.description = mresponse?.responseDescription; purcahseresponse?.iccresponse = mresponse?.responseDescription
-              return Triple("00", "Successful", purcahseresponse)
+              return Triple("00", "Successful", mresponse)
               //transfer the reponse to interswitch resoponse
           }else{
               val mm4 = mresult?.errorBody()?.source()?.buffer?.readString(Charset.defaultCharset())
@@ -1128,7 +1126,37 @@ class DashboardRepository(private val context: Context) {
         catch (e: Exception){
              msg = "${e.message}"
         }
-        return Triple(code, msg, purcahseresponse)
+        return Triple(code, msg, mresponse)
+    }
+
+    suspend fun RequeryTransaction(request: queryParameter): Triple<String, String, POSTransactionResponse?>
+    {
+        var code = "505" // Default code for an error
+        var msg = "Unknown Error" ;  var mresponse: POSTransactionResponse? = POSTransactionResponse("")
+
+        val jsonbodyString:String = Gson().toJson(request)
+        val encbody: String? = ETLPerform.encrypt(jsonbodyString, null, api_token!!, "macAddress", "")
+        try {
+            var mresult =   mproxyRemote.POSTransactionRequery(encbody!!)
+            if (mresult == null) return Triple(code, "Empty response", mresponse)
+
+            if (mresult?.isSuccessful == true){
+                val mes = ETLPerform.decrypt(mresult.body().toString(), api_token!!)
+                mresponse = Gson()?.fromJson(mes, POSTransactionResponse::class.java)
+                return Triple("00", "Successful", mresponse)
+                //transfer the reponse to interswitch resoponse
+            }else{
+                val mm4 = mresult?.errorBody()?.source()?.buffer?.readString(Charset.defaultCharset())
+            }
+
+        }
+        catch (e: SocketTimeoutException){
+            code = "P01"; msg = "Transaction timed out after 45 seconds."
+        }
+        catch (e: Exception){
+            msg = "${e.message}"
+        }
+        return Triple(code, msg, mresponse)
     }
    suspend fun processNibbsPurchase(payload: IntellifinPurchaseRequest, processorID: Int?, tranType: Int = 1): Triple<String, String, IntellifinNibssResponse?> {
         var code = "505" // Default code for an error
@@ -1349,7 +1377,7 @@ class DashboardRepository(private val context: Context) {
     }
     fun injectMasterkeyAndEpin(): Boolean {
         try {
-
+            injectPOSWithAIDAndCaps()
             mPinPad?.setKeyAlgorithm(PinpadConst.KeyAlgorithm.DES)
             val masterKey: ByteArray = HexUtil.hexStringToByte("26025E495D37D362AE8364582F255BFD")
             val result = mPinPad?.injectClearTMK(0, masterKey, ByteArray(4))
@@ -1392,7 +1420,7 @@ class DashboardRepository(private val context: Context) {
         }
     }
 
-   suspend fun requeryNibssTransaction(request: NibssRequeryRequest): Triple<String, String, NibssRequeryResponse?>  {
+suspend fun requeryNibssTransaction(request: NibssRequeryRequest): Triple<String, String, NibssRequeryResponse?>  {
         var mresponse: NibssRequeryResponse? = null
         var code = "505" // Default code for an
         var msg = "Unknown Error"
