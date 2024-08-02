@@ -88,6 +88,8 @@ interface WiderpayService {
     @POST("POSTransactionv5")
     suspend fun submitPOSPurchased(@Body encbody: String): Response<String?>
 
+    @POST("POSTransactionValidateWithPOSSerial")
+    suspend fun submitPOSPurchasedDesktop(@Body encbody: String): Response<String?>
     @POST("GetBillerGroups")
     suspend fun getBillerGroup(@Body encbody: String): Response<String?>
 
@@ -113,17 +115,17 @@ interface WiderpayService {
         fun getInstance(context: Context) : WiderpayService {
             if (retrofitService == null) {
                 val okHttpClient = OkHttpClient.Builder()
-                    .connectTimeout(20, TimeUnit.SECONDS)
-                    .writeTimeout(20, TimeUnit.SECONDS)
+                    .connectTimeout(45, TimeUnit.SECONDS)
+                    .writeTimeout(45, TimeUnit.SECONDS)
                     .readTimeout(45, TimeUnit.SECONDS).addInterceptor(NetworkConnectionInterceptor(context))
                     .build()
 
                 val retrofit = Retrofit.Builder()
-                    .baseUrl("http://192.168.1.213/CoralPayTMS/ATM/")
+                    //.baseUrl("http://192.168.1.213/CoralPayTMS/ATM/")
                     ///*val mm = ash "yes Rem Commit again yrss" yesIOOIUPPPPP2*/
                     //.baseUrl("https://coralpaytms.elkanahtech.com/ATM/")
                     // .baseUrl("https://widerpayv6.elkanahtech.com/WiderpayFullJwt/")
-                    //.baseUrl("http://192.168.54.205/WiderpayAPIV3/WiderpayFullJwt/")
+                    .baseUrl("http://192.168.1.113/WiderpayAPIV3/WiderpayFullJwt/")
                     //.baseUrl(BuildConfig.BASE_URL_MAIN)
                     .addConverterFactory(ScalarsConverterFactory.create())
                     .addConverterFactory(GsonConverterFactory.create()).client(okHttpClient)

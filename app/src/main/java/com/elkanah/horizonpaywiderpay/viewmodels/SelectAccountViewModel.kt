@@ -508,13 +508,13 @@ class SelectAccountViewModel(private val mproxy: DashboardRepository): ViewModel
                                         if (logHistory != null){
                                         if(setupProfile.value?.requery != null){
                                             val purchaseRequest:IntellifinPurchaseRequest = getPurchaseRequest(emvData)
-                                            var (code, msg, mresult) = mproxy.processNibbsPurchase(purchaseRequest, setupProfile.value?.defaultprocessor)
+                                            var (code, msg, mresult) = mproxy.processPurchase(emvData)
                                             if (code == "00" ){
                                                 mresposne = prepPOSResponse(emvData, purchaseRequest, mresult!!)
                                                 mresposne?.amount = mresposne?.amount?.takeIf { it.isNotBlank() }?.toDouble()?.div(100)?.toString() ?: "0"
-                                                GlobalScope.launch {
+                                                /*GlobalScope.launch {
                                                     mresposne?.let { notifyingIntellifinWebhook(it)}
-                                                }
+                                                }*/
                                                 withContext(Dispatchers.Main) {
                                                     emvData.RRN = purchaseRequest.rrn; mresposne!!.rrn = purchaseRequest.rrn
                                                     val mresult2 =  saveHistoryLog(emvData, mresposne!!)
