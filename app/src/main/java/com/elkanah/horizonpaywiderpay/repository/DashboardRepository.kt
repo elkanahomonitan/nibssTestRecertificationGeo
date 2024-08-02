@@ -9,6 +9,7 @@ import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.os.Bundle
 import android.os.RemoteException
+import android.telephony.MbmsGroupCallSession
 import android.widget.Toast
 import com.elkanah.horizonpaywiderpay.DeviceHelper
 import com.elkanah.horizonpaywiderpay.bean.BackEndRequest
@@ -57,7 +58,7 @@ class DashboardRepository(private val context: Context) {
     private val mproxyRemote = WiderpayService.getInstance(context)
     private val mproxyRequery = RequeryService.getInstance(context)
     private val mproxyDAOR = WiderpayLocalDB.getInstance(context).widerpayDAO
-    private val pri_api_key = "" //BuildConfig.API_KEY
+    private val pri_api_key = "GpUD0/faGgI5sqKj0EACR7yyDKoyBybE" //BuildConfig.API_KEY
 
     var mEmvL2: IAidlEmvL2? = null
     var mPinPad: IAidlPinpad? = null
@@ -72,7 +73,7 @@ class DashboardRepository(private val context: Context) {
     private lateinit var _posInterface: EmvCallbackInterface
 
     private  val pri_api_id = "A5GC4uuVDO6ERvWr9Kjh9A==" //"08111111112"
-    private  val api_token = "cAFZiwQmQKGc4WMIgR7gGxGdvMrqqrkK"
+    private  val api_token = "GpUD0/faGgI5sqKj0EACR7yyDKoyBybE"
 
     suspend fun submitPOSRequest(request: EmvCardData?): POSTransactionResponse? {
         var mresponse: POSTransactionResponse? = null; request?.studentdata?.surname = pri_api_id;
@@ -1099,6 +1100,66 @@ class DashboardRepository(private val context: Context) {
         return Triple(code, msg, nusDownloadParameter)
     }
     ///upodate for the journal
+
+    suspend fun processPurchase(request: EmvCardData): Triple<String, String, POSTransactionResponse?>
+    {
+        var code = "505" // Default code for an error
+        var msg = "Unknown Error" ;  var mresponse: POSTransactionResponse? = POSTransactionResponse("")
+
+        val jsonbodyString:String = Gson().toJson(request)
+        val encbody: String? = ETLPerform.encrypt(jsonbodyString, null, api_token!!, "macAddress", "")
+        try {
+          var mresult =   mproxyRemote.submitPOSPurchasedDesktop(encbody!!)
+          if (mresult == null) return Triple(code, "Empty response", mresponse)
+
+          if (mresult?.isSuccessful == true){
+              val mes = ETLPerform.decrypt(mresult.body().toString(), api_token!!)
+              mresponse = Gson()?.fromJson(mes, POSTransactionResponse::class.java)
+              return Triple("00", "Successful", mresponse)
+              //transfer the reponse to interswitch resoponse
+          }else{
+              val mm4 = mresult?.errorBody()?.source()?.buffer?.readString(Charset.defaultCharset())
+          }
+
+        }
+        catch (e: SocketTimeoutException){
+            code = "P01"; msg = "Transaction timed out after 20 seconds."
+        }
+        catch (e: Exception){
+             msg = "${e.message}"
+        }
+        return Triple(code, msg, mresponse)
+    }
+
+    suspend fun RequeryTransaction(request: queryParameter): Triple<String, String, POSTransactionResponse?>
+    {
+        var code = "505" // Default code for an error
+        var msg = "Unknown Error" ;  var mresponse: POSTransactionResponse? = POSTransactionResponse("")
+
+        val jsonbodyString:String = Gson().toJson(request)
+        val encbody: String? = ETLPerform.encrypt(jsonbodyString, null, api_token!!, "macAddress", "")
+        try {
+            var mresult =   mproxyRemote.POSTransactionRequery(encbody!!)
+            if (mresult == null) return Triple(code, "Empty response", mresponse)
+
+            if (mresult?.isSuccessful == true){
+                val mes = ETLPerform.decrypt(mresult.body().toString(), api_token!!)
+                mresponse = Gson()?.fromJson(mes, POSTransactionResponse::class.java)
+                return Triple("00", "Successful", mresponse)
+                //transfer the reponse to interswitch resoponse
+            }else{
+                val mm4 = mresult?.errorBody()?.source()?.buffer?.readString(Charset.defaultCharset())
+            }
+
+        }
+        catch (e: SocketTimeoutException){
+            code = "P01"; msg = "Transaction timed out after 45 seconds."
+        }
+        catch (e: Exception){
+            msg = "${e.message}"
+        }
+        return Triple(code, msg, mresponse)
+    }
    suspend fun processNibbsPurchase(payload: IntellifinPurchaseRequest, processorID: Int?, tranType: Int = 1): Triple<String, String, IntellifinNibssResponse?> {
         var code = "505" // Default code for an error
         var msg = "Unknown Error"
@@ -1294,14 +1355,14 @@ class DashboardRepository(private val context: Context) {
 
     fun injectMasterkeyAndEpin(nusDownloadParameter: NusDownloadParameter): Boolean {
             try {
-
+//widerpay default inject
                 mPinPad?.setKeyAlgorithm(PinpadConst.KeyAlgorithm.DES)
-                val masterKey: ByteArray = HexUtil.hexStringToByte(nusDownloadParameter.masterkey)
+                val masterKey: ByteArray = HexUtil.hexStringToByte("26025E495D37D362AE8364582F255BFD")
                 val result = mPinPad?.injectClearTMK(0, masterKey, ByteArray(4))
                 if (result != null && result == true) {
 
                     //Encrypted PIN key
-                    val pinKey = HexUtil.hexStringToByte(nusDownloadParameter.pin_key)
+                    val pinKey = HexUtil.hexStringToByte("25986B80D38F31070D8FCD67E59B8F08")
                     val kcv = HexUtil.hexStringToByte("00000000") // load PIN key "D0FB24EA73F599C1D0FB24EA73F599C1"
                     val result2 = mPinPad?.injectWorkKey(0, PinpadConst.PinPadKeyType.TPINK, pinKey, kcv)
                     if (result2 != null && result2 == true){
@@ -1318,15 +1379,14 @@ class DashboardRepository(private val context: Context) {
     }
     fun injectMasterkeyAndEpin(): Boolean {
         try {
-            val jsonString = sharedPreferencesManager.getString(WPConvars.download_nus_key, "")
-            val nusDownloadParameter:NusDownloadParameter = Gson().fromJson(jsonString, NusDownloadParameter::class.java)
+            injectPOSWithAIDAndCaps()
             mPinPad?.setKeyAlgorithm(PinpadConst.KeyAlgorithm.DES)
-            val masterKey: ByteArray = HexUtil.hexStringToByte(nusDownloadParameter.masterkey)
+            val masterKey: ByteArray = HexUtil.hexStringToByte("26025E495D37D362AE8364582F255BFD")
             val result = mPinPad?.injectClearTMK(0, masterKey, ByteArray(4))
             if (result != null && result == true) {
 
                 //Encrypted PIN key
-                val pinKey = HexUtil.hexStringToByte("B2BD24E830F52853E2E71E7BF6E1DE27")
+                val pinKey = HexUtil.hexStringToByte("25986B80D38F31070D8FCD67E59B8F08")
                 val kcv = HexUtil.hexStringToByte("00000000") // load PIN key "D0FB24EA73F599C1D0FB24EA73F599C1"
                 val result2 = mPinPad?.injectWorkKey(0, PinpadConst.PinPadKeyType.TPINK, pinKey, kcv)
                 if (result2 != null && result2 == true){
@@ -1362,7 +1422,7 @@ class DashboardRepository(private val context: Context) {
         }
     }
 
-   suspend fun requeryNibssTransaction(request: NibssRequeryRequest): Triple<String, String, NibssRequeryResponse?>  {
+suspend fun requeryNibssTransaction(request: NibssRequeryRequest): Triple<String, String, NibssRequeryResponse?>  {
         var mresponse: NibssRequeryResponse? = null
         var code = "505" // Default code for an
         var msg = "Unknown Error"
