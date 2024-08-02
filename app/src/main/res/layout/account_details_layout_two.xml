@@ -255,7 +255,49 @@
                             android:background="@color/gray" />
                     </LinearLayout>
                 </LinearLayout>
+                <LinearLayout
+                    android:id="@+id/check_update_btn"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:paddingEnd="0sp"
+                    android:paddingStart="5sp"
+                    android:onClick="@{() -> vmSettings.navigateCheckUpdate()}">
+                    >
+                    <ImageView
+                        android:layout_width="30sp"
+                        android:layout_height="30sp"
+                        android:layout_marginTop="5sp"
 
+                        android:paddingTop="5sp"
+                        android:paddingStart="5sp"
+                        android:src="@drawable/downloading"/>
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:paddingTop="10sp"
+                        android:paddingStart="10sp"
+                        android:paddingHorizontal="0sp"
+                        android:orientation="vertical">
+                        <TextView
+                            android:layout_width="match_parent"
+                            android:layout_height="match_parent"
+                            android:text="Check For Update"
+                            android:textColor="@color/black"
+                            android:textStyle="bold"
+                            android:textSize="16sp"/>
+                        <TextView
+                            android:layout_width="match_parent"
+                            android:layout_height="match_parent"
+                            android:paddingEnd="20dp"
+                            android:text="Tap here to check for the latest app updates and ensure you have the newest features and improvements."
+                            android:textSize="12sp"/>
+                        <View
+                            android:layout_width="match_parent"
+                            android:layout_marginTop="10sp"
+                            android:layout_height="1dp"
+                            android:background="@color/gray" />
+                    </LinearLayout>
+                </LinearLayout>
 
 
 

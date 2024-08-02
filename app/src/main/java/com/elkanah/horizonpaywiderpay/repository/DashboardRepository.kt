@@ -29,6 +29,8 @@ import com.elkanah.horizonpaywiderpay.utils.HexUtil
 import com.elkanah.horizonpaywiderpay.viewmodels.viewModelEvent.SingleLiveEvent
 import com.elkanah.horizonpaywiderpay.viewmodels.viewModelEvent.VMEvent
 import com.google.gson.Gson
+import com.google.gson.JsonParser
+import com.google.gson.JsonSyntaxException
 import com.google.gson.reflect.TypeToken
 import com.google.gson.stream.MalformedJsonException
 import com.horizonpay.smartpossdk.aidl.cardreader.IAidlCardReader
@@ -1482,5 +1484,14 @@ class DashboardRepository(private val context: Context) {
         val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
         val clip = ClipData.newPlainText(label, text)
         clipboard.setPrimaryClip(clip)
+    }
+
+    fun isValidJson(jsonString: String): Boolean {
+        return try {
+            JsonParser.parseString(jsonString)
+            true
+        } catch (e: JsonSyntaxException) {
+            false
+        }
     }
 }

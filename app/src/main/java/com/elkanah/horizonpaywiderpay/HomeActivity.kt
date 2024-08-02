@@ -1,8 +1,12 @@
 package com.elkanah.horizonpaywiderpay
 
+import android.app.ActivityManager
 import android.app.DatePickerDialog
 import android.app.Dialog
+import android.content.Context
 import android.content.Intent
+import android.content.SharedPreferences
+import android.media.MediaPlayer
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
@@ -24,11 +28,15 @@ import com.elkanah.horizonpaywiderpay.etlutil.CustomProgressDialog
 import com.elkanah.horizonpaywiderpay.factory.SelectAccountFactory
 import com.elkanah.horizonpaywiderpay.modalsheet.AdminLoginDialog
 import com.elkanah.horizonpaywiderpay.modalsheet.BottomSheetPrint
+import com.elkanah.horizonpaywiderpay.modalsheet.OkDialog
 import com.elkanah.horizonpaywiderpay.modalsheet.RadioDialog
+import com.elkanah.horizonpaywiderpay.modalsheet.TransferOkDialog
 import com.elkanah.horizonpaywiderpay.models.POSTransactionResponse
 import com.elkanah.horizonpaywiderpay.models.WPConvars
 import com.elkanah.horizonpaywiderpay.repository.DashboardRepository
 import com.elkanah.horizonpaywiderpay.services.BroadcastReceiverManager
+import com.elkanah.horizonpaywiderpay.services.MyForegroundService
+import com.elkanah.horizonpaywiderpay.viewmodels.MessageViewModel
 import com.elkanah.horizonpaywiderpay.viewmodels.SelectAccountViewModel
 import com.elkanah.horizonpaywiderpay.viewmodels.viewModelEvent.VMEvent
 import com.horizonpay.smartpossdk.aidl.printer.AidlPrinterListener
@@ -36,7 +44,10 @@ import com.horizonpay.smartpossdk.aidl.printer.IAidlPrinter
 import com.horizonpay.smartpossdk.data.PrinterConst
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.GlobalScope
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import org.json.JSONObject
 import java.text.SimpleDateFormat
 import java.util.*
 
@@ -64,9 +75,13 @@ class HomeActivity : AppCompatActivity() {
     private var isRadioDialogShowing: Boolean = false
     private var radioDialog: RadioDialog? = null
     private var isPrintDone: Boolean = false
+    private var msg: String = ""
+    private lateinit var sharedPref: SharedPreferences
+    private lateinit var messageViewModel: MessageViewModel
+    private var mediaPlayer: MediaPlayer? = null
 
 
-//
+///
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         biding = ActivityHomeBinding.inflate(layoutInflater)
@@ -79,12 +94,52 @@ class HomeActivity : AppCompatActivity() {
         biding.vmHome = posViewModel
         biding.lifecycleOwner = this
 
-        initialisedActions()
+    if (!isServiceRunning(MyForegroundService::class.java)) {
+        val serviceIntent = Intent(this, MyForegroundService::class.java)
+        serviceIntent.putExtra("message", msg)
+        startService(serviceIntent)
+    }
+
+    sharedPref = this.getSharedPreferences(WPConvars.socket_information, Context.MODE_PRIVATE)
+
+    val data = intent.getStringExtra("amount")
+    if (data != null && repoMaster.isValidJson(data)) {
+        //posViewModel.setAmount("200", "634636463465676")
+        val jsonObject = JSONObject(data)
+        val amount = jsonObject.getDouble("amount")
+        val customerName = jsonObject.getString("customerName")
+
+        println("Amount: $amount")
+        println("Customer Name: $customerName")
+        val mainAmount = repoMaster.currencyFormatter(amount)
+        val msg = "Your account has been credited."
+
+
+        mediaPlayer = MediaPlayer.create(this, R.raw.notification_sound)
+        if (mediaPlayer?.isPlaying == true) {
+            mediaPlayer?.stop()
+            mediaPlayer?.prepare()
+        }else{
+            mediaPlayer?.start()
+        }
+
+        showDialog(msg,"₦$mainAmount".toString(),customerName)
+    }
+
+
+    messageViewModel = ViewModelProvider(this).get(MessageViewModel::class.java)
+    messageViewModel.messageLiveData.observe(this, Observer { message ->
+        updateUIWithMessage(message)
+    })
+
+
+    initialisedActions()
 
         biding.homeLayoutTwo.mainRecycler.setOnRefreshListener {
             refreshAction()
             biding.homeLayoutTwo.mainRecycler.isRefreshing = false   // reset the SwipeRefreshLayout (stop the loading spinner)
         }
+
     }
 
     private fun refreshAction() {
@@ -106,7 +161,18 @@ class HomeActivity : AppCompatActivity() {
             }
         })
     }
+    private fun updateUIWithMessage(message: String) {
+        try{
 
+                GlobalScope.launch(Dispatchers.IO) {
+                    withContext(Dispatchers.Main) {
+
+                        //println("updateUIWithMessage Setting amount ${message + "--" + paymentRef}")
+                    }
+                }
+
+        }catch (ex:Exception){}
+    }
 
     private fun showNextScreen(activityName: String?, flag: Int?) {
         when(flag){
@@ -184,6 +250,30 @@ class HomeActivity : AppCompatActivity() {
             adminLoginDialog = alert
             isDialogShowing = true
         }
+    }
+
+    private fun showDialog(msg:String, amount:String, sender:String) {
+
+        try{
+            val alert = TransferOkDialog()
+            val boxImage = R.drawable.success_icon
+            val title = "Transfer Received"
+            val titleColor = R.color.green
+            alert.showDialog(this,boxImage, msg,amount,sender, title,"Print Receipt", titleColor, object :
+                DialogTransferOkBoxCallBackInterface {
+                override fun onCancelClick() {
+
+                }
+                override fun onOkClick() {
+                    //showDashboard(activityName)
+                    val intent = Intent(this@HomeActivity, TransactionHistoryActivity::class.java)
+                    startActivity(intent)
+                }
+
+            })
+            if (progressDialog != null)  progressDialog.stop()
+        }catch (ex:Exception){}
+
     }
 
 
@@ -718,5 +808,16 @@ class HomeActivity : AppCompatActivity() {
         doubleBackToExitPressedOnce = true
         showMessage("Please click BACK again to exit")
         Handler(Looper.getMainLooper()).postDelayed({ doubleBackToExitPressedOnce = false }, 2000)
+    }
+
+    private fun isServiceRunning(serviceClass: Class<*>): Boolean {
+        val manager = getSystemService(Context.ACTIVITY_SERVICE) as ActivityManager
+        val runningServices = manager.getRunningServices(Integer.MAX_VALUE)
+        for (service in runningServices) {
+            if (serviceClass.name == service.service.className) {
+                return true
+            }
+        }
+        return false
     }
 }
