@@ -24,7 +24,7 @@
     </style>
 
     <string name="server_url_local">ws://192.168.1.105:8787/coral</string>
-    <string name="server_url">wss://96.127.155.74:5010/coral</string>
+    <string name="server_url">ws://96.127.155.74:5010/coral</string>
 
 
     <string name="msg_printing">Printing</string>
