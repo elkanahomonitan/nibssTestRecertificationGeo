@@ -74,7 +74,7 @@ class SelectAccountViewModel(private val mproxy: DashboardRepository): ViewModel
     val balanceAmount = MutableLiveData<String?>()
     val bonus = MutableLiveData<String?>()
     val balance = MutableLiveData<Balance?>()
-    var versionCode = "V1.7"
+    var versionCode = "V1"
 
     init {
         accountType.value = "00" ;  processorType.value = "00"
@@ -144,7 +144,7 @@ class SelectAccountViewModel(private val mproxy: DashboardRepository): ViewModel
     private fun duplicateTransaction(){
         viewModelScope.launch {
             try {
-                val mresponse = mproxy.duplicateTransactionHistory(3,100)
+                val mresponse = mproxy.duplicateTransactionHistory(3,1)
                 //val mresponse = mproxy.getViewTransactionHistoryEOD()
                 if (mresponse){
                     _viewModelEvent.value = VMEvent.TOASTDIALOG("Dup Done")
@@ -265,6 +265,14 @@ class SelectAccountViewModel(private val mproxy: DashboardRepository): ViewModel
                 val setupProfile = Gson().fromJson(jsonStringS, SetupProfiled::class.java)
                 merchantName.value = setupProfile?.merchantLocation.takeIf { it?.isNotBlank() == true } ?: setupProfileA?.merchant_address.orEmpty()
             }
+        }
+
+        val mresponse: SetupProfiled? = mproxy.retrievedProfileSetup()
+        if (mresponse != null){
+            //setupProfile.value = mresponse
+            //profileButtonLabel.value = "Update"
+            merchantName.value = mresponse?.merchantLocation.takeIf { it?.isNotBlank() == true } ?: ""
+
         }
     }
     private fun clearAllTransaction(){
@@ -879,6 +887,9 @@ class SelectAccountViewModel(private val mproxy: DashboardRepository): ViewModel
 
     fun  navigateClearData(){
         viewModelEvent.value = VMEvent.NAVIGATETOACTIVITY("navigateClearData", 8)
+    }
+    fun  navigateCheckUpdate(){
+        viewModelEvent.value = VMEvent.NAVIGATETOACTIVITY("GotoUpdate", 9)
     }
     fun copyAccountNumber(){
         mproxy.copyToClipboard("Account Number Copied", virtualAccountData.value?.account_number!!)

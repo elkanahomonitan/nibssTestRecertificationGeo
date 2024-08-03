@@ -186,8 +186,8 @@
                                                 android:textStyle="bold"
                                                 android:text="Terminal Information"/>
 
+
                                             <androidx.appcompat.widget.LinearLayoutCompat
-                                                android:visibility="gone"
                                                 android:paddingTop="5sp"
                                                 android:layout_width="match_parent"
                                                 android:layout_height="wrap_content"
@@ -210,7 +210,6 @@
 
                                             </androidx.appcompat.widget.LinearLayoutCompat>
                                             <androidx.appcompat.widget.LinearLayoutCompat
-                                                android:visibility="gone"
                                                 android:layout_width="match_parent"
                                                 android:layout_height="wrap_content"
                                                 android:paddingVertical="5sp"
@@ -373,7 +372,6 @@
                 </ScrollView>
 
                 <androidx.appcompat.widget.LinearLayoutCompat
-                    android:visibility="gone"
                     android:id="@+id/footer_btn"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"

@@ -38,6 +38,10 @@ interface HistoryItemCallBackInterface{
 interface DialogOkBoxCallBackInterface {
     fun onOkClick()
 }
+interface DialogTransferOkBoxCallBackInterface {
+    fun onCancelClick()
+    fun onOkClick()
+}
 interface BeneficiariesItemCallBackInterface {
     fun ItemClick(beneficiariesItem: CustomerAccountDetail?)
 }

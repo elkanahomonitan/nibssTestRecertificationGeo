@@ -85,6 +85,10 @@ class SettingsActivity : AppCompatActivity() {
                 startActivity(intent)
             }
             8 -> {clearData() }
+            9 -> {
+                val intent = Intent(this, CheckUpdateActivity::class.java)
+                startActivity(intent)
+            }
             else -> {}
         }
     }

@@ -1,5 +1,8 @@
 package com.elkanah.horizonpaywiderpay
 
+import android.app.ActivityManager
+import android.content.Context
+import android.content.Intent
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
@@ -17,6 +20,7 @@ import com.elkanah.horizonpaywiderpay.bean.PaymentCardDetectMode
 import com.elkanah.horizonpaywiderpay.databinding.ActivityMainBinding
 import com.elkanah.horizonpaywiderpay.dialog.AppSelectDialog
 import com.elkanah.horizonpaywiderpay.pay.*
+import com.elkanah.horizonpaywiderpay.services.MyForegroundService
 import com.horizonpay.smartpossdk.aidl.emv.CandidateAID
 import com.horizonpay.smartpossdk.aidl.emv.IAidlEmvL2
 import com.horizonpay.smartpossdk.aidl.pinpad.IAidlPinpad
@@ -32,6 +36,7 @@ class MainActivity : AppCompatActivity() {
     private val handler = Handler(Looper.getMainLooper())
     private var payProcessor: PayProcessor? = null
     private var amount:Long  = 0
+    private var msg: String = ""
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
@@ -43,6 +48,7 @@ class MainActivity : AppCompatActivity() {
         val navController = findNavController(R.id.nav_host_fragment_content_main)
         appBarConfiguration = AppBarConfiguration(navController.graph)
         setupActionBarWithNavController(navController, appBarConfiguration)
+
 
         try {
             handler!!.postDelayed({
@@ -71,6 +77,7 @@ class MainActivity : AppCompatActivity() {
             /*Snackbar.make(view, isSupport.toString(), Snackbar.LENGTH_LONG)
                 .setAction("Action", null).show()*/
         }
+
     }
 
     override fun onCreateOptionsMenu(menu: Menu): Boolean {
@@ -236,4 +243,7 @@ class MainActivity : AppCompatActivity() {
             }
         }
     }
+
+
+
 }

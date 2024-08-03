@@ -32,6 +32,7 @@ class MyWebSocketClient(
 
     override fun onOpen(handshakedata: ServerHandshake?) {
         startPingTimer()
+
         // Handle WebSocket connection opened
         val deviceSN = sharedPrefC.getString(WPConvars.device_serial,"")
         if(!deviceSN.isNullOrBlank()){

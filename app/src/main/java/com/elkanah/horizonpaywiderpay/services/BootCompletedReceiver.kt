@@ -30,9 +30,9 @@ class BootCompletedReceiver : BroadcastReceiver() {
              */
             //
             if (intent?.action == Intent.ACTION_BOOT_COMPLETED) {
-/*                val serviceIntent = Intent(context, MyForegroundService::class.java)
+                val serviceIntent = Intent(context, MyForegroundService::class.java)
                 serviceIntent.putExtra("message", "")
-                context?.startService(serviceIntent)*/
+                context?.startService(serviceIntent)
 
                 //val launchIntent = Intent(context, PurchaseActivity::class.java)
                 //launchIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)

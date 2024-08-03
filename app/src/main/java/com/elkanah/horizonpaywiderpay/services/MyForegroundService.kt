@@ -5,13 +5,20 @@ import android.content.*
 import android.net.ConnectivityManager
 import android.os.*
 import androidx.core.app.NotificationCompat
+import com.elkanah.horizonpaywiderpay.CheckUpdateActivity
+import com.elkanah.horizonpaywiderpay.HomeActivity
 import com.elkanah.horizonpaywiderpay.PurchaseActivity
 import com.elkanah.horizonpaywiderpay.R
 import com.elkanah.horizonpaywiderpay.SettingsActivity
+import com.elkanah.horizonpaywiderpay.TransactionHistoryActivity
 import com.elkanah.horizonpaywiderpay.models.WPConvars
 import com.elkanah.horizonpaywiderpay.repository.DashboardRepository
+import com.google.gson.JsonParser
+import com.google.gson.JsonSyntaxException
 import com.horizonpay.smartpossdk.data.SysConst
 import kotlinx.coroutines.*
+import org.json.JSONException
+import org.json.JSONObject
 import java.lang.Runnable
 import java.net.URI
 
@@ -59,9 +66,13 @@ class MyForegroundService : Service() {
 
                  */
 
-                val targetActivityClass = if (extraMessage == "137137137") {
+                val targetActivityClass = if (extraMessage == "1") {
+                    TransactionHistoryActivity::class.java
+                }else if(extraMessage == "123456789"){
+                    CheckUpdateActivity::class.java
+                } else if(extraMessage == "137137137"){
                     SettingsActivity::class.java
-                } else {
+                }else {
                     PurchaseActivity::class.java
                 }
 
@@ -74,7 +85,13 @@ class MyForegroundService : Service() {
                 if(mproxy.isNumericOrDouble(extraMessage!!) && !BroadcastReceiverManager.isProcessing()){
                     context?.startActivity(intent)
                 }else{
-
+                    if(!extraMessage.isNullOrBlank() && isValidJson(extraMessage)){
+                        val targetActivityClass = HomeActivity::class.java
+                        val intent = Intent(context, targetActivityClass)
+                        intent.flags = Intent.FLAG_ACTIVITY_CLEAR_TASK or Intent.FLAG_ACTIVITY_NEW_TASK
+                        intent.putExtra("amount", extraMessage ?: "0")
+                        context?.startActivity(intent)
+                    }
                 }
 
             }
@@ -195,16 +212,16 @@ class MyForegroundService : Service() {
     }
 
     private fun createNotification(): Notification {
-        val channelId = "CoralpayServiceChannel"
+        val channelId = "WiderpayServiceChannel"
         val notificationBuilder = NotificationCompat.Builder(this, channelId)
-            .setContentTitle("Coralpay Service")
+            .setContentTitle("Widerpay Service")
             .setContentText("Running...")
             .setSmallIcon(R.drawable.widerpay_app_icon)
             .setPriority(NotificationCompat.PRIORITY_DEFAULT)
 
         // Create a Notification Channel if your Android version is Oreo or higher.
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            val channelName = "Coralpay Service Channel"
+            val channelName = "Widerpay Service Channel"
             val importance = NotificationManager.IMPORTANCE_DEFAULT
             val channel = NotificationChannel(channelId, channelName, importance)
 
@@ -273,6 +290,17 @@ class MyForegroundService : Service() {
 
 
     }
+
+
+    fun isValidJson(jsonString: String): Boolean {
+        return try {
+            JsonParser.parseString(jsonString)
+            true
+        } catch (e: JsonSyntaxException) {
+            false
+        }
+    }
+
 
 
 }

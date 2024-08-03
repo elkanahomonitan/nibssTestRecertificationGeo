@@ -76,7 +76,7 @@ class CheckUpdateActivity : AppCompatActivity() {
         notificationManager = NotificationManagerCompat.from(this)
 
 
-        val serverUrl = "http://192.168.10.23/"
+        val serverUrl = "http://widerpay.elkanahtech.com/"
         val versionCode = repoMaster.getAppVersionCode(this)
         biding.shareBtn.text = "Version $versionCode"
 
@@ -84,6 +84,9 @@ class CheckUpdateActivity : AppCompatActivity() {
         checkForUpdate(serverUrl)
         biding.updateBtn.setOnClickListener {
             checkForUpdate(serverUrl)
+        }
+        biding.downloadBtn.setOnClickListener{
+            this.finish()
         }
 
     }
@@ -152,7 +155,7 @@ class CheckUpdateActivity : AppCompatActivity() {
                     /// Display a dialog to ask the user to accept the update
                     showUpdateDialog()
                 }else{
-                    showAlert("Your app is up to date!", "Coralpay App Version ${updateInfo!!.versionCode} is currently the newest version available.")
+                    showAlert("Your app is up to date!", "Widerpay Business App Version ${updateInfo!!.versionCode} is currently the newest version available.")
                 }
             }
 
@@ -189,7 +192,7 @@ class CheckUpdateActivity : AppCompatActivity() {
         // Create a progress notification
         val notificationBuilder = NotificationCompat.Builder(this, "update_channel")
             .setSmallIcon(R.drawable.downloading)
-            .setContentTitle("CoralPay App Update")
+            .setContentTitle("Widerpay App Update")
             .setContentText("Downloading update...")
             .setProgress(0, 0, true)
             .setOngoing(true)
@@ -199,9 +202,9 @@ class CheckUpdateActivity : AppCompatActivity() {
 
         // Download the updated APK
         val request = Request(Uri.parse(updateInfo!!.apkUrl))
-        request.setTitle("CoralPay App Update")
+        request.setTitle("Widerpay App Update")
         request.setDescription("Update downloading...")
-        request.setDestinationInExternalPublicDir(Environment.DIRECTORY_DOWNLOADS, "coralpay_app_update.apk")
+        request.setDestinationInExternalPublicDir(Environment.DIRECTORY_DOWNLOADS, "widerpay_horizonpay_app_update.apk")
         request.setNotificationVisibility(Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED)
 
         downloadID = downloadManager.enqueue(request)
@@ -298,7 +301,7 @@ class CheckUpdateActivity : AppCompatActivity() {
 
                     // Access and use the downloaded file securely using FileProvider
                     val file = File(Uri.parse(downloadedFileUri).path)
-                    val contentUri = FileProvider.getUriForFile(this, "com.elkanah.horizonpaynewvone.fileprovider", file)
+                    val contentUri = FileProvider.getUriForFile(this, "com.elkanah.horizonpaywiderpay.fileprovider", file)
 
                     // For example, you can install the APK
                     val installIntent = Intent(Intent.ACTION_INSTALL_PACKAGE)
@@ -366,7 +369,8 @@ class CheckUpdateActivity : AppCompatActivity() {
 }
 
 interface ApiService {
-    @GET("dapi")
+    //@GET("dapi")
+    @GET("appupdate")
     fun checkForUpdate(): Call<UpdateInfo>
 }
 
