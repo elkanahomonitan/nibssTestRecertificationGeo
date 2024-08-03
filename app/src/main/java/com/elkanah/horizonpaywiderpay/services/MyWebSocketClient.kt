@@ -31,7 +31,7 @@ class MyWebSocketClient(
     var reconnectingStatus = false
 
     override fun onOpen(handshakedata: ServerHandshake?) {
-        //startPingTimer()
+        startPingTimer()
 
         // Handle WebSocket connection opened
         val deviceSN = sharedPrefC.getString(WPConvars.device_serial,"")
