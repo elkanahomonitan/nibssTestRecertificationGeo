@@ -345,7 +345,7 @@ class SelectAccountViewModel(private val mproxy: DashboardRepository): ViewModel
             if (processorID == 2){
               val mresult =  mproxy.injectMasterkeyAndEpin()
               if (mresult){
-                  _viewModelEvent.value = VMEvent.TOASTDIALOG("Interswitch parameters injected successfully.")
+                  _viewModelEvent.value = VMEvent.TOASTDIALOG("Interswitch parameters injected successfully.") //akKA
               }
             }else{
                 inkjectMasterKey()
