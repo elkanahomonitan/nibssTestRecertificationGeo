@@ -1,0 +1,126 @@
+<?xml version="1.0" encoding="utf-8"?>
+<layout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools">
+    <data>
+        <import type="android.view.View"/>
+        <variable
+            name="vmOTPViewModel"
+            type="com.elkanah.horizonpaywiderpay.viewmodels.OtpViewModel" />
+    </data>
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center"
+        android:orientation="vertical">
+
+        <com.airbnb.lottie.LottieAnimationView
+            android:id="@+id/animationView"
+            android:layout_width="180sp"
+            android:layout_height="180sp"
+            android:layout_marginTop="10sp"
+            android:layout_marginBottom="30sp"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintRight_toRightOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="parent"
+            app:lottie_autoPlay="true"
+            app:lottie_loop="true"
+            app:lottie_rawRes="@raw/otp_code" />
+
+
+        <TextView
+            android:id="@+id/otp_text_one"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:padding="20sp"
+            android:text="@{vmOTPViewModel.topLevelLabel}"
+            android:textColor="@color/white"
+            android:textSize="15sp"
+            android:gravity="center"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toBottomOf="@+id/animationView"/>
+
+        <TextView
+            android:id="@+id/field_phone_number"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:padding="0sp"
+            android:layout_marginTop="-20sp"
+            android:text=""
+            android:textColor="@color/white"
+            android:textSize="19sp"
+            android:gravity="center"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toBottomOf="@+id/otp_text_one"/>
+
+        <com.chaos.view.PinView
+
+            android:id="@+id/pin_view"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            android:layout_marginTop="20sp"
+            android:inputType="number"
+            android:elevation="10sp"
+            android:textColor="@color/black"
+            app:itemCount="6"
+            app:itemWidth="40sp"
+            app:itemHeight="40sp"
+            android:textSize="20sp"
+            app:itemRadius="10sp"
+            app:itemSpacing="6sp"
+            app:lineColor="@color/white"
+            app:hideLineWhenFilled="true"
+            app:viewType="rectangle"
+            android:focusable="true"
+            android:focusableInTouchMode="true"
+            android:onTextChanged="@{vmOTPViewModel::otpOnTextChanged}"
+            android:text="@={vmOTPViewModel.otp}"
+            android:itemBackground="@drawable/curved_effects_two"
+            app:layout_constraintTop_toBottomOf="@+id/field_phone_number"/>
+
+
+        <androidx.appcompat.widget.LinearLayoutCompat
+            android:id="@+id/resend_code_view"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:gravity="center"
+            android:padding="20sp"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toBottomOf="@+id/pin_view">
+
+            <TextView
+                android:id="@+id/waiting"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:paddingEnd="5sp"
+                android:visibility="@{vmOTPViewModel.resetCodebtnVisible == false ? View.INVISIBLE : View.VISIBLE}"
+                android:text="@{vmOTPViewModel.resetcodeLabel}"
+                android:textColor="@color/white"
+                android:textSize="14sp"/>
+
+            <TextView
+                android:id="@+id/resend"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@{vmOTPViewModel.resetcodeText}"
+                android:textStyle="bold"
+                android:textColor="@color/white"
+                android:enabled="@{vmOTPViewModel.resetcodebtn}"
+                android:visibility="@{vmOTPViewModel.resetCodebtnVisible == false ? View.INVISIBLE : View.VISIBLE}"
+                android:onClick="@{() -> vmOTPViewModel.ResendOTP()}"
+                android:textSize="16sp"/>
+
+        </androidx.appcompat.widget.LinearLayoutCompat>
+
+    </LinearLayout>
+
+
+</layout>

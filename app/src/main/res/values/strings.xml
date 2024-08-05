@@ -1,8 +1,37 @@
 <resources>
     <string name="app_name">Widerpay Business</string>
+    <string name="app_title">Welcome to Widerpay Business</string>
+    <string name="app_slogan">Experience fast and secure transactions</string>
+    <string name="header_one_one">Hello Again!</string>
+    <string name="header_two_two">Enter your credentials to continue.</string>
+    <string name="phonenumber_text">Enter phone number</string>
+    <string name="forgot_password">Forgot Password?</string>
+    <string name="sign_in">Sign In</string>
+    <string name="don_t_have_an_account">Don\'t have an account?</string>
+    <string name="sign_up">Sign up</string>
+    <string name="by_clicking_continue_you_accept_the">By clicking continue you accept the</string>
+    <string name="terms_and_condition_v1">Terms and Condition</string>
+    <string name="version_1_0_1">version 1.0</string>
+    <string name="by_clicking_verify_button_you_accept_the">By clicking verify button you accept the</string>
+    <string name="terms_and_condition">Terms and Condition</string>
+    <string name="Reset_Pin">Reset Pin</string>
+    <string name="create_your_new_pin_and_type_your_pin_twice">Create your new PIN and type your PIN twice</string>
+    <string name="confirm_new_pin">Confirm new PIN</string>
+    <string name="new_password">New password</string>
+    <string name="enter_pin">Enter your PIN</string>
+    <string name="new_pin">New PIN</string>
+    <string name="ussd_funding">USSD Funding</string>
+    <string name="unlimited">Unlimited</string>
     <string name="action_settings">Settings</string>
     <string name="history_title">Transaction History</string>
     <string name="setup_profile">Setup Profile</string>
+    <string name="reset_pin">Reset PIN</string>
+    <string name="verify_pin">Verify PIN</string>
+    <string name="verify_your_new_pin_and_type_your_pin_twice">Verify your PIN to continue</string>
+    <string name="otp_label">Verify Phone Number</string>
+    <string name="search_bank_name">Search Bank Name</string>
+    <string name="search_beneficiary">Search Saved Beneficiary</string>
+    <string name="transfer_bank">Transfer to Bank Account</string>
     <string name="pos_label">POS</string>
     <string name="download_label">Parameter Download</string>
     <string name="account_type_label">Account Type</string>
@@ -12,7 +41,7 @@
     <string name="second_fragment_label">Second Fragment</string>
     <string name="next">Next</string>
     <string name="previous">Previous</string>
-    <string name="password_text">Enter admin password</string>
+    <string name="password_text">Enter password</string>
 
     <string name="hello_first_fragment">Hello first fragment</string>
     <string name="hello_second_fragment">Hello second fragment. Arg: %1$s</string>

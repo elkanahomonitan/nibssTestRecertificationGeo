@@ -1,7 +1,12 @@
 package com.elkanah.horizonpaywiderpay.viewmodels
 
+import android.content.ClipData
+import android.content.ClipboardManager
+import android.content.Context
+import android.os.Build
 import android.os.Bundle
 import android.os.RemoteException
+import android.widget.Toast
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
@@ -12,6 +17,7 @@ import com.elkanah.horizonpaywiderpay.callbackinterface.EmvCallbackInterface
 import com.elkanah.horizonpaywiderpay.etlutil.Counter
 import com.elkanah.horizonpaywiderpay.etlutil.ETLPerform
 import com.elkanah.horizonpaywiderpay.etlutil.FlatFile
+import com.elkanah.horizonpaywiderpay.etlutil.NoConnectivityException
 import com.elkanah.horizonpaywiderpay.models.*
 import com.elkanah.horizonpaywiderpay.repository.DashboardRepository
 import com.elkanah.horizonpaywiderpay.viewmodels.viewModelEvent.SingleLiveEvent
@@ -19,6 +25,7 @@ import com.elkanah.horizonpaywiderpay.viewmodels.viewModelEvent.VMEvent
 import com.google.gson.Gson
 import com.horizonpay.smartpossdk.data.SysConst.DeviceInfo
 import kotlinx.coroutines.*
+import java.text.DecimalFormat
 import java.text.SimpleDateFormat
 import java.util.*
 
@@ -74,15 +81,27 @@ class SelectAccountViewModel(private val mproxy: DashboardRepository): ViewModel
     val balanceAmount = MutableLiveData<String?>()
     val bonus = MutableLiveData<String?>()
     val balance = MutableLiveData<Balance?>()
+    private val registration = MutableLiveData<Registration?>()
+    private val determineRefreshClick = MutableLiveData<Boolean>()
+    val btnRefreshEnable = MutableLiveData<Boolean>()
+    val customerFullname = MutableLiveData<String?>()
+    val levelFlag = MutableLiveData<Int?>()
     var versionCode = "V1"
 
     init {
         accountType.value = "00" ;  processorType.value = "00"
         accountType.value = "00"; profileButtonLabel.value = "Save"
+        bonus.value = "₦0.00" ; btnRefreshEnable.value = true; determineRefreshClick.value = false;
+        checkHideOrShowDB()
+        DefaulBackgroundLoading()
+        //getBalanceDetail();
+        getVirtualAccount()
+
         setupProfile.value = SetupProfiled("", "", "", "","", "", "","",0)
         radioButtonDefault.value = RadioCheckProcessor(true)
         emptyIndicator.value = true; getViewTransaction(); getMerchantInfoFromFlatFile(); getViewTransactionTotal()
         //duplicateTransaction()
+
     }
 
     private val _connectionLiveData = MutableLiveData<String>()
@@ -105,6 +124,47 @@ class SelectAccountViewModel(private val mproxy: DashboardRepository): ViewModel
     }
 
      */
+    private fun checkHideOrShowDB(){
+        try {
+            btnHideAndseekEnable.value = FlatFile.prefs.pull(WPConvars.hidebalance_key_id, false)
+            if (btnHideAndseekEnable.value == false){
+                balanceAmount.value = "*****"
+                bonus.value = "*****"
+                hideText()
+            }else {
+                val decimalFormat = DecimalFormat("0.00")
+                //balanceAmount.value = "₦" + (balance.value?.Balance?.let { decimalFormat.format(it) } ?: "0.00")
+                //bonus.value = "₦" + (balance.value?.Bonus?.let { decimalFormat.format(it) } ?: "0.00")
+                getViewTransactionTotal()
+
+                //bonus.value = "₦0.00"
+            }
+        }catch (e:Exception){
+            val mm = e.message
+        }
+    }
+    fun hideOrshow(){
+        try {
+            if  (btnHideAndseekEnable.value == false) {
+                //balanceAmount.value = "₦${String.format("%.2f", balance.value?.Balance ?: 0.00)}"
+                //bonus.value = "₦${String.format("%.2f", balance.value?.Bonus ?: 0.00)}"
+
+                getViewTransactionTotal()
+
+                //bonus.value = "₦0.00"
+                btnHideAndseekEnable.value = true
+
+            }else{
+                balanceAmount.value = "*****"
+                bonus.value = "*****"
+                hideText()
+                btnHideAndseekEnable.value = false
+            }
+            FlatFile.prefs.push(WPConvars.hidebalance_key_id, btnHideAndseekEnable.value!!)
+        }catch (e:Exception){
+            val mm = e.message
+        }
+    }
 
     fun getLatest() {
         getViewTransaction()
@@ -123,7 +183,134 @@ class SelectAccountViewModel(private val mproxy: DashboardRepository): ViewModel
     fun clearTransaction() {
         clearAllTransaction()
     }
+    fun refreshButtonclick() {
+        determineRefreshClick.value = true; btnRefreshEnable.value = false
+        getBalanceDetail()
+    }
+    private fun DefaulBackgroundLoading() {
+        job =  viewModelScope.launch {
+            try {
+                LoadRegistrationFromFlatFile()
+                if (registration.value != null) {
+                    val msurname = registration?.value?.csurname ?: ""
+                    val mothername = registration?.value?.cothername ?: ""
+                    customerFullname.value = "$msurname $mothername"
+                    levelFlag.value = registration?.value?.accountLevel
+                    customerPhonenumber.value = registration?.value!!.cus_ID
+                    FlatFile.prefs.push(WPConvars.merchant_name, customerFullname.value.toString())
 
+                    //check pin/reset
+                    var pinData = FlatFile.prefs.pull(WPConvars.biometric_flag_pay_pin, "")
+                    var pinDataUser = FlatFile.prefs.pull(WPConvars.biometric_flag_pay_pin_user, "")
+                    if(!pinData.isNullOrBlank()){
+                        if(pinDataUser.isNullOrBlank() || (!pinDataUser.isNullOrBlank() && !pinDataUser.equals(registration?.value?.cus_ID.toString())  )){
+                            //reset
+                            FlatFile.prefs.push(WPConvars.biometric_flag_pay_pin, "")
+                            FlatFile.prefs.push(WPConvars.biometric_flag_pay_pin_user, "")
+                            FlatFile.prefs.push(WPConvars.biometric_flag_pay, false)
+                        }
+
+                    }
+                }else {
+                    val mresponse = mproxy.getRegistrationOnly()
+                    if (mresponse != null) {
+                        val msurname = mresponse.csurname ?: ""
+                        val mothername = mresponse.cothername ?: ""
+                        customerFullname.value = "$msurname $mothername"
+                        levelFlag.value = mresponse.accountLevel
+                        customerPhonenumber.value = mresponse.cus_ID
+                        FlatFile.prefs.push(WPConvars.merchant_name, customerFullname.value.toString())
+                    }
+                    LoadRegistrationFromFlatFile()
+                }
+                getBalanceDetail()
+            } catch (e:Exception){
+                val mm = e.message
+            }
+        }
+    }
+    private fun LoadRegistrationFromFlatFile()
+    {
+        val jsonString = FlatFile.prefs.pull(WPConvars.widerpay_user_profile, "")
+        if (!jsonString.isNullOrBlank()){
+            registration.value = Gson().fromJson(jsonString, Registration::class.java)
+        }
+    }
+    private fun getBalanceDetail(){
+        job = viewModelScope.launch {
+            try {
+                if (determineRefreshClick.value == true) viewModelEvent.value = VMEvent.PROGRESSDIALOG("Please wait.....", 1)
+                val mresponse = mproxy.getBalance()
+                if (mresponse != null && mresponse.code.equals("00")){
+                    val mresult = Gson()?.fromJson(mresponse.jsonMessage, Balance::class.java)
+                    if (mresult != null){
+                        balance.value = mresult;
+                        if (btnHideAndseekEnable.value == true){
+                            balanceAmount.value = "₦" + String.format("%.2f", balance?.value?.Balance)
+                            bonus.value = "₦" + String.format("%.2f", balance?.value?.Bonus)
+
+                        }
+                        FlatFile.prefs.push(WPConvars.balance_flag, balance.value?.Balance.toString())
+                        FlatFile.prefs.push(WPConvars.bonus_flag, balance?.value?.Bonus.toString())
+                    }else {
+                        if (btnHideAndseekEnable.value == true)  balanceAmount.value = "₦0.00"
+                    }
+                }else{
+                    mresponse?.msg.let { viewModelEvent.value = VMEvent.TOASTDIALOG(it.toString()) }
+                }
+                btnRefreshEnable.value = true // Enable Refresh button
+            }catch (e: NoConnectivityException){
+                showerror(e.message)
+            }catch (e:Exception){
+                showerror(e.message)
+            }
+            if (determineRefreshClick.value == true) viewModelEvent.value = VMEvent.PROGRESSDIALOG("Disable Progressbar", 0)
+            btnRefreshEnable.value = true
+        }
+    }
+    private fun getVirtualAccount(){
+        viewModelScope.launch {
+            try {
+                val jsonString =  FlatFile.prefs.pull(WPConvars.virtual_account_responseJsonData, "")
+                if (!jsonString.isNullOrBlank()){
+                    virtualAccountData.value = Gson().fromJson(jsonString, virtual_account::class.java)
+                    if(virtualAccountData.value?.mphone != registration.value?.cus_ID){
+                        CreateVirtualAccount()
+                    }
+                }else{
+                    CreateVirtualAccount()
+                }
+            }catch (ex:Exception){
+                var err = ex.message
+            }
+        }
+
+    }
+    private fun CreateVirtualAccount() {
+        viewModelScope.launch {
+            try {
+                val reg = mproxy.getRegistrationOnly()
+                if (reg != null){
+                    val phone = PhoneOnly(reg.cus_ID)
+                    val mresponse:JsonResponse? = mproxy.createVirtualAccount(phone, reg.api_token)
+                    if (mresponse != null && mresponse.code?.contains("00") == true){
+                        val responseString = mresponse.jsonMessage
+                        if (!responseString.toString().isNullOrBlank()){
+                            var virtualAcct = Gson().fromJson(responseString, virtual_account::class.java)
+                            if (virtualAcct != null){
+                                virtualAcct.mphone = reg.cus_ID!!
+                                virtualAccountData.value = virtualAcct
+                                FlatFile.prefs.push(WPConvars.virtual_account_responseJsonData,Gson().toJson(virtualAcct) )
+                            }
+                        }
+                        //
+                    }
+                }
+            }catch (e:Exception){
+
+            }
+        }
+    }
 
     private fun getViewTransaction(){
         viewModelScope.launch {
@@ -204,11 +391,16 @@ class SelectAccountViewModel(private val mproxy: DashboardRepository): ViewModel
                         if (mresponse != null){
 
                             _transaction_history_total.value = mresponse
-                            totCount.value = mresponse.totCount
+
                             var mamount = mresponse.totamount?.let { currencyFormatter(it) } ?: ""
                             if(!mamount!!.contains(".")){mamount = "$mamount.00"}
 
-                            totAmount.value = mamount?.let { "NGN $it" } ?: ""
+                            if (btnHideAndseekEnable.value == false){
+                               hideText()
+                            }else{
+                                totCount.value = mresponse.totCount
+                                totAmount.value = mamount?.let { "NGN $it" } ?: ""
+                            }
 
                 }
             } catch (e:Exception){
@@ -891,34 +1083,31 @@ class SelectAccountViewModel(private val mproxy: DashboardRepository): ViewModel
     fun  navigateCheckUpdate(){
         viewModelEvent.value = VMEvent.NAVIGATETOACTIVITY("GotoUpdate", 9)
     }
-    fun copyAccountNumber(){
-        mproxy.copyToClipboard("Account Number Copied", virtualAccountData.value?.account_number!!)
+    fun  navigateToTransfer(){
+        viewModelEvent.value = VMEvent.NAVIGATETOACTIVITY("GotoTransferActivity", 10)
     }
+    fun copyAccountNumber(){
+        //mproxy.copyToClipboard(this,"Account Number Copied", virtualAccountData.value?.account_number!!)
+        viewModelEvent.value = VMEvent.NAVIGATETOACTIVITY(virtualAccountData.value?.account_number!!, 11)
+
+    }
+
 
     override fun onCleared() {
         super.onCleared()
         job?.cancel()
     }
 
-    fun hideOrshow(){
-        try {
-            if  (btnHideAndseekEnable.value == false) {
-                balanceAmount.value = "₦${String.format("%.2f", balance.value?.Balance ?: 0.00)}"
-                bonus.value = "₦${String.format("%.2f", balance.value?.Bonus ?: 0.00)}"
 
 
-                //bonus.value = "₦0.00"
-                btnHideAndseekEnable.value = true
+    private fun showerror(message: String?) {
+        viewModelEvent.value = VMEvent.TOASTDIALOG(message!!)
+        viewModelEvent.value = VMEvent.PROGRESSDIALOG("disabled", 0)
+    }
 
-            }else{
-                balanceAmount.value = "*****"
-                bonus.value = "*****"
-                btnHideAndseekEnable.value = false
-            }
-            FlatFile.prefs.push(WPConvars.hidebalance_key_id, btnHideAndseekEnable.value!!)
-        }catch (e:Exception){
-            val mm = e.message
-        }
+    private fun hideText(){
+        totAmount.value = "*****"
+        totCount.value = "*****"
     }
 
 

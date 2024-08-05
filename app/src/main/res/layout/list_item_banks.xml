@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="utf-8"?>
+<layout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+
+    <data>
+            <variable
+                name="bankModel"
+                type="com.elkanah.horizonpaywiderpay.models.Banks_entity" />
+    </data>
+
+    <androidx.appcompat.widget.LinearLayoutCompat
+        android:id="@+id/linearLayout"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="@drawable/curved_effects_one"
+        android:orientation="horizontal"
+        android:padding="5sp"
+        android:layout_marginHorizontal="10sp"
+        android:layout_marginTop="9sp">
+
+        <ImageButton
+            android:visibility="gone"
+            android:id="@+id/bank_iconNo"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_centerVertical="true"
+            android:layout_alignParentStart="true"
+            android:layout_alignParentLeft="true"
+            android:src="@drawable/bank_icon_small"
+            android:background="@drawable/curved_effects_one"
+            android:padding="8sp"
+            android:layout_gravity="center"
+            android:layout_marginStart="8sp"
+            android:layout_marginEnd="2sp"
+            android:contentDescription="Icon" />
+
+        <ImageButton
+            android:id="@+id/bank_icon"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_centerVertical="true"
+            android:layout_alignParentStart="true"
+            android:layout_alignParentLeft="true"
+            android:src="@drawable/bank_icon_small"
+            android:background="@drawable/curved_effects_one"
+            android:padding="8sp"
+            android:layout_gravity="center"
+            android:layout_marginStart="3sp"
+            android:layout_marginEnd="2sp"
+            android:contentDescription="Icon" />
+
+        <TextView
+            android:id="@+id/bank_name"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@{bankModel.bankname}"
+            android:textColor="@color/teal_900"
+            android:textAllCaps="true"
+            android:layout_gravity="center"
+            android:paddingLeft="5sp"
+            android:textStyle="bold"
+            android:textSize="16sp" />
+
+        <View
+            android:layout_width="match_parent"
+            android:layout_height="1sp"
+            android:background="@color/gray" />
+
+
+    </androidx.appcompat.widget.LinearLayoutCompat>
+</layout>

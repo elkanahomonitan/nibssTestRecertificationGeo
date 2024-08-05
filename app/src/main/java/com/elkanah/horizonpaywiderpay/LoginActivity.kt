@@ -1,0 +1,258 @@
+package com.elkanah.horizonpaywiderpay
+
+import android.Manifest
+import android.app.Activity
+import android.app.Dialog
+import android.content.BroadcastReceiver
+import android.content.Context
+import android.content.Intent
+import android.content.IntentFilter
+import android.content.pm.PackageInfo
+import android.content.pm.PackageManager
+import android.os.Build
+import androidx.appcompat.app.AppCompatActivity
+import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
+import android.os.RemoteException
+import android.widget.Toast
+import androidx.lifecycle.ViewModelProvider
+import android.provider.Settings
+import android.util.Log
+import android.view.View
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.core.content.ContextCompat
+import androidx.localbroadcastmanager.content.LocalBroadcastManager
+import com.elkanah.horizonpaywiderpay.callbackinterface.DialogBoxCallBackInterface
+import com.elkanah.horizonpaywiderpay.callbackinterface.DialogOkBoxCallBackInterface
+import com.elkanah.horizonpaywiderpay.databinding.ActivityLoginBinding
+import com.elkanah.horizonpaywiderpay.etlutil.CustomProgressDialog
+import com.elkanah.horizonpaywiderpay.etlutil.FlatFile
+import com.elkanah.horizonpaywiderpay.factory.LoginFactory
+import com.elkanah.horizonpaywiderpay.modalsheet.ChangeDeviceDialog
+import com.elkanah.horizonpaywiderpay.modalsheet.OkDialog
+import com.elkanah.horizonpaywiderpay.models.WPConvars
+import com.elkanah.horizonpaywiderpay.repository.LoginRepository
+import com.elkanah.horizonpaywiderpay.viewmodels.LoginViewModel
+import com.elkanah.horizonpaywiderpay.viewmodels.viewModelEvent.VMEvent
+import com.horizonpay.smartpossdk.aidl.printer.IAidlPrinter
+import java.util.*
+
+class LoginActivity : AppCompatActivity() {
+    private lateinit var loginViewModel: LoginViewModel
+    private lateinit var biding: ActivityLoginBinding
+    private val progressDialog by lazy { CustomProgressDialog(this) }
+    private var oFlag:Boolean = false
+    private var dialog: Dialog? = null
+    var printer: IAidlPrinter? = null
+
+
+    private val requestPermissionLauncher = registerForActivityResult(
+        ActivityResultContracts.RequestPermission()
+    ) { isGranted: Boolean ->
+        if (isGranted) {
+            //Toast.makeText(this, "Notifications permission granted", Toast.LENGTH_SHORT).show()
+        } else {
+            //Toast.makeText(this, "Widerpay can't post notifications without NOTIFICATIONS permission", Toast.LENGTH_LONG).show()
+        }
+    }
+    private val receiver = object : BroadcastReceiver() {
+        override fun onReceive(context: Context, intent: Intent) {
+            if (intent.action == "logout") { }
+            if (intent.action == "logout_one") { }
+        }
+    }
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        biding = ActivityLoginBinding.inflate(layoutInflater)
+        setContentView(biding.root)
+        val repo = LoginRepository(this)
+        loginViewModel = ViewModelProvider(this, LoginFactory(repo)).get(LoginViewModel::class.java)
+        biding.vmLogin = loginViewModel
+        biding.lifecycleOwner = this
+
+        loginViewModel.timeOutFlag.value = false
+        var timeoutFlag = intent.getIntExtra(WPConvars.timeout_flag, 0)
+        if(!timeoutFlag.toString().isNullOrBlank() && timeoutFlag.toString() == "1") {loginViewModel.timeOutFlag.value = true;showTimeout(); toastMessage("Session timeout")}
+
+
+        askNotificationPermission()
+        initialisedActions()
+
+        try {
+             printer = DeviceHelper.getPrinter()
+            // Use printer object as needed
+        } catch (e: RemoteException) {
+            e.printStackTrace()
+        }
+
+    }
+
+    private fun initialisedActions() {
+        try{
+            val info: PackageInfo = this.packageManager.getPackageInfo(this.packageName, 0)
+            biding.versionName.text = "version ${info.versionName}"
+            FlatFile.prefs.push(WPConvars.user_timeout_flag, false)
+            val mobile_mac = Settings.Secure.getString(contentResolver,Settings.Secure.ANDROID_ID)
+            FlatFile.prefs.push(WPConvars.mobile_mac, mobile_mac)
+            getCurrentDate()
+            loginViewModel.viewModelEvent.observe(this){
+                when(it)
+                {
+                    is VMEvent.TOASTDIALOG -> toastMessage(it.message)
+                    is VMEvent.NAVIGATETOACTIVITY -> showNextScreen(it.activityName, it.flag)
+                    is VMEvent.PROGRESSDIALOG -> showProgressBar(it.message, it.flag)
+                    is VMEvent.ALERTDIALOG -> showAlertDialog(it.message, it.flag)
+                    is VMEvent.ERRORTEXTVIEW -> showErrorToView(it.textViewName, it.textMessage);
+                    else -> {}
+                }
+            }
+        }catch (ex:Exception){ Log.i("widerpay_log_login", ex.toString())}
+    }
+
+    private fun showErrorToView(textViewName: String?, textMessage: String?) {
+        when(textViewName){
+            "btnBiometric" -> disbaleBtnBiometric(textViewName, textMessage)
+            else -> {}
+        }
+    }
+
+    private fun disbaleBtnBiometric(textViewName: String, textMessage: String?) {
+        when(textMessage){
+            "enable" -> biding.fingerprintLogin.visibility = View.VISIBLE
+            else -> biding.fingerprintLogin.visibility = View.GONE
+        }
+    }
+
+
+    private fun showAlertDialog(message: String, flag: Int?) {
+        Toast.makeText(this, message, Toast.LENGTH_LONG).show()
+    }
+
+    private fun showProgressBar(message: String, flag: Int?) {
+        when(flag){
+            1 -> {progressDialog.start(message)}
+            0 -> {progressDialog.stop()}
+            else -> {}
+        }
+    }
+
+    private fun showNextScreen(activityName: String?, flag: Int?) {
+        when(flag){
+            1 -> {
+                FlatFile.prefs.push(WPConvars.user_timeout_flag, true)
+                startActivity(Intent(this@LoginActivity,HomeActivity::class.java))
+                progressDialog.stop()
+                finish()
+
+            }
+            2 ->  {
+
+            }
+            3 -> resetPassword()
+            4 -> changeDevice()
+            5 -> {}
+
+        }
+    }
+    private fun  resetPassword(){
+
+    }
+    private fun changeDevice(){
+        val alert = ChangeDeviceDialog()
+        val message = "Are you sure you want to change to this device?"
+        alert.showDialog(this as Activity?, message, object : DialogBoxCallBackInterface {
+            override fun onCancelClcik() {
+
+            }
+            override fun onOkClick() {
+                val resetPassword = Intent(this@LoginActivity,OtpActivity::class.java)
+                resetPassword.putExtra(WPConvars.signup_reset_devicechange,2) //change Device 2 and change pin is  3 while 1 is Reset Password
+                resetPassword.putExtra(WPConvars.phone_number_key,loginViewModel.userDetail.value?.username) //change Device
+                startActivity(resetPassword)
+                progressDialog.stop()
+                finish()
+            }
+        })
+        progressDialog.stop()
+    }
+    private fun showTimeout(){
+      try{
+          val alert = OkDialog()
+          val boxImage = R.drawable.timeout_icon
+          val titleColor = R.color.green
+          val message = "It seems you have been away for a while." ; val title = "Session Timeout"
+          alert.showDialog(this,boxImage, null, message, title,titleColor, object :
+              DialogOkBoxCallBackInterface {
+              override fun onOkClick() {
+                  //showDashboard(activityName)
+              }
+
+          })
+          progressDialog.stop()
+      }catch (ex:Exception){}
+    }
+
+    private fun toastMessage(message: String) {
+        Toast.makeText(this, message, Toast.LENGTH_LONG).show()
+    }
+
+/*    var doubleBackToExitPressedOnce = false
+
+    override fun onBackPressed() {
+        if (doubleBackToExitPressedOnce) {
+            //super.onBackPressed();
+            moveTaskToBack(true)
+            //return;
+        }
+        doubleBackToExitPressedOnce = true
+        toastMessage("Please click BACK again to exit")
+        Handler(Looper.getMainLooper()).postDelayed({ doubleBackToExitPressedOnce = false }, 2000)
+    }*/
+
+    override fun onResume() {
+        super.onResume()
+        getCurrentDate()
+    }
+
+    override fun onStart() {
+        super.onStart()
+        getCurrentDate()
+    }
+
+    private fun getCurrentDate(){
+        val currentDate = Calendar.getInstance().time
+        //FlatFile.prefs.push(WPConvars.get_current_time, currentDate)
+    }
+
+    private fun askNotificationPermission() {
+    try{
+        // This is only necessary for API Level > 33 (TIRAMISU)
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            if (ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) ==
+                PackageManager.PERMISSION_GRANTED
+            ) {
+                // FCM SDK (and your app) can post notifications.
+            } else {
+                // Directly ask for the permission
+                requestPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+            }
+        }
+    }catch(ex:Exception){}
+    }
+
+    var doubleBackToExitPressedOnce = false
+
+    override fun onBackPressed() {
+        if (doubleBackToExitPressedOnce) {
+            //super.onBackPressed();
+            moveTaskToBack(true)
+            //return;
+        }
+        doubleBackToExitPressedOnce = true
+        toastMessage("Please click BACK again to exit")
+        Handler(Looper.getMainLooper()).postDelayed({ doubleBackToExitPressedOnce = false }, 2000)
+    }
+
+
+}

@@ -134,6 +134,7 @@ enum class ProcessorType(val value: Int) {
     NIBSS_POSVAS(1)
 }
 
+
 enum class TransferType(val ID: Int){
     NIP_TRANSFER(1), WIPERPAY_ACCOUNT(6), QRCODETRANSFER(7)
 }
@@ -231,6 +232,10 @@ object  WPConvars {
     const val supervisor_password:String = "supervisor_password"
     const val host_password:String = "host_password"
     const val receipt_view_type:String = "0"
+    const val biometric_flag_pay_pin:String = "biometric_flag_pay_pin"
+    const val biometric_flag_pay_pin_user:String = "biometric_flag_pay_pin_user"
+    const val biometric_flag_pay:String = "biometric_flag_pay_status"
+    const val virtual_account_responseJsonData:String = "virtual_account_number"
 }
 
 

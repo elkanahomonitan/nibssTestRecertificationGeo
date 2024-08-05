@@ -1,6 +1,7 @@
 package com.elkanah.horizonpaywiderpay.services
 
 import android.content.Context
+import com.elkanah.horizonpaywiderpay.BuildConfig
 import com.elkanah.horizonpaywiderpay.etlutil.NetworkConnectionInterceptor
 import okhttp3.OkHttpClient
 import retrofit2.Response
@@ -27,6 +28,7 @@ interface WiderpayService {
 
     @POST("LoginMerchant")
     suspend fun validateUserLogin(@Body request: String):Response<String?>
+
 
     @POST("LoginWithBiometric")
     suspend fun validateByBiometric(@Body request: String):Response<String?>
@@ -61,6 +63,9 @@ interface WiderpayService {
 
     @POST("ResetPIN")
     suspend fun ResetPin(@Body encbody: String): Response<String?>
+
+    @POST("ValidatePINOnly")
+    suspend fun VerifyPin(@Body encbody: String): Response<String?>
 
     @POST("updateBVNImgCredentials")
     suspend fun submitSecondLevelUSer(@Body encbody: String): Response<String?>
@@ -111,12 +116,18 @@ interface WiderpayService {
     @POST("getAppVersion")
     suspend fun getAppVersion(@Body encbody: String): Response<String?>
 
+    @POST("CreateVirtualAccount")
+    suspend fun createVirtualAccount(@Body encbody: String): Response<String?>
+
 
 
     companion object {
         var retrofitService: WiderpayService? = null
-        fun getInstance(context: Context) : WiderpayService {
-            if (retrofitService == null) {
+        fun getInstance(context: Context, mFlag: Boolean, oType:Int) : WiderpayService {
+            var baseUrl = BuildConfig.BASE_URL_MAIN
+            if(mFlag){baseUrl = BuildConfig.BASE_URL_MAIN_JWT}
+            //if(mFlag && oType == 1){baseUrl = BuildConfig.BASE_URL_MAIN_REQUERY}
+            if (retrofitService == null || mFlag  || (!mFlag && baseUrl == BuildConfig.BASE_URL_MAIN)) {
                 val okHttpClient = OkHttpClient.Builder()
                     .connectTimeout(45, TimeUnit.SECONDS)
                     .writeTimeout(45, TimeUnit.SECONDS)
@@ -127,9 +138,9 @@ interface WiderpayService {
                     //.baseUrl("http://192.168.1.213/CoralPayTMS/ATM/")
                     ///*val mm = ash "yes Rem Commit again yrss" yesIOOIUPPPPP2*/
                     //.baseUrl("https://coralpaytms.elkanahtech.com/ATM/")
-                    .baseUrl("https://widerpayv7.elkanahtech.com/WiderpayFullJwt/")
+                    //.baseUrl("https://widerpayv7.elkanahtech.com/WiderpayFullJwt/")
                     //.baseUrl("http://192.168.1.113/WiderpayAPIV3/WiderpayFullJwt/")
-                    //.baseUrl(BuildConfig.BASE_URL_MAIN)
+                    .baseUrl(baseUrl)
                     .addConverterFactory(ScalarsConverterFactory.create())
                     .addConverterFactory(GsonConverterFactory.create()).client(okHttpClient)
                     .build()

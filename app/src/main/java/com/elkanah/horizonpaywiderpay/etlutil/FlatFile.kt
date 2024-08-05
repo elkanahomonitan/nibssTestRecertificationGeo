@@ -7,25 +7,32 @@ import com.cioccarellia.ksprefs.config.EncryptionType
 import com.cioccarellia.ksprefs.config.model.AutoSavePolicy
 import com.cioccarellia.ksprefs.config.model.CommitStrategy
 import com.cioccarellia.ksprefs.config.model.KeySize
+import com.elkanah.horizonpaywiderpay.BuildConfig
+
 
 class FlatFile : Application() {
     companion object {
-        lateinit var appContext: Context
-        //private val aes = EncryptionType.AesEcb(BuildConfig.API_KEY, KeySize.SIZE_256_BITS)
-        private val aes = EncryptionType.AesEcb("", KeySize.SIZE_256_BITS)
-        val prefs by lazy { KsPrefs(appContext)
-        {
-            // Configuration Parameters Lambda
-            encryptionType = aes
-            autoSave = AutoSavePolicy.AUTOMATIC
-            mode = MODE_PRIVATE
-            commitStrategy = CommitStrategy.COMMIT
-        }
+        // Initialize appContext with a nullable type and provide a default context if needed
+        private var _appContext: Context? = null
+        val appContext: Context
+            get() = _appContext ?: throw UninitializedPropertyAccessException("App context has not been initialized")
+
+        // Initialize prefs lazily to ensure appContext is properly initialized
+        val prefs by lazy {
+            KsPrefs(appContext) {
+                // Configuration Parameters Lambda
+                encryptionType = EncryptionType.AesEcb(BuildConfig.API_KEY, KeySize.SIZE_256_BITS)
+                autoSave = AutoSavePolicy.AUTOMATIC
+                mode = MODE_PRIVATE
+                commitStrategy = CommitStrategy.COMMIT
+            }
         }
     }
 
     override fun onCreate() {
         super.onCreate()
-        appContext = this
+        // Set the application context
+        _appContext = this
     }
+
 }
