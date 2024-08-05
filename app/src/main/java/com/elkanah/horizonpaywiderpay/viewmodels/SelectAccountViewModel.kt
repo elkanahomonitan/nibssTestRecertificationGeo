@@ -334,7 +334,7 @@ class SelectAccountViewModel(private val mproxy: DashboardRepository): ViewModel
                 val mresponse = mproxy.duplicateTransactionHistory(3,1)
                 //val mresponse = mproxy.getViewTransactionHistoryEOD()
                 if (mresponse){
-                    _viewModelEvent.value = VMEvent.TOASTDIALOG("Dup Done")
+                    _viewModelEvent.value = VMEvent.TOASTDIALOG("Dup Done") //what is the meaning of this
                 }else{_viewModelEvent.value = VMEvent.TOASTDIALOG("Transaction history with ID  not found.")}
             } catch (e:Exception){
                 e.message.let {
@@ -545,7 +545,7 @@ class SelectAccountViewModel(private val mproxy: DashboardRepository): ViewModel
             if (processorID == 2){
               val mresult =  mproxy.injectMasterkeyAndEpin()
               if (mresult){
-                  _viewModelEvent.value = VMEvent.TOASTDIALOG("Interswitch parameters injected successfully.")
+                  _viewModelEvent.value = VMEvent.TOASTDIALOG("Interswitch parameters injected successfully.") //akKA
               }
             }else{
                 inkjectMasterKey()
