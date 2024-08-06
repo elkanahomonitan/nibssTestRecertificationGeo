@@ -22,6 +22,7 @@ import com.elkanah.horizonpaywiderpay.viewmodels.viewModelEvent.VMEvent
 import com.google.gson.Gson
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
+import java.nio.charset.Charset
 
 class TransferBankViewModel(private val mproxy: DashboardRepository) : ViewModel() {
     val amountText = MutableLiveData<String?>()
@@ -35,6 +36,7 @@ class TransferBankViewModel(private val mproxy: DashboardRepository) : ViewModel
     val p_PIN = MutableLiveData<String>()
     val p_saveBeneficiary = MutableLiveData<Boolean>()
     val ussdResponseGetRef = MutableLiveData<UssdResponseGetRef?>()
+    val posResponse = MutableLiveData<POSTransactionResponse?>()
     val p_transferType = MutableLiveData<TransferType?>()
     private val finishCounting = MutableLiveData<Boolean>()
     val unwantedControlTransferFlag = MutableLiveData<Boolean>()
@@ -353,6 +355,12 @@ class TransferBankViewModel(private val mproxy: DashboardRepository) : ViewModel
                                     vHistory = updateHistoryLog(trxref, mresponse)
                                 }
                             ussdResponseGetRef.value = UssdResponseGetRef(mresponse.code, vHistory?.local_reference, vHistory?.amount, vHistory?.responseMessage, vHistory?.local_reference, "NIP Bank Transfer", "3", vHistory?.customerPhoneNo, vHistory?.transDate, vHistory?.transTime, vHistory?.additionalinfo, vHistory?.customerName, vHistory?.cardType)
+                            posResponse.value = POSTransactionResponse(mresponse.code,vHistory?.responseMessage,vHistory?.transactionType,vHistory?.aid,vHistory?.expireDate
+                            ,vHistory?.customerName,vHistory?.cardType,vHistory?.accountType,vHistory?.terminalId,vHistory?.transDate,vHistory?.transTime,vHistory?.local_reference,vHistory?.pan,vHistory?.amount.toString()
+                            ,vHistory?.amount,vHistory?.customerName, vHistory?.gatewayID.toString(),vHistory?.stan,vHistory?.customerPhoneNo,"",vHistory?.narration
+                            ,vHistory?.remote_reference,"","","","","","",0,0,0.0
+                            ,0.0)
+
                            _viewModelEvent.value = VMEvent.NAVIGATETOACTIVITY("Display Receipt", 3)
                        }else {
                            _viewModelEvent.value = VMEvent.TOASTDIALOG("An empty response display by remote server")

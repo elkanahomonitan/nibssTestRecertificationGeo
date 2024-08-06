@@ -86,7 +86,8 @@ object ETLPerform {
 //changes
     fun getTrxWithMerchantID(merchantID:String) : String {
         return if (!merchantID.isNullOrBlank() && merchantID.length >= 4){
-            merchantID.substring(3) + getTrx()
+            //merchantID.substring(3) + getTrx()
+            getTrx()
         }else {
             getTrx()
         }

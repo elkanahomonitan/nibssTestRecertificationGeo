@@ -86,12 +86,13 @@ class SelectAccountViewModel(private val mproxy: DashboardRepository): ViewModel
     val btnRefreshEnable = MutableLiveData<Boolean>()
     val customerFullname = MutableLiveData<String?>()
     val levelFlag = MutableLiveData<Int?>()
+    val showStatus = MutableLiveData<Boolean?>()
     var versionCode = "V1"
 
     init {
         accountType.value = "00" ;  processorType.value = "00"
         accountType.value = "00"; profileButtonLabel.value = "Save"
-        bonus.value = "₦0.00" ; btnRefreshEnable.value = true; determineRefreshClick.value = false;
+        bonus.value = "₦0.00" ; btnRefreshEnable.value = true; determineRefreshClick.value = false; showStatus.value = false
         checkHideOrShowDB()
         DefaulBackgroundLoading()
         //getBalanceDetail();

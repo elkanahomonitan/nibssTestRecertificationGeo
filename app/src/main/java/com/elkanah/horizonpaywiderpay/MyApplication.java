@@ -3,6 +3,7 @@ package com.elkanah.horizonpaywiderpay;
 import android.app.Application;
 import android.os.IBinder;
 import android.os.RemoteException;
+import android.util.Log;
 
 
 import com.elkanah.horizonpaywiderpay.etlutil.FlatFile;
@@ -26,21 +27,20 @@ public class MyApplication extends Application {
     private static final String TAG = "MyApplication";
     private static MyApplication INSTANCE;
     private IAidlDevice device;
-    public static MyApplication getINSTANCE(){
-        return INSTANCE;
-    }
-    public IAidlDevice getDevice(){
-        return device;
-    }
-
 
     @Override
     public void onCreate() {
         super.onCreate();
-        INSTANCE = this;
-        BaseUtils.init(this);
 
+        // Initialize FlatFile
+        FlatFile.initialize(this);
+
+        INSTANCE = this;
+
+        // Bind driver service
         bindDriverService();
+        // Your existing initialization code
+        BaseUtils.init(this);
     }
 
     public void bindDriverService() {
@@ -63,7 +63,6 @@ public class MyApplication extends Application {
 
             @Override
             public void onDisconnected() {
-
             }
 
             @Override
@@ -75,18 +74,23 @@ public class MyApplication extends Application {
     private IBinder.DeathRecipient deathRecipient = new IBinder.DeathRecipient() {
         @Override
         public void binderDied() {
-
             if (MyApplication.this.device == null) {
-
                 return;
             }
 
             MyApplication.this.device.asBinder().unlinkToDeath(deathRecipient, 0);
             MyApplication.this.device = null;
 
-            //reBind driver Service
+            // Rebind driver Service
             bindDriverService();
         }
     };
 
+    public static MyApplication getINSTANCE() {
+        return INSTANCE;
+    }
+
+    public IAidlDevice getDevice() {
+        return device;
+    }
 }

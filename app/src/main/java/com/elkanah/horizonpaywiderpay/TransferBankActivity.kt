@@ -19,6 +19,7 @@ import com.elkanah.horizonpaywiderpay.modalsheet.BottomSheetBeneficiaries
 import com.elkanah.horizonpaywiderpay.modalsheet.BottomSheetConfirmBankTransfer
 import com.elkanah.horizonpaywiderpay.models.Banks_entity
 import com.elkanah.horizonpaywiderpay.models.CustomerAccountDetail
+import com.elkanah.horizonpaywiderpay.models.POSTransactionResponse
 import com.elkanah.horizonpaywiderpay.models.UssdResponseGetRef
 import com.elkanah.horizonpaywiderpay.models.WPConvars
 import com.elkanah.horizonpaywiderpay.repository.DashboardRepository
@@ -118,7 +119,9 @@ class TransferBankActivity : BaseActivity(), BottomSheetListener {
                 bottomSheet.isCancelable = false
                 bottomSheet.show(supportFragmentManager, "ModalBottomSheet")
             }
-            3 -> displayReceipt(transferBankViewModel.ussdResponseGetRef.value)
+            3 -> {
+                displayReceipt(transferBankViewModel.posResponse.value)
+            }
             4 -> showBottomSheetBeneficiaries()
             else -> {}
 
@@ -126,7 +129,7 @@ class TransferBankActivity : BaseActivity(), BottomSheetListener {
         }
     }
 
-    private fun displayReceipt(it: UssdResponseGetRef?) {
+    private fun displayReceipt(it: POSTransactionResponse?) {
         var intent = Intent(this@TransferBankActivity, PaymentReceiptActivity::class.java)
         intent.putExtra(WPConvars.receipt, it)
         intent.putExtra(WPConvars.pos_Interface_title, "com.elkanahtech.ewallet.ui.TransferActivity")

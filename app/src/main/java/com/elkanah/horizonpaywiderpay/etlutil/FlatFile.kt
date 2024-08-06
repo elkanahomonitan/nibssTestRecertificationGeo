@@ -20,28 +20,31 @@ import com.horizonpay.smartpossdk.aidl.IAidlDevice
 
 class FlatFile : Application() {
     companion object {
-        // Initialize appContext with a nullable type and provide a default context if needed
         private var _appContext: Context? = null
         val appContext: Context
             get() = _appContext ?: throw UninitializedPropertyAccessException("App context has not been initialized")
 
-        // Initialize prefs lazily to ensure appContext is properly initialized
         val prefs by lazy {
             KsPrefs(appContext) {
-                // Configuration Parameters Lambda
                 encryptionType = EncryptionType.AesEcb(BuildConfig.API_KEY, KeySize.SIZE_256_BITS)
                 autoSave = AutoSavePolicy.AUTOMATIC
-                mode = MODE_PRIVATE
+                mode = Context.MODE_PRIVATE
                 commitStrategy = CommitStrategy.COMMIT
+            }
+        }
+
+        // Ensure this method is public
+        @JvmStatic
+        fun initialize(app: Application) {
+            if (_appContext == null) {
+                _appContext = app.applicationContext
             }
         }
     }
 
     override fun onCreate() {
         super.onCreate()
-        // Set the application context
-        _appContext = this
+        initialize(this)
     }
-
 }
 

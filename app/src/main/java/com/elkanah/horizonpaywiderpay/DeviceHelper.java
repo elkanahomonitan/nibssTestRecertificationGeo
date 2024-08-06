@@ -49,7 +49,7 @@ public class DeviceHelper {
         if (application == null) {
             return;
         }
-        device = application.getDevice();
+        device = application.getDevice(); // Use getDevice() from MyApplication
         if (device != null) {
             try {
                 pinpad = device.getPinpad(false);
