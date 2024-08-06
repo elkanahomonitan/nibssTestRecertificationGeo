@@ -1,8 +1,11 @@
 package com.elkanah.horizonpaywiderpay;
 
 import android.annotation.SuppressLint;
+import android.app.Application;
 import android.os.RemoteException;
+import android.util.Log;
 
+import com.elkanah.horizonpaywiderpay.etlutil.FlatFile;
 import com.horizonpay.smartpossdk.aidl.IAidlDevice;
 import com.horizonpay.smartpossdk.aidl.beeper.IAidlBeeper;
 import com.horizonpay.smartpossdk.aidl.camera.IAidlCamera;
@@ -277,3 +280,4 @@ public class DeviceHelper {
 
 
 }
+

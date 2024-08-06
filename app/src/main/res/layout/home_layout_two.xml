@@ -66,7 +66,7 @@
                         android:elevation="10sp"
                         android:paddingBottom="5sp"
                         android:layout_marginVertical="7sp"
-                        android:layout_marginStart="5sp"
+                        android:layout_marginStart="0sp"
                         android:textSize="10sp"
                         android:text="PURCHASE"
                         android:onClick="@{() -> vmHome.navigatePurchase()}"

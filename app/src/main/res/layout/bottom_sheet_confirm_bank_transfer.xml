@@ -210,6 +210,7 @@
                             android:background="@drawable/horizontal_dash" />
 
                         <include
+                            android:visibility="gone"
                             android:id="@+id/payment_method_layout"
                             layout="@layout/payment_method"
                             android:layout_width="match_parent"

@@ -185,7 +185,7 @@ class SelectAccountViewModel(private val mproxy: DashboardRepository): ViewModel
     }
     fun refreshButtonclick() {
         determineRefreshClick.value = true; btnRefreshEnable.value = false
-        getBalanceDetail()
+        //getBalanceDetail()
     }
     private fun DefaulBackgroundLoading() {
         job =  viewModelScope.launch {
@@ -223,7 +223,7 @@ class SelectAccountViewModel(private val mproxy: DashboardRepository): ViewModel
                     }
                     LoadRegistrationFromFlatFile()
                 }
-                getBalanceDetail()
+                //getBalanceDetail()
             } catch (e:Exception){
                 val mm = e.message
             }
@@ -292,7 +292,7 @@ class SelectAccountViewModel(private val mproxy: DashboardRepository): ViewModel
                 val reg = mproxy.getRegistrationOnly()
                 if (reg != null){
                     val phone = PhoneOnly(reg.cus_ID)
-                    val mresponse:JsonResponse? = mproxy.createVirtualAccount(phone, reg.api_token)
+                    val mresponse:JsonResponse? = mproxy.createVirtualAccountSub(phone, reg.api_token)
                     if (mresponse != null && mresponse.code?.contains("00") == true){
                         val responseString = mresponse.jsonMessage
                         if (!responseString.toString().isNullOrBlank()){
@@ -307,7 +307,7 @@ class SelectAccountViewModel(private val mproxy: DashboardRepository): ViewModel
                     }
                 }
             }catch (e:Exception){
-
+                e.message
             }
         }
     }

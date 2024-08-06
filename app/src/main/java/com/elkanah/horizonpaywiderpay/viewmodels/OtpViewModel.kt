@@ -32,7 +32,7 @@ class OtpViewModel(private val mproxy: VerifyPhoneRepository):ViewModel() {
     private var job: Job? = null
     private val mobile_mac = MutableLiveData<String>()
     private val _phoneNo = MutableLiveData<String?>()
-    private val msg_mustEleven = "Your phone number must be 11 digits in length."
+    private val msg_mustEleven = "Please enter valid username"
     private val _viewModelEvent = SingleLiveEvent<VMEvent>()
     val viewModelEvent: SingleLiveEvent<VMEvent>
         get() = _viewModelEvent
@@ -99,7 +99,8 @@ class OtpViewModel(private val mproxy: VerifyPhoneRepository):ViewModel() {
     }
     fun  SendOTPForChangeOfDevice(mphoneNo: String?){
         signup_reset_devicechange.value = 2 // 2 indicate device change
-        if (mphoneNo != null && mphoneNo.length >= 11){
+        //if (mphoneNo != null && mphoneNo.length >= 11){
+        if (!mphoneNo.isNullOrBlank()){
             _phoneNo.value = mphoneNo
             sendOTPResetPassword()
         }else{

@@ -146,16 +146,25 @@ class TransferBankViewModel(private val mproxy: DashboardRepository) : ViewModel
 
               if(s.toString().isNotEmpty() && amt.toDouble() < 100.00 && transferFlag.value!!){
                   amountErrorText.value = "Amount must be between ₦100.00 and ₦999,999.00"
-              }else if(oFlag < totAmount.value!!){amountErrorText.value = "You don't have enough Balance, please fund your wallet"
-              }else{amountErrorText.value = ""}
+              }
+            /*  else if(oFlag < totAmount.value!!){
+                  //amountErrorText.value = "You don't have enough Balance, please fund your wallet"
+              }*/
+              else{amountErrorText.value = ""}
 
               var df = setAmount(s.toString())
               df.let {//amountText.value = it
               }
 
-              unwantedControlAmountFlag.value = (s.toString().isNotEmpty() && amt.toDouble() < 100.00 && transferFlag.value!!) || oFlag < amt.toDouble() || oFlag < totAmount.value!!
+              unwantedControlAmountFlag.value = (s.toString().isNotEmpty() && amt.toDouble() < 100.00 && transferFlag.value!!)
               //unwantedControlButtonFlag.value = (s.toString().isNotEmpty() && amt.toDouble() < 100.00) || oFlag < amt.toDouble() || oFlag < totAmount || amountErrorText.value.equals("")
-              if((s.toString().isNotEmpty() && amt.toDouble() >= 100.00 && oFlag >= amt.toDouble() && oFlag >= totAmount.value!! && amountErrorText.value.equals("") && transferFlag.value!!) || (s.toString().isNotEmpty() && !transferFlag.value!!)){unwantedControlButtonFlag.value = true}else{unwantedControlButtonFlag.value = false}
+              if((s.toString().isNotEmpty() && amt.toDouble() >= 100.00 && amountErrorText.value.equals("") && transferFlag.value!!) || (s.toString().isNotEmpty() && !transferFlag.value!!)){unwantedControlButtonFlag.value = true}else{unwantedControlButtonFlag.value = false}
+
+
+              //override
+              if(s.toString().isNotEmpty() && amt.toDouble() >= 100.00 && amountErrorText.value.equals("") && !p_accountNo.value.isNullOrBlank() ){
+                  unwantedControlButtonFlag.value = true
+              }
 
           }else{amountText.value = ""}
       }catch (ex:Exception){}

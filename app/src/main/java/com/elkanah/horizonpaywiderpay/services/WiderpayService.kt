@@ -119,6 +119,12 @@ interface WiderpayService {
     @POST("CreateVirtualAccount")
     suspend fun createVirtualAccount(@Body encbody: String): Response<String?>
 
+    @POST("getVirtualAccountBySubUserAccount")
+    suspend fun getVirtualAccountBySubUserAccount(@Body encbody: String): Response<String?>
+
+
+
+
 
 
     companion object {

@@ -136,6 +136,30 @@ class DashboardRepository(private val context: Context) {
     suspend fun getRegistrationOnly(): Registration? {
         return   mproxyDAOR.getOnlyRegister(1)
     }
+
+    suspend fun createVirtualAccountSub(request: PhoneOnly, api_token: String?): JsonResponse? {
+        var mresponse: JsonResponse?= null
+        val jsonbodyString:String = Gson().toJson(request)
+        val encbody: String? = ETLPerform.encrypt(jsonbodyString, pri_api_id, api_token!!, pri_mobile_mac, "")
+        try {
+            val requeryService = WiderpayService.getInstance(context, true, 0 )
+            val mresul = requeryService.getVirtualAccountBySubUserAccount(encbody!!)
+            if (mresul != null){
+                mresponse = if (mresul.isSuccessful){
+                    val mes = ETLPerform.decrypt(mresul.body().toString(), api_token!!)
+                    Gson().fromJson(mes,JsonResponse::class.java)
+                }else {
+                    null
+                }
+            }
+        }catch (e: SocketTimeoutException){
+            mresponse  =   null
+        }
+        catch (e:Exception){
+            mresponse  =   null
+        }
+        return  mresponse
+    }
     suspend fun createVirtualAccount(request: PhoneOnly, api_token: String?): JsonResponse? {
         var mresponse: JsonResponse?= null
         val jsonbodyString:String = Gson().toJson(request)

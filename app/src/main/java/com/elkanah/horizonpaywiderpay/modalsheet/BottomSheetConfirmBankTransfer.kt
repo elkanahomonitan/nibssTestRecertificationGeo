@@ -104,13 +104,13 @@ class BottomSheetConfirmBankTransfer(vm : TransferBankViewModel): BottomSheetDia
             }
 
             if(vmModel?.totAmount?.value!! > oFlag){
-                toastMessage("Insufficient wallet balance")
+                //toastMessage("Insufficient wallet balance")
                 walletBalance?.setTextColor(Color.parseColor("#FF0000"))
                 walletMethod?.isEnabled = !(walletMethod?.isEnabled)!!
                 walletOption?.isChecked  = false;
             }
             if(vmModel?.totAmount?.value!! > oFlagBonus){
-                toastMessage("Insufficient bonus balance")
+                //toastMessage("Insufficient bonus balance")
                 bonusBalance?.setTextColor(Color.parseColor("#FF0000"))
                 bonusMethod?.isEnabled = !(bonusMethod?.isEnabled)!!
                 bonusOption?.isChecked = false ;
@@ -132,6 +132,8 @@ class BottomSheetConfirmBankTransfer(vm : TransferBankViewModel): BottomSheetDia
             }
 
 
+
+
             vmModel.showPinView.observe(viewLifecycleOwner) { showPin ->
                 if (showPin) {
                     pin_view?.visibility = View.VISIBLE; pin_view_label?.visibility = View.VISIBLE
@@ -146,6 +148,9 @@ class BottomSheetConfirmBankTransfer(vm : TransferBankViewModel): BottomSheetDia
             LocalBroadcastManager.getInstance(requireContext()).registerReceiver(receiver, IntentFilter("showPin"))
             LocalBroadcastManager.getInstance(requireContext()).registerReceiver(receiver, IntentFilter("processByPin"))
 
+
+            //override
+            walletOption?.isChecked  = true; cardOption?.isChecked  = false; bonusOption?.isChecked  = false; ok_btn?.isVisible = true
 
         }catch (ex:Exception){}
 

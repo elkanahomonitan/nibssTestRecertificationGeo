@@ -80,11 +80,13 @@ class LoginActivity : AppCompatActivity() {
         initialisedActions()
 
         try {
-             printer = DeviceHelper.getPrinter()
-            // Use printer object as needed
+            val printer = DeviceHelper.getPrinter()
+            // Use the printer object as needed
         } catch (e: RemoteException) {
             e.printStackTrace()
+            // Handle the exception or prompt the user to restart the application
         }
+
 
     }
 

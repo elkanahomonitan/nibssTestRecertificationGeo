@@ -5,6 +5,7 @@ import android.os.IBinder;
 import android.os.RemoteException;
 
 
+import com.elkanah.horizonpaywiderpay.etlutil.FlatFile;
 import com.horizonpay.smartpossdk.PosAidlDeviceServiceUtil;
 import com.horizonpay.smartpossdk.aidl.IAidlDevice;
 import com.horizonpay.utils.BaseUtils;

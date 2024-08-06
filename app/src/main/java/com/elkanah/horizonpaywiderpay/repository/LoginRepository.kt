@@ -39,8 +39,9 @@ class LoginRepository(private val context: Context) {
         val jsonbodyString:String = Gson().toJson(request)
         val encbody: String? = ETLPerform.encrypt(jsonbodyString, "", api_key!!, "", "")
         //val mresult = mproxyRemote.validateUserLogin(encbody!!)
-        val requeryService = WiderpayService.getInstance(context, true, 0 )
-        val mresult = requeryService.validateUserLogin(encbody!!)
+        //val requeryService = WiderpayService.getInstance(context, true, 0 )
+        //val mresult = requeryService.validateUserLogin(encbody!!)
+        val mresult = mproxyRemote.validateUserLogin(encbody!!)
         if (mresult != null){
             mresponse = if (mresult.isSuccessful){
                 val mes = ETLPerform.decrypt(mresult.body().toString(), api_key!!)
