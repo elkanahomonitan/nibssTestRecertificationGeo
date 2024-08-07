@@ -94,6 +94,7 @@ class SelectAccountViewModel(private val mproxy: DashboardRepository): ViewModel
     /*
     fun setupProfileM()
     {
+    //yes
         if (setupProfile?.value != null && !setupProfile.value?.nus.isNullOrBlank() && !setupProfile.value?.povas.isNullOrBlank() && !setupProfile.value?.interswitch.isNullOrBlank() && !setupProfile.value?.terminalId.isNullOrBlank()){
             val msave:Boolean = mproxy.saveSetupProfile(setupProfile.value)
             if (msave){
