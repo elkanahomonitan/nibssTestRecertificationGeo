@@ -7,18 +7,27 @@ plugins {
     id "kotlin-parcelize"
 }
 
+def p = new Properties()
+def propertiesFile = rootProject.file('local.properties')
+if (propertiesFile.exists()) {
+    propertiesFile.withReader('UTF-8') { reader ->
+        p.load(reader)
+    }
+}
+
 android {
     namespace 'com.elkanah.horizonpaywiderpay'
-    compileSdkVersion 33
+    compileSdk 33
 
     defaultConfig {
         applicationId "com.elkanah.horizonpaywiderpay"
         minSdkVersion 25
-        targetSdkVersion 33
+        targetSdk 33
         versionCode 1
         versionName "1.0"
 
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
+
     }
 
     buildTypes {
@@ -31,26 +40,11 @@ android {
             buildConfigField("boolean", "DEBUG", "true")
 
 
-            def p = new Properties()
-            def localPropertiesFile = project.rootProject.file("local.properties")
-            if (localPropertiesFile.exists()) {
-                p.load(new FileInputStream(localPropertiesFile))
-
-                def yourKey = p.getProperty("API_KEY")
-                //val yourKey: String = p.getProperty("API_KEY")
-                def mainURL = p.getProperty("BASE_URL_MAIN")
-                def mainURLJwt = p.getProperty("BASE_URL_MAIN_JWT")
-                def mainURLRequery = p.getProperty("BASE_URL_MAIN_REQUERY")
-                def mainURLUpdate = p.getProperty("BASE_URL_UPDATE")
-                buildConfigField("String", "BASE_URL_UPDATE", "\"$mainURLUpdate\"")
-                buildConfigField("String", "API_KEY", "\"$yourKey\"")
-                buildConfigField("String", "BASE_URL_MAIN", "\"$mainURL\"")
-                buildConfigField("String", "BASE_URL_MAIN_JWT", "\"$mainURLJwt\"")
-                buildConfigField("String", "BASE_URL_MAIN_REQUERY", "\"$mainURLRequery\"")
-            } else {
-                // Handle the case where local.properties file doesn't exist
-                println("local.properties file not found.")
-            }
+            buildConfigField "String", "BASE_URL_MAIN", "\"${p.getProperty('BASE_URL_MAIN') ?: ''}\""
+            buildConfigField "String", "API_KEY", "\"${p.getProperty('API_KEY') ?: ''}\""
+            buildConfigField "String", "BASE_URL_MAIN_JWT", "\"${p.getProperty('BASE_URL_MAIN_JWT') ?: ''}\""
+            buildConfigField "String", "BASE_URL_MAIN_REQUERY", "\"${p.getProperty('BASE_URL_MAIN_REQUERY') ?: ''}\""
+            buildConfigField "String", "BASE_URL_UPDATE", "\"${p.getProperty('BASE_URL_UPDATE') ?: ''}\""
 
 
             minifyEnabled false
@@ -95,6 +89,8 @@ dependencies {
     implementation files('libs/horizonpay_smartpossdk_V1.9.211112.jar')
     implementation files('libs/horizon_utils_V1.9.jar')
 
+    //pin
+    implementation "io.github.chaosleung:pinview:1.4.4"
 
     implementation 'com.google.code.gson:gson:2.8.6'
     implementation 'androidx.swiperefreshlayout:swiperefreshlayout:1.1.0'

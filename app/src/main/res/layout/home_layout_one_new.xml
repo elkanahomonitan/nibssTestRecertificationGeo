@@ -56,7 +56,7 @@
                     app:layout_constraintTop_toBottomOf="@+id/welcome_text"/>
             </androidx.appcompat.widget.LinearLayoutCompat>
             <androidx.appcompat.widget.LinearLayoutCompat
-                android:id="@+id/refresh_btn"
+                android:id="@+id/history_btn"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginEnd="10sp"
@@ -73,7 +73,25 @@
 
             </androidx.appcompat.widget.LinearLayoutCompat>
             <androidx.appcompat.widget.LinearLayoutCompat
-                android:visibility="gone"
+                android:id="@+id/refresh_btn"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginEnd="10sp"
+                android:elevation="10sp"
+                android:padding="7sp"
+                android:clickable="@{vmHome.btnRefreshEnable}"
+                android:focusable="@{vmHome.btnRefreshEnable}"
+                android:onClick="@{() -> vmHome.refreshButtonclick()}"
+                android:background="@drawable/curved_effects_two">
+                <ImageView
+                    android:layout_width="23sp"
+                    android:layout_height="23sp"
+                    android:layout_gravity="center"
+
+                    android:src="@drawable/refresh_icon"/>
+
+            </androidx.appcompat.widget.LinearLayoutCompat>
+            <androidx.appcompat.widget.LinearLayoutCompat
                 android:id="@+id/logout_btn"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
@@ -88,7 +106,7 @@
                     android:layout_width="23sp"
                     android:layout_height="23sp"
                     android:layout_gravity="center"
-
+                    android:onClick="@{() -> vmHome.hideOrshow()}"
                     android:src="@{vmHome.btnHideAndseekEnable ? @drawable/eye_open : @drawable/eye_closed}"/>
             </androidx.appcompat.widget.LinearLayoutCompat>
 
@@ -121,7 +139,7 @@
                     <androidx.appcompat.widget.LinearLayoutCompat
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:paddingLeft="50sp"
+                        android:paddingLeft="35sp"
                         android:orientation="vertical">
                         <TextView
                             android:layout_width="wrap_content"
@@ -170,8 +188,8 @@
                         android:layout_height="wrap_content"
                         android:layout_gravity="right"
                         android:gravity="right"
-                        android:paddingTop="17sp"
-                        android:paddingEnd="50dp"
+                        android:paddingTop="27sp"
+                        android:paddingEnd="35dp"
                         android:orientation="vertical">
 
                         <TextView
@@ -203,7 +221,7 @@
                                android:layout_height="15sp"
                                android:layout_marginEnd="5sp"
                                app:tint="@color/white"
-                               android:src="@drawable/ic_arrow_pointing_to_right"/>
+                               android:src="@drawable/ic_copy"/>
                            <TextView
                                android:layout_width="wrap_content"
                                android:layout_height="wrap_content"

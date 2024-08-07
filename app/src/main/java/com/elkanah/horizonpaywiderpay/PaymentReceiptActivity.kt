@@ -9,6 +9,7 @@ import android.os.RemoteException
 import android.util.Log
 import android.view.View
 import android.widget.Toast
+import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
 import androidx.lifecycle.Observer
 import androidx.lifecycle.ViewModelProvider
@@ -255,6 +256,10 @@ class PaymentReceiptActivity : AppCompatActivity() {
                     biding.oneView.visibility = View.GONE
                     biding.twoView.visibility = View.VISIBLE
                 }
+            }
+
+            if(it.authcode.equals("3") || it.narration.equals("NIP Transaction")){
+                posViewModel.showStatus.value = true
             }
 
         }catch (ex:Exception){

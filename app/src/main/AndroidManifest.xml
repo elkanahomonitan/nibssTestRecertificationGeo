@@ -74,11 +74,6 @@
             android:name=".HomeActivity"
             android:exported="true"
             android:theme="@style/Theme.HorizonpayNewVOne.NoActionBar">
-            <intent-filter>
-                <action android:name="android.intent.action.MAIN" />
-
-                <category android:name="android.intent.category.LAUNCHER" />
-            </intent-filter>
 
             <meta-data
                 android:name="android.app.lib_name"
@@ -98,6 +93,15 @@
             android:label="@string/history_title"
             android:parentActivityName=".MainActivity"
             android:theme="@style/Theme.HorizonpayNewVOne">
+            <meta-data
+                android:name="android.app.lib_name"
+                android:value="" />
+        </activity>
+        <activity
+            android:name=".TransferBankActivity"
+            android:exported="false"
+            android:label="@string/transfer_bank"
+            android:parentActivityName=".HomeActivity">
             <meta-data
                 android:name="android.app.lib_name"
                 android:value="" />
@@ -135,6 +139,44 @@
             android:exported="true"
             android:label="@string/app_name"
             android:theme="@style/Theme.HorizonpayNewVOne.NoActionBar">
+            <meta-data
+                android:name="android.app.lib_name"
+                android:value="" />
+        </activity>
+        <activity
+            android:name="com.elkanahtech.horizonmobile.screenplash.SplashActivity"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+            <meta-data
+                android:name="android.app.lib_name"
+                android:value="" />
+        </activity>
+        <activity
+            android:name=".LoginActivity"
+            android:exported="true"
+            android:theme="@style/Theme.HorizonpayNewVOne.NoActionBar">
+            <meta-data
+                android:name="android.app.lib_name"
+                android:value="" />
+        </activity>
+        <activity
+            android:name=".OtpActivity"
+            android:configChanges="orientation|screenSize|keyboardHidden"
+            android:exported="true"
+            android:label="@string/otp_label"
+            android:parentActivityName=".LoginActivity">
+            <meta-data
+                android:name="android.app.lib_name"
+                android:value="" />
+        </activity>
+        <activity
+            android:name=".ResetPinActivity"
+            android:exported="true"
+            android:label="@string/Reset_Pin">
             <meta-data
                 android:name="android.app.lib_name"
                 android:value="" />

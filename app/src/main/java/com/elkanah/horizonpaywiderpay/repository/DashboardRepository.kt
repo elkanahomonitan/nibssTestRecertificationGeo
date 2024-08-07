@@ -17,6 +17,7 @@ import com.elkanah.horizonpaywiderpay.bean.PaymentCardDetectMode
 import com.elkanah.horizonpaywiderpay.callbackinterface.EmvCallbackInterface
 import com.elkanah.horizonpaywiderpay.dialog.AppSelectDialog
 import com.elkanah.horizonpaywiderpay.etlutil.ETLPerform
+import com.elkanah.horizonpaywiderpay.etlutil.FlatFile
 import com.elkanah.horizonpaywiderpay.etlutil.SharedPreferencesManager
 import com.elkanah.horizonpaywiderpay.models.*
 import com.elkanah.horizonpaywiderpay.pay.*
@@ -55,7 +56,7 @@ import kotlin.random.Random
 class DashboardRepository(private val context: Context) {
 
     var sharedPreferencesManager: SharedPreferencesManager = SharedPreferencesManager(context)
-    private val mproxyRemote = WiderpayService.getInstance(context)
+    private val mproxyRemote = WiderpayService.getInstance(context, false, 0)
     private val mproxyRequery = RequeryService.getInstance(context)
     private val mproxyDAOR = WiderpayLocalDB.getInstance(context).widerpayDAO
     private val pri_api_key = "GpUD0/faGgI5sqKj0EACR7yyDKoyBybE" //BuildConfig.API_KEY
@@ -72,8 +73,10 @@ class DashboardRepository(private val context: Context) {
     private lateinit var _viewModelEvent: SingleLiveEvent<VMEvent>
     private lateinit var _posInterface: EmvCallbackInterface
 
-    private  val pri_api_id = "A5GC4uuVDO6ERvWr9Kjh9A==" //"08111111112"
+    private  val pri_api_id = FlatFile.prefs.pull<String>(WPConvars.key_api_id) //"A5GC4uuVDO6ERvWr9Kjh9A==" //"08111111112"
     private  val api_token = "GpUD0/faGgI5sqKj0EACR7yyDKoyBybE"
+
+    private  val pri_mobile_mac = FlatFile.prefs.pull<String>(WPConvars.mobile_mac)
 
     suspend fun submitPOSRequest(request: EmvCardData?): POSTransactionResponse? {
         var mresponse: POSTransactionResponse? = null; request?.studentdata?.surname = pri_api_id;
@@ -102,6 +105,10 @@ class DashboardRepository(private val context: Context) {
         }
         return  mresponse
     }
+
+    suspend fun getBanks(): List<Banks_entity>?{
+        return mproxyDAOR.getBankUssdCode()
+    }
     fun saveSetupProfile(mSetupProfile: SetupProfiled?) : Boolean {
         if (mSetupProfile != null){
             val jsonString = Gson().toJson(mSetupProfile)
@@ -122,6 +129,174 @@ class DashboardRepository(private val context: Context) {
             }
         }
         return null
+    }
+    suspend fun searchAccountDetail(vAccountNo : String, vSortCode:String): CustomerAccountDetail? {
+        return mproxyDAOR.getCustomerAccountDetail(vAccountNo + vSortCode)
+    }
+    suspend fun getRegistrationOnly(): Registration? {
+        return   mproxyDAOR.getOnlyRegister(1)
+    }
+
+    suspend fun createVirtualAccountSub(request: PhoneOnly, api_token: String?): JsonResponse? {
+        var mresponse: JsonResponse?= null
+        val jsonbodyString:String = Gson().toJson(request)
+        val encbody: String? = ETLPerform.encrypt(jsonbodyString, pri_api_id, api_token!!, pri_mobile_mac, "")
+        try {
+            val requeryService = WiderpayService.getInstance(context, true, 0 )
+            val mresul = requeryService.getVirtualAccountBySubUserAccount(encbody!!)
+            if (mresul != null){
+                mresponse = if (mresul.isSuccessful){
+                    val mes = ETLPerform.decrypt(mresul.body().toString(), api_token!!)
+                    Gson().fromJson(mes,JsonResponse::class.java)
+                }else {
+                    null
+                }
+            }
+        }catch (e: SocketTimeoutException){
+            mresponse  =   null
+        }
+        catch (e:Exception){
+            mresponse  =   null
+        }
+        return  mresponse
+    }
+    suspend fun createVirtualAccount(request: PhoneOnly, api_token: String?): JsonResponse? {
+        var mresponse: JsonResponse?= null
+        val jsonbodyString:String = Gson().toJson(request)
+        val encbody: String? = ETLPerform.encrypt(jsonbodyString, pri_api_id, api_token!!, pri_mobile_mac, "")
+        try {
+            val requeryService = WiderpayService.getInstance(context, true, 0 )
+            val mresul = requeryService.createVirtualAccount(encbody!!)
+            if (mresul != null){
+                mresponse = if (mresul.isSuccessful){
+                    val mes = ETLPerform.decrypt(mresul.body().toString(), api_token!!)
+                    Gson().fromJson(mes,JsonResponse::class.java)
+                }else {
+                    null
+                }
+            }
+        }catch (e: SocketTimeoutException){
+            mresponse  =   null
+        }
+        catch (e:Exception){
+            mresponse  =   null
+        }
+        return  mresponse
+    }
+    suspend fun getBalance():JsonResponse? {
+        var api_key:String? = null
+        var mresponse:JsonResponse? = null; val username = pri_api_id; val mobile_mac = pri_mobile_mac
+        val request = UserAccount(username, "", mobile_mac)
+
+        val reg = mproxyDAOR.getOnlyRegister(1)
+        if (reg != null){
+            api_key = reg.api_token
+        }else{
+            return JsonResponse("-01", "Please sign out and then sign in again.")
+        }
+        val jsonbodyString:String = Gson().toJson(request)
+        println(jsonbodyString)
+        println(username)
+        println(api_key)
+        println(mobile_mac)
+        val encbody: String? = ETLPerform.encrypt(jsonbodyString, username, api_key!!, mobile_mac, "")
+
+        val mresul = mproxyRemote.getBalance(encbody!!)
+        if (mresul != null){
+            mresponse = if (mresul.isSuccessful){
+                val mes = ETLPerform.decrypt(mresul.body().toString(), api_key!!)
+                Gson()?.fromJson(mes, JsonResponse::class.java)
+            }else {
+                JsonResponse("-01", mresul.raw().message)
+            }
+        }
+
+        return mresponse;
+    }
+    suspend fun submitWiderpayTransferrequest(request: TransferModel?, api_token: String?): JsonResponse? {
+        var mresponse: JsonResponse? = null; request?.ipAddress = pri_mobile_mac
+        val jsonbodyString:String = Gson().toJson(request)
+        val encbody: String? = ETLPerform.encrypt(jsonbodyString, pri_api_id, api_token!!, pri_mobile_mac, request?.rechargePIN)
+        try {
+            val mresul = mproxyRemote.submitWiderpayTransferrequest(encbody!!)
+            if (mresul != null){
+                if (mresul.isSuccessful){
+                    val mes = ETLPerform.decrypt(mresul.body().toString(), api_token!!)
+                    mresponse = Gson()?.fromJson(mes, JsonResponse::class.java)
+                }else if (!mresul.isSuccessful){
+                    val mm4 = mresul.errorBody()?.source()?.buffer?.readString(Charset.defaultCharset())
+                    mresponse = if (ETLPerform.isValidJson(mm4.toString())){
+                        Gson()?.fromJson(mm4, JsonResponse::class.java)
+                    }else {
+                        JsonResponse(mresul.code().toString(), "Invalid OTP")
+                    }
+                }
+            }
+        }catch (e: SocketTimeoutException){
+            mresponse  =   JsonResponse("P01", e.message)
+        }
+        catch (e:Exception){
+            mresponse  =   JsonResponse("505", e.message)
+        }
+        return  mresponse
+    }
+    suspend fun submitInstanceTransferrequest(request: TransferModel?, api_token: String?): JsonResponse? {
+        var mresponse: JsonResponse? = null; request?.ipAddress = pri_mobile_mac
+        val jsonbodyString:String = Gson().toJson(request)
+        val encbody: String? = ETLPerform.encrypt(jsonbodyString, pri_api_id, api_token!!, pri_mobile_mac, request?.rechargePIN)
+        try {
+            val mresul = mproxyRemote.submitInstantTransfer(encbody!!)
+            if (mresul != null){
+                if (mresul.isSuccessful){
+                    val mes = ETLPerform.decrypt(mresul.body().toString(), api_token!!)
+                    mresponse = Gson()?.fromJson(mes, JsonResponse::class.java)
+                }else if (!mresul.isSuccessful){
+                    val mm4 = mresul.errorBody()?.source()?.buffer?.readString(Charset.defaultCharset())
+                    mresponse = if (ETLPerform.isValidJson(mm4.toString())){
+                        Gson()?.fromJson(mm4, JsonResponse::class.java)
+                    }else {
+                        JsonResponse(mresul.code().toString(), "Invalid OTP")
+                    }
+                }
+            }
+        }catch (e: SocketTimeoutException){
+            mresponse  =   JsonResponse("P01", e.message)
+        }
+        catch (e:Exception){
+            mresponse  =   JsonResponse("505", e.message)
+        }
+        return  mresponse
+    }
+    suspend fun addCustomerAccountDetails(customerAccountDetail: CustomerAccountDetail){
+        try {
+            val mresponse = mproxyDAOR.addCustomerAccountDetail(customerAccountDetail)
+            val check = mresponse
+        }catch (e:Exception){
+
+        }
+    }
+    suspend fun getSavedBeneficiary(sortC:String) : List<CustomerAccountDetail>? {
+        return mproxyDAOR.getCustomerAccountDetailAll(sortC)
+    }
+    fun getWalletBalance(): String? {return "₦${FlatFile.prefs.pull(WPConvars.balance_flag, 0.00)}" }
+    suspend fun getAccountCustomerDetails(request: NameEnquiry, api_token: String?): JsonResponse? {
+        var mresponse: JsonResponse? = null
+        val jsonbodyString:String = Gson().toJson(request)
+        val encbody: String? = ETLPerform.encrypt(jsonbodyString, pri_api_id, api_token!!, pri_mobile_mac, "")
+        try {
+            val mresul = mproxyRemote.getAccountCustomerDetails(encbody!!)
+            if (mresul != null){
+                mresponse = if (mresul.isSuccessful){
+                    val mes = ETLPerform.decrypt(mresul.body().toString(), api_token!!)
+                    Gson()?.fromJson(mes, JsonResponse::class.java)
+                }else {
+                    null
+                }
+            }
+        }catch (e:Exception){
+            val mm = e.message
+        }
+        return  mresponse
     }
 
     suspend fun initializePosDevice(): PosDeviceInitializationResult {
@@ -993,6 +1168,26 @@ class DashboardRepository(private val context: Context) {
         }
         return false
     }
+
+    suspend fun getWiderpayCustomerDetails(request: NameEnquiry, api_token: String?): JsonResponse? {
+        var mresponse: JsonResponse? = null
+        val jsonbodyString:String = Gson().toJson(request)
+        val encbody: String? = ETLPerform.encrypt(jsonbodyString, pri_api_id, api_token!!, pri_mobile_mac, "")
+        try {
+            val mresul = mproxyRemote.getWiderpayCustomerDetails(encbody!!)
+            if (mresul != null){
+                mresponse = if (mresul.isSuccessful){
+                    val mes = ETLPerform.decrypt(mresul.body().toString(), api_token!!)
+                    Gson()?.fromJson(mes, JsonResponse::class.java)
+                }else {
+                    null
+                }
+            }
+        }catch (e:Exception){
+            val mm = e.message
+        }
+        return  mresponse
+    }
     suspend fun getTransactionHistoryByLocalref(vlocal_ref : String): Transaction_History? {
         return mproxyDAOR.getUssdTransactionResponseByLocalRef(vlocal_ref)
     }
@@ -1479,6 +1674,50 @@ suspend fun requeryNibssTransaction(request: NibssRequeryRequest): Triple<String
         return  Triple(code, msg, mresponse)
     }
 
+    suspend fun resetPin(otpValue: String?, pinChanges: String?): JsonResponse? {
+        var mresponse: JsonResponse? = null ; val jsonString = FlatFile.prefs.pull<String>(WPConvars.widerpay_user_profile, "")
+        val vreg = Gson().fromJson(jsonString, Registration::class.java)
+        val api_token = vreg.api_token; val request = PhoneOnly(vreg.cus_ID, otpValue, "", "macAddress", pinChanges, "")
+        val jsonbodyString:String = Gson().toJson(request)
+        val encbody: String? = ETLPerform.encrypt(jsonbodyString, pri_api_id, api_token!!, "macAddress", "")
+        try {
+            val mresul = mproxyRemote.ResetPin(encbody!!)
+            if (mresul != null){
+                mresponse = if (mresul.isSuccessful){
+                    val mes = ETLPerform.decrypt(mresul.body().toString(), api_token!!)
+                    Gson()?.fromJson(mes, JsonResponse::class.java)
+                }else {
+                    null
+                }
+            }
+        }catch (e:Exception){
+            val mm = e.message
+        }
+        return  mresponse
+    }
+
+    suspend fun verifyPin(otpValue: String?, pinChanges: String?): JsonResponse? {
+        var mresponse: JsonResponse? = null ; val jsonString = FlatFile.prefs.pull<String>(WPConvars.widerpay_user_profile, "")
+        val vreg = Gson().fromJson(jsonString, Registration::class.java)
+        val api_token = vreg.api_token; val request = PhoneOnly(vreg.cus_ID, otpValue, "", "macAddress", "", "")
+        val jsonbodyString:String = Gson().toJson(request)
+        val encbody: String? = ETLPerform.encrypt(jsonbodyString, pri_api_id, api_token!!, "macAddress", "")
+        try {
+            val mresul = mproxyRemote.VerifyPin(encbody!!)
+            if (mresul != null){
+                mresponse = if (mresul.isSuccessful){
+                    val mes = ETLPerform.decrypt(mresul.body().toString(), api_token!!)
+                    Gson()?.fromJson(mes, JsonResponse::class.java)
+                }else {
+                    null
+                }
+            }
+        }catch (e:Exception){
+            val mm = e.message
+        }
+        return  mresponse
+    }
+
     fun getCurrentDate2(): String {
         val dateFormat = SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.getDefault())
         val currentDate = Date()
@@ -1540,11 +1779,20 @@ suspend fun requeryNibssTransaction(request: NibssRequeryRequest): Triple<String
         return gson.toJson(request, type)
     }
 
-    fun copyToClipboard(label: String, text: String) {
+    fun copyToClipboardOLd(label: String, text: String) {
         val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
         val clip = ClipData.newPlainText(label, text)
         clipboard.setPrimaryClip(clip)
     }
+
+
+
+    fun copyToClipboard(context: Context, label: String, text: String) {
+        val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+        val clip = ClipData.newPlainText(label, text)
+        clipboard.setPrimaryClip(clip)
+    }
+
 
     fun isValidJson(jsonString: String): Boolean {
         return try {
@@ -1553,5 +1801,12 @@ suspend fun requeryNibssTransaction(request: NibssRequeryRequest): Triple<String
         } catch (e: JsonSyntaxException) {
             false
         }
+    }
+
+    fun LocalAppVersion(): Double {
+        val packageName = context.packageName
+        val packageManager = context.packageManager
+        val packageInfo = packageManager.getPackageInfo(packageName, 0)
+        return packageInfo.versionName.toDouble()
     }
 }

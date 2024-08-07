@@ -1,5 +1,6 @@
 package com.elkanah.horizonpaywiderpay
 
+import android.app.Activity
 import android.app.ActivityManager
 import android.app.DatePickerDialog
 import android.app.Dialog
@@ -196,6 +197,10 @@ class HomeActivity : AppCompatActivity() {
                     "Enter supervisor PIN then click login or close to dismiss.",
                     "Enter supervisor PIN", 1,2)
             }
+            10 -> {
+                startActivity(Intent(this, TransferBankActivity::class.java))
+            }
+            11 -> {repoMaster.copyToClipboard(this,"Copied", activityName!!); showMessage("Copied to clipboard")}
             else -> {}
         }
     }

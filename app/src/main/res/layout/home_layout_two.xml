@@ -42,7 +42,7 @@
                 android:gravity="center"
                 android:layout_marginTop="10sp"
                 android:elevation="10sp"
-                android:layout_marginHorizontal="15sp"
+                android:layout_marginHorizontal="0sp"
                 android:background="@drawable/curved_effects_one"
                 app:layout_constraintLeft_toLeftOf="parent"
                 app:layout_constraintRight_toRightOf="parent"
@@ -51,7 +51,7 @@
                 <GridLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:columnCount="3"
+                    android:columnCount="4"
                     android:rowCount="3"
                     android:layout_gravity="center"
                     android:layout_marginHorizontal="2dp">
@@ -66,15 +66,29 @@
                         android:elevation="10sp"
                         android:paddingBottom="5sp"
                         android:layout_marginVertical="7sp"
-                        android:layout_marginStart="5sp"
+                        android:layout_marginStart="0sp"
                         android:textSize="10sp"
                         android:text="PURCHASE"
                         android:onClick="@{() -> vmHome.navigatePurchase()}"
 
                         />
-
                     <androidx.appcompat.widget.AppCompatButton
                         android:id="@+id/transaction_btn"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:background="@drawable/curved_effects_one_one"
+                        android:drawableTop="@drawable/withdrawal_icon_new"
+                        android:drawablePadding="10sp"
+                        android:paddingTop="10sp"
+                        android:paddingBottom="5sp"
+                        android:layout_marginVertical="7sp"
+                        android:textSize="10sp"
+                        android:text="Transfer"
+                        android:onClick="@{() -> vmHome.navigateToTransfer()}"
+
+                        />
+                    <androidx.appcompat.widget.AppCompatButton
+                        android:id="@+id/print_btn"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:background="@drawable/curved_effects_one_one"

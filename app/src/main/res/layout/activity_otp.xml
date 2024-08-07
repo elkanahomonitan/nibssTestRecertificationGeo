@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<layout
+xmlns:android="http://schemas.android.com/apk/res/android"
+xmlns:app="http://schemas.android.com/apk/res-auto"
+xmlns:tools="http://schemas.android.com/tools"
+tools:context=".ui.OtpActivity">
+    <data>
+        <import type="android.view.View"/>
+        <variable
+            name="vmOTPViewModel"
+            type="com.elkanah.horizonpaywiderpay.viewmodels.OtpViewModel" />
+    </data>
+<androidx.constraintlayout.widget.ConstraintLayout
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/gradient_background">
+
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:fillViewport="true">
+
+        <LinearLayout
+            android:id="@+id/mainme"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical">
+
+            <include
+                android:id="@+id/otp_layout_one"
+                layout="@layout/otp_layout_one"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                app:vmOTPViewModel="@{vmOTPViewModel}"
+                android:layout_weight="0"/>
+            <include
+                android:id="@+id/otp_layout_two"
+                layout="@layout/otp_layout_two"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:visibility="@{ vmOTPViewModel.byemail == false ? View.GONE : View.VISIBLE}"
+                app:vmOTPViewModel="@{vmOTPViewModel}"
+                android:layout_weight="3"/>
+
+        </LinearLayout>
+
+    </ScrollView>
+
+</androidx.constraintlayout.widget.ConstraintLayout>
+
+</layout>

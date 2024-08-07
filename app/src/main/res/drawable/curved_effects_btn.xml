@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:state_pressed="false">
+        <layer-list>
+            <!--  SHADOW  -->
+            <item>
+                <shape>
+                    <!--  alttan gölge  -->
+                    <corners android:topLeftRadius="0dp" android:topRightRadius="0dp" android:bottomLeftRadius="20dp" android:bottomRightRadius="20dp"/>
+                </shape>
+            </item>
+            <item>
+                <shape>
+                    <gradient android:startColor="#FF25A8" android:endColor="#80107D" android:angle="270"/>
+                    <corners android:topLeftRadius="0dp" android:topRightRadius="0dp" android:bottomLeftRadius="20dp" android:bottomRightRadius="20dp"/>
+                </shape>
+            </item>
+        </layer-list>
+    </item>
+    <item android:state_pressed="true">
+        <layer-list>
+            <!--  SHADOW  -->
+            <!--  BUTTON  -->
+            <item android:bottom="5px">
+                <shape>
+                    <gradient android:startColor="#FF25A8" android:endColor="#FF25A8" android:angle="270"/>
+                    <corners android:topLeftRadius="0dp" android:topRightRadius="0dp" android:bottomLeftRadius="20dp" android:bottomRightRadius="20dp"/>
+                </shape>
+            </item>
+        </layer-list>
+    </item>
+</selector>
