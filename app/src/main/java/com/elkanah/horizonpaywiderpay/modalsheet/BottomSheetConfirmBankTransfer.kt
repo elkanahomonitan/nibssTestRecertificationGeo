@@ -2,6 +2,7 @@ package com.elkanah.horizonpaywiderpay.modalsheet
 
 import android.content.BroadcastReceiver
 import android.content.Context
+import android.content.DialogInterface
 import android.content.Intent
 import android.content.IntentFilter
 import android.graphics.Color
@@ -60,7 +61,6 @@ class BottomSheetConfirmBankTransfer(vm : TransferBankViewModel): BottomSheetDia
             bottomSheetBehavior.state = BottomSheetBehavior.STATE_EXPANDED
             bottomSheetBehavior.isDraggable = false
         }
-
         biding.closeIcon.setOnClickListener {
             dismiss()
             listener?.onCloseClicked()
@@ -163,6 +163,24 @@ class BottomSheetConfirmBankTransfer(vm : TransferBankViewModel): BottomSheetDia
     }
     private fun toastMessage(message: String) {
         Toast.makeText(activity, message, Toast.LENGTH_LONG).show()
+    }
+
+    override fun onDismiss(dialog: DialogInterface) {
+        super.onDismiss(dialog)
+    }
+
+    override fun onDestroy() {
+        super.onDestroy()
+    }
+
+    override fun onPause() {
+        super.onPause()
+    }
+
+    override fun onResume() {
+        super.onResume()
+        biding.fieldPin.setText("")
+
     }
 
 }

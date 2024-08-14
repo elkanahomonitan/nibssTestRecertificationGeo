@@ -38,6 +38,7 @@ class SelectAccountViewModel(private val mproxy: DashboardRepository): ViewModel
     val posSerialNo = MutableLiveData<String?>()
     val deviceInfoHelper = MutableLiveData<Bundle?>()
     val modelToshowReceipt = MutableLiveData<POSTransactionResponse>()
+    val unwantedControlCardPaymentFlag = MutableLiveData<Boolean>()
 
     val setupProfile = MutableLiveData<SetupProfiled?>()
     val profileButtonLabel = MutableLiveData<String>()
@@ -87,16 +88,23 @@ class SelectAccountViewModel(private val mproxy: DashboardRepository): ViewModel
     val customerFullname = MutableLiveData<String?>()
     val levelFlag = MutableLiveData<Int?>()
     val showStatus = MutableLiveData<Boolean?>()
-    var versionCode = "V1"
+    val ussdModelToshowReceipt = MutableLiveData<UssdResponseGetRef>()
+    val unwantedControlVasWithToken = MutableLiveData<Boolean>()
+    val unwantedControlPosTransactionFlag = MutableLiveData<Boolean>()
+    val beneficiaryDescp = MutableLiveData<String?>()
+    var versionCode = "V7"
 
     init {
         accountType.value = "00" ;  processorType.value = "00"
         accountType.value = "00"; profileButtonLabel.value = "Save"
         bonus.value = "₦0.00" ; btnRefreshEnable.value = true; determineRefreshClick.value = false; showStatus.value = false
+        unwantedControlCardPaymentFlag.value = true; unwantedControlPosTransactionFlag.value = true ;
+        beneficiaryDescp.value = "Beneficiary Name:";
         checkHideOrShowDB()
         DefaulBackgroundLoading()
         //getBalanceDetail();
         getVirtualAccount()
+        checkVasAndLoadIfNotExist()
 
         setupProfile.value = SetupProfiled("", "", "", "","", "", "","",0)
         radioButtonDefault.value = RadioCheckProcessor(true)
@@ -166,7 +174,42 @@ class SelectAccountViewModel(private val mproxy: DashboardRepository): ViewModel
             val mm = e.message
         }
     }
+    fun copyToClipboard(){
+        _viewModelEvent.value = VMEvent.NAVIGATETOACTIVITY(ussdModelToshowReceipt.value?.authCode, 2)
+    }
+    private  fun  checkVasAndLoadIfNotExist(){
+        job = viewModelScope.launch {
+            try {
+                val vasBillerGroup = mproxy.getDefaultGroupDeller()
+                if (vasBillerGroup == null){
+                    if (registration.value != null){
+                        val mresponse: List<BillerGroupsModel>? = mproxy.getBillerGroupsFromServer(registration?.value?.api_token)
+                        if (mresponse != null){
+                            val mresult1 = mresponse?.map { VasBillerGroup(it.id, it.name) }
+                            mproxy.LogVasBillerGroup(mresult1!!)
+                        }
+                    }
+                }
+            }catch (e:Exception)
+            {
 
+            }
+        }
+    }
+    fun storeTransferNotification(request: Transaction_History) {
+        job = viewModelScope.launch {
+            try {
+                var resp = mproxy.logTransactionHistory(request)
+                if(resp){
+                    //
+                }
+            }catch (e: NoConnectivityException){
+                showerror(e.message)
+            }catch (e:Exception){
+                showerror(e.message)
+            }
+        }
+    }
     fun getLatest() {
         getViewTransaction()
     }
@@ -706,6 +749,9 @@ class SelectAccountViewModel(private val mproxy: DashboardRepository): ViewModel
                                                 mresposne = prepPOSResponse(emvData, mresult)
                                                // mresposne?.amount = mresposne?.amount?.takeIf { it.isNotBlank() }?.toDouble()?.div(100)?.toString() ?: "0"
                                                 withContext(Dispatchers.Main) {
+
+                                                    if(emvData.terminalID.isNullOrBlank()){emvData.terminalID = mresult?.terminalId}
+                                                    if(mresposne?.terminalId.isNullOrBlank()){mresposne?.terminalId = mresult?.terminalId}
                                                     emvData.RRN = mresult?.transRef;
                                                     val mresult2 =  saveHistoryLog(emvData, mresposne!!)
                                                     mresposne?.transRef = emvData.studentdata?.client_trans_id
@@ -727,6 +773,8 @@ class SelectAccountViewModel(private val mproxy: DashboardRepository): ViewModel
                                                             mresposne = prepPOSResponse(emvData, mresultreq)
                                                             // mresposne?.amount = mresposne?.amount?.takeIf { it.isNotBlank() }?.toDouble()?.div(100)?.toString() ?: "0"
                                                             withContext(Dispatchers.Main) {
+                                                                if(emvData.terminalID.isNullOrBlank()){emvData.terminalID = mresult?.terminalId}
+                                                                if(mresposne?.terminalId.isNullOrBlank()){mresposne?.terminalId = mresult?.terminalId}
                                                                 emvData.RRN = mresult?.transRef;
                                                                 val mresult2 =  saveHistoryLog(emvData, mresposne!!)
                                                                 mresposne?.transRef = emvData.studentdata?.client_trans_id
@@ -1087,10 +1135,20 @@ class SelectAccountViewModel(private val mproxy: DashboardRepository): ViewModel
     fun  navigateToTransfer(){
         viewModelEvent.value = VMEvent.NAVIGATETOACTIVITY("GotoTransferActivity", 10)
     }
+    fun  navigateToTransferWiderpay(){
+        viewModelEvent.value = VMEvent.NAVIGATETOACTIVITY("GotoTransferWiderpayActivity", 14)
+    }
     fun copyAccountNumber(){
         //mproxy.copyToClipboard(this,"Account Number Copied", virtualAccountData.value?.account_number!!)
         viewModelEvent.value = VMEvent.NAVIGATETOACTIVITY(virtualAccountData.value?.account_number!!, 11)
+    }
 
+    fun navigateToLogout(){
+        _viewModelEvent.value = VMEvent.NAVIGATETOACTIVITY("navigateToLogout", 12)
+    }
+
+    fun  navigateToBills(){
+        viewModelEvent.value = VMEvent.NAVIGATETOACTIVITY("navigateToBills", 13)
     }
 
 
@@ -1102,7 +1160,10 @@ class SelectAccountViewModel(private val mproxy: DashboardRepository): ViewModel
 
 
     private fun showerror(message: String?) {
-        viewModelEvent.value = VMEvent.TOASTDIALOG(message!!)
+        if(!message.isNullOrBlank()){
+
+            viewModelEvent.value = VMEvent.TOASTDIALOG(message!!)
+        }
         viewModelEvent.value = VMEvent.PROGRESSDIALOG("disabled", 0)
     }
 

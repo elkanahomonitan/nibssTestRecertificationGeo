@@ -11,6 +11,7 @@ import android.os.Bundle
 import android.os.RemoteException
 import android.telephony.MbmsGroupCallSession
 import android.widget.Toast
+import androidx.lifecycle.MutableLiveData
 import com.elkanah.horizonpaywiderpay.DeviceHelper
 import com.elkanah.horizonpaywiderpay.bean.BackEndRequest
 import com.elkanah.horizonpaywiderpay.bean.PaymentCardDetectMode
@@ -73,10 +74,29 @@ class DashboardRepository(private val context: Context) {
     private lateinit var _viewModelEvent: SingleLiveEvent<VMEvent>
     private lateinit var _posInterface: EmvCallbackInterface
 
-    private  val pri_api_id = FlatFile.prefs.pull<String>(WPConvars.key_api_id) //"A5GC4uuVDO6ERvWr9Kjh9A==" //"08111111112"
+    //private  val pri_api_id = FlatFile.prefs.pull<String>(WPConvars.key_api_id) //"A5GC4uuVDO6ERvWr9Kjh9A==" //"08111111112"
     private  val api_token = "GpUD0/faGgI5sqKj0EACR7yyDKoyBybE"
+    //private  val pri_mobile_mac = FlatFile.prefs.pull<String>(WPConvars.mobile_mac)
 
-    private  val pri_mobile_mac = FlatFile.prefs.pull<String>(WPConvars.mobile_mac)
+    private val defaultKey = api_token
+
+    private val pri_api_id: String by lazy {
+        try {
+            FlatFile.prefs.pull<String>(WPConvars.key_api_id) ?: defaultKey
+        } catch (e: Exception) {
+            e.printStackTrace() // Log the exception
+            defaultKey // Provide a default value
+        }
+    }
+
+    private val pri_mobile_mac: String by lazy {
+        try {
+            FlatFile.prefs.pull<String>(WPConvars.mobile_mac) ?: ""
+        } catch (e: Exception) {
+            e.printStackTrace() // Log the exception
+            "" // Provide a default value
+        }
+    }
 
     suspend fun submitPOSRequest(request: EmvCardData?): POSTransactionResponse? {
         var mresponse: POSTransactionResponse? = null; request?.studentdata?.surname = pri_api_id;
@@ -277,6 +297,33 @@ class DashboardRepository(private val context: Context) {
     }
     suspend fun getSavedBeneficiary(sortC:String) : List<CustomerAccountDetail>? {
         return mproxyDAOR.getCustomerAccountDetailAll(sortC)
+    }
+    suspend fun requeryNIPTransferRefIDOnly(request: ParameterID, api_token: String?): JsonResponse? {
+        var mresponse: JsonResponse? = null
+        val jsonbodyString:String = Gson().toJson(request)
+        val encbody: String? = ETLPerform.encrypt(jsonbodyString, pri_api_id, api_token!!, pri_mobile_mac, "")
+        try {
+            val mresul = mproxyRemote.requeryNIPTransferRefIDOnly(encbody!!)
+            if (mresul != null){
+                mresponse = if (mresul.isSuccessful){
+                    val mes = ETLPerform.decrypt(mresul.body().toString(), api_token!!)
+                    Gson()?.fromJson(mes, JsonResponse::class.java)
+                }else {
+                    null
+                }
+            }
+        }catch (e:Exception){
+            val mm = e.message
+        }
+        return  mresponse
+    }
+    suspend fun updateHistoryByTransactionRef(vlocal_reference : String?, vresponseCode:String?, vresponseMessage:String?){
+        try {
+            val mresponse = mproxyDAOR.updateHistoryCodeAndResponse(vlocal_reference, vresponseCode, vresponseMessage)
+            val check = mresponse
+        }catch (e:Exception){
+            val mm = e.message
+        }
     }
     fun getWalletBalance(): String? {return "₦${FlatFile.prefs.pull(WPConvars.balance_flag, 0.00)}" }
     suspend fun getAccountCustomerDetails(request: NameEnquiry, api_token: String?): JsonResponse? {
@@ -596,11 +643,19 @@ class DashboardRepository(private val context: Context) {
         val jsonString = sharedPreferencesManager.getString(WPConvars.intellifin_profile_setup_key, "")
         val setupProfile = Gson().fromJson(jsonString, SetupProfiled::class.java)
         val merchantName = setupProfile?.merchantLocation.takeIf { it?.isNotBlank() == true } ?: specificTransaction?.customerName.orEmpty()
-        var sCode = getSortCodeThreeDigits(specificTransaction?.terminalId!!)
-        if(!setupProfile?.merchantLogoCode.isNullOrBlank()){
-            sCode = setupProfile?.merchantLogoCode
+
+        if(!specificTransaction?.terminalId.isNullOrBlank()){
+            var sCode = getSortCodeThreeDigits(specificTransaction?.terminalId!!)
+            if(!setupProfile?.merchantLogoCode.isNullOrBlank()){
+                sCode = setupProfile?.merchantLogoCode
+            }
+            sCode += ".bmp"
+
+            if (isAssetFileExists(context, sCode!!)) {
+                //bitmap = getImageFromAssetsFile(context, sCode)!!
+            }
         }
-        sCode += ".bmp"
+
 
 
 
@@ -609,9 +664,7 @@ class DashboardRepository(private val context: Context) {
         var bitmap: Bitmap = getImageFromAssetsFile(context, "coral_app_icon.bmp")!!
 
 
-        if (isAssetFileExists(context, sCode!!)) {
-            //bitmap = getImageFromAssetsFile(context, sCode)!!
-        }
+
 
 
         if(pageIndex == 0){
@@ -695,17 +748,17 @@ class DashboardRepository(private val context: Context) {
 
         }
         */
-        totalAmountSuccess = specificTransaction.totalApprovedAmount ?: 0.0
+        totalAmountSuccess = specificTransaction?.totalApprovedAmount ?: 0.0
 
-        totalAmountFailure = specificTransaction.totalDeclinedAmount ?: 0.0
+        totalAmountFailure = specificTransaction?.totalDeclinedAmount ?: 0.0
 
-        if(specificTransaction.totalDeclinedCount != null){
+        if(specificTransaction?.totalDeclinedCount != null){
            declinedCount = specificTransaction.totalDeclinedCount!!
        }
         formattedTotalAmountFailure = "₦ " + currencyFormatter( totalAmountFailure )
 
-        if(specificTransaction.totalApprovedCount != null){
-            approvedCount = specificTransaction.totalApprovedCount!!
+        if(specificTransaction?.totalApprovedCount != null){
+            approvedCount = specificTransaction?.totalApprovedCount!!
         }
         formattedTotalAmountSuccess = "₦ " + currencyFormatter( totalAmountSuccess )
 
@@ -915,18 +968,24 @@ class DashboardRepository(private val context: Context) {
          val dateTime = if (it.transDate != null) {
              it.transDate + " " + transTime
          } else { "" }
-         var sCode = getSortCodeThreeDigits(it?.terminalId?:"")
 
-         if(!setupProfile?.merchantLogoCode.isNullOrBlank()){
-             sCode = setupProfile?.merchantLogoCode
+         if(!it?.terminalId.isNullOrBlank()){
+             var sCode = getSortCodeThreeDigits(it?.terminalId?:"")
+
+             if(!setupProfile?.merchantLogoCode.isNullOrBlank()){
+                 sCode = setupProfile?.merchantLogoCode
+             }
+
+             sCode += ".bmp"
+
+             if (isAssetFileExists(context, sCode!!)) {
+                 //bitmap = getImageFromAssetsFile(context, sCode)!!
+             }
          }
 
-         sCode += ".bmp"
 
          var bitmap: Bitmap = getImageFromAssetsFile(context, "coral_app_icon.bmp")!!
-         if (isAssetFileExists(context, sCode!!)) {
-             //bitmap = getImageFromAssetsFile(context, sCode)!!
-         }
+
 
 
 
@@ -1355,6 +1414,267 @@ class DashboardRepository(private val context: Context) {
         }
         return Triple(code, msg, mresponse)
     }
+
+    suspend fun CheckBillerFromGroup2(groupID: Int, _viewModelEvent:SingleLiveEvent<VMEvent>, vlistofVasBillerByGroup: MutableLiveData<List<VasBillerFromGroup>?>) {
+        try {
+            _viewModelEvent.value =  VMEvent.PROGRESSDIALOG("Please wait, while loading Data-Biller", 1)
+            vlistofVasBillerByGroup.value = getListOfBillerByGroupID(groupID)
+            if (vlistofVasBillerByGroup.value == null || vlistofVasBillerByGroup.value!!.size <= 0) {
+                //Load Biller Group 6 from remote server
+                val registration: Registration? = getMerchantProfile()
+                if (registration != null) {
+                    val request = ParameterIDOnly(groupID.toString())
+                    val mresponse: List<BillersModel>? =  getListOfBillerModel(request, registration.api_token)
+                    if (mresponse != null) {
+                        val billerFromGroups = mresponse.map {
+                            VasBillerFromGroup(
+                                it.id,
+                                it.name,
+                                it.slug,
+                                it.groupId
+                            )
+                        }
+                        LogVasBillerFromGroup(billerFromGroups)
+                        vlistofVasBillerByGroup.value = billerFromGroups
+                    } else {
+                        _viewModelEvent.value =
+                            VMEvent.TOASTDIALOG("Unable to download Biller group. Please try again....")
+                    }
+                } else {
+                    _viewModelEvent.value = VMEvent.TOASTDIALOG("User profile cannot be empty")
+                }
+
+            }
+            _viewModelEvent.value = VMEvent.PROGRESSDIALOG("Please wait, while loading Data-Biller", 0)
+        } catch (e: Exception) {
+
+        }
+
+    }
+    suspend fun CheckBillerFromGroup(groupID: Int, _viewModelEvent:SingleLiveEvent<VMEvent>) {
+        try {
+            _viewModelEvent.value =  VMEvent.PROGRESSDIALOG("Please wait, while loading Data-Biller", 1)
+            val vasBillerG: VasBillerFromGroup? = CheckIfThereIsBillerGroupSix(groupID)
+            if (vasBillerG == null) {
+                //Load Biller Group 6 from remote server
+                val registration: Registration? = getMerchantProfile()
+                if (registration != null) {
+                    val request = ParameterIDOnly(groupID.toString())
+                    val mresponse: List<BillersModel>? =
+                        getListOfBillerModel(request, registration.api_token)
+                    if (mresponse != null) {
+                        val billerFromGroups = mresponse.map {
+                            VasBillerFromGroup(
+                                it.id,
+                                it.name,
+                                it.slug,
+                                it.groupId
+                            )
+                        }
+                        LogVasBillerFromGroup(billerFromGroups)
+                    } else {
+                        _viewModelEvent.value =
+                            VMEvent.TOASTDIALOG("Unable to download Biller group. Please try again....")
+                    }
+                } else {
+                    _viewModelEvent.value = VMEvent.TOASTDIALOG("User profile cannot be empty")
+                }
+
+            }
+            _viewModelEvent.value = VMEvent.PROGRESSDIALOG("Please wait, while loading Data-Biller", 0)
+        } catch (e: Exception) {
+            var err = e.message
+            _viewModelEvent.value =
+                VMEvent.TOASTDIALOG("Unable to download Biller group. Please try again....")
+        }
+
+    }
+    suspend fun getBillerGroupsFromServer(api_token: String?): List<BillerGroupsModel>? {
+        val request = UserAccount(pri_api_id, "", pri_mobile_mac)
+        var mresponse: List<BillerGroupsModel>? = null;
+        val jsonbodyString:String = Gson().toJson(request)
+        val encbody: String? = ETLPerform.encrypt(jsonbodyString, pri_api_id, api_token!!, pri_mobile_mac, "")
+        try {
+            val mresul = mproxyRemote.getBillerGroup(encbody!!)
+            if (mresul != null){
+                if (mresul.isSuccessful){
+                    val mes = ETLPerform.decrypt(mresul.body().toString(), api_token!!)
+                    val typeToken = object : TypeToken<List<BillerGroupsModel>>() {}.type
+                    mresponse =     Gson()?.fromJson<List<BillerGroupsModel>>(mes, typeToken)
+                }else if (!mresul.isSuccessful){
+                    val mm4 = mresul.errorBody()?.source()?.buffer?.readString(Charset.defaultCharset())
+                    mresponse = if (ETLPerform.isValidJson(mm4.toString())){
+                        null
+                    }else {
+                        null
+                    }
+                }
+            }
+        }catch (e: SocketTimeoutException){
+            //mresponse  =   JsonResponse("P01", e.message)
+        }
+        catch (e:Exception){
+            //mresponse  =   JsonResponse("505", e.message)
+        }
+        return  mresponse
+    }
+    suspend fun getDefaultGroupDeller() : VasBillerGroup?{
+        return  mproxyDAOR.getCheckIFBillerGroupExit()
+    }
+    suspend fun LogVasBillerGroup(vasBillerGroup: List<VasBillerGroup>) {
+        mproxyDAOR.addVasBillerGroup(vasBillerGroup)
+    }
+    suspend fun CheckIfThereIsBillerGroupSix(groupID:Int): VasBillerFromGroup? {
+        return  mproxyDAOR.getCheckIFBillerFromGroupExit(groupID)
+    }
+    suspend fun getSavedBeneficiaryVas(sortC:String) : List<VasCustomerBase>? {
+        return mproxyDAOR.getVasCustomerBaseAll()
+    }
+    suspend fun validateCustomer(request: CustomerEnquiryRequestModel, api_token: String?): CustomerEnquiryResponseModel? {
+        var mresponse: CustomerEnquiryResponseModel?= null
+        val jsonbodyString:String = Gson().toJson(request)
+        val encbody: String? = ETLPerform.encrypt(jsonbodyString, pri_api_id, api_token!!, pri_mobile_mac, "")
+        try {
+            val mresul = mproxyRemote.validateVasCustomer(encbody!!)
+            if (mresul != null){
+                mresponse = if (mresul.isSuccessful){
+                    val mes = ETLPerform.decrypt(mresul.body().toString(), api_token!!)
+                    Gson().fromJson(mes,CustomerEnquiryResponseModel::class.java)
+                }else {
+                    null
+                }
+            }
+        }catch (e: SocketTimeoutException){
+            mresponse  =   null
+        }
+        catch (e:Exception){
+            mresponse  =   null
+        }
+        return  mresponse
+    }
+    suspend fun ProcessedToGetBillerByLocalOrRemote(billerID: Int, _viewModelEvent: SingleLiveEvent<VMEvent>, p_productListSelectedByBillerID: MutableLiveData<List<VasProductFromBiller>?>) {
+        _viewModelEvent.value = VMEvent.PROGRESSDIALOG("Please wait..", 1)
+        try {
+            p_productListSelectedByBillerID.value = getVasProductList(billerID)
+            if (p_productListSelectedByBillerID.value != null && p_productListSelectedByBillerID.value?.size!! > 0) {
+                _viewModelEvent.value = VMEvent.NAVIGATETOACTIVITY("BottomSheetProducts", 2)
+            } else {
+                val registration = getMerchantProfile()
+                if (registration != null) {
+                    val request = ParameterIDOnly(billerID.toString())
+                    val mresponse: List<PackagesModel>? =
+                        getProductListByBillerID(request, registration.api_token)
+                    if (mresponse != null) {
+                        p_productListSelectedByBillerID.value = mresponse.map {
+                            VasProductFromBiller(
+                                it.id,
+                                it.name,
+                                it.slug,
+                                it.billerId,
+                                it.amount
+                            )
+                        }
+                        LogVasProductFromBillerID(p_productListSelectedByBillerID.value!!)
+                        _viewModelEvent.value = VMEvent.NAVIGATETOACTIVITY("BottomSheetProducts", 2)
+                    } else {
+                        _viewModelEvent.value =
+                            VMEvent.TOASTDIALOG("Unable to download products due to internet connectivity")
+                    }
+                } else {
+                    _viewModelEvent.value = VMEvent.TOASTDIALOG("Merchant Profile cannot be empty")
+                }
+            }
+        } catch (e: Exception) {
+
+        }
+        _viewModelEvent.value = VMEvent.PROGRESSDIALOG("Please wait..", 0)
+    }
+
+    suspend fun InsertVasCustomerBase(vasCustomerBase: VasCustomerBase) : Long {
+        return  mproxyDAOR.insertVasCustomerBase(vasCustomerBase)
+    }
+    suspend fun getVasCustomerBaseByID(vasCustomerBaseID: String): VasCustomerBase? {
+        return mproxyDAOR.getVasCustomerBaseByID(vasCustomerBaseID)
+    }
+    suspend fun getVasProductList(billerID: Int): List<VasProductFromBiller>? {
+        return  mproxyDAOR.getVasProductListByBillerID(billerID)
+    }
+    suspend fun LogVasProductFromBillerID(value: List<VasProductFromBiller>) {
+        mproxyDAOR.addVasProductFromBiller(value)
+    }
+    suspend fun getProductListByBillerID(request: ParameterIDOnly, api_token: String?): List<PackagesModel>? {
+        var mresponse: List<PackagesModel>?= null
+        val jsonbodyString:String = Gson().toJson(request)
+        val encbody: String? = ETLPerform.encrypt(jsonbodyString, pri_api_id, api_token!!, pri_mobile_mac, "")
+        try {
+            val mresul = mproxyRemote.getProductListByBillerID(encbody!!)
+            if (mresul != null){
+                mresponse = if (mresul.isSuccessful){
+                    val mes = ETLPerform.decrypt(mresul.body().toString(), api_token!!)
+                    val typeToken = object : TypeToken<List<PackagesModel>>() {}.type
+                    Gson()?.fromJson<List<PackagesModel>>(mes, typeToken)
+                }else {
+                    null
+                }
+            }
+        }catch (e: SocketTimeoutException){
+            mresponse  =   null
+        }
+        catch (e:Exception){
+            mresponse  =   null
+        }
+        return  mresponse
+    }
+    suspend fun postVasTransaction(request: VasTransactionProcess, api_token: String?, vPin:String): VasTransactionProcessResponseModel? {
+        var mresponse: VasTransactionProcessResponseModel? = null;
+        val jsonbodyString:String = Gson().toJson(request)
+        val encbody: String? = ETLPerform.encrypt(jsonbodyString, pri_api_id, api_token!!, pri_mobile_mac, vPin)
+        try {
+            val mresul = mproxyRemote.posVasTransaction(encbody!!)
+            if (mresul != null){
+                if (mresul.isSuccessful){
+                    val mes = ETLPerform.decrypt(mresul.body().toString(), api_token!!)
+                    mresponse =     Gson().fromJson(mes, VasTransactionProcessResponseModel::class.java)
+                }else if (!mresul.isSuccessful){
+                    val mm4 = mresul.errorBody()?.source()?.buffer?.readString(Charset.defaultCharset())
+                    mresponse = if (ETLPerform.isValidJson(mm4.toString())){
+                        null
+                    }else {
+                        null
+                    }
+                }
+            }
+        }catch (e: SocketTimeoutException){
+            mresponse  =   VasTransactionProcessResponseModel("true", "", "Transaction timeout after 20second", "P01", "", "", null)
+        }
+        catch (e:Exception){
+            e.let {  mresponse  =   VasTransactionProcessResponseModel("true", "", it.message!!, "505", "", "", null) }
+        }
+        return  mresponse
+    }
+    suspend fun getListOfBillerModel(request: ParameterIDOnly, api_token: String?): List<BillersModel>? {
+        var mresponse: List<BillersModel>?= null
+        val jsonbodyString:String = Gson().toJson(request)
+        val encbody: String? = ETLPerform.encrypt(jsonbodyString, pri_api_id, api_token!!, pri_mobile_mac, "")
+        try {
+            val mresul = mproxyRemote.getBillerFromGroupID(encbody!!)
+            if (mresul != null){
+                mresponse = if (mresul.isSuccessful){
+                    val mes = ETLPerform.decrypt(mresul.body().toString(), api_token!!)
+                    val typeToken = object : TypeToken<List<BillersModel>>() {}.type
+                    Gson()?.fromJson<List<BillersModel>>(mes, typeToken)
+                }else {
+                    null
+                }
+            }
+        }catch (e: SocketTimeoutException){
+            mresponse  =   null
+        }
+        catch (e:Exception){
+            mresponse  =   null
+        }
+        return  mresponse
+    }
    suspend fun processNibbsPurchase(payload: IntellifinPurchaseRequest, processorID: Int?, tranType: Int = 1): Triple<String, String, IntellifinNibssResponse?> {
         var code = "505" // Default code for an error
         var msg = "Unknown Error"
@@ -1447,6 +1767,9 @@ class DashboardRepository(private val context: Context) {
 
         return input.take(minLength).padEnd(minLength, '0')
     }
+    suspend fun LogVasBillerFromGroup(billerFromGroups: List<VasBillerFromGroup>) {
+        mproxyDAOR.addVasBillerfromGroupID(billerFromGroups)
+    }
     private fun getInterswitchPrep(payload: IntellifinPurchaseRequest, tranType : Int = 1): IntellifinInterSwitchRequest {
         return IntellifinInterSwitchRequest(
             payload.merchantid, payload.pinblock ?: "", "370011", payload.amount, getCurrentUnixTime11Digits().toString(),
@@ -1454,6 +1777,18 @@ class DashboardRepository(private val context: Context) {
             "LA", "NG", "", payload.track2, payload.panseqno, "0", getCurrentUnixTime11Digits().toString().substring(0, 6),
             "${padMerchantValue(getCurrentUnixTime11Digits().toString(), 12) }", payload.iccdata, tranType.toString(), "566","566","5999", "0", payload.terminalid, "0"
         )
+    }
+    suspend fun getListOfBillerByGroupID(groupID:Int): List<VasBillerFromGroup>? {
+        return  mproxyDAOR.getListOfBillerByGroupID(groupID)
+    }
+    fun getMerchantProfile(): Registration? {
+        try {
+            val jsonString = FlatFile.prefs.pull(WPConvars.widerpay_user_profile, "")
+            return  Gson().fromJson(jsonString, Registration::class.java)
+        }catch (e :Exception){
+
+        }
+        return null
     }
     fun padMerchantValue(merchantValue: String, paddingValue: Int): String {
         require(paddingValue >= 0) { "Padding value must be non-negative" }

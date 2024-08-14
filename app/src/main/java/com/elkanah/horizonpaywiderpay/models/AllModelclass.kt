@@ -209,7 +209,7 @@ object  WPConvars {
 
     const val vas_determine_bottonClick = "vas_determine_bottonClick_Key"
     const val get_current_time:String = "get_current_time"
-    const val get_widerpay_packageName = "com.elkanahtech.ewallet"
+    const val get_widerpay_packageName = "com.elkanah.horizonpaywiderpay"
     const val update_force_flag:String = "update_force_flag_status"
     const val update_version_flag:String = "update_version_flag_status"
 

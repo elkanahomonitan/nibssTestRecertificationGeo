@@ -13,8 +13,11 @@ import android.os.Handler
 import android.os.Looper
 import android.os.RemoteException
 import android.view.View
+import android.widget.GridLayout
+import android.widget.HorizontalScrollView
 import android.widget.TextView
 import android.widget.Toast
+import androidx.activity.viewModels
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.lifecycle.Observer
@@ -29,10 +32,14 @@ import com.elkanah.horizonpaywiderpay.etlutil.CustomProgressDialog
 import com.elkanah.horizonpaywiderpay.factory.SelectAccountFactory
 import com.elkanah.horizonpaywiderpay.modalsheet.AdminLoginDialog
 import com.elkanah.horizonpaywiderpay.modalsheet.BottomSheetPrint
+import com.elkanah.horizonpaywiderpay.modalsheet.BottomSheetQuickLink
+import com.elkanah.horizonpaywiderpay.modalsheet.LogoutDialog
 import com.elkanah.horizonpaywiderpay.modalsheet.OkDialog
 import com.elkanah.horizonpaywiderpay.modalsheet.RadioDialog
 import com.elkanah.horizonpaywiderpay.modalsheet.TransferOkDialog
 import com.elkanah.horizonpaywiderpay.models.POSTransactionResponse
+import com.elkanah.horizonpaywiderpay.models.Transaction_History
+import com.elkanah.horizonpaywiderpay.models.TransferType
 import com.elkanah.horizonpaywiderpay.models.WPConvars
 import com.elkanah.horizonpaywiderpay.repository.DashboardRepository
 import com.elkanah.horizonpaywiderpay.services.BroadcastReceiverManager
@@ -103,12 +110,32 @@ class HomeActivity : AppCompatActivity() {
 
     sharedPref = this.getSharedPreferences(WPConvars.socket_information, Context.MODE_PRIVATE)
 
+    val horizontalScrollView: HorizontalScrollView = biding.homeLayoutTwo.horizontalScrollView
+    val gridLayout: GridLayout = biding.homeLayoutTwo.gridLayout
+// Ensure the GridLayout measures its height
+    gridLayout.post {
+        val gridLayoutHeight = gridLayout.height
+        val params = horizontalScrollView.layoutParams
+        params.height = gridLayoutHeight
+        horizontalScrollView.layoutParams = params
+    }
+
     val data = intent.getStringExtra("amount")
     if (data != null && repoMaster.isValidJson(data)) {
         //posViewModel.setAmount("200", "634636463465676")
         val jsonObject = JSONObject(data)
         val amount = jsonObject.getDouble("amount")
         val customerName = jsonObject.getString("customerName")
+
+        //log trx
+        var request = Transaction_History()
+        request.authCode = "3"
+        request.gatewayID = TransferType.NIP_TRANSFER.ID; request.narration = jsonObject.getString("userNarration")
+        request.amount = amount; request.local_reference = jsonObject.getString("requestReference")
+        request.customerName = jsonObject.getString("customerName"); request.customerPhoneNo = jsonObject.getString("useraccount")
+        request.transDate = jsonObject.getString("transacDate"); request.transTime = jsonObject.getString("transTime")
+        request.responseCode = "00"; request.remote_reference = jsonObject.getString("requestReference"); request.responseMessage = "Transfer Received"
+        posViewModel.storeTransferNotification(request)
 
         println("Amount: $amount")
         println("Customer Name: $customerName")
@@ -201,6 +228,17 @@ class HomeActivity : AppCompatActivity() {
                 startActivity(Intent(this, TransferBankActivity::class.java))
             }
             11 -> {repoMaster.copyToClipboard(this,"Copied", activityName!!); showMessage("Copied to clipboard")}
+            12 -> {
+                confirmLogout()
+                 }
+            13 -> {
+                val bottomSheet = BottomSheetQuickLink()
+                bottomSheet.isCancelable = true
+                bottomSheet.show(supportFragmentManager, "ModalBottomSheet")
+            }
+            14 -> {
+                startActivity(Intent(this, TransferWiderpayActivity::class.java))
+            }
             else -> {}
         }
     }
@@ -264,7 +302,7 @@ class HomeActivity : AppCompatActivity() {
             val boxImage = R.drawable.success_icon
             val title = "Transfer Received"
             val titleColor = R.color.green
-            alert.showDialog(this,boxImage, msg,amount,sender, title,"Print Receipt", titleColor, object :
+            alert.showDialog(this,boxImage, msg,amount,sender, title,"View Receipt", titleColor, object :
                 DialogTransferOkBoxCallBackInterface {
                 override fun onCancelClick() {
 
@@ -801,6 +839,22 @@ class HomeActivity : AppCompatActivity() {
         calendar.set(year, month, day)
         val dateFormat = SimpleDateFormat("yyyy-MM-dd", Locale.getDefault())
         return dateFormat.format(calendar.time)
+    }
+
+    private fun confirmLogout(){
+        val alert = LogoutDialog()
+        val message = "Are you sure you want to logout?" ; val title = "Confirmation"
+        alert.showDialog(this@HomeActivity, message, title, object : DialogBoxCallBackInterface {
+            override fun onCancelClcik() {
+
+            }
+            override fun onOkClick() {
+                val goLogin = Intent(this@HomeActivity, LoginActivity::class.java)
+                startActivity(goLogin)
+                finishAffinity()
+
+            }
+        })
     }
 
     var doubleBackToExitPressedOnce = false

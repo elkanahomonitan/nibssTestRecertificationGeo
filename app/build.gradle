@@ -23,8 +23,8 @@ android {
         applicationId "com.elkanah.horizonpaywiderpay"
         minSdkVersion 25
         targetSdk 33
-        versionCode 1
-        versionName "1.0"
+        versionCode 7
+        versionName "7.0"
 
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
 
@@ -32,6 +32,13 @@ android {
 
     buildTypes {
         release {
+
+            buildConfigField "String", "BASE_URL_MAIN", "\"${p.getProperty('BASE_URL_MAIN') ?: ''}\""
+            buildConfigField "String", "API_KEY", "\"${p.getProperty('API_KEY') ?: ''}\""
+            buildConfigField "String", "BASE_URL_MAIN_JWT", "\"${p.getProperty('BASE_URL_MAIN_JWT') ?: ''}\""
+            buildConfigField "String", "BASE_URL_MAIN_REQUERY", "\"${p.getProperty('BASE_URL_MAIN_REQUERY') ?: ''}\""
+            buildConfigField "String", "BASE_URL_UPDATE", "\"${p.getProperty('BASE_URL_UPDATE') ?: ''}\""
+
             minifyEnabled true
             shrinkResources true
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'

@@ -42,18 +42,22 @@
     <string name="next">Next</string>
     <string name="previous">Previous</string>
     <string name="password_text">Enter password</string>
-
+    <string name="search_services">Search Services</string>
     <string name="hello_first_fragment">Hello first fragment</string>
     <string name="hello_second_fragment">Hello second fragment. Arg: %1$s</string>
     <string name="dialog_app_select_title">Choose Application</string>
     <string name="selected_option_text">Please be advised that the selected option is automatically configured as the default.</string>
-
+    <string name="enter_phone_number">08123456789</string>
     <style name="CustomDialogTheme">
         <item name="android:windowBackground">@android:color/transparent</item>
     </style>
 
     <string name="server_url_local">ws://192.168.1.105:8787/coral</string>
     <string name="server_url">ws://96.127.155.74:5010/coral</string>
+    <string name="search_product">Search Product</string>
+    <string name="topup_label">Topup</string>
+    <string name="title_activity_utility">Utility Activity</string>
+    <string name="transfer_widerpay">Transfer to Widerpay Account</string>
 
 
     <string name="msg_printing">Printing</string>

@@ -53,6 +53,24 @@
                 android:value="" />
         </activity>
         <activity
+            android:name=".TopupActivity"
+            android:exported="false"
+            android:label="@string/topup_label"
+            android:parentActivityName=".HomeActivity">
+            <meta-data
+                android:name="android.app.lib_name"
+                android:value="" />
+        </activity>
+        <activity
+            android:name=".UtilityActivity"
+            android:exported="false"
+            android:label="@string/title_activity_utility"
+            android:parentActivityName=".HomeActivity">
+            <meta-data
+                android:name="android.app.lib_name"
+                android:value="" />
+        </activity>
+        <activity
             android:name=".PosActivity"
             android:exported="false"
             android:label="@string/pos_label"
@@ -144,13 +162,22 @@
                 android:value="" />
         </activity>
         <activity
-            android:name="com.elkanahtech.horizonmobile.screenplash.SplashActivity"
+            android:name="com.elkanah.horizonpaywiderpay.screenplash.SplashActivity"
             android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
 
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
+            <meta-data
+                android:name="android.app.lib_name"
+                android:value="" />
+        </activity>
+        <activity
+            android:name=".TransferWiderpayActivity"
+            android:exported="false"
+            android:label="@string/transfer_widerpay"
+            android:parentActivityName=".HomeActivity">
             <meta-data
                 android:name="android.app.lib_name"
                 android:value="" />

@@ -79,7 +79,7 @@ interface WiderpayService {
     @POST("VerifyingWiderpayCustomerID")
     suspend fun getWiderpayCustomerDetails(@Body encbody: String): Response<String?>
 
-    @POST("InstantTransferToAccount")
+    @POST("InstantTransferToAccountSubAccount")
     suspend fun submitInstantTransfer(@Body encbody: String): Response<String?>
 
     @POST("UpdateFMCToken")
