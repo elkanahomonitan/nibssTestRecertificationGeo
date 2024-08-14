@@ -1,0 +1,718 @@
+<?xml version="1.0" encoding="utf-8"?>
+<layout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+
+    <data>
+
+    </data>
+
+    <androidx.coordinatorlayout.widget.CoordinatorLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:id="@+id/main_parent">
+
+        <androidx.constraintlayout.widget.ConstraintLayout
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:animateLayoutChanges="true"
+            android:id="@+id/main_parent_one">
+
+            <androidx.appcompat.widget.LinearLayoutCompat
+                android:id="@+id/main_top"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:orientation="vertical"
+                android:background="@drawable/curved_effects_one"
+                app:layout_constraintLeft_toLeftOf="parent"
+                app:layout_constraintRight_toRightOf="parent"
+                app:layout_constraintTop_toTopOf="parent">
+
+                <androidx.appcompat.widget.LinearLayoutCompat
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:paddingTop="10sp"
+                    android:orientation="horizontal">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:layout_gravity="center"
+                        android:paddingBottom="10sp"
+                        android:paddingStart="20sp"
+                        android:textSize="20sp"
+                        android:textStyle="bold"
+                        android:textColor="@color/teal_900"
+                        android:text="Quick Link" />
+
+                    <ImageView
+                        android:id="@+id/close_icon"
+                        android:layout_width="40sp"
+                        android:layout_height="40sp"
+                        android:layout_gravity="end"
+                        android:layout_margin="10sp"
+                        android:src="@drawable/cancel_icon" />
+                </androidx.appcompat.widget.LinearLayoutCompat>
+
+
+                <LinearLayout
+                    android:visibility="gone"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="0sp"
+                    android:layout_marginBottom="20sp"
+                    android:layout_marginLeft="15sp"
+                    android:layout_marginRight="15sp"
+                    android:padding="15sp"
+                    android:background="@drawable/curved_effects_two"
+                    android:orientation="horizontal">
+
+                    <ImageView
+                        android:layout_width="25sp"
+                        android:layout_height="25sp"
+                        android:layout_marginEnd="5sp"
+                        android:layout_gravity="center"
+                        android:src="@android:drawable/ic_search_category_default" />
+
+                    <EditText
+                        android:id="@+id/search_field"
+                        android:layout_width="fill_parent"
+                        android:layout_height="wrap_content"
+                        android:hint="@string/search_services"
+                        android:layout_gravity="center"
+                        android:text=""
+                        android:background="@android:color/transparent" />
+
+                </LinearLayout>
+
+                <RelativeLayout
+                    android:id="@+id/ButtonLayout"
+                    android:layout_width="fill_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_alignParentBottom="true"
+                    android:layout_alignParentLeft="true"
+                    android:layout_centerHorizontal="true"
+                    android:baselineAligned="false"
+
+                    app:layout_constraintLeft_toLeftOf="parent"
+                    app:layout_constraintRight_toRightOf="parent"
+                    app:layout_constraintTop_toBottomOf="@id/main_top">
+
+                    <ScrollView
+                        android:id="@+id/scroll_view"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:fillViewport="true">
+
+                        <androidx.appcompat.widget.LinearLayoutCompat
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:orientation="vertical">
+
+                            <androidx.cardview.widget.CardView
+                                android:visibility="gone"
+                                android:layout_width="50dp"
+                                android:layout_height="50dp"
+                                app:cardCornerRadius="50dp"
+                                app:cardUseCompatPadding="false"
+                                app:cardBackgroundColor="@color/white">
+
+                                <ImageView
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:padding="8dp"
+                                    android:scaleType="centerCrop"
+                                    android:layout_gravity="center"
+                                    android:src="@drawable/widerpay_app_icon" />
+
+                            </androidx.cardview.widget.CardView>
+
+                            <HorizontalScrollView
+                                android:id="@+id/horizontal_scroll_view"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:fillViewport="true">
+
+                                <GridLayout
+                                    android:id="@+id/grid_layout"
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:columnCount="2"
+                                    android:rowCount="3"
+                                    android:layout_marginStart="10sp"
+                                    android:orientation="horizontal">
+                                    <androidx.appcompat.widget.LinearLayoutCompat
+                                        android:id="@+id/buy_data"
+                                        android:layout_width="0dp"
+                                        android:layout_height="wrap_content"
+                                        android:layout_row="0"
+                                        android:layout_column="0"
+                                        android:layout_columnWeight="1"
+                                        android:background="@drawable/curved_white_gray_border"
+                                        android:orientation="horizontal"
+                                        android:elevation="10dp"
+                                        android:layout_marginEnd="5dp"
+                                        android:layout_marginTop="9dp">
+
+                                        <View
+                                            android:layout_width="8dp"
+                                            android:layout_height="match_parent"
+                                            android:layout_marginStart="0dp"
+                                            android:background="@drawable/btn_purple_rounded_selector" />
+
+                                        <androidx.cardview.widget.CardView
+                                            android:layout_width="50dp"
+                                            android:layout_height="50dp"
+                                            app:strokeWidth="1dp"
+                                            android:elevation="10dp"
+                                            android:layout_marginVertical="10dp"
+                                            android:layout_marginStart="15dp"
+                                            android:layout_marginEnd="5dp"
+                                            app:strokeColor="@color/white"
+                                            app:cardCornerRadius="50dp"
+                                            app:cardUseCompatPadding="false"
+                                            app:cardBackgroundColor="@color/white">
+
+                                            <ImageView
+                                                android:layout_width="wrap_content"
+                                                android:layout_height="wrap_content"
+                                                android:padding="8dp"
+                                                android:layout_gravity="center"
+                                                android:adjustViewBounds="true"
+                                                android:scaleType="centerInside"
+                                                android:src="@drawable/data_topup_icon" />
+
+                                        </androidx.cardview.widget.CardView>
+
+                                        <TextView
+                                            android:layout_width="match_parent"
+                                            android:layout_height="wrap_content"
+                                            android:text="Buy Data"
+                                            android:textColor="@color/teal_900"
+                                            android:layout_gravity="center"
+                                            android:paddingLeft="5sp"
+                                            android:textStyle="bold"
+                                            android:textSize="16sp" />
+
+                                        <View
+                                            android:layout_width="match_parent"
+                                            android:layout_height="1sp"
+                                            android:background="@color/gray" />
+
+
+                                    </androidx.appcompat.widget.LinearLayoutCompat>
+
+                                    <androidx.appcompat.widget.LinearLayoutCompat
+                                        android:id="@+id/airtime_topup"
+                                        android:layout_width="0dp"
+                                        android:layout_height="wrap_content"
+                                        android:layout_row="0"
+                                        android:layout_column="1"
+                                        android:layout_columnWeight="1"
+                                        android:background="@drawable/curved_white_gray_border"
+                                        android:orientation="horizontal"
+                                        android:elevation="10sp"
+                                        android:layout_marginHorizontal="10sp"
+                                        android:layout_marginTop="9sp">
+
+                                        <View
+                                            android:layout_width="8sp"
+                                            android:layout_height="match_parent"
+                                            android:layout_marginStart="0sp"
+                                            android:background="@drawable/btn_purple_rounded_selector" />
+
+                                        <androidx.cardview.widget.CardView
+                                            android:layout_width="50dp"
+                                            android:layout_height="50dp"
+                                            app:strokeWidth="1dp"
+                                            android:elevation="10dp"
+                                            android:layout_marginVertical="10dp"
+                                            android:layout_marginStart="15dp"
+                                            android:layout_marginEnd="5dp"
+                                            app:strokeColor="@color/white"
+                                            app:cardCornerRadius="50dp"
+                                            app:cardUseCompatPadding="false"
+                                            app:cardBackgroundColor="@color/white">
+
+                                            <ImageView
+                                                android:layout_width="30sp"
+                                                android:layout_height="30sp"
+                                                android:padding="1sp"
+                                                android:layout_gravity="center"
+                                                android:adjustViewBounds="true"
+                                                android:scaleType="centerInside"
+                                                android:src="@drawable/topup_icon" />
+
+                                        </androidx.cardview.widget.CardView>
+
+                                        <TextView
+                                            android:layout_width="match_parent"
+                                            android:layout_height="wrap_content"
+                                            android:text="Airtime Topup"
+                                            android:textColor="@color/teal_900"
+                                            android:layout_gravity="center"
+                                            android:paddingLeft="5sp"
+                                            android:textStyle="bold"
+                                            android:textSize="16sp" />
+
+                                        <View
+                                            android:layout_width="match_parent"
+                                            android:layout_height="1sp"
+                                            android:background="@color/gray" />
+
+
+                                    </androidx.appcompat.widget.LinearLayoutCompat>
+
+                                    <!--row2-->
+                                    <androidx.appcompat.widget.LinearLayoutCompat
+                                        android:id="@+id/electricity_bill"
+                                        android:layout_width="0dp"
+                                        android:layout_height="wrap_content"
+                                        android:layout_row="1"
+                                        android:layout_column="0"
+                                        android:layout_columnWeight="1"
+                                        android:background="@drawable/curved_white_gray_border"
+                                        android:orientation="horizontal"
+                                        android:elevation="10sp"
+                                        android:layout_marginEnd="5sp"
+                                        android:layout_marginTop="9sp"
+                                        android:layout_marginBottom="10dp">
+
+                                        <View
+                                            android:layout_width="8sp"
+                                            android:layout_height="match_parent"
+                                            android:layout_marginStart="0sp"
+                                            android:background="@drawable/btn_purple_rounded_selector" />
+
+                                        <androidx.cardview.widget.CardView
+                                            android:layout_width="50dp"
+                                            android:layout_height="50dp"
+                                            app:strokeWidth="1dp"
+                                            android:elevation="10dp"
+                                            android:layout_marginVertical="10dp"
+                                            android:layout_marginStart="15dp"
+                                            android:layout_marginEnd="5dp"
+                                            app:strokeColor="@color/white"
+                                            app:cardCornerRadius="50dp"
+                                            app:cardUseCompatPadding="false"
+                                            app:cardBackgroundColor="@color/white">
+
+                                            <ImageView
+                                                android:layout_width="30sp"
+                                                android:layout_height="30sp"
+                                                android:padding="1sp"
+                                                android:layout_gravity="center"
+                                                android:adjustViewBounds="true"
+                                                android:scaleType="centerInside"
+                                                android:src="@drawable/electricity_icon" />
+
+                                        </androidx.cardview.widget.CardView>
+
+                                        <TextView
+                                            android:layout_width="match_parent"
+                                            android:layout_height="wrap_content"
+                                            android:text="Electricity"
+                                            android:textColor="@color/teal_900"
+                                            android:layout_gravity="center"
+                                            android:paddingLeft="5sp"
+                                            android:textStyle="bold"
+                                            android:textSize="16sp" />
+
+                                        <View
+                                            android:layout_width="match_parent"
+                                            android:layout_height="1sp"
+                                            android:background="@color/gray" />
+
+
+                                    </androidx.appcompat.widget.LinearLayoutCompat>
+
+                                    <androidx.appcompat.widget.LinearLayoutCompat
+                                        android:id="@+id/cable_tv"
+                                        android:layout_width="0dp"
+                                        android:layout_height="wrap_content"
+                                        android:layout_row="1"
+                                        android:layout_column="1"
+                                        android:layout_columnWeight="1"
+                                        android:background="@drawable/curved_white_gray_border"
+                                        android:orientation="horizontal"
+                                        android:elevation="10sp"
+                                        android:layout_marginHorizontal="10sp"
+                                        android:layout_marginTop="9sp">
+
+                                        <View
+                                            android:layout_width="8sp"
+                                            android:layout_height="match_parent"
+                                            android:layout_marginStart="0sp"
+                                            android:background="@drawable/btn_purple_rounded_selector" />
+
+                                        <androidx.cardview.widget.CardView
+                                            android:layout_width="50dp"
+                                            android:layout_height="50dp"
+                                            app:strokeWidth="1dp"
+                                            android:elevation="10dp"
+                                            android:layout_marginVertical="10dp"
+                                            android:layout_marginStart="15dp"
+                                            android:layout_marginEnd="5dp"
+                                            app:strokeColor="@color/white"
+                                            app:cardCornerRadius="50dp"
+                                            app:cardUseCompatPadding="false"
+                                            app:cardBackgroundColor="@color/white">
+
+                                            <ImageView
+                                                android:layout_width="30sp"
+                                                android:layout_height="30sp"
+                                                android:padding="1sp"
+                                                android:layout_gravity="center"
+                                                android:adjustViewBounds="true"
+                                                android:scaleType="centerInside"
+                                                app:tint="@color/md_deep_orange_700"
+                                                android:src="@drawable/cable_bill_icon" />
+
+                                        </androidx.cardview.widget.CardView>
+
+                                        <TextView
+                                            android:layout_width="match_parent"
+                                            android:layout_height="wrap_content"
+                                            android:text="Cable TV"
+                                            android:textColor="@color/teal_900"
+                                            android:layout_gravity="center"
+                                            android:paddingLeft="5sp"
+                                            android:textStyle="bold"
+                                            android:textSize="16sp" />
+
+                                        <View
+                                            android:layout_width="match_parent"
+                                            android:layout_height="1sp"
+                                            android:background="@color/gray" />
+
+
+                                    </androidx.appcompat.widget.LinearLayoutCompat>
+
+                                </GridLayout>
+
+                            </HorizontalScrollView>
+
+
+
+                            <androidx.appcompat.widget.LinearLayoutCompat
+                                android:visibility="gone"
+                                android:id="@+id/fund_transfer"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:background="@drawable/curved_white_gray_border"
+                                android:orientation="horizontal"
+                                android:elevation="10sp"
+                                android:layout_marginHorizontal="10sp"
+                                android:layout_marginTop="9sp">
+
+                                <View
+                                    android:layout_width="8sp"
+                                    android:layout_height="match_parent"
+                                    android:layout_marginStart="0sp"
+                                    android:background="@drawable/btn_purple_rounded_selector" />
+
+                                <androidx.cardview.widget.CardView
+                                    android:layout_width="50dp"
+                                    android:layout_height="50dp"
+                                    app:strokeWidth="1dp"
+                                    android:elevation="10dp"
+                                    android:layout_marginVertical="10dp"
+                                    android:layout_marginStart="15dp"
+                                    android:layout_marginEnd="5dp"
+                                    app:strokeColor="@color/white"
+                                    app:cardCornerRadius="50dp"
+                                    app:cardUseCompatPadding="false"
+                                    app:cardBackgroundColor="@color/white">
+
+                                    <ImageView
+                                        android:layout_width="30sp"
+                                        android:layout_height="30sp"
+                                        android:padding="1sp"
+                                        android:layout_gravity="center"
+                                        android:adjustViewBounds="true"
+                                        android:scaleType="centerInside"
+                                        android:src="@drawable/withdrawal_icon_new" />
+
+                                </androidx.cardview.widget.CardView>
+
+                                <TextView
+                                    android:layout_width="match_parent"
+                                    android:layout_height="wrap_content"
+                                    android:text="Fund Transfer"
+                                    android:textColor="@color/teal_900"
+                                    android:layout_gravity="center"
+                                    android:paddingLeft="5sp"
+                                    android:textStyle="bold"
+                                    android:textSize="16sp" />
+
+                                <View
+                                    android:layout_width="match_parent"
+                                    android:layout_height="1sp"
+                                    android:background="@color/gray" />
+
+
+                            </androidx.appcompat.widget.LinearLayoutCompat>
+
+                            <androidx.appcompat.widget.LinearLayoutCompat
+                                android:id="@+id/collections_button"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:background="@drawable/curved_white_gray_border"
+                                android:orientation="horizontal"
+                                android:elevation="10sp"
+                                android:layout_marginBottom="0sp"
+                                android:layout_marginHorizontal="10sp"
+                                android:layout_marginTop="9sp">
+
+                                <View
+                                    android:layout_width="8sp"
+                                    android:layout_height="match_parent"
+                                    android:layout_marginStart="0sp"
+                                    android:background="@drawable/btn_purple_rounded_selector" />
+
+                                <androidx.cardview.widget.CardView
+                                    android:layout_width="50dp"
+                                    android:layout_height="50dp"
+                                    app:strokeWidth="1dp"
+                                    android:elevation="10dp"
+                                    android:layout_marginVertical="10dp"
+                                    android:layout_marginStart="15dp"
+                                    android:layout_marginEnd="5dp"
+                                    app:strokeColor="@color/white"
+                                    app:cardCornerRadius="50dp"
+                                    app:cardUseCompatPadding="false"
+                                    app:cardBackgroundColor="@color/white">
+
+                                    <ImageView
+                                        android:layout_width="28sp"
+                                        android:layout_height="28sp"
+                                        android:padding="1sp"
+                                        android:layout_gravity="center"
+                                        android:adjustViewBounds="true"
+                                        android:scaleType="centerInside"
+                                        android:src="@drawable/school_icon" />
+
+                                </androidx.cardview.widget.CardView>
+
+                                <TextView
+                                    android:layout_width="match_parent"
+                                    android:layout_height="wrap_content"
+                                    android:text="Collections"
+                                    android:textColor="@color/teal_900"
+                                    android:layout_gravity="center"
+                                    android:paddingLeft="5sp"
+                                    android:textStyle="bold"
+                                    android:textSize="16sp" />
+
+                                <View
+                                    android:layout_width="match_parent"
+                                    android:layout_height="1sp"
+                                    android:background="@color/gray" />
+
+
+                            </androidx.appcompat.widget.LinearLayoutCompat>
+
+                            <androidx.appcompat.widget.LinearLayoutCompat
+                                android:id="@+id/transport_button"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:background="@drawable/curved_white_gray_border"
+                                android:orientation="horizontal"
+                                android:elevation="10sp"
+                                android:layout_marginBottom="0sp"
+                                android:layout_marginHorizontal="10sp"
+                                android:layout_marginTop="9sp">
+
+                                <View
+                                    android:layout_width="8sp"
+                                    android:layout_height="match_parent"
+                                    android:layout_marginStart="0sp"
+                                    android:background="@drawable/btn_purple_rounded_selector" />
+
+                                <androidx.cardview.widget.CardView
+                                    android:layout_width="50dp"
+                                    android:layout_height="50dp"
+                                    app:strokeWidth="1dp"
+                                    android:elevation="10dp"
+                                    android:layout_marginVertical="10dp"
+                                    android:layout_marginStart="15dp"
+                                    android:layout_marginEnd="5dp"
+                                    app:strokeColor="@color/white"
+                                    app:cardCornerRadius="50dp"
+                                    app:cardUseCompatPadding="false"
+                                    app:cardBackgroundColor="@color/white">
+
+                                    <ImageView
+                                        android:layout_width="28sp"
+                                        android:layout_height="28sp"
+                                        android:padding="1sp"
+                                        android:layout_gravity="center"
+                                        android:adjustViewBounds="true"
+                                        android:scaleType="centerInside"
+                                        android:src="@drawable/transport_disco" />
+
+                                </androidx.cardview.widget.CardView>
+
+                                <TextView
+                                    android:layout_width="match_parent"
+                                    android:layout_height="wrap_content"
+                                    android:text="Transport and Toll"
+                                    android:textColor="@color/teal_900"
+                                    android:layout_gravity="center"
+                                    android:paddingLeft="5sp"
+                                    android:textStyle="bold"
+                                    android:textSize="16sp" />
+
+                                <View
+                                    android:layout_width="match_parent"
+                                    android:layout_height="1sp"
+                                    android:background="@color/gray" />
+
+
+                            </androidx.appcompat.widget.LinearLayoutCompat>
+
+                            <androidx.appcompat.widget.LinearLayoutCompat
+                                android:id="@+id/betting_button"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:background="@drawable/curved_white_gray_border"
+                                android:orientation="horizontal"
+                                android:elevation="10sp"
+                                android:layout_marginBottom="0sp"
+                                android:layout_marginHorizontal="10sp"
+                                android:layout_marginTop="9sp">
+
+                                <View
+                                    android:layout_width="8sp"
+                                    android:layout_height="match_parent"
+                                    android:layout_marginStart="0sp"
+                                    android:background="@drawable/btn_purple_rounded_selector" />
+
+                                <androidx.cardview.widget.CardView
+                                    android:layout_width="50dp"
+                                    android:layout_height="50dp"
+                                    app:strokeWidth="1dp"
+                                    android:elevation="10dp"
+                                    android:layout_marginVertical="10dp"
+                                    android:layout_marginStart="15dp"
+                                    android:layout_marginEnd="5dp"
+                                    app:strokeColor="@color/white"
+                                    app:cardCornerRadius="50dp"
+                                    app:cardUseCompatPadding="false"
+                                    app:cardBackgroundColor="@color/white">
+
+                                    <ImageView
+                                        android:layout_width="28sp"
+                                        android:layout_height="28sp"
+                                        android:padding="1sp"
+                                        android:layout_gravity="center"
+                                        android:adjustViewBounds="true"
+                                        android:scaleType="centerInside"
+                                        android:src="@drawable/lottery_icon" />
+
+                                </androidx.cardview.widget.CardView>
+
+                                <TextView
+                                    android:layout_width="match_parent"
+                                    android:layout_height="wrap_content"
+                                    android:text="Betting and Lottery"
+                                    android:textColor="@color/teal_900"
+                                    android:layout_gravity="center"
+                                    android:paddingLeft="5sp"
+                                    android:textStyle="bold"
+                                    android:textSize="16sp" />
+
+                                <View
+                                    android:layout_width="match_parent"
+                                    android:layout_height="1sp"
+                                    android:background="@color/gray" />
+
+
+                            </androidx.appcompat.widget.LinearLayoutCompat>
+
+                            <androidx.appcompat.widget.LinearLayoutCompat
+                                android:id="@+id/church_button"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:background="@drawable/curved_white_gray_border"
+                                android:orientation="horizontal"
+                                android:elevation="10sp"
+                                android:layout_marginBottom="20sp"
+                                android:layout_marginHorizontal="10sp"
+                                android:layout_marginTop="9sp">
+
+                                <View
+                                    android:layout_width="8sp"
+                                    android:layout_height="match_parent"
+                                    android:layout_marginStart="0sp"
+                                    android:background="@drawable/btn_purple_rounded_selector" />
+
+                                <androidx.cardview.widget.CardView
+                                    android:layout_width="50dp"
+                                    android:layout_height="50dp"
+                                    app:strokeWidth="1dp"
+                                    android:elevation="10dp"
+                                    android:layout_marginVertical="10dp"
+                                    android:layout_marginStart="15dp"
+                                    android:layout_marginEnd="5dp"
+                                    app:strokeColor="@color/white"
+                                    app:cardCornerRadius="50dp"
+                                    app:cardUseCompatPadding="false"
+                                    app:cardBackgroundColor="@color/white">
+
+                                    <ImageView
+                                        android:layout_width="28sp"
+                                        android:layout_height="28sp"
+                                        android:padding="1sp"
+                                        android:layout_gravity="center"
+                                        android:adjustViewBounds="true"
+                                        android:scaleType="centerInside"
+                                        android:src="@drawable/religion_icon" />
+
+                                </androidx.cardview.widget.CardView>
+
+                                <TextView
+                                    android:layout_width="match_parent"
+                                    android:layout_height="wrap_content"
+                                    android:text="Church Collections"
+                                    android:textColor="@color/teal_900"
+                                    android:layout_gravity="center"
+                                    android:paddingLeft="5sp"
+                                    android:textStyle="bold"
+                                    android:textSize="16sp" />
+
+                                <View
+                                    android:layout_width="match_parent"
+                                    android:layout_height="1sp"
+                                    android:background="@color/gray" />
+
+
+                            </androidx.appcompat.widget.LinearLayoutCompat>
+
+                        </androidx.appcompat.widget.LinearLayoutCompat>
+
+                    </ScrollView>
+
+                    <View
+                        android:layout_width="match_parent"
+                        android:layout_height="400sp"
+                        android:background="@android:color/transparent"
+                        android:layout_alignParentBottom="true" />
+
+                    <androidx.appcompat.widget.AppCompatButton
+                        android:visibility="gone"
+                        android:id="@+id/refresh_list"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="Refresh"
+                        android:textStyle="bold"
+                        android:drawableTint="@color/white"
+                        android:background="@drawable/gradient_background"
+                        android:textColor="@color/white"
+                        android:layout_alignParentBottom="true" />
+                </RelativeLayout>
+            </androidx.appcompat.widget.LinearLayoutCompat>
+
+        </androidx.constraintlayout.widget.ConstraintLayout>
+    </androidx.coordinatorlayout.widget.CoordinatorLayout>
+</layout>
