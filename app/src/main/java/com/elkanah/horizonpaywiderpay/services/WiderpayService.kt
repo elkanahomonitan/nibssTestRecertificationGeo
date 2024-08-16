@@ -38,6 +38,9 @@ interface WiderpayService {
 
     @POST("GetSuperAdminBalance")
     suspend fun getBalance(@Body request: String): Response<String?>
+    @POST("GetBalanceBySubOrAdmin")
+    suspend fun getBalanceBySubOrAdmin(@Body request: String): Response<String?>
+
 
     @POST("GetBankSortCode")
     suspend fun getAllBanks(@Body request: String): Response<String?>
@@ -121,6 +124,10 @@ interface WiderpayService {
 
     @POST("getVirtualAccountBySubUserAccount")
     suspend fun getVirtualAccountBySubUserAccount(@Body encbody: String): Response<String?>
+
+    @POST("POSCheckBalance")
+    suspend fun POSCheckBalance(@Body encbody: String): Response<String?>
+
 
 
 

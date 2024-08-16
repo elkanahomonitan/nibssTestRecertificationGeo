@@ -53,7 +53,7 @@ class PosActivity : AppCompatActivity() {
     }
 
     private fun initialisedActions() {
-        //posViewModel.getChargesOftransactionType()
+        posViewModel.getChargesOftransactionType()
         posViewModel.viewModelEvent.observe(this, Observer {
             when(it)
             {

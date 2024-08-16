@@ -98,6 +98,7 @@ class PurchaseActivity : AppCompatActivity() {
                 is VMEvent.STOP_PROGRESSDIALOG_DISPLAYERROMSG -> stopProgressDilogAndDisplayMessage(it.flagCode, it.textMessage)
                 is VMEvent.STOP_PROGRESSDIALOG_DISPLAYRESPONSE -> stopProgressDilogAndDisplayReceipt(it.flagCode, it.response)
                 //is VMEvent.SHOW_RECEIPT -> showReceiptDialog(it.history)
+                is VMEvent.PROCESSDONEDIALOG -> processDone(it.messageone,it.messagetwo)
                 else -> {}
             }
         })
@@ -158,7 +159,28 @@ class PurchaseActivity : AppCompatActivity() {
             }
         }catch (ex:Exception){}
     }
+    private fun processDone(balance: String, pan:String){
+        try{
+            if (progressDialog != null){progressDialog.stop()}
+            if(!balance.isNullOrBlank()){
+                val alert = OkDialog()
+                val boxImage = R.drawable.ic_naira
+                val titleColor = R.color.purple
+                val messageColor = R.color.black
+                val message = balance; val title = "Account Balance"
+                val panMasked = "Masked PAN:\n$pan"
+                alert.showDialog(this,boxImage, message, panMasked, title, "OK",titleColor,messageColor, object :
+                    DialogOkBoxCallBackInterface {
+                    override fun onOkClick() {
+                        //showDashboard(activityName)
+                        finish()
+                    }
 
+                })
+            }
+        }catch (ex:Exception){}
+        // if(!message.isNullOrBlank()){Toast.makeText(this, message, Toast.LENGTH_SHORT).show()}
+    }
 
     override fun onDestroy() {
         super.onDestroy()
@@ -192,7 +214,8 @@ class PurchaseActivity : AppCompatActivity() {
             val boxImage = R.drawable.failed_trx
             val title = "Information"
             val titleColor = R.color.green
-            alert.showDialog(this,boxImage, msg, title,"OK", titleColor, object :
+            val messageColor = R.color.black
+            alert.showDialog(this,boxImage, msg,"", title,"OK", titleColor, messageColor, object :
                 DialogOkBoxCallBackInterface {
                 override fun onOkClick() {
                     //showDashboard(activityName)
@@ -228,7 +251,8 @@ class PurchaseActivity : AppCompatActivity() {
                     "00" -> R.color.green
                     else -> R.color.red
                 }
-            alert.showDialog(this,boxImage, msg, title,"View Receipt",titleColor, object :
+            val messageColor = R.color.black
+            alert.showDialog(this,boxImage, msg,"", title,"View Receipt",titleColor, messageColor, object :
                 DialogOkBoxCallBackInterface {
                 override fun onOkClick() {
                     //showDashboard(activityName)

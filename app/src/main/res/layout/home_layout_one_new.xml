@@ -73,6 +73,7 @@
 
             </androidx.appcompat.widget.LinearLayoutCompat>
             <androidx.appcompat.widget.LinearLayoutCompat
+                android:visibility="gone"
                 android:id="@+id/refresh_btn"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
@@ -144,13 +145,27 @@
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="Balance:"
+                            android:text="POS Approved Count:"
+                            android:textSize="12dp"
+                            android:textStyle="bold"
                             android:textColor="@color/gray_light"
                             app:layout_constraintLeft_toLeftOf="parent"
                             app:layout_constraintRight_toRightOf="parent"
                             app:layout_constraintTop_toTopOf="parent"/>
                         <TextView
-                            android:id="@+id/totAmount"
+                            android:id="@+id/totCountApproved"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="@{vmHome.totCountApproved}"
+                            android:textColor="@color/white"
+                            android:textStyle="bold"
+                            android:textSize="20sp"
+                            app:layout_constraintLeft_toLeftOf="parent"
+                            app:layout_constraintRight_toRightOf="parent"
+                            app:layout_constraintTop_toTopOf="parent"/>
+                        <TextView
+                            android:visibility="gone"
+                            android:id="@+id/totAmountMain"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:text="@{vmHome.totAmount}"
@@ -164,16 +179,18 @@
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="20sp"
-                            android:text="Count:"
+                            android:text="POS Failed Count:"
+                            android:textSize="12dp"
+                            android:textStyle="bold"
                             android:textColor="@color/gray_light"
                             app:layout_constraintLeft_toLeftOf="parent"
                             app:layout_constraintRight_toRightOf="parent"
                             app:layout_constraintTop_toTopOf="parent"/>
                         <TextView
-                            android:id="@+id/totCount"
+                            android:id="@+id/totCountFailed"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="@{vmHome.totCount}"
+                            android:text="@{vmHome.totCountFailed}"
                             android:textColor="@color/white"
                             android:textStyle="bold"
                             android:textSize="20sp"

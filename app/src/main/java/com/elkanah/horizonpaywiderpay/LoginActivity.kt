@@ -185,8 +185,9 @@ class LoginActivity : AppCompatActivity() {
           val alert = OkDialog()
           val boxImage = R.drawable.timeout_icon
           val titleColor = R.color.green
+          val messageColor = R.color.black
           val message = "It seems you have been away for a while." ; val title = "Session Timeout"
-          alert.showDialog(this,boxImage, null, message, title,titleColor, object :
+          alert.showDialog(this,boxImage,  message,"", title,"Ok",titleColor, messageColor, object :
               DialogOkBoxCallBackInterface {
               override fun onOkClick() {
                   //showDashboard(activityName)

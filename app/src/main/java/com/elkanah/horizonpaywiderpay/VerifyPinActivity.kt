@@ -92,10 +92,11 @@ class VerifyPinActivity : BaseActivity() {
         val alert = OkDialog()
         val boxImage = R.drawable.success_icon
         val titleColor = R.color.green
+        val messageColor = R.color.black
         var message = "Pay with fingerprint enabled successfully!" ;
         if(!mflag){message = "Pay with fingerprint disabled successfully!" ; }
         val title = "PIN Verified"
-        alert.showDialog(this, boxImage, message, title,"Ok",titleColor, object :
+        alert.showDialog(this, boxImage, message,"", title,"Ok",titleColor, messageColor, object :
             DialogOkBoxCallBackInterface {
             override fun onOkClick() {
                 showDashboard(activityName)

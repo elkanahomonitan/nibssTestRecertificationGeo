@@ -90,8 +90,9 @@ class ResetPinActivity : BaseActivity() {
         val alert = OkDialog()
         val boxImage = R.drawable.success_icon
         val titleColor = R.color.green
+        val messageColor = R.color.black
         val message = "Your PIN has been changed successfully!" ; val title = "PIN Changed"
-        alert.showDialog(this, boxImage,  message, title,"Ok",titleColor, object :
+        alert.showDialog(this, boxImage,  message,"", title,"Ok",titleColor, messageColor, object :
             DialogOkBoxCallBackInterface {
             override fun onOkClick() {
                 showDashboard(activityName)

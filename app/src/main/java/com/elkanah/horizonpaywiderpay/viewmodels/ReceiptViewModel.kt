@@ -39,7 +39,7 @@ class ReceiptViewModel(private val mproxy: DashboardRepository): ViewModel() {
 
     init {
         unwantedControlCardPaymentFlag.value = true; showStatus.value = false
-
+        unwantedControlVasWithToken.value = false;
     }
 
 

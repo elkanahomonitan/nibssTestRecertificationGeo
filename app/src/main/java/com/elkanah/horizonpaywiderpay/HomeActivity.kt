@@ -181,9 +181,9 @@ class HomeActivity : AppCompatActivity() {
             when(it)
             {
                 is VMEvent.NAVIGATETOACTIVITY -> showNextScreen(it.activityName, it.flag)
-                is VMEvent.TOASTDIALOG -> {
-                    Toast.makeText(this, it.message, Toast.LENGTH_LONG).show() }
+                is VMEvent.TOASTDIALOG -> showMessage(it.message)
                 is VMEvent.PROGRESSDIALOG -> showProgressBar(it.message, it.flag)
+                is VMEvent.ALERTDIALOG -> processDone(it.message)
 
                 else -> {}
             }
@@ -239,6 +239,17 @@ class HomeActivity : AppCompatActivity() {
             14 -> {
                 startActivity(Intent(this, TransferWiderpayActivity::class.java))
             }
+            15 -> {
+                adminLogin("Enter your PIN",
+                    "Please enter your PIN then click Proceed or Close to dismiss.",
+                    "Enter PIN", 2,3)
+            }
+            16 -> {
+                var amt = 0
+                val intent = Intent(this, PurchaseActivity::class.java)
+                intent.putExtra("amount", amt)
+                startActivity(intent)
+            }
             else -> {}
         }
     }
@@ -282,6 +293,14 @@ class HomeActivity : AppCompatActivity() {
                                 startActivity(intent)
                             } else {
                                 showMessage("Incorrect Supervisor PIN")
+                            }
+                        }
+                        3 -> {
+                            if (!enteredPassword.isNullOrBlank()  || enteredPassword.length == 4 ) {
+                                posViewModel.getBalanceDetail(enteredPassword)
+
+                            } else {
+                                showMessage("Please enter your four digits PIN")
                             }
                         }
                     }
@@ -365,8 +384,10 @@ class HomeActivity : AppCompatActivity() {
                         if (!formattedAmount?.contains(".")!!) "$formattedAmount.00" else formattedAmount
                     } ?: "0.00"
                     val totAmt = "NGN $mAmount"
-                    biding.homeLayoutOne.totAmount.setText(totAmt)
-                    biding.homeLayoutOne.totCount.setText(data.totCount)
+                    //biding.homeLayoutOne.totAmount.setText(totAmt)
+                    //biding.homeLayoutOne.totCount.setText(data.totCount)
+                    biding.homeLayoutOne.totCountApproved.setText(data.totCountApproved)
+                    biding.homeLayoutOne.totCountFailed.setText(data.totCountFailed)
 
                 }
             })
@@ -381,7 +402,27 @@ class HomeActivity : AppCompatActivity() {
         }
     }
     private fun showMessage(message: String){
-        Toast.makeText(this, message, Toast.LENGTH_SHORT).show()
+        if(!message.isNullOrBlank()){Toast.makeText(this, message, Toast.LENGTH_SHORT).show()}
+    }
+
+    private fun processDone(balance: String){
+        try{
+          if(!balance.isNullOrBlank()){
+              val alert = OkDialog()
+              val boxImage = R.drawable.ic_naira
+              val titleColor = R.color.purple
+              val messageColor = R.color.black
+              val message = balance; val title = "Account Balance"
+              alert.showDialog(this,boxImage, message,"", title, "OK",titleColor,messageColor, object :
+                  DialogOkBoxCallBackInterface {
+                  override fun onOkClick() {
+                      //showDashboard(activityName)
+                  }
+
+              })
+          }
+        }catch (ex:Exception){}
+       // if(!message.isNullOrBlank()){Toast.makeText(this, message, Toast.LENGTH_SHORT).show()}
     }
 
     private fun showSupportBottomSheet() {
@@ -456,7 +497,7 @@ class HomeActivity : AppCompatActivity() {
                 var printerR = DeviceHelper.getPrinter()
                 var endOfDaySummarryText = if (flag) "Printing END OF DAY" else "Printing END OF DAY SUMMARY"
 
-                val chunkSize = if (flag && it!!.size >= 10) 10 else it!!.size
+                val chunkSize = if (flag && it!!.size >=1) 1 else it!!.size
                 val chunks = it!!.chunked(chunkSize)
                 var currentChunkIndex = 0
 

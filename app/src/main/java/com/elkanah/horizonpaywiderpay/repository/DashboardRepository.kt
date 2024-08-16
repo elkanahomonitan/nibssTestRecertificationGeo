@@ -203,10 +203,10 @@ class DashboardRepository(private val context: Context) {
         }
         return  mresponse
     }
-    suspend fun getBalance():JsonResponse? {
+    suspend fun getBalance(cpin:String):JsonResponse? {
         var api_key:String? = null
         var mresponse:JsonResponse? = null; val username = pri_api_id; val mobile_mac = pri_mobile_mac
-        val request = UserAccount(username, "", mobile_mac)
+        val request = UserAccount(username, "", mobile_mac,cpin)
 
         val reg = mproxyDAOR.getOnlyRegister(1)
         if (reg != null){
@@ -220,8 +220,10 @@ class DashboardRepository(private val context: Context) {
         println(api_key)
         println(mobile_mac)
         val encbody: String? = ETLPerform.encrypt(jsonbodyString, username, api_key!!, mobile_mac, "")
+        println(encbody)
+        var mresul = mproxyRemote.getBalance(encbody!!)
+        if(!cpin.isNullOrBlank()){ mresul = mproxyRemote.getBalanceBySubOrAdmin(encbody!!)}
 
-        val mresul = mproxyRemote.getBalance(encbody!!)
         if (mresul != null){
             mresponse = if (mresul.isSuccessful){
                 val mes = ETLPerform.decrypt(mresul.body().toString(), api_key!!)
@@ -1359,18 +1361,44 @@ class DashboardRepository(private val context: Context) {
     {
         var code = "505" // Default code for an error
         var msg = "Unknown Error" ;  var mresponse: POSTransactionResponse? = POSTransactionResponse("")
+        var mCardresponse: CardBalance? = CardBalance("")
+        var api_key:String? = null
 
         val jsonbodyString:String = Gson().toJson(request)
-        val encbody: String? = ETLPerform.encrypt(jsonbodyString, null, api_token!!, "macAddress", "")
+        var encbody: String? = ETLPerform.encrypt(jsonbodyString,null, api_token!!, "macAddress", "")
+        if(request.realamount == "000"){
+            var mresponse:JsonResponse? = null; val username = pri_api_id; val mobile_mac = pri_mobile_mac
+
+            val reg = mproxyDAOR.getOnlyRegister(1)
+            if (reg != null){
+                api_key = reg.api_token
+            }
+            encbody = ETLPerform.encrypt(jsonbodyString, username, api_key!!, mobile_mac, "")
+        }
         try {
-          var mresult =   mproxyRemote.submitPOSPurchasedDesktop(encbody!!)
+            val mresult = if (request.realamount == "000") {
+                mproxyRemote.POSCheckBalance(encbody!!)
+            } else {
+                mproxyRemote.submitPOSPurchasedDesktop(encbody!!)
+            }
           if (mresult == null) return Triple(code, "Empty response", mresponse)
 
           if (mresult?.isSuccessful == true){
-              val mes = ETLPerform.decrypt(mresult.body().toString(), api_token!!)
-              mresponse = Gson()?.fromJson(mes, POSTransactionResponse::class.java)
-              return Triple("00", "Successful", mresponse)
-              //transfer the reponse to interswitch resoponse
+              if(request.realamount.equals("000")){
+                  val mes = ETLPerform.decrypt(mresult.body().toString(), api_key!!)
+                  mCardresponse = Gson()?.fromJson(mes, CardBalance::class.java)
+                  mresponse?.totalApprovedAmount = mCardresponse?.availableBalance?.toDoubleOrNull() ?: 0.0
+                  mresponse?.totalDeclinedAmount = mCardresponse?.currentBalance?.toDoubleOrNull() ?: 0.0
+                  mresponse?.pan = mCardresponse?.pan
+                  return Triple("00", "Done", mresponse)
+                  //transfer the reponse to interswitch resoponse
+              }else{
+                  val mes = ETLPerform.decrypt(mresult.body().toString(), api_token!!)
+                  mresponse = Gson()?.fromJson(mes, POSTransactionResponse::class.java)
+                  return Triple("00", "Successful", mresponse)
+                  //transfer the reponse to interswitch resoponse
+              }
+
           }else{
               val mm4 = mresult?.errorBody()?.source()?.buffer?.readString(Charset.defaultCharset())
           }

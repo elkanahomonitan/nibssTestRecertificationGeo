@@ -70,6 +70,17 @@
                     android:maxLength="12"
                     android:inputType="numberDecimal"/>
 
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text='@{"Charges: ₦" + vmPos.chargesDisplay}'
+                    android:layout_marginHorizontal="20sp"
+                    android:textColor="@color/white"
+                    android:layout_gravity="end"
+                    android:textStyle="bold"
+                    android:padding="5sp"
+                    android:textSize="18sp"/>
+
                 <androidx.appcompat.widget.LinearLayoutCompat
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
@@ -98,6 +109,7 @@
                         android:background="@null"
                         android:focusable="true"
                         android:hint="0.00"
+                        android:onTextChanged="@{(text, start, before, count) -> vmPos.onTextChanged(text, start, before, count)}"
                         android:inputType="numberDecimal"
                         android:longClickable="false"
                         android:maxLength="12"
