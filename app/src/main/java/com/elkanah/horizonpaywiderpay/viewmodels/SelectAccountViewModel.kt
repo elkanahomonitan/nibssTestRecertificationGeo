@@ -94,7 +94,7 @@ class SelectAccountViewModel(private val mproxy: DashboardRepository): ViewModel
     val unwantedControlVasWithToken = MutableLiveData<Boolean>()
     val unwantedControlPosTransactionFlag = MutableLiveData<Boolean>()
     val beneficiaryDescp = MutableLiveData<String?>()
-    var versionCode = "V7"
+    var versionCode = "V8"
 
     init {
         accountType.value = "00" ;  processorType.value = "00"
