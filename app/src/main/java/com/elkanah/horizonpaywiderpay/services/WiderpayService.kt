@@ -121,12 +121,6 @@ interface WiderpayService {
 
     @POST("getVirtualAccountBySubUserAccount")
     suspend fun getVirtualAccountBySubUserAccount(@Body encbody: String): Response<String?>
-
-
-
-
-
-
     companion object {
         var retrofitService: WiderpayService? = null
         fun getInstance(context: Context, mFlag: Boolean, oType:Int) : WiderpayService {
