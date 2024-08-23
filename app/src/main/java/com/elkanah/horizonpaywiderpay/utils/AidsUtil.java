@@ -1344,6 +1344,18 @@ public class AidsUtil {
                 .build();
         capkEntityList.add(capkCup0x0A);
 
+        capkCup0x0A = CapkEntity.builder()
+                .RID("A000000371")
+                .capkIndex(0x05)
+                .arithInd(0x01)
+                .hashInd(0x01)
+                .expDate("241231")
+                .modul("B036A8CAE0593A480976BFE84F8A67759E52B3D9F4A68CCC37FE720E594E5694CD1AE20E1B120D7A18FA5C70E044D3B12E932C9BBD9FDEA4BE11071EF8CA3AF48FF2B5DDB307FC752C5C73F5F274D4238A92B4FCE66FC93DA18E6C1CC1AA3CFAFCB071B67DAACE96D9314DB494982F5C967F698A05E1A8A69DA931B8E566270F04EAB575F5967104118E4F12ABFF9DEC92379CD955A10675282FE1B60CAD13F9BB80C272A40B6A344EA699FB9EFA6867")
+                .exponent("03")
+                .checkSum("676822D335AB0D2C3848418CB546DF7B6A6C32C0")
+                .build();
+        capkEntityList.add(capkCup0x0A);
+
         return capkEntityList;
 
     }
