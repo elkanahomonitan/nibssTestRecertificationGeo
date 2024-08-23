@@ -1,0 +1,498 @@
+<?xml version="1.0" encoding="utf-8"?>
+<layout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools">
+
+    <data>
+        <import type="android.view.View"/>
+        <variable
+            name="vmUtility"
+            type="com.elkanah.horizonpaywiderpay.viewmodels.TopupViewModel" />
+    </data>
+
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="@drawable/gradient_background"
+        android:fillViewport="true">
+        <androidx.appcompat.widget.LinearLayoutCompat
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical">
+
+            <androidx.constraintlayout.widget.ConstraintLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginVertical="20sp"
+                android:layout_marginHorizontal="10sp"
+                android:paddingBottom="30sp"
+                android:elevation="20sp"
+                android:background="@drawable/curved_effects_one"
+                tools:context=".ui.UtilityActivity">
+
+
+                <androidx.appcompat.widget.AppCompatButton
+                    android:id="@+id/select_beneficiary"
+                    android:layout_width="170sp"
+                    android:layout_height="40sp"
+                    android:background="@drawable/curved_effects_btn_one"
+                    android:textColor="@color/white"
+                    android:paddingStart="15sp"
+                    android:paddingEnd="20sp"
+                    android:layout_gravity="center"
+                    android:layout_marginEnd="-15sp"
+                    android:layout_marginBottom="5sp"
+                    android:textStyle="bold"
+                    android:elevation="10sp"
+                    android:textSize="10sp"
+                    android:drawableStart="@drawable/contact_list_icon"
+                    android:text="Select Beneficiary"
+
+                    app:layout_constraintTop_toTopOf="parent"
+                    app:layout_constraintRight_toRightOf="parent"
+                    app:layout_constraintTop_toBottomOf="parent"
+                    android:onClick="@{() -> vmUtility.populateBeneficiaries()}"
+                    />
+
+
+                <TextView
+                    android:id="@+id/provider_text_main"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="Select Provider"
+                    android:textStyle="bold"
+                    android:textColor="@color/black"
+                    android:layout_marginTop="40sp"
+                    android:layout_marginHorizontal="30sp"
+                    app:layout_constraintTop_toTopOf="@id/select_beneficiary"
+                    app:layout_constraintLeft_toLeftOf="parent"
+                    app:layout_constraintRight_toRightOf="parent"
+
+                    app:layout_constraintTop_toBottomOf="@id/select_product_view"/>
+
+                <androidx.appcompat.widget.LinearLayoutCompat
+                    android:id="@+id/select_product_view"
+                    android:onClick="@{() -> vmUtility.populateBiller()}"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="10sp"
+                    android:layout_marginBottom="0sp"
+                    android:layout_marginHorizontal="20sp"
+                    android:paddingHorizontal="10sp"
+                    android:paddingVertical="0sp"
+                    android:elevation="20sp"
+                    android:background="@drawable/curved_effects_two"
+                    android:orientation="horizontal"
+                    app:layout_constraintLeft_toLeftOf="parent"
+                    app:layout_constraintRight_toRightOf="parent"
+                    app:layout_constraintTop_toBottomOf="@id/provider_text_main">
+
+
+                    <com.google.android.material.textfield.TextInputLayout
+                        android:id="@+id/bank_view"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:background="@android:color/transparent"
+                        app:boxStrokeWidth="0dp"
+                        app:boxStrokeWidthFocused="0dp"
+                        android:focusable="false"
+                        android:layout_weight="1"
+                        android:hint="Select Provider">
+
+                        <!--this is the actual edit text which takes the input-->
+                        <com.google.android.material.textfield.TextInputEditText
+                            android:id="@+id/select_plan"
+                            android:onClick="@{() -> vmUtility.populateBiller()}"
+                            android:background="@android:color/transparent"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:text="@{vmUtility.p_selectedBillerName}"
+                            android:focusable="false"
+                            android:textSize="16sp" />
+
+                    </com.google.android.material.textfield.TextInputLayout>
+
+
+                    <com.google.android.material.textfield.TextInputLayout
+                        android:visibility="gone"
+                        android:id="@+id/filledTextField"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:background="@android:color/transparent"
+                        app:boxStrokeWidth="0dp"
+                        app:boxStrokeWidthFocused="0dp"
+                        android:layout_weight="1"
+                        android:hint="Select Data Plan">
+
+                        <!--this is the actual edit text which takes the input-->
+                        <androidx.appcompat.widget.AppCompatSpinner
+                            android:id="@+id/plan"
+                            android:layout_width="fill_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:spinnerMode="dropdown"
+                            android:textSize="15sp"
+                            app:popupTheme="@style/AppTheme.PopupOverlay"
+                            android:layout_gravity="center"
+                            android:hint="Plan"
+                            android:background="@android:color/transparent" />
+
+                    </com.google.android.material.textfield.TextInputLayout>
+
+                    <ImageView
+                        android:onClick="@{() -> vmUtility.populateBiller()}"
+                        android:layout_width="25sp"
+                        android:layout_height="25sp"
+                        android:layout_gravity="center"
+                        android:src="@drawable/arrow_right" />
+                </androidx.appcompat.widget.LinearLayoutCompat>
+
+
+                <TextView
+                    android:id="@+id/mobile_text"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="@{vmUtility.p_meter_label}"
+                    android:textStyle="bold"
+                    android:textColor="@color/black"
+                    android:layout_marginTop="20sp"
+                    android:layout_marginHorizontal="30sp"
+                    app:layout_constraintLeft_toLeftOf="parent"
+                    app:layout_constraintRight_toRightOf="parent"
+                    app:layout_constraintTop_toBottomOf="@id/select_product_view"/>
+
+                <LinearLayout
+                    android:id="@+id/phone_number_view"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="25sp"
+                    android:layout_marginBottom="10sp"
+                    android:layout_marginHorizontal="20sp"
+                    android:paddingHorizontal="10sp"
+                    android:paddingVertical="8sp"
+                    android:elevation="20sp"
+                    android:background="@drawable/curved_effects_two"
+                    android:orientation="horizontal"
+                    app:layout_constraintTop_toTopOf="@id/mobile_text"
+                    app:layout_constraintLeft_toLeftOf="parent"
+                    app:layout_constraintRight_toRightOf="parent"
+                    app:layout_constraintTop_toBottomOf="parent">
+                    <ImageView
+                        android:layout_width="25sp"
+                        android:layout_height="25sp"
+                        android:layout_marginEnd="10sp"
+                        android:layout_gravity="center"
+                        android:src="@drawable/number_icon"/>
+
+
+                    <EditText
+                        android:id="@+id/field_phone_number"
+                        android:layout_width="0sp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:layout_gravity="center"
+                        android:hint="@{vmUtility.p_meter_text}"
+                        android:textColorHint="@color/gray"
+                        android:textStyle="bold"
+                        android:text="@={vmUtility.p_customer_id}"
+                        android:background="@android:color/transparent" />
+
+                    <androidx.appcompat.widget.AppCompatButton
+                        android:id="@+id/validate_btn"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_gravity="center"
+                        android:background="@drawable/curved_effects_btn_green"
+                        android:letterSpacing="0.1"
+                        android:onClick="@{() -> vmUtility.validateCustomer()}"
+                        android:paddingHorizontal="10sp"
+                        android:text="Validate"
+                        android:textAllCaps="false"
+                        android:textColor="@color/white"
+                        android:textStyle="bold" />
+
+
+                </LinearLayout>
+
+                <TextView
+                    android:id="@+id/name_field"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginHorizontal="8sp"
+                    android:text="@{vmUtility.p_customername}"
+                    android:visibility="@{vmUtility.p_customername.length() > 2? View.VISIBLE : View.GONE }"
+                    android:textStyle="bold"
+                    android:textSize="15sp"
+                    android:textColor="@color/teal_700"
+                    android:paddingHorizontal="20sp"
+                    android:layout_marginTop="5sp"
+                    app:layout_constraintLeft_toLeftOf="parent"
+                    app:layout_constraintRight_toRightOf="parent"
+                    app:layout_constraintTop_toBottomOf="@id/phone_number_view"/>
+
+                <TextView
+                    android:visibility="gone"
+                    android:id="@+id/type_text"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginHorizontal="30sp"
+                    android:layout_marginTop="20sp"
+                    android:textColor="@color/black"
+                    android:textStyle="bold"
+                    android:text="Select Type"
+                    app:layout_constraintLeft_toLeftOf="parent"
+                    app:layout_constraintRight_toRightOf="parent"
+                    app:layout_constraintTop_toBottomOf="@id/name_field"/>
+
+                <androidx.appcompat.widget.LinearLayoutCompat
+                    android:visibility="gone"
+                    android:id="@+id/home_three"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    app:layout_constraintLeft_toLeftOf="parent"
+                    app:layout_constraintRight_toRightOf="parent"
+                    app:layout_constraintTop_toBottomOf="@id/type_text"
+                    android:orientation="horizontal"
+                    android:gravity="center"
+                    android:paddingHorizontal="10sp"
+                    android:layout_marginTop="10sp"
+                    android:paddingVertical="15sp"
+                    android:weightSum="4"
+                    android:elevation="10sp"
+                    android:layout_marginHorizontal="20sp"
+                    android:background="@drawable/curved_effects_btn_one">
+
+                        <HorizontalScrollView
+                            android:id="@+id/type_view"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:scrollbars="none"
+                            android:fillViewport="true">
+
+                            <androidx.appcompat.widget.LinearLayoutCompat
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:paddingHorizontal="0sp"
+                                android:orientation="horizontal">
+
+                                <RadioGroup
+                                    android:layout_width="match_parent"
+                                    android:layout_height="wrap_content"
+                                    android:gravity="center"
+                                    android:orientation="horizontal">
+
+                                    <RadioButton
+                                        android:id="@+id/mtn_checked"
+                                        android:button="@null"
+                                        android:background="@drawable/check_button"
+                                        android:textColor="@drawable/selector_text_color"
+                                        android:textStyle="bold"
+                                        android:paddingHorizontal="20sp"
+                                        android:layout_marginEnd="10sp"
+                                        android:text="Prepaid"
+                                        android:layout_width="wrap_content"
+                                        android:layout_height="wrap_content" />
+                                    <RadioButton
+                                        android:id="@+id/glo_checked"
+                                        android:button="@null"
+                                        android:background="@drawable/check_button"
+                                        android:textColor="@drawable/selector_text_color"
+                                        android:textStyle="bold"
+                                        android:paddingHorizontal="20sp"
+                                        android:layout_marginEnd="10sp"
+                                        android:text="Postpaid"
+                                        android:layout_width="wrap_content"
+                                        android:layout_height="wrap_content" />
+                                    <RadioButton
+                                        android:button="@null"
+                                        android:background="@drawable/check_button"
+                                        android:textColor="@drawable/selector_text_color"
+                                        android:layout_marginEnd="10sp"
+                                        android:textStyle="bold"
+                                        android:paddingHorizontal="20sp"
+                                        android:text="14 Days"
+                                        android:layout_width="wrap_content"
+                                        android:layout_height="wrap_content" />
+                                    <RadioButton
+                                        android:id="@+id/airtel_checked"
+                                        android:button="@null"
+                                        android:background="@drawable/check_button"
+                                        android:textColor="@drawable/selector_text_color"
+                                        android:textStyle="bold"
+                                        android:paddingHorizontal="20sp"
+                                        android:text="30 Days"
+                                        android:layout_width="wrap_content"
+                                        android:layout_height="wrap_content" />
+
+                                </RadioGroup>
+
+                            </androidx.appcompat.widget.LinearLayoutCompat>
+
+
+                        </HorizontalScrollView>
+
+                </androidx.appcompat.widget.LinearLayoutCompat>
+
+                <TextView
+                    android:id="@+id/package_text"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginHorizontal="30sp"
+                    android:layout_marginTop="15sp"
+                    android:textColor="@color/black"
+                    android:textStyle="bold"
+                    android:text="Select Package"
+                    app:layout_constraintLeft_toLeftOf="parent"
+                    app:layout_constraintRight_toRightOf="parent"
+                    app:layout_constraintTop_toBottomOf="@id/home_three"/>
+                <androidx.appcompat.widget.LinearLayoutCompat
+                    android:id="@+id/select_package_view"
+                    android:onClick="@{() -> vmUtility.utility_populateProductItems()}"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="10sp"
+                    android:layout_marginBottom="0sp"
+                    android:layout_marginHorizontal="20sp"
+                    android:paddingHorizontal="10sp"
+                    android:paddingVertical="0sp"
+                    android:elevation="20sp"
+                    android:background="@drawable/curved_effects_two"
+                    android:orientation="horizontal"
+                    app:layout_constraintLeft_toLeftOf="parent"
+                    app:layout_constraintRight_toRightOf="parent"
+                    app:layout_constraintTop_toBottomOf="@id/package_text">
+
+
+                    <com.google.android.material.textfield.TextInputLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:background="@android:color/transparent"
+                        app:boxStrokeWidth="0dp"
+                        app:boxStrokeWidthFocused="0dp"
+                        android:focusable="false"
+                        android:layout_weight="1"
+                        android:hint="Select Package">
+
+                        <!--this is the actual edit text which takes the input-->
+                        <com.google.android.material.textfield.TextInputEditText
+                            android:background="@android:color/transparent"
+                            android:onClick="@{() -> vmUtility.utility_populateProductItems()}"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:text="@{vmUtility.p_productName}"
+                            android:focusable="false"
+                            android:textSize="16sp" />
+
+                    </com.google.android.material.textfield.TextInputLayout>
+
+
+                    <com.google.android.material.textfield.TextInputLayout
+                        android:visibility="gone"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:background="@android:color/transparent"
+                        app:boxStrokeWidth="0dp"
+                        app:boxStrokeWidthFocused="0dp"
+                        android:layout_weight="1"
+                        android:hint="Select Data Plan">
+
+                        <!--this is the actual edit text which takes the input-->
+                        <androidx.appcompat.widget.AppCompatSpinner
+                            android:layout_width="fill_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:spinnerMode="dropdown"
+                            android:textSize="15sp"
+                            app:popupTheme="@style/AppTheme.PopupOverlay"
+                            android:layout_gravity="center"
+                            android:hint="Plan"
+                            android:background="@android:color/transparent" />
+
+                    </com.google.android.material.textfield.TextInputLayout>
+
+                    <ImageView
+                        android:layout_width="25sp"
+                        android:layout_height="25sp"
+                        android:layout_gravity="center"
+                        android:onClick="@{() -> vmUtility.utility_populateProductItems()}"
+                        android:src="@drawable/arrow_right" />
+                </androidx.appcompat.widget.LinearLayoutCompat>
+
+
+                <TextView
+                    android:id="@+id/enter_amount"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginHorizontal="30sp"
+                    android:layout_marginTop="20sp"
+                    android:textColor="@color/black"
+                    android:textStyle="bold"
+                    android:text="Enter Amount"
+                    app:layout_constraintLeft_toLeftOf="parent"
+                    app:layout_constraintRight_toRightOf="parent"
+                    app:layout_constraintTop_toBottomOf="@id/select_package_view"/>
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginVertical="10sp"
+                    android:layout_marginHorizontal="20sp"
+                    android:paddingHorizontal="10sp"
+                    android:paddingVertical="0sp"
+                    android:background="@drawable/curved_effects_two"
+                    android:orientation="horizontal"
+                    app:layout_constraintLeft_toLeftOf="parent"
+                    app:layout_constraintRight_toRightOf="parent"
+                    app:layout_constraintTop_toBottomOf="@id/enter_amount">
+                    <ImageView
+                        android:layout_width="25sp"
+                        android:layout_height="25sp"
+                        android:layout_marginEnd="0sp"
+                        android:layout_gravity="center"
+                        android:src="@drawable/ic_naira"/>
+
+                    <com.google.android.material.textfield.TextInputLayout
+                        android:id="@+id/amount_view_main"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:background="@android:color/transparent"
+                        app:boxStrokeWidth="0dp"
+                        app:boxStrokeWidthFocused="0dp"
+                        android:layout_weight="1"
+                        android:hint="Amount">
+
+                        <!--this is the actual edit text which takes the input-->
+                        <com.google.android.material.textfield.TextInputEditText
+                            android:id="@+id/amount"
+                            android:background="@android:color/transparent"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:maxLength="7"
+                            android:textStyle="bold"
+                            android:textSize="16sp"
+                            android:text="@={vmUtility.p_amount}"
+                            android:enabled='@{vmUtility.p_amountDisabledEdit}'
+                            android:inputType="number"/>
+
+                    </com.google.android.material.textfield.TextInputLayout>
+                    <androidx.appcompat.widget.AppCompatButton
+                        android:id="@+id/pay_btn"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:paddingHorizontal="10sp"
+                        android:textStyle="bold"
+                        android:textColor="@color/white"
+                        android:layout_gravity="center"
+                        android:visibility='@{vmUtility.p_customer_id.length() >= 1 &amp;&amp; vmUtility.p_amount.length() >= 2 &amp;&amp; !vmUtility.p_amount.matches("0+")? View.VISIBLE : View.GONE }'
+                        android:text='@{"Pay ₦" + vmUtility.p_amount}'
+                        android:onClick="@{() -> vmUtility.processVas()}"
+                        android:background="@drawable/curved_effects_btn_green"/>
+
+                </LinearLayout>
+
+            </androidx.constraintlayout.widget.ConstraintLayout>
+
+        </androidx.appcompat.widget.LinearLayoutCompat>
+
+    </ScrollView>
+
+</layout>

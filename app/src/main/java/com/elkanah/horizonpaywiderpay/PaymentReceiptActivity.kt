@@ -1,7 +1,12 @@
 package com.elkanah.horizonpaywiderpay
 
+import android.content.ClipData
+import android.content.ClipboardManager
 import android.content.ContentValues
+import android.content.Context
 import android.content.Intent
+import android.graphics.Color
+import android.os.Build
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
@@ -16,10 +21,13 @@ import androidx.lifecycle.ViewModelProvider
 import com.elkanah.horizonpaywiderpay.adapters.currencyFormatter
 import com.elkanah.horizonpaywiderpay.databinding.ActivityPaymentReceiptBinding
 import com.elkanah.horizonpaywiderpay.etlutil.CustomProgressDialog
+import com.elkanah.horizonpaywiderpay.factory.ReceiptFactory
 import com.elkanah.horizonpaywiderpay.factory.SelectAccountFactory
+import com.elkanah.horizonpaywiderpay.models.GateWayValuesDefault
 import com.elkanah.horizonpaywiderpay.models.POSTransactionResponse
 import com.elkanah.horizonpaywiderpay.models.WPConvars
 import com.elkanah.horizonpaywiderpay.repository.DashboardRepository
+import com.elkanah.horizonpaywiderpay.viewmodels.ReceiptViewModel
 import com.elkanah.horizonpaywiderpay.viewmodels.SelectAccountViewModel
 import com.elkanah.horizonpaywiderpay.viewmodels.viewModelEvent.VMEvent
 import com.horizonpay.smartpossdk.aidl.printer.AidlPrinterListener
@@ -31,7 +39,7 @@ import kotlinx.coroutines.launch
 
 class PaymentReceiptActivity : AppCompatActivity() {
 
-    private lateinit var posViewModel: SelectAccountViewModel
+    private lateinit var posViewModel: ReceiptViewModel
     private lateinit var biding: ActivityPaymentReceiptBinding
     private lateinit var repoMaster: DashboardRepository
     private lateinit var root: View
@@ -57,8 +65,8 @@ class PaymentReceiptActivity : AppCompatActivity() {
 
         root = biding.root
         repoMaster = DashboardRepository(this)
-        posViewModel = ViewModelProvider(this, SelectAccountFactory(repoMaster)).get(
-            SelectAccountViewModel::class.java)
+        posViewModel = ViewModelProvider(this, ReceiptFactory(repoMaster)).get(
+            ReceiptViewModel::class.java)
 
         //textView = biding.fragmentOne.mainAmount
         biding.vmReceipt = posViewModel
@@ -111,6 +119,8 @@ class PaymentReceiptActivity : AppCompatActivity() {
             posViewModel.modelToshowReceipt.value!!.amount = amount
                 ?.let { currencyFormatter(it) }
         }
+        posViewModel.unwantedControlVasWithToken.value = response?.authcode.toString() == GateWayValuesDefault.VasGatewayID.toString()
+
 
         //posViewModel.modelToshowReceipt.value!!.amount =  String.format("%.2f", response!!.amount)
         posViewModel.oberservationModel.observe(this){
@@ -134,6 +144,7 @@ class PaymentReceiptActivity : AppCompatActivity() {
     private fun showNextScreen(activityName: String?, flag: Int?) {
         when(flag){
             1 -> {}
+            2 -> copyToClipboard(activityName, flag)
             else -> {}
         }
     }
@@ -258,8 +269,33 @@ class PaymentReceiptActivity : AppCompatActivity() {
                 }
             }
 
-            if(it.authcode.equals("3") || it.narration.equals("NIP Transaction")){
-                posViewModel.showStatus.value = true
+            if(it.authcode in listOf("3", "5") || it.narration in listOf("NIP Transaction", "VAS Transaction","Widerpay Transfer Account") ){
+                posViewModel.showStatus.value = true; biding.beneficiaryField.text = "Sender:"
+                biding.footerBtn.visibility = View.GONE
+
+                if (it?.responseCode.equals("00") && it.narration in listOf("NIP Transaction") ){
+                    biding.animationView.setAnimation(R.raw.success)
+                    biding.responseText.setTextColor(Color.parseColor("#006400"))
+                    biding.responseText.text = "Transaction Successful"
+                    biding.tvResponseDescription.text = it.responseDescription
+                    biding.requeryBtn.visibility = View.GONE
+                }else if(it?.responseCode.equals("P01") && it.narration in listOf("NIP Transaction")) {
+                    biding.animationView.setAnimation(R.raw.pending_ani)
+                    biding.responseText.setTextColor(Color.parseColor("#ffb700"))
+                    biding.responseText.text = "Transaction Pending"
+                    biding.tvResponseDescription.text = it.responseDescription
+                }else if(it?.responseCode !in listOf("00","P01") && it.narration in listOf("NIP Transaction")){
+                    biding.animationView.setAnimation(R.raw.failed)
+                    biding.responseText.setTextColor(Color.parseColor("#FF0000"))
+                    biding.responseText.text = "Transaction failed"
+                    biding.tvResponseDescription.text = it.responseDescription
+                }
+            }
+            if(it.narration in listOf("NIP Transaction","Widerpay Transfer Account")){
+                biding.beneficiaryField.text = "Beneficiary:"
+            }
+            if(it.authcode!!.length <= 6){
+                posViewModel.unwantedControlVasWithToken.value = false
             }
 
         }catch (ex:Exception){
@@ -282,5 +318,18 @@ class PaymentReceiptActivity : AppCompatActivity() {
                 }
             }else{finish()}
         }catch (ex:Exception){}
+    }
+
+    private fun copyToClipboard(text: String?, flag: Int) {
+
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.HONEYCOMB) {
+            val clipBoard =  this@PaymentReceiptActivity.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+            clipBoard.text = text
+        } else {
+            val clip = ClipData.newPlainText("Copied Text", text)
+            val clipboard2 = this@PaymentReceiptActivity.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+            clipboard2.setPrimaryClip(clip)
+        }
+        Toast.makeText(this,"Token code copied", Toast.LENGTH_SHORT).show()
     }
 }

@@ -4,6 +4,7 @@ import android.content.Intent
 import androidx.appcompat.app.AppCompatActivity
 import android.os.Bundle
 import android.view.View
+import android.view.inputmethod.InputMethodManager
 import android.widget.TextView
 import android.widget.Toast
 import androidx.lifecycle.Observer
@@ -40,11 +41,19 @@ class PosActivity : AppCompatActivity() {
         biding.vmPos = posViewModel
         biding.lifecycleOwner = this
 
+        textViewOne
+        // Request focus
+        textViewOne.requestFocus()
+
+        // Optionally, show the keyboard
+        //val imm = getSystemService(INPUT_METHOD_SERVICE) as InputMethodManager
+        //imm.showSoftInput(textViewOne, InputMethodManager.SHOW_IMPLICIT)
+
         initialisedActions()
     }
 
     private fun initialisedActions() {
-        //posViewModel.getChargesOftransactionType()
+        posViewModel.getChargesOftransactionType()
         posViewModel.viewModelEvent.observe(this, Observer {
             when(it)
             {
@@ -93,7 +102,11 @@ class PosActivity : AppCompatActivity() {
                     emptyFields()
                 }
                 14 -> {
-                    val amt = posViewModel.amountText.value
+                    var amt = posViewModel.amountText.value
+                    if(amt.isNullOrBlank()){
+                        posViewModel.amountText.value = textViewOne.text.toString()
+                        amt = textViewOne.text.toString()
+                    }
                     if(!amt.isNullOrBlank() && (amt.toDoubleOrNull()?.let { it < 1 } == false) && (!amt!!.all { it == '0' || it == '.' })){
                         if (textView.text.endsWith('.')) {
                             posViewModel.amountText.value = "${textView.text}00"

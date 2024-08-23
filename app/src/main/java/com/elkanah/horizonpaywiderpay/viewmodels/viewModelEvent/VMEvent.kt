@@ -14,4 +14,5 @@ sealed class VMEvent{
     data class SHOW_RECEIPT(val history: Transaction_History) :VMEvent()
     data class CONNECTIONSTATUS(var message: String): VMEvent()
     data class STOP_PROGRESSDIALOG_DISPLAYRESPONSE(val flagCode: Int? = 0, var response: POSTransactionResponse): VMEvent()
+    data class PROCESSDONEDIALOG(val messageone:String, val messagetwo:String,  val flag:Int? = 0):VMEvent()
 }

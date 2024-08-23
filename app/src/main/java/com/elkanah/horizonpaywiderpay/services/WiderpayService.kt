@@ -38,6 +38,9 @@ interface WiderpayService {
 
     @POST("GetSuperAdminBalance")
     suspend fun getBalance(@Body request: String): Response<String?>
+    @POST("GetBalanceBySubOrAdmin")
+    suspend fun getBalanceBySubOrAdmin(@Body request: String): Response<String?>
+
 
     @POST("GetBankSortCode")
     suspend fun getAllBanks(@Body request: String): Response<String?>
@@ -79,7 +82,7 @@ interface WiderpayService {
     @POST("VerifyingWiderpayCustomerID")
     suspend fun getWiderpayCustomerDetails(@Body encbody: String): Response<String?>
 
-    @POST("InstantTransferToAccount")
+    @POST("InstantTransferToAccountSubAccount")
     suspend fun submitInstantTransfer(@Body encbody: String): Response<String?>
 
     @POST("UpdateFMCToken")
@@ -121,6 +124,16 @@ interface WiderpayService {
 
     @POST("getVirtualAccountBySubUserAccount")
     suspend fun getVirtualAccountBySubUserAccount(@Body encbody: String): Response<String?>
+
+    @POST("POSCheckBalance")
+    suspend fun POSCheckBalance(@Body encbody: String): Response<String?>
+
+
+
+
+
+
+
     companion object {
         var retrofitService: WiderpayService? = null
         fun getInstance(context: Context, mFlag: Boolean, oType:Int) : WiderpayService {

@@ -4,6 +4,7 @@ import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.elkanah.horizonpaywiderpay.etlutil.ETLPerform
+import com.elkanah.horizonpaywiderpay.etlutil.FlatFile
 import com.elkanah.horizonpaywiderpay.etlutil.NoConnectivityException
 import com.elkanah.horizonpaywiderpay.models.*
 import com.elkanah.horizonpaywiderpay.repository.DashboardRepository
@@ -37,12 +38,45 @@ class PosViewModel(private val mproxy: DashboardRepository): ViewModel() {
         if (text.isNullOrBlank()){
             chargesDisplay.value = "0.00"
         } else {
-            CalculateCahrges(text.toString())
+            val formattedText = formatToTwoDecimalPlaces(text)
+            CalculateCahrges(formattedText)
         }
     }
 
+    fun getChargesOftransactionType(){
+        if (nextActivityName.value == "POS" || nextActivityName.value.isNullOrBlank()){
+            getPOSValues()
+        }else if (nextActivityName.value == "WEB")
+            //getWebValue()
+        else if (nextActivityName.value == "USSD"){
+            //getUSSDValue()
+        }
+        else {
+            chargesDisplay.value = "0.00"; chargesAmount.value = 0.0; chargesCapAmount.value =  0.0
+        }
+    }
+
+    private fun getPOSValues() {
+        if (getRegistrationFile() == true) {
+            if (registration.value?.posCharges?.isNaN() == false) {
+                chargesDisplay.value = "0.00"; chargesAmount.value = registration.value?.posCharges; chargesCapAmount.value =  registration.value?.posCapAmount
+            } else {
+                quitPOSActivity("POS charges has not been setup, please contact support@elkanahtech.com")
+            }
+        } else {  quitPOSActivity("Merchant profile cannot be null")   }
+    }
+    private fun getRegistrationFile(): Boolean {
+        val jsonRegistration:String = FlatFile.prefs.pull(WPConvars.widerpay_user_profile, "")
+        if (!jsonRegistration.isNullOrBlank()){
+            registration.value = Gson().fromJson(jsonRegistration, Registration::class.java)
+            return true
+        }
+        return false
+    }
     private fun CalculateCahrges(toString: String) {
-        val result = applyPercentageWithCap(toString.toDouble(), chargesAmount.value!!, chargesCapAmount.value)
+        var toStringMain = ""
+        if(toString.contains(",")){toStringMain = toString.replace(",","")}else{toStringMain = toString}
+        val result = applyPercentageWithCap(toStringMain.toDouble(), chargesAmount.value!!, chargesCapAmount.value)
         chargesDisplay.value = ETLPerform.approximateTwoDecimal(result)
     }
     private fun applyPercentageWithCap(value: Double, percentage: Double, capAmount: Double? = null): Double {
@@ -146,6 +180,19 @@ class PosViewModel(private val mproxy: DashboardRepository): ViewModel() {
             }catch (e:Exception){
                 showerror(e.message)
             }
+        }
+    }
+    fun formatToTwoDecimalPlaces(text: CharSequence): String {
+        return try {
+            // Convert CharSequence to Double
+            val number = text.toString().toDouble()
+
+            // Format the number to two decimal places
+            String.format("%.2f", number)
+        } catch (e: NumberFormatException) {
+            // Handle cases where the text is not a valid number
+            e.printStackTrace()
+            text.toString()
         }
     }
 

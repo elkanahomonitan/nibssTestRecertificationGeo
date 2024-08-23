@@ -106,7 +106,8 @@ class DownloadParameterActivity : AppCompatActivity() {
             val boxImage = img //R.drawable.failed_trx
             val title = "Information"
             val titleColor = R.color.green
-            alert.showDialog(this,boxImage, msg, title, "OK",titleColor, object :
+            val messageColor = R.color.black
+            alert.showDialog(this,boxImage, msg,"", title, "OK",titleColor, messageColor, object :
                 DialogOkBoxCallBackInterface {
                 override fun onOkClick() {
                     //showDashboard(activityName)

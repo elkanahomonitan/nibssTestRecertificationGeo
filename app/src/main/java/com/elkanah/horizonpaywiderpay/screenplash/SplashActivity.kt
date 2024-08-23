@@ -1,4 +1,4 @@
-package com.elkanahtech.horizonmobile.screenplash
+package com.elkanah.horizonpaywiderpay.screenplash
 
 import android.content.Intent
 import androidx.appcompat.app.AppCompatActivity

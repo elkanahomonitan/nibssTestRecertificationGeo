@@ -77,7 +77,7 @@ class MyWebSocketClient(
         // Handle received messages
         messageListener.invoke(message ?: "")
 
-        println("WebSocket onMessage: ${message}")
+         println("WebSocket onMessage: ${message}")
 
         val messageData = Gson()?.fromJson(message, MessageData::class.java)
         val amtValue = messageData!!.amount

@@ -10,8 +10,11 @@ import androidx.room.PrimaryKey
 import kotlinx.parcelize.Parcelize
 
 data class JsonResponse(var code:String? = "", var msg:String? = "", val jsonMessage:String? = "", val jsonMessage2:String? = "", val aPi_token:String? = "")
-data class UserAccount(var username:String? = "", var userpassword:String? = "", var mobile_mac:String? = "")
+data class UserAccount(var username:String? = "", var userpassword:String? = "", var mobile_mac:String? = "", var cpin:String? = "")
 data class Balance(var Cus_ID:String? = null, var Balance:Double? = 0.00, var Bonus:Double? = 0.00, var Charges:Double? = 0.00, var percentage:Double? = 0.00)
+
+data class CardBalance(var availableBalance:String? = "", var currentBalance:String? = "", var pan:String? = "")
+
 
 data class ViewTransactionHistory(var local_reference:String? = null,var transDate:String? = null, var transTime:String? = null, var narration: String? = null, var gatewayID: Int? = null, var amount: Double? = null, var remote_reference: String? = null, var responseCode:String? = null, var responseMessage:String? = null, var additionalinfo:String? = null, var customerName: String? = null, var customerPhoneNo:String? = null, var cardType:String? = null, var cardHolderName: String? = null, var terminalId:String? = null, var pan:String? = null, var authCode:String? = null, var stan:String? = null, var aid: String? = null)
 
@@ -105,7 +108,7 @@ data class EmvCardData(var aid: String? = null, var iad: String? = null, var app
 data class POSTransactionResponse(var responseCode: String? = null, var responseDescription: String? = null, var transactionType: String? = null, var aid: String? = null, var expireDate: String? = null, var cardHolderName: String? = null, var cardType: String? = null, var accountType: String? = null, var terminalId: String? = null, var transDate: String? = null, var transTime: String? = null, var transRef: String? = null, var pan: String? = null, var amount: String? = null, var realAmount: Double? = 0.00 ,var customerName: String? = null, var authcode: String? = null, var stan: String? = null, var customerPhoneNo: String? = null, var merchantName: String? = null, var narration: String? = null, var rrn: String? = null,var batchno:  String? = null, var sequenceno:  String? = null, var merchantid:  String? = null, var ac:  String? = null, var tvr:  String? = null, var tsi:  String? = null , val totalApprovedCount: Int? = 0, var totalDeclinedCount: Int? = 0, var totalApprovedAmount: Double? = 0.0, var totalDeclinedAmount: Double? = 0.0): Parcelable
 
 @Parcelize
-data class TransactionTotal(var totamount: Double? = null, var totCount: String? = null): Parcelable
+data class TransactionTotal(var totamount: Double? = null, var totCount: String? = null, var totCountApproved: String? = null, var totCountFailed: String? = null): Parcelable
 
 data class virtual_account(val order_ref:String, val account_number:String, val bank_name:String, var mphone:String)
 
@@ -209,7 +212,7 @@ object  WPConvars {
 
     const val vas_determine_bottonClick = "vas_determine_bottonClick_Key"
     const val get_current_time:String = "get_current_time"
-    const val get_widerpay_packageName = "com.elkanahtech.ewallet"
+    const val get_widerpay_packageName = "com.elkanah.horizonpaywiderpay"
     const val update_force_flag:String = "update_force_flag_status"
     const val update_version_flag:String = "update_version_flag_status"
 

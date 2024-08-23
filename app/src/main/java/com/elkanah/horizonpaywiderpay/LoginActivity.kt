@@ -2,6 +2,7 @@ package com.elkanah.horizonpaywiderpay
 
 import android.Manifest
 import android.app.Activity
+import android.app.ActivityManager
 import android.app.Dialog
 import android.content.BroadcastReceiver
 import android.content.Context
@@ -33,6 +34,7 @@ import com.elkanah.horizonpaywiderpay.modalsheet.ChangeDeviceDialog
 import com.elkanah.horizonpaywiderpay.modalsheet.OkDialog
 import com.elkanah.horizonpaywiderpay.models.WPConvars
 import com.elkanah.horizonpaywiderpay.repository.LoginRepository
+import com.elkanah.horizonpaywiderpay.services.MyForegroundService
 import com.elkanah.horizonpaywiderpay.viewmodels.LoginViewModel
 import com.elkanah.horizonpaywiderpay.viewmodels.viewModelEvent.VMEvent
 import com.horizonpay.smartpossdk.aidl.printer.IAidlPrinter
@@ -45,6 +47,7 @@ class LoginActivity : AppCompatActivity() {
     private var oFlag:Boolean = false
     private var dialog: Dialog? = null
     var printer: IAidlPrinter? = null
+    private var msg: String = ""
 
 
     private val requestPermissionLauncher = registerForActivityResult(
@@ -70,6 +73,13 @@ class LoginActivity : AppCompatActivity() {
         loginViewModel = ViewModelProvider(this, LoginFactory(repo)).get(LoginViewModel::class.java)
         biding.vmLogin = loginViewModel
         biding.lifecycleOwner = this
+
+        if (!isServiceRunning(MyForegroundService::class.java)) {
+            //val serviceIntent = Intent(this, MyForegroundService::class.java)
+            //serviceIntent.putExtra("message", msg)
+            //startService(serviceIntent)
+        }
+
 
         loginViewModel.timeOutFlag.value = false
         var timeoutFlag = intent.getIntExtra(WPConvars.timeout_flag, 0)
@@ -175,8 +185,9 @@ class LoginActivity : AppCompatActivity() {
           val alert = OkDialog()
           val boxImage = R.drawable.timeout_icon
           val titleColor = R.color.green
+          val messageColor = R.color.black
           val message = "It seems you have been away for a while." ; val title = "Session Timeout"
-          alert.showDialog(this,boxImage, null, message, title,titleColor, object :
+          alert.showDialog(this,boxImage,  message,"", title,"Ok",titleColor, messageColor, object :
               DialogOkBoxCallBackInterface {
               override fun onOkClick() {
                   //showDashboard(activityName)
@@ -246,6 +257,17 @@ class LoginActivity : AppCompatActivity() {
         doubleBackToExitPressedOnce = true
         toastMessage("Please click BACK again to exit")
         Handler(Looper.getMainLooper()).postDelayed({ doubleBackToExitPressedOnce = false }, 2000)
+    }
+
+    private fun isServiceRunning(serviceClass: Class<*>): Boolean {
+        val manager = getSystemService(Context.ACTIVITY_SERVICE) as ActivityManager
+        val runningServices = manager.getRunningServices(Integer.MAX_VALUE)
+        for (service in runningServices) {
+            if (serviceClass.name == service.service.className) {
+                return true
+            }
+        }
+        return false
     }
 
 

@@ -71,8 +71,11 @@ class OtpViewModel(private val mproxy: VerifyPhoneRepository):ViewModel() {
         // 0 means before server response
         if (mflag == 0){
             resetCodebtnVisible.value = false
-            topLevelLabel.value = "A verification code has been sent to the phone number or email."
+            topLevelLabel.value = "A verification code has been sent to your phone number or email."
             byemail.value = false
+
+            countingDisplay()
+            starCounting(2)
         }
         //1 means still sendiing OTP by phone no
         if (mflag == 1){

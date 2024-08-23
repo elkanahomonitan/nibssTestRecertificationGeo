@@ -132,7 +132,7 @@ class TransferBankActivity : BaseActivity(), BottomSheetListener {
     private fun displayReceipt(it: POSTransactionResponse?) {
         var intent = Intent(this@TransferBankActivity, PaymentReceiptActivity::class.java)
         intent.putExtra(WPConvars.receipt, it)
-        intent.putExtra(WPConvars.pos_Interface_title, "com.elkanahtech.ewallet.ui.TransferActivity")
+        intent.putExtra(WPConvars.pos_Interface_title, "com.elkanah.horizonpaywiderpay.HomeActivity")
         startActivity(intent)
     }
     private fun showBottonSheetBanks() {

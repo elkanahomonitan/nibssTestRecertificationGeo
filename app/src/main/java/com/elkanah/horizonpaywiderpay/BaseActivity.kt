@@ -143,8 +143,9 @@ abstract class BaseActivity : AppCompatActivity() {
                 val alert = OkDialog()
                 val boxImage = R.drawable.information_icon
                 val titleColor = R.color.green
+                val messageColor = R.color.black
                 val message = "We really prioritize the security of your account. Please click OK to confirm you\'re still with us?" ; val title = "Still with us?"
-                alert.showDialog(this,boxImage,  message,"Ok", title,titleColor, object :
+                alert.showDialog(this,boxImage,  message,"","Ok", title,titleColor, messageColor, object :
                     DialogOkBoxCallBackInterface {
                     override fun onOkClick() {
                         isDialogOpen = false

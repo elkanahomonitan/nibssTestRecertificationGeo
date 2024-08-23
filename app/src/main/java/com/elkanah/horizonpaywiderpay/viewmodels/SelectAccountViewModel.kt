@@ -38,6 +38,7 @@ class SelectAccountViewModel(private val mproxy: DashboardRepository): ViewModel
     val posSerialNo = MutableLiveData<String?>()
     val deviceInfoHelper = MutableLiveData<Bundle?>()
     val modelToshowReceipt = MutableLiveData<POSTransactionResponse>()
+    val unwantedControlCardPaymentFlag = MutableLiveData<Boolean>()
 
     val setupProfile = MutableLiveData<SetupProfiled?>()
     val profileButtonLabel = MutableLiveData<String>()
@@ -73,6 +74,8 @@ class SelectAccountViewModel(private val mproxy: DashboardRepository): ViewModel
     val merchantInfo = MutableLiveData<NusDownloadParameter?>()
     val totAmount = MutableLiveData<String?>()
     val totCount = MutableLiveData<String?>()
+    val totCountApproved = MutableLiveData<String?>()
+    val totCountFailed = MutableLiveData<String?>()
     var merchantName = MutableLiveData<String?>()
     private var isButtonClicked = false
     var isMerchantViewVisible: Boolean = false
@@ -87,21 +90,29 @@ class SelectAccountViewModel(private val mproxy: DashboardRepository): ViewModel
     val customerFullname = MutableLiveData<String?>()
     val levelFlag = MutableLiveData<Int?>()
     val showStatus = MutableLiveData<Boolean?>()
-    var versionCode = "V1"
+    val ussdModelToshowReceipt = MutableLiveData<UssdResponseGetRef>()
+    val unwantedControlVasWithToken = MutableLiveData<Boolean>()
+    val unwantedControlPosTransactionFlag = MutableLiveData<Boolean>()
+    val beneficiaryDescp = MutableLiveData<String?>()
+    var versionCode = "V8"
 
     init {
         accountType.value = "00" ;  processorType.value = "00"
         accountType.value = "00"; profileButtonLabel.value = "Save"
         bonus.value = "₦0.00" ; btnRefreshEnable.value = true; determineRefreshClick.value = false; showStatus.value = false
+        unwantedControlCardPaymentFlag.value = true; unwantedControlPosTransactionFlag.value = true ;
+        beneficiaryDescp.value = "Beneficiary Name:";
         checkHideOrShowDB()
         DefaulBackgroundLoading()
         //getBalanceDetail();
         getVirtualAccount()
+        checkVasAndLoadIfNotExist()
 
         setupProfile.value = SetupProfiled("", "", "", "","", "", "","",0)
         radioButtonDefault.value = RadioCheckProcessor(true)
         emptyIndicator.value = true; getViewTransaction(); getMerchantInfoFromFlatFile(); getViewTransactionTotal()
         //duplicateTransaction()
+
 
     }
 
@@ -167,7 +178,42 @@ class SelectAccountViewModel(private val mproxy: DashboardRepository): ViewModel
             val mm = e.message
         }
     }
+    fun copyToClipboard(){
+        _viewModelEvent.value = VMEvent.NAVIGATETOACTIVITY(ussdModelToshowReceipt.value?.authCode, 2)
+    }
+    private  fun  checkVasAndLoadIfNotExist(){
+        job = viewModelScope.launch {
+            try {
+                val vasBillerGroup = mproxy.getDefaultGroupDeller()
+                if (vasBillerGroup == null){
+                    if (registration.value != null){
+                        val mresponse: List<BillerGroupsModel>? = mproxy.getBillerGroupsFromServer(registration?.value?.api_token)
+                        if (mresponse != null){
+                            val mresult1 = mresponse?.map { VasBillerGroup(it.id, it.name) }
+                            mproxy.LogVasBillerGroup(mresult1!!)
+                        }
+                    }
+                }
+            }catch (e:Exception)
+            {
 
+            }
+        }
+    }
+    fun storeTransferNotification(request: Transaction_History) {
+        job = viewModelScope.launch {
+            try {
+                var resp = mproxy.logTransactionHistory(request)
+                if(resp){
+                    //
+                }
+            }catch (e: NoConnectivityException){
+                showerror(e.message)
+            }catch (e:Exception){
+                showerror(e.message)
+            }
+        }
+    }
     fun getLatest() {
         getViewTransaction()
     }
@@ -238,11 +284,12 @@ class SelectAccountViewModel(private val mproxy: DashboardRepository): ViewModel
             registration.value = Gson().fromJson(jsonString, Registration::class.java)
         }
     }
-    private fun getBalanceDetail(){
+     fun getBalanceDetail(cpin:String = ""){
         job = viewModelScope.launch {
             try {
-                if (determineRefreshClick.value == true) viewModelEvent.value = VMEvent.PROGRESSDIALOG("Please wait.....", 1)
-                val mresponse = mproxy.getBalance()
+                //if (determineRefreshClick.value == true)
+                    viewModelEvent.value = VMEvent.PROGRESSDIALOG("Please wait.....", 1)
+                val mresponse = mproxy.getBalance(cpin)
                 if (mresponse != null && mresponse.code.equals("00")){
                     val mresult = Gson()?.fromJson(mresponse.jsonMessage, Balance::class.java)
                     if (mresult != null){
@@ -252,13 +299,16 @@ class SelectAccountViewModel(private val mproxy: DashboardRepository): ViewModel
                             bonus.value = "₦" + String.format("%.2f", balance?.value?.Bonus)
 
                         }
+                        var balanceMain = "₦" + String.format("%.2f", balance?.value?.Balance)
                         FlatFile.prefs.push(WPConvars.balance_flag, balance.value?.Balance.toString())
                         FlatFile.prefs.push(WPConvars.bonus_flag, balance?.value?.Bonus.toString())
+                        _viewModelEvent.value = VMEvent.ALERTDIALOG(balanceMain,0)
                     }else {
                         if (btnHideAndseekEnable.value == true)  balanceAmount.value = "₦0.00"
                     }
                 }else{
-                    mresponse?.msg.let { viewModelEvent.value = VMEvent.TOASTDIALOG(it.toString()) }
+                    //mresponse?.msg.let { viewModelEvent.value = VMEvent.TOASTDIALOG(it.toString()) }
+                    _viewModelEvent.value = VMEvent.TOASTDIALOG(mresponse?.msg.toString())
                 }
                 btnRefreshEnable.value = true // Enable Refresh button
             }catch (e: NoConnectivityException){
@@ -266,7 +316,8 @@ class SelectAccountViewModel(private val mproxy: DashboardRepository): ViewModel
             }catch (e:Exception){
                 showerror(e.message)
             }
-            if (determineRefreshClick.value == true) viewModelEvent.value = VMEvent.PROGRESSDIALOG("Disable Progressbar", 0)
+            //if (determineRefreshClick.value == true)
+                viewModelEvent.value = VMEvent.PROGRESSDIALOG("Disable Progressbar", 0)
             btnRefreshEnable.value = true
         }
     }
@@ -401,6 +452,8 @@ class SelectAccountViewModel(private val mproxy: DashboardRepository): ViewModel
                                hideText()
                             }else{
                                 totCount.value = mresponse.totCount
+                                totCountApproved.value = mresponse.totCountApproved
+                                totCountFailed.value = mresponse.totCountFailed
                                 totAmount.value = mamount?.let { "NGN $it" } ?: ""
                             }
 
@@ -707,6 +760,9 @@ class SelectAccountViewModel(private val mproxy: DashboardRepository): ViewModel
                                                 mresposne = prepPOSResponse(emvData, mresult)
                                                // mresposne?.amount = mresposne?.amount?.takeIf { it.isNotBlank() }?.toDouble()?.div(100)?.toString() ?: "0"
                                                 withContext(Dispatchers.Main) {
+
+                                                    if(emvData.terminalID.isNullOrBlank()){emvData.terminalID = mresult?.terminalId}
+                                                    if(mresposne?.terminalId.isNullOrBlank()){mresposne?.terminalId = mresult?.terminalId}
                                                     emvData.RRN = mresult?.transRef;
                                                     val mresult2 =  saveHistoryLog(emvData, mresposne!!)
                                                     mresposne?.transRef = emvData.studentdata?.client_trans_id
@@ -728,6 +784,8 @@ class SelectAccountViewModel(private val mproxy: DashboardRepository): ViewModel
                                                             mresposne = prepPOSResponse(emvData, mresultreq)
                                                             // mresposne?.amount = mresposne?.amount?.takeIf { it.isNotBlank() }?.toDouble()?.div(100)?.toString() ?: "0"
                                                             withContext(Dispatchers.Main) {
+                                                                if(emvData.terminalID.isNullOrBlank()){emvData.terminalID = mresult?.terminalId}
+                                                                if(mresposne?.terminalId.isNullOrBlank()){mresposne?.terminalId = mresult?.terminalId}
                                                                 emvData.RRN = mresult?.transRef;
                                                                 val mresult2 =  saveHistoryLog(emvData, mresposne!!)
                                                                 mresposne?.transRef = emvData.studentdata?.client_trans_id
@@ -793,7 +851,96 @@ class SelectAccountViewModel(private val mproxy: DashboardRepository): ViewModel
                 }
 
             }else{
-                _viewModelEvent.value = VMEvent.TOASTDIALOG("Amount is not valid")
+                // Amoount is Zero go Get Card Balance
+                val emvData = preparedInizialedmodel()
+                if (emvData != null) {
+                    mproxy.startPOSTransaction(_viewModelEvent, emvData, object: EmvCallbackInterface{
+                        override fun emvReceivedSucccessful(emvData: EmvCardData?) {
+                            if (emvData != null){
+                                emvData.accType = accountType.value;  emvData.transactiontype = "00"
+                                emvData.studentdata?.macAddress = posSerialNo.value
+
+                                job = viewModelScope.launch {
+                                    withContext(Dispatchers.Main) {
+                                        _viewModelEvent.value = VMEvent.PROGRESSDIALOG("Getting card balance...", 1)    // Perform UI-related operations here
+                                    }
+
+                                    try {
+                                        //getDefaultProcessorID()
+                                        emvData?.studentdata?.client_id = posSerialNo.value
+                                        //val logHistory = LogTransaction(emvData)
+                                       // if (logHistory != null){
+                                            //if(setupProfile.value?.requery != null){
+                                                val purchaseRequest:EmvCardData = getPurchaseRequest(emvData)
+                                                var (code, msg, mresult) = mproxy.processPurchase(emvData)
+                                                if (code == "00" ){
+                                                    mresposne = prepPOSResponse(emvData, mresult)
+                                                    // mresposne?.amount = mresposne?.amount?.takeIf { it.isNotBlank() }?.toDouble()?.div(100)?.toString() ?: "0"
+                                                    withContext(Dispatchers.Main) {
+
+                                                        if(emvData.terminalID.isNullOrBlank()){emvData.terminalID = mresult?.terminalId}
+                                                        if(mresposne?.terminalId.isNullOrBlank()){mresposne?.terminalId = mresult?.terminalId}
+                                                        emvData.RRN = mresult?.transRef;
+                                                        //val mresult2 =  saveHistoryLog(emvData, mresposne!!)
+                                                        mresposne?.transRef = emvData.studentdata?.client_trans_id
+                                                        _viewModelEvent.value = VMEvent.PROCESSDONEDIALOG(mresposne?.totalApprovedAmount.toString(), mresposne?.pan.toString())
+                                                    }
+
+
+                                                }
+                                                else
+                                                {
+                                                    mresposne = prepPOSResponse(emvData, mresult!!)
+                                                    //mresposne?.amount = mresposne?.amount?.takeIf { it.isNotBlank() }?.toDouble()?.div(100)?.toString() ?: "0"
+                                                    if (code == "P01"){
+
+                                                    }
+                                                    else
+                                                    {
+                                                        withContext(Dispatchers.Main) {
+                                                            _viewModelEvent.value = VMEvent.STOP_PROGRESSDIALOG_DISPLAYERROMSG(222, msg)
+                                                        }
+                                                    }
+
+
+                                                }
+                                           /* }else{
+                                                withContext(Dispatchers.Main) {
+                                                    _viewModelEvent.value = VMEvent.STOP_PROGRESSDIALOG_DISPLAYERROMSG(222, "Please make sure you setup requery endpoint")
+                                                }
+                                            }*/
+
+                                       // }else{
+                                            //Log history cannot be null
+                                       // }
+
+                                    }catch (e : Exception){
+                                        withContext(Dispatchers.Main) {
+                                            e.message.let { _viewModelEvent.value = VMEvent.STOP_PROGRESSDIALOG_DISPLAYERROMSG(222, it.toString()) }
+                                        }
+                                    }
+
+
+                                }
+                            }
+                        }
+
+                        override fun emvReceivedFail(responseCode: Int?, responseDescription: String?) {
+
+                        }
+
+                        override fun emvBluetoothConnectedsuccessFul(posID: String?) {
+                            // _viewModelEvent.value = VMEvent.TOASTDIALOG("Card detetec")
+                        }
+
+                        override fun emvconfigxmlLoadedSuccessfully(isSuccess: Boolean) {
+
+                        }
+
+                    })
+                }
+
+                //_viewModelEvent.value = VMEvent.TOASTDIALOG("Amount is not valid")
             }
         }catch (ex:Exception){
             _viewModelEvent.value = VMEvent.TOASTDIALOG("Please check network connection.")
@@ -1088,10 +1235,26 @@ class SelectAccountViewModel(private val mproxy: DashboardRepository): ViewModel
     fun  navigateToTransfer(){
         viewModelEvent.value = VMEvent.NAVIGATETOACTIVITY("GotoTransferActivity", 10)
     }
+    fun  navigateToTransferWiderpay(){
+        viewModelEvent.value = VMEvent.NAVIGATETOACTIVITY("GotoTransferWiderpayActivity", 14)
+    }
+    fun  navigateToAccountBalance(){
+        viewModelEvent.value = VMEvent.NAVIGATETOACTIVITY("navigateToAccountBalance", 15)
+    }
+    fun  navigateToCardBalance(){
+        viewModelEvent.value = VMEvent.NAVIGATETOACTIVITY("navigateToCardBalance", 16)
+    }
     fun copyAccountNumber(){
         //mproxy.copyToClipboard(this,"Account Number Copied", virtualAccountData.value?.account_number!!)
         viewModelEvent.value = VMEvent.NAVIGATETOACTIVITY(virtualAccountData.value?.account_number!!, 11)
+    }
 
+    fun navigateToLogout(){
+        _viewModelEvent.value = VMEvent.NAVIGATETOACTIVITY("navigateToLogout", 12)
+    }
+
+    fun  navigateToBills(){
+        viewModelEvent.value = VMEvent.NAVIGATETOACTIVITY("navigateToBills", 13)
     }
 
 
@@ -1103,13 +1266,18 @@ class SelectAccountViewModel(private val mproxy: DashboardRepository): ViewModel
 
 
     private fun showerror(message: String?) {
-        viewModelEvent.value = VMEvent.TOASTDIALOG(message!!)
+        if(!message.isNullOrBlank()){
+
+            viewModelEvent.value = VMEvent.TOASTDIALOG(message!!)
+        }
         viewModelEvent.value = VMEvent.PROGRESSDIALOG("disabled", 0)
     }
 
     private fun hideText(){
         totAmount.value = "*****"
         totCount.value = "*****"
+        totCountApproved.value = "*****"
+        totCountFailed.value = "*****"
     }
 
 

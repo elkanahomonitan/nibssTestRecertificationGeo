@@ -217,7 +217,7 @@
                         android:layout_marginBottom="80sp"
                         android:paddingBottom="80dp"
                         android:clipToPadding="false"
-                        tools:context="com.elkanahtech.ewallet.ui.HomeActivity"/>
+                        tools:context="com.elkanah.horizonpaywiderpay.ui.HomeActivity"/>
 
 
                 </androidx.swiperefreshlayout.widget.SwipeRefreshLayout>

@@ -4,6 +4,7 @@ import android.app.Activity
 import android.app.Dialog
 import android.graphics.Color
 import android.graphics.drawable.ColorDrawable
+import android.text.InputFilter
 import android.text.InputType
 import android.view.LayoutInflater
 import android.view.Window
@@ -31,6 +32,13 @@ public class AdminLoginDialog(private val activity: Activity) {
             1 -> {
                 binding.password.setRawInputType(InputType.TYPE_CLASS_NUMBER)
                 binding.password.inputType = InputType.TYPE_NUMBER_VARIATION_PASSWORD
+            }
+            2 -> {
+                binding.password.setRawInputType(InputType.TYPE_CLASS_NUMBER or InputType.TYPE_NUMBER_FLAG_DECIMAL)
+                binding.password.inputType = InputType.TYPE_CLASS_NUMBER or InputType.TYPE_NUMBER_FLAG_DECIMAL
+                binding.password.filters = arrayOf(InputFilter.LengthFilter(4))
+                binding.btnOk.text = "Proceed"
+
             }
         }
 

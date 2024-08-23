@@ -172,7 +172,6 @@ class TransferBankViewModel(private val mproxy: DashboardRepository) : ViewModel
       }catch (ex:Exception){}
 
     }
-
     private fun validateAccountNo(vaccountNo: String?) {
         if (vaccountNo != null && vaccountNo.length >= 10){
             if (bankSelected.value?.sortcode != null && bankSelected.value?.sortcode?.length!! >= 1){
