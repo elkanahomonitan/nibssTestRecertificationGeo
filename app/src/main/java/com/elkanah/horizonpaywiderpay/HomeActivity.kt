@@ -59,7 +59,7 @@ import org.json.JSONObject
 import java.text.SimpleDateFormat
 import java.util.*
 
-class HomeActivity : AppCompatActivity() {
+class HomeActivity : BaseActivity() {
     private lateinit var posViewModel: SelectAccountViewModel
     private lateinit var biding: ActivityHomeBinding
     private lateinit var repoMaster: DashboardRepository
@@ -249,6 +249,10 @@ class HomeActivity : AppCompatActivity() {
                 val intent = Intent(this, PurchaseActivity::class.java)
                 intent.putExtra("amount", amt)
                 startActivity(intent)
+            }
+            17 -> {
+                //val intent = Intent(this, CheckUpdateActivity::class.java)
+                //startActivity(intent)
             }
             else -> {}
         }

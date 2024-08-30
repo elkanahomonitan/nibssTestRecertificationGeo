@@ -23,8 +23,8 @@ android {
         applicationId "com.elkanah.horizonpaywiderpay"
         minSdkVersion 25
         targetSdk 33
-        versionCode 8
-        versionName "8.0"
+        versionCode 9
+        versionName "9.0"
 
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
 
@@ -38,6 +38,7 @@ android {
             buildConfigField "String", "BASE_URL_MAIN_JWT", "\"${p.getProperty('BASE_URL_MAIN_JWT') ?: ''}\""
             buildConfigField "String", "BASE_URL_MAIN_REQUERY", "\"${p.getProperty('BASE_URL_MAIN_REQUERY') ?: ''}\""
             buildConfigField "String", "BASE_URL_UPDATE", "\"${p.getProperty('BASE_URL_UPDATE') ?: ''}\""
+            buildConfigField "String", "BASE_URL_REQUERY", "\"${p.getProperty('BASE_URL_REQUERY') ?: ''}\""
 
             minifyEnabled true
             shrinkResources true
@@ -52,6 +53,7 @@ android {
             buildConfigField "String", "BASE_URL_MAIN_JWT", "\"${p.getProperty('BASE_URL_MAIN_JWT') ?: ''}\""
             buildConfigField "String", "BASE_URL_MAIN_REQUERY", "\"${p.getProperty('BASE_URL_MAIN_REQUERY') ?: ''}\""
             buildConfigField "String", "BASE_URL_UPDATE", "\"${p.getProperty('BASE_URL_UPDATE') ?: ''}\""
+            buildConfigField "String", "BASE_URL_REQUERY", "\"${p.getProperty('BASE_URL_REQUERY') ?: ''}\""
 
 
             minifyEnabled false

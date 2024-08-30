@@ -54,6 +54,7 @@ class CheckUpdateActivity : AppCompatActivity() {
     private val REQUEST_WRITE_EXTERNAL_STORAGE = 1
     private val REQUEST_READ_EXTERNAL_STORAGE = 1
     private val notificationId = 11
+    private var mFlag = 0
     private lateinit var downloadUri: Uri
 
 
@@ -79,6 +80,10 @@ class CheckUpdateActivity : AppCompatActivity() {
         val serverUrl = "http://widerpay.elkanahtech.com/"
         val versionCode = repoMaster.getAppVersionCode(this)
         biding.shareBtn.text = "Version $versionCode"
+
+        var typeFlag = intent.getStringExtra(WPConvars.update_version_flag)
+        if(!typeFlag.isNullOrBlank()){mFlag = typeFlag.toInt()}
+
 
 
         checkForUpdate(serverUrl)
@@ -169,6 +174,7 @@ class CheckUpdateActivity : AppCompatActivity() {
     private fun showUpdateDialog() {
         val builder = AlertDialog.Builder(this)
         builder.setTitle("Update Available")
+        builder.setCancelable(false)
         builder.setMessage("A new version is available. Do you want to update now?")
         builder.setPositiveButton("Update") { dialogInterface: DialogInterface, i: Int ->
 
@@ -182,9 +188,12 @@ class CheckUpdateActivity : AppCompatActivity() {
             }
 
         }
-        builder.setNegativeButton("Later") { dialogInterface: DialogInterface, i: Int ->
-            // Handle later
+        if(mFlag != 2){
+            builder.setNegativeButton("Later") { dialogInterface: DialogInterface, i: Int ->
+                // Handle later
+            }
         }
+
         builder.show()
     }
 
@@ -287,32 +296,72 @@ class CheckUpdateActivity : AppCompatActivity() {
      */
 
     private fun accessDownloadedFile(download_id:Long,downloadedFile_Uri:Uri ) {
-            val downloadManager = getSystemService(Context.DOWNLOAD_SERVICE) as DownloadManager
+         try {
+             val downloadManager = getSystemService(Context.DOWNLOAD_SERVICE) as DownloadManager
 
-            val query = Query()
-            query.setFilterById(downloadID)
+             val query = Query()
+             query.setFilterById(downloadID)
 
-            val cursor = downloadManager.query(query)
-            if (cursor.moveToFirst()) {
-                val columnIndex = cursor.getColumnIndex(DownloadManager.COLUMN_LOCAL_URI)
+             val cursor = downloadManager.query(query)
+             if (cursor.moveToFirst()) {
+                 val columnIndex = cursor.getColumnIndex(DownloadManager.COLUMN_LOCAL_URI)
 
-                if (columnIndex != -1) {
-                    val downloadedFileUri = cursor.getString(columnIndex)
+                 if (columnIndex != -1) {
+                     /*val downloadedFileUri = cursor.getString(columnIndex)
 
-                    // Access and use the downloaded file securely using FileProvider
-                    val file = File(Uri.parse(downloadedFileUri).path)
-                    val contentUri = FileProvider.getUriForFile(this, "com.elkanah.horizonpaywiderpay.fileprovider", file)
+                     // Access and use the downloaded file securely using FileProvider
+                     val file = File(Uri.parse(downloadedFileUri).path)
+                     val contentUri = FileProvider.getUriForFile(this, "com.elkanah.horizonpaywiderpay.fileprovider", file)
 
-                    // For example, you can install the APK
-                    val installIntent = Intent(Intent.ACTION_INSTALL_PACKAGE)
-                    installIntent.setData(contentUri)
-                    installIntent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-                    startActivity(installIntent)
-                } else {
-                    // Handle the case where the column doesn't exist in the cursor
-                    showSnack(biding.llPdfMain, "Something went wrong, please retry..")
-                }
-            }
+                     // For example, you can install the APK
+                     val installIntent = Intent(Intent.ACTION_INSTALL_PACKAGE)
+                     installIntent.setData(contentUri)
+                     installIntent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                     startActivity(installIntent)*/
+
+
+                     val downloadedFileUri = cursor.getString(columnIndex)
+                     val file = File(Uri.parse(downloadedFileUri).path ?: "")
+
+                     if (file.exists()) {
+                         val contentUri = FileProvider.getUriForFile(
+                             this,
+                             "com.elkanah.horizonpaywiderpay.fileprovider",
+                             file
+                         )
+
+                         /*val installIntent = Intent(Intent.ACTION_VIEW)
+                         installIntent.setDataAndType(contentUri, "application/vnd.android.package-archive")
+                         installIntent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                         installIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)*/
+
+
+                         val installIntent = Intent(Intent.ACTION_INSTALL_PACKAGE)
+                         installIntent.data = contentUri // Uri to your APK file
+                         installIntent.flags = Intent.FLAG_GRANT_READ_URI_PERMISSION
+                         installIntent.putExtra(Intent.EXTRA_NOT_UNKNOWN_SOURCE, true) // Optional flag
+                         installIntent.putExtra(Intent.EXTRA_RETURN_RESULT, true) // Optional flag for result
+
+                         // Request the user to install the package
+                         if (installIntent.resolveActivity(packageManager) != null) {
+                             startActivity(installIntent)
+                         } else {
+                             //Toast.makeText(this, "No application can handle this request. Please install a file manager.", Toast.LENGTH_SHORT).show()
+                             showSnack(biding.llPdfMain, "No application can handle this request. Please install a file manager.")
+                         }
+                     } else {
+                         //Toast.makeText(this, "Downloaded file not found", Toast.LENGTH_SHORT).show()
+                         showSnack(biding.llPdfMain, "Downloaded file not found")
+                     }
+
+                 } else {
+                     // Handle the case where the column doesn't exist in the cursor
+                     showSnack(biding.llPdfMain, "Something went wrong, please retry..")
+                 }
+             }
+         }catch (ex:Exception){
+             ex.message
+         }
         }
 
 
@@ -374,4 +423,4 @@ interface ApiService {
     fun checkForUpdate(): Call<UpdateInfo>
 }
 
-data class UpdateInfo(val versionCode: Int, val apkUrl: String)
+data class UpdateInfo(val versionCode: Int,val versionType: Int, val apkUrl: String)

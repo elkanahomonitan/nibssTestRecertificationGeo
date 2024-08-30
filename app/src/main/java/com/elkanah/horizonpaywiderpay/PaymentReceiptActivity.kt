@@ -19,10 +19,12 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.lifecycle.Observer
 import androidx.lifecycle.ViewModelProvider
 import com.elkanah.horizonpaywiderpay.adapters.currencyFormatter
+import com.elkanah.horizonpaywiderpay.callbackinterface.DialogOkBoxCallBackInterface
 import com.elkanah.horizonpaywiderpay.databinding.ActivityPaymentReceiptBinding
 import com.elkanah.horizonpaywiderpay.etlutil.CustomProgressDialog
 import com.elkanah.horizonpaywiderpay.factory.ReceiptFactory
 import com.elkanah.horizonpaywiderpay.factory.SelectAccountFactory
+import com.elkanah.horizonpaywiderpay.modalsheet.OkDialog
 import com.elkanah.horizonpaywiderpay.models.GateWayValuesDefault
 import com.elkanah.horizonpaywiderpay.models.POSTransactionResponse
 import com.elkanah.horizonpaywiderpay.models.WPConvars
@@ -124,7 +126,10 @@ class PaymentReceiptActivity : AppCompatActivity() {
 
         //posViewModel.modelToshowReceipt.value!!.amount =  String.format("%.2f", response!!.amount)
         posViewModel.oberservationModel.observe(this){
-            changeViewReceit(it, viewType!!)
+            if(it?.transactionType.equals("Purchase")){
+                showReceiptDialog(it!!)
+            }else{changeViewReceit(it, viewType!!)}
+
         }
 
         posViewModel.viewModelEvent.observe(this, Observer {
@@ -135,7 +140,7 @@ class PaymentReceiptActivity : AppCompatActivity() {
                     Toast.makeText(this, it.message, Toast.LENGTH_LONG).show() }
                 is VMEvent.PROGRESSDIALOG -> showProgressBar(it.message, it.flag)
                 is VMEvent.STOP_PROGRESSDIALOG_DISPLAYERROMSG -> stopProgressDilogAndDisplayMessage(it.flagCode, it.textMessage)
-                //is VMEvent.SHOW_RECEIPT -> showReceiptDialog(it.history)
+                is VMEvent.SHOW_RECEIPT_POS -> showReceiptDialog(it.history)
                 else -> {}
             }
         })
@@ -271,7 +276,7 @@ class PaymentReceiptActivity : AppCompatActivity() {
 
             if(it.authcode in listOf("3", "5") || it.narration in listOf("NIP Transaction", "VAS Transaction","Widerpay Transfer Account") ){
                 posViewModel.showStatus.value = true; biding.beneficiaryField.text = "Sender:"
-                biding.footerBtn.visibility = View.GONE
+                //biding.footerBtn.visibility = View.GONE
 
                 if (it?.responseCode.equals("00") && it.narration in listOf("NIP Transaction") ){
                     biding.animationView.setAnimation(R.raw.success)
@@ -318,6 +323,50 @@ class PaymentReceiptActivity : AppCompatActivity() {
                 }
             }else{finish()}
         }catch (ex:Exception){}
+    }
+
+    private fun showReceiptDialog(his: POSTransactionResponse){
+        try{
+            if (progressDialog != null)  progressDialog.stop()
+            val alert = OkDialog()
+            val responseCode = his.responseCode
+            val title = when (responseCode) {
+                "00" -> "Payment Approved"
+                "P01" -> "Payment Pending"
+                else -> "Payment Failed"
+            }
+            val msg = when (responseCode) {
+                "00" -> "Your transaction was successful."
+                "P01" -> "Your transaction is pending."
+                else -> "Your transaction failed."
+            }
+            val boxImage = when (responseCode) {
+                "00" -> R.drawable.approved_trx
+                "P01" -> R.drawable.pending_trx
+                else -> R.drawable.failed_trx
+            }
+            val titleColor =
+                when (responseCode) {
+                    "00" -> R.color.green
+                    else -> R.color.red
+                }
+            val messageColor = R.color.black
+            alert.showDialog(this,boxImage, msg,"", title,"View Receipt",titleColor, messageColor, object :
+                DialogOkBoxCallBackInterface {
+                override fun onOkClick() {
+                    //showDashboard(activityName)
+                    var intent = Intent(this@PaymentReceiptActivity, PaymentReceiptActivity::class.java)
+                    intent.putExtra(WPConvars.receipt, his)
+                    intent.putExtra(WPConvars.receipt_view_type, "1")
+                    startActivity(intent)
+                    finish()
+                }
+
+            })
+        }catch (ex:Exception){}
+
+
+
     }
 
     private fun copyToClipboard(text: String?, flag: Int) {
