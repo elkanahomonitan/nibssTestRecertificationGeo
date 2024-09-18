@@ -33,7 +33,7 @@
                     android:id="@+id/welcome_text"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:text="Welcome back!"
+                    android:text="@{vmHome.welcomeText}"
                     android:paddingStart="20sp"
                     android:paddingEnd="20sp"
                     android:textSize="13sp"

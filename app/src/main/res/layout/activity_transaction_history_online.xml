@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="utf-8"?>
+<layout xmlns:android="http://schemas.android.com/apk/res/android"
+xmlns:app="http://schemas.android.com/apk/res-auto"
+xmlns:tools="http://schemas.android.com/tools">
+
+
+<data>
+    <variable
+        name="vmTransactions"
+        type="com.elkanah.horizonpaywiderpay.viewmodels.TransactionsViewModel" />
+</data>
+
+<androidx.constraintlayout.widget.ConstraintLayout
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    tools:context=".TransactionHistoryOnlineActivity">
+
+    <androidx.core.widget.NestedScrollView
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:layout_gravity="fill_vertical"
+        android:clipToPadding="false"
+        android:fillViewport="true">
+        <LinearLayout
+            android:id="@+id/mainme"
+            android:layout_width="fill_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintLeft_toLeftOf="parent"
+            app:layout_constraintRight_toRightOf="parent"
+            app:layout_constraintTop_toTopOf="parent">
+
+
+            <include
+                android:id="@+id/transaction_layout_one"
+                layout="@layout/transaction_online_layout_one"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                app:vmTransactions="@{vmTransactions}"
+                android:layout_weight="0" />
+
+            <include
+                android:id="@+id/transaction_layout_two"
+                layout="@layout/transaction_online_layout_two"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                app:vmTransactions="@{vmTransactions}"
+                android:layout_weight="3" />
+
+
+        </LinearLayout>
+    </androidx.core.widget.NestedScrollView>
+
+
+</androidx.constraintlayout.widget.ConstraintLayout>
+</layout>

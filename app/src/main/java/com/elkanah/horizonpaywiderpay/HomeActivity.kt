@@ -59,7 +59,7 @@ import org.json.JSONObject
 import java.text.SimpleDateFormat
 import java.util.*
 
-class HomeActivity : AppCompatActivity() {
+class HomeActivity : BaseActivity() {
     private lateinit var posViewModel: SelectAccountViewModel
     private lateinit var biding: ActivityHomeBinding
     private lateinit var repoMaster: DashboardRepository
@@ -250,6 +250,16 @@ class HomeActivity : AppCompatActivity() {
                 intent.putExtra("amount", amt)
                 startActivity(intent)
             }
+            17 -> {
+                //val intent = Intent(this, CheckUpdateActivity::class.java)
+                //startActivity(intent)
+            }
+            18 -> {
+                //navigate Online History
+                adminLogin("Supervisor Login",
+                    "Enter supervisor PIN then click login or close to dismiss.",
+                    "Enter supervisor PIN", 1,4)
+            }
             else -> {}
         }
     }
@@ -301,6 +311,16 @@ class HomeActivity : AppCompatActivity() {
 
                             } else {
                                 showMessage("Please enter your four digits PIN")
+                            }
+                        }
+                        4 -> {
+                            val adminPwd =
+                                repoMaster.sharedPreferencesManager.getStringSocket(WPConvars.supervisor_password, WPConvars.supervisor_default_password)
+                            if (!enteredPassword.isNullOrBlank() && enteredPassword == adminPwd ) {
+                                val intent = Intent(this@HomeActivity, TransactionHistoryOnlineActivity::class.java)
+                                startActivity(intent)
+                            } else {
+                                showMessage("Incorrect Supervisor PIN")
                             }
                         }
                     }

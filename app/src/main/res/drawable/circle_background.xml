@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<shape xmlns:android="http://schemas.android.com/apk/res/android">
+    <solid android:color="@color/gray_dark" /> <!-- Background color -->
+    <corners android:radius="100dp" /> <!-- Full circle radius -->
+    <size
+        android:width="25dp"
+        android:height="25dp" /> <!-- Set the size of the circle -->
+</shape>

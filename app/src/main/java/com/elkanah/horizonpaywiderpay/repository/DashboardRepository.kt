@@ -13,6 +13,7 @@ import android.telephony.MbmsGroupCallSession
 import android.widget.Toast
 import androidx.lifecycle.MutableLiveData
 import com.elkanah.horizonpaywiderpay.DeviceHelper
+import com.elkanah.horizonpaywiderpay.UpdateInfo
 import com.elkanah.horizonpaywiderpay.bean.BackEndRequest
 import com.elkanah.horizonpaywiderpay.bean.PaymentCardDetectMode
 import com.elkanah.horizonpaywiderpay.callbackinterface.EmvCallbackInterface
@@ -75,7 +76,7 @@ class DashboardRepository(private val context: Context) {
     private lateinit var _posInterface: EmvCallbackInterface
 
     //private  val pri_api_id = FlatFile.prefs.pull<String>(WPConvars.key_api_id) //"A5GC4uuVDO6ERvWr9Kjh9A==" //"08111111112"
-    private  val api_token = "GpUD0/faGgI5sqKj0EACR7yyDKoyBybE"
+    private val api_token = "GpUD0/faGgI5sqKj0EACR7yyDKoyBybE"
     //private  val pri_mobile_mac = FlatFile.prefs.pull<String>(WPConvars.mobile_mac)
 
     private val defaultKey = api_token
@@ -100,252 +101,345 @@ class DashboardRepository(private val context: Context) {
 
     suspend fun submitPOSRequest(request: EmvCardData?): POSTransactionResponse? {
         var mresponse: POSTransactionResponse? = null; request?.studentdata?.surname = pri_api_id;
-        val jsonbodyString:String = Gson().toJson(request)
+        val jsonbodyString: String = Gson().toJson(request)
         val encbody: String? = ETLPerform.encrypt(jsonbodyString, pri_api_id, api_token!!, "", "")
         try {
             val mresul = mproxyRemote.submitPOSPurchased(encbody!!)
-            if (mresul != null){
-                if (mresul.isSuccessful){
+            if (mresul != null) {
+                if (mresul.isSuccessful) {
                     val mes = ETLPerform.decrypt(mresul.body().toString(), api_token!!)
                     mresponse = Gson()?.fromJson(mes, POSTransactionResponse::class.java)
-                }else if (!mresul.isSuccessful){
-                    val mm4 = mresul.errorBody()?.source()?.buffer?.readString(Charset.defaultCharset())
-                    mresponse = if (ETLPerform.isValidJson(mm4.toString())){
+                } else if (!mresul.isSuccessful) {
+                    val mm4 =
+                        mresul.errorBody()?.source()?.buffer?.readString(Charset.defaultCharset())
+                    mresponse = if (ETLPerform.isValidJson(mm4.toString())) {
                         Gson()?.fromJson(mm4, POSTransactionResponse::class.java)
-                    }else {
+                    } else {
                         POSTransactionResponse(mresul.code().toString(), "Invalid OTP")
                     }
                 }
             }
-        }catch (e: SocketTimeoutException){
-            mresponse  =   POSTransactionResponse("P01", e.message)
+        } catch (e: SocketTimeoutException) {
+            mresponse = POSTransactionResponse("P01", e.message)
+        } catch (e: Exception) {
+            mresponse = POSTransactionResponse("505", e.message)
         }
-        catch (e:Exception){
-            mresponse  =   POSTransactionResponse("505", e.message)
-        }
-        return  mresponse
+        return mresponse
     }
 
-    suspend fun getBanks(): List<Banks_entity>?{
+    suspend fun getBanks(): List<Banks_entity>? {
         return mproxyDAOR.getBankUssdCode()
     }
-    fun saveSetupProfile(mSetupProfile: SetupProfiled?) : Boolean {
-        if (mSetupProfile != null){
+
+    fun saveSetupProfile(mSetupProfile: SetupProfiled?): Boolean {
+        if (mSetupProfile != null) {
             val jsonString = Gson().toJson(mSetupProfile)
             sharedPreferencesManager.saveString(WPConvars.intellifin_profile_setup_key, jsonString)
             return true
         }
         return false
     }
-    fun retrievedProfileSetup(): SetupProfiled?
-    {
-        val jsonString:String = sharedPreferencesManager.getString(WPConvars.intellifin_profile_setup_key, "")
-        if (!jsonString.isNullOrBlank()){
+
+    fun retrievedProfileSetup(): SetupProfiled? {
+        val jsonString: String =
+            sharedPreferencesManager.getString(WPConvars.intellifin_profile_setup_key, "")
+        if (!jsonString.isNullOrBlank()) {
             try {
-                    return Gson().fromJson(jsonString, SetupProfiled::class.java)
-            }catch (e:Exception)
-            {
+                return Gson().fromJson(jsonString, SetupProfiled::class.java)
+            } catch (e: Exception) {
                 e.printStackTrace()
             }
         }
         return null
     }
-    suspend fun searchAccountDetail(vAccountNo : String, vSortCode:String): CustomerAccountDetail? {
+
+    suspend fun searchAccountDetail(vAccountNo: String, vSortCode: String): CustomerAccountDetail? {
         return mproxyDAOR.getCustomerAccountDetail(vAccountNo + vSortCode)
     }
+
     suspend fun getRegistrationOnly(): Registration? {
-        return   mproxyDAOR.getOnlyRegister(1)
+        return mproxyDAOR.getOnlyRegister(1)
+    }
+
+    suspend fun requeryPOSTransaction(request: POSParameterRequery): POSTransactionResponse? {
+        var mresponse: POSTransactionResponse? = null
+        try {
+            val requeryService = WiderpayService.getInstance(context, true, 2)
+            val mresul = requeryService.RequeryByClientRef(request!!)
+            if (mresul != null) {
+                mresponse = if (mresul.isSuccessful) {
+                    mresul.body()
+                } else {
+                    null
+                }
+            }
+        } catch (e: SocketTimeoutException) {
+            mresponse = POSTransactionResponse("P01", e.message)
+        } catch (e: Exception) {
+            mresponse = POSTransactionResponse("505", e.message)
+        }
+        return mresponse
     }
 
     suspend fun createVirtualAccountSub(request: PhoneOnly, api_token: String?): JsonResponse? {
-        var mresponse: JsonResponse?= null
-        val jsonbodyString:String = Gson().toJson(request)
-        val encbody: String? = ETLPerform.encrypt(jsonbodyString, pri_api_id, api_token!!, pri_mobile_mac, "")
+        var mresponse: JsonResponse? = null
+        val jsonbodyString: String = Gson().toJson(request)
+        val encbody: String? =
+            ETLPerform.encrypt(jsonbodyString, pri_api_id, api_token!!, pri_mobile_mac, "")
         try {
-            val requeryService = WiderpayService.getInstance(context, true, 0 )
+            val requeryService = WiderpayService.getInstance(context, true, 0)
             val mresul = requeryService.getVirtualAccountBySubUserAccount(encbody!!)
-            if (mresul != null){
-                mresponse = if (mresul.isSuccessful){
+            if (mresul != null) {
+                mresponse = if (mresul.isSuccessful) {
                     val mes = ETLPerform.decrypt(mresul.body().toString(), api_token!!)
-                    Gson().fromJson(mes,JsonResponse::class.java)
-                }else {
+                    Gson().fromJson(mes, JsonResponse::class.java)
+                } else {
                     null
                 }
             }
-        }catch (e: SocketTimeoutException){
-            mresponse  =   null
+        } catch (e: SocketTimeoutException) {
+            mresponse = null
+        } catch (e: Exception) {
+            mresponse = null
         }
-        catch (e:Exception){
-            mresponse  =   null
-        }
-        return  mresponse
+        return mresponse
     }
+
     suspend fun createVirtualAccount(request: PhoneOnly, api_token: String?): JsonResponse? {
-        var mresponse: JsonResponse?= null
-        val jsonbodyString:String = Gson().toJson(request)
-        val encbody: String? = ETLPerform.encrypt(jsonbodyString, pri_api_id, api_token!!, pri_mobile_mac, "")
+        var mresponse: JsonResponse? = null
+        val jsonbodyString: String = Gson().toJson(request)
+        val encbody: String? =
+            ETLPerform.encrypt(jsonbodyString, pri_api_id, api_token!!, pri_mobile_mac, "")
         try {
-            val requeryService = WiderpayService.getInstance(context, true, 0 )
+            val requeryService = WiderpayService.getInstance(context, true, 0)
             val mresul = requeryService.createVirtualAccount(encbody!!)
-            if (mresul != null){
-                mresponse = if (mresul.isSuccessful){
+            if (mresul != null) {
+                mresponse = if (mresul.isSuccessful) {
                     val mes = ETLPerform.decrypt(mresul.body().toString(), api_token!!)
-                    Gson().fromJson(mes,JsonResponse::class.java)
-                }else {
+                    Gson().fromJson(mes, JsonResponse::class.java)
+                } else {
                     null
                 }
             }
-        }catch (e: SocketTimeoutException){
-            mresponse  =   null
+        } catch (e: SocketTimeoutException) {
+            mresponse = null
+        } catch (e: Exception) {
+            mresponse = null
         }
-        catch (e:Exception){
-            mresponse  =   null
-        }
-        return  mresponse
+        return mresponse
     }
-    suspend fun getBalance(cpin:String):JsonResponse? {
-        var api_key:String? = null
-        var mresponse:JsonResponse? = null; val username = pri_api_id; val mobile_mac = pri_mobile_mac
-        val request = UserAccount(username, "", mobile_mac,cpin)
+
+    suspend fun getBalance(cpin: String): JsonResponse? {
+        var api_key: String? = null
+        var mresponse: JsonResponse? = null;
+        val username = pri_api_id;
+        val mobile_mac = pri_mobile_mac
+        val request = UserAccount(username, "", mobile_mac, cpin)
 
         val reg = mproxyDAOR.getOnlyRegister(1)
-        if (reg != null){
+        if (reg != null) {
             api_key = reg.api_token
-        }else{
+        } else {
             return JsonResponse("-01", "Please sign out and then sign in again.")
         }
-        val jsonbodyString:String = Gson().toJson(request)
+        val jsonbodyString: String = Gson().toJson(request)
         println(jsonbodyString)
         println(username)
         println(api_key)
         println(mobile_mac)
-        val encbody: String? = ETLPerform.encrypt(jsonbodyString, username, api_key!!, mobile_mac, "")
+        val encbody: String? =
+            ETLPerform.encrypt(jsonbodyString, username, api_key!!, mobile_mac, "")
         println(encbody)
         var mresul = mproxyRemote.getBalance(encbody!!)
-        if(!cpin.isNullOrBlank()){ mresul = mproxyRemote.getBalanceBySubOrAdmin(encbody!!)}
+        if (!cpin.isNullOrBlank()) {
+            mresul = mproxyRemote.getBalanceBySubOrAdmin(encbody!!)
+        }
 
-        if (mresul != null){
-            mresponse = if (mresul.isSuccessful){
+        if (mresul != null) {
+            mresponse = if (mresul.isSuccessful) {
                 val mes = ETLPerform.decrypt(mresul.body().toString(), api_key!!)
                 Gson()?.fromJson(mes, JsonResponse::class.java)
-            }else {
+            } else {
                 JsonResponse("-01", mresul.raw().message)
             }
         }
 
         return mresponse;
     }
-    suspend fun submitWiderpayTransferrequest(request: TransferModel?, api_token: String?): JsonResponse? {
+
+    suspend fun submitWiderpayTransferrequest(
+        request: TransferModel?,
+        api_token: String?
+    ): JsonResponse? {
         var mresponse: JsonResponse? = null; request?.ipAddress = pri_mobile_mac
-        val jsonbodyString:String = Gson().toJson(request)
-        val encbody: String? = ETLPerform.encrypt(jsonbodyString, pri_api_id, api_token!!, pri_mobile_mac, request?.rechargePIN)
+        val jsonbodyString: String = Gson().toJson(request)
+        val encbody: String? = ETLPerform.encrypt(
+            jsonbodyString,
+            pri_api_id,
+            api_token!!,
+            pri_mobile_mac,
+            request?.rechargePIN
+        )
         try {
             val mresul = mproxyRemote.submitWiderpayTransferrequest(encbody!!)
-            if (mresul != null){
-                if (mresul.isSuccessful){
+            if (mresul != null) {
+                if (mresul.isSuccessful) {
                     val mes = ETLPerform.decrypt(mresul.body().toString(), api_token!!)
                     mresponse = Gson()?.fromJson(mes, JsonResponse::class.java)
-                }else if (!mresul.isSuccessful){
-                    val mm4 = mresul.errorBody()?.source()?.buffer?.readString(Charset.defaultCharset())
-                    mresponse = if (ETLPerform.isValidJson(mm4.toString())){
+                } else if (!mresul.isSuccessful) {
+                    val mm4 =
+                        mresul.errorBody()?.source()?.buffer?.readString(Charset.defaultCharset())
+                    mresponse = if (ETLPerform.isValidJson(mm4.toString())) {
                         Gson()?.fromJson(mm4, JsonResponse::class.java)
-                    }else {
+                    } else {
                         JsonResponse(mresul.code().toString(), "Invalid OTP")
                     }
                 }
             }
-        }catch (e: SocketTimeoutException){
-            mresponse  =   JsonResponse("P01", e.message)
+        } catch (e: SocketTimeoutException) {
+            mresponse = JsonResponse("P01", e.message)
+        } catch (e: Exception) {
+            mresponse = JsonResponse("505", e.message)
         }
-        catch (e:Exception){
-            mresponse  =   JsonResponse("505", e.message)
-        }
-        return  mresponse
+        return mresponse
     }
-    suspend fun submitInstanceTransferrequest(request: TransferModel?, api_token: String?): JsonResponse? {
+
+    suspend fun submitInstanceTransferrequest(
+        request: TransferModel?,
+        api_token: String?
+    ): JsonResponse? {
         var mresponse: JsonResponse? = null; request?.ipAddress = pri_mobile_mac
-        val jsonbodyString:String = Gson().toJson(request)
-        val encbody: String? = ETLPerform.encrypt(jsonbodyString, pri_api_id, api_token!!, pri_mobile_mac, request?.rechargePIN)
+        val jsonbodyString: String = Gson().toJson(request)
+        val encbody: String? = ETLPerform.encrypt(
+            jsonbodyString,
+            pri_api_id,
+            api_token!!,
+            pri_mobile_mac,
+            request?.rechargePIN
+        )
         try {
             val mresul = mproxyRemote.submitInstantTransfer(encbody!!)
-            if (mresul != null){
-                if (mresul.isSuccessful){
+            if (mresul != null) {
+                if (mresul.isSuccessful) {
                     val mes = ETLPerform.decrypt(mresul.body().toString(), api_token!!)
                     mresponse = Gson()?.fromJson(mes, JsonResponse::class.java)
-                }else if (!mresul.isSuccessful){
-                    val mm4 = mresul.errorBody()?.source()?.buffer?.readString(Charset.defaultCharset())
-                    mresponse = if (ETLPerform.isValidJson(mm4.toString())){
+                } else if (!mresul.isSuccessful) {
+                    val mm4 =
+                        mresul.errorBody()?.source()?.buffer?.readString(Charset.defaultCharset())
+                    mresponse = if (ETLPerform.isValidJson(mm4.toString())) {
                         Gson()?.fromJson(mm4, JsonResponse::class.java)
-                    }else {
+                    } else {
                         JsonResponse(mresul.code().toString(), "Invalid OTP")
                     }
                 }
             }
-        }catch (e: SocketTimeoutException){
-            mresponse  =   JsonResponse("P01", e.message)
+        } catch (e: SocketTimeoutException) {
+            mresponse = JsonResponse("P01", e.message)
+        } catch (e: Exception) {
+            mresponse = JsonResponse("505", e.message)
         }
-        catch (e:Exception){
-            mresponse  =   JsonResponse("505", e.message)
-        }
-        return  mresponse
+        return mresponse
     }
-    suspend fun addCustomerAccountDetails(customerAccountDetail: CustomerAccountDetail){
+
+    suspend fun addCustomerAccountDetails(customerAccountDetail: CustomerAccountDetail) {
         try {
             val mresponse = mproxyDAOR.addCustomerAccountDetail(customerAccountDetail)
             val check = mresponse
-        }catch (e:Exception){
+        } catch (e: Exception) {
 
         }
     }
-    suspend fun getSavedBeneficiary(sortC:String) : List<CustomerAccountDetail>? {
+
+    suspend fun getSavedBeneficiary(sortC: String): List<CustomerAccountDetail>? {
         return mproxyDAOR.getCustomerAccountDetailAll(sortC)
     }
-    suspend fun requeryNIPTransferRefIDOnly(request: ParameterID, api_token: String?): JsonResponse? {
+
+    suspend fun requeryNIPTransferRefIDOnly(
+        request: ParameterID,
+        api_token: String?
+    ): JsonResponse? {
         var mresponse: JsonResponse? = null
-        val jsonbodyString:String = Gson().toJson(request)
-        val encbody: String? = ETLPerform.encrypt(jsonbodyString, pri_api_id, api_token!!, pri_mobile_mac, "")
+        val jsonbodyString: String = Gson().toJson(request)
+        val encbody: String? =
+            ETLPerform.encrypt(jsonbodyString, pri_api_id, api_token!!, pri_mobile_mac, "")
         try {
             val mresul = mproxyRemote.requeryNIPTransferRefIDOnly(encbody!!)
-            if (mresul != null){
-                mresponse = if (mresul.isSuccessful){
+            if (mresul != null) {
+                mresponse = if (mresul.isSuccessful) {
                     val mes = ETLPerform.decrypt(mresul.body().toString(), api_token!!)
                     Gson()?.fromJson(mes, JsonResponse::class.java)
-                }else {
+                } else {
                     null
                 }
             }
-        }catch (e:Exception){
+        } catch (e: Exception) {
             val mm = e.message
         }
-        return  mresponse
+        return mresponse
     }
-    suspend fun updateHistoryByTransactionRef(vlocal_reference : String?, vresponseCode:String?, vresponseMessage:String?){
+
+    suspend fun updateHistoryByTransactionRef(
+        vlocal_reference: String?,
+        vresponseCode: String?,
+        vresponseMessage: String?
+    ) {
         try {
-            val mresponse = mproxyDAOR.updateHistoryCodeAndResponse(vlocal_reference, vresponseCode, vresponseMessage)
+            val mresponse = mproxyDAOR.updateHistoryCodeAndResponse(
+                vlocal_reference,
+                vresponseCode,
+                vresponseMessage
+            )
             val check = mresponse
-        }catch (e:Exception){
+        } catch (e: Exception) {
             val mm = e.message
         }
     }
-    fun getWalletBalance(): String? {return "₦${FlatFile.prefs.pull(WPConvars.balance_flag, 0.00)}" }
+
+    fun getWalletBalance(): String? {
+        return "₦${FlatFile.prefs.pull(WPConvars.balance_flag, 0.00)}"
+    }
+
     suspend fun getAccountCustomerDetails(request: NameEnquiry, api_token: String?): JsonResponse? {
         var mresponse: JsonResponse? = null
-        val jsonbodyString:String = Gson().toJson(request)
-        val encbody: String? = ETLPerform.encrypt(jsonbodyString, pri_api_id, api_token!!, pri_mobile_mac, "")
+        val jsonbodyString: String = Gson().toJson(request)
+        val encbody: String? =
+            ETLPerform.encrypt(jsonbodyString, pri_api_id, api_token!!, pri_mobile_mac, "")
         try {
             val mresul = mproxyRemote.getAccountCustomerDetails(encbody!!)
-            if (mresul != null){
-                mresponse = if (mresul.isSuccessful){
+            if (mresul != null) {
+                mresponse = if (mresul.isSuccessful) {
                     val mes = ETLPerform.decrypt(mresul.body().toString(), api_token!!)
                     Gson()?.fromJson(mes, JsonResponse::class.java)
-                }else {
+                } else {
                     null
                 }
             }
-        }catch (e:Exception){
+        } catch (e: Exception) {
             val mm = e.message
         }
-        return  mresponse
+        return mresponse
+    }
+
+    suspend fun getAppVersion(request: PhoneOnly, api_token: String?): UpdateInfo? {
+        var mresponse: UpdateInfo? = null
+        val jsonbodyString: String = Gson().toJson(request)
+        //val encbody: String? = ETLPerform.encrypt(jsonbodyString, pri_api_id, api_token!!, pri_mobile_mac, "")
+        try {
+            val requeryService = WiderpayService.getInstance(context, true, 1)
+            val mresul = requeryService.getAppVersionNew()
+            mresponse = if (mresul.isSuccessful) {
+                val mes = mresul.body().toString()
+                Gson()?.fromJson(mes, UpdateInfo::class.java)
+            } else {
+                null
+            }
+
+        } catch (e: SocketTimeoutException) {
+            mresponse = null
+        } catch (e: Exception) {
+            mresponse = null
+        }
+        return mresponse
     }
 
     suspend fun initializePosDevice(): PosDeviceInitializationResult {
@@ -384,7 +478,11 @@ class DashboardRepository(private val context: Context) {
         return PosDeviceInitializationResult(false, Bundle())
     }
 
-    fun startPOSTransaction(viewModelEvent: SingleLiveEvent<VMEvent>, _emvData: EmvCardData, posInterface: EmvCallbackInterface) {
+    fun startPOSTransaction(
+        viewModelEvent: SingleLiveEvent<VMEvent>,
+        _emvData: EmvCardData,
+        posInterface: EmvCallbackInterface
+    ) {
         payProcessor = PayProcessor(mCardReader, mEmvL2, mPinPad);
         emvData = _emvData
         _viewModelEvent = viewModelEvent
@@ -393,109 +491,112 @@ class DashboardRepository(private val context: Context) {
 
     }
 
-    private val processorListener: PayProcessor.PayProcessorListener = object : PayProcessor.PayProcessorListener {
-        override fun onRetry(retryFlag: Int) {
-            if (retryFlag == 0) {
-             _viewModelEvent.value = VMEvent.PROGRESSDIALOG("Please Insert/Tap Card ", 1)
-              //_viewModelEvent.value = VMEvent.TOASTDIALOG("Please Insert/Tap Card ")
-            } else {
-                _viewModelEvent.value = VMEvent.TOASTDIALOG("Card Inserted 1")
+    private val processorListener: PayProcessor.PayProcessorListener =
+        object : PayProcessor.PayProcessorListener {
+            override fun onRetry(retryFlag: Int) {
+                if (retryFlag == 0) {
+                    _viewModelEvent.value = VMEvent.PROGRESSDIALOG("Please Insert/Tap Card ", 1)
+                    //_viewModelEvent.value = VMEvent.TOASTDIALOG("Please Insert/Tap Card ")
+                } else {
+                    _viewModelEvent.value = VMEvent.TOASTDIALOG("Card Inserted 1")
+                }
             }
-        }
 
-        override fun onCardDetected(cardReadMode: CardReadMode, creditCard: CreditCard) {
-            when (cardReadMode) {
-               CardReadMode.SWIPE -> {
-                    val builder = StringBuilder()
-                    builder.append(
-                        """
+            override fun onCardDetected(cardReadMode: CardReadMode, creditCard: CreditCard) {
+                when (cardReadMode) {
+                    CardReadMode.SWIPE -> {
+                        val builder = StringBuilder()
+                        builder.append(
+                            """
                         -----------
                         Card: ${creditCard.getCardNumber()}
                         """.trimIndent()
-                    )
-                    builder.append(
-                        """
+                        )
+                        builder.append(
+                            """
                         
                         Expiry Date: ${creditCard.getExpireDate()}
                         """.trimIndent()
-                    )
-                    builder.append(
-                        """
+                        )
+                        builder.append(
+                            """
                         
                         CardholderName: ${creditCard.getHolderName()}
                         """.trimIndent()
-                    )
-                    builder.append(
-                        """
+                        )
+                        builder.append(
+                            """
                         
                         CardSequenceNumber: ${creditCard.getCardSequenceNumber()}
                         """.trimIndent()
-                    )
-                    builder.append(
-                        """
+                        )
+                        builder.append(
+                            """
                         
                         Track1: ${creditCard.getMagData().getTrack1()}
                         """.trimIndent()
-                    )
-                    builder.append(
-                        """
+                        )
+                        builder.append(
+                            """
                         
                         Track2: ${creditCard.getMagData().getTrack2()}
                         """.trimIndent()
-                    )
-                    builder.append("-------------------\n")
-                    //showResult(textView, "" + builder.toString())
-                    payProcessor!!.magCardInputPIN(creditCard.getCardNumber())
-                }
-                CardReadMode.CONTACT, CardReadMode.CONTACTLESS -> {
-                    //payProcessor!!.magCardInputPIN(creditCard.getCardNumber())
-                }
-                else -> {
-                    val getvalue = ""
+                        )
+                        builder.append("-------------------\n")
+                        //showResult(textView, "" + builder.toString())
+                        payProcessor!!.magCardInputPIN(creditCard.getCardNumber())
+                    }
+
+                    CardReadMode.CONTACT, CardReadMode.CONTACTLESS -> {
+                        //payProcessor!!.magCardInputPIN(creditCard.getCardNumber())
+                    }
+
+                    else -> {
+                        val getvalue = ""
+                    }
                 }
             }
-        }
 
-        override fun confirmApplicationSelection(candidateList: List<CandidateAID>): CandidateAID? {
-            var selectedIndex = 0
-            try {
-                selectedIndex = AppSelectDialog(context, candidateList).call()
-            } catch (e: java.lang.Exception) {
-                e.printStackTrace()
+            override fun confirmApplicationSelection(candidateList: List<CandidateAID>): CandidateAID? {
+                var selectedIndex = 0
+                try {
+                    selectedIndex = AppSelectDialog(context, candidateList).call()
+                } catch (e: java.lang.Exception) {
+                    e.printStackTrace()
+                }
+
+                return candidateList[selectedIndex]
             }
 
-            return candidateList[selectedIndex]
-        }
+            override fun onPerformOnlineProcessing(creditCard: CreditCard): OnlineRespEntitiy? {
 
-        override fun onPerformOnlineProcessing(creditCard: CreditCard): OnlineRespEntitiy? {
-
-            val request = BackEndRequest.TransRequest.BankTransInfoRequest()
-            request.CardDetectMode = PaymentCardDetectMode.ICC
-            request.CardNo = creditCard.getCardNumber()
-            request.CardExpDate = creditCard.getExpireDate()
-            request.CardSN = creditCard.getCardSequenceNumber()
-            request.CardHolderName = creditCard.getHolderName()
-            request.CardFallback = false
-            emvData.cardExpiryDate = creditCard.expireDate
-            emvData.cardHolderName = creditCard.holderName
+                val request = BackEndRequest.TransRequest.BankTransInfoRequest()
+                request.CardDetectMode = PaymentCardDetectMode.ICC
+                request.CardNo = creditCard.getCardNumber()
+                request.CardExpDate = creditCard.getExpireDate()
+                request.CardSN = creditCard.getCardSequenceNumber()
+                request.CardHolderName = creditCard.getHolderName()
+                request.CardFallback = false
+                emvData.cardExpiryDate = creditCard.expireDate
+                emvData.cardHolderName = creditCard.holderName
 
 
-            request.MsgCurrencyCode = "566"
-            if (creditCard.getMagData() != null) {
+                request.MsgCurrencyCode = "566"
+                if (creditCard.getMagData() != null) {
 //                request.msgTk1 = creditCard.getMagData().getTrack1();
-                request.msgTk2 = creditCard.getMagData().getTrack2()
-            }
-            if (creditCard.getEmvData() != null) {
-                emvData.track1 = creditCard.getEmvData().getTrack1()
-                emvData.track2 = creditCard.getEmvData().getTrack2()
-                emvData.iccData = creditCard.getEmvData().getIccData()
+                    request.msgTk2 = creditCard.getMagData().getTrack2()
+                }
+                if (creditCard.getEmvData() != null) {
+                    emvData.track1 = creditCard.getEmvData().getTrack1()
+                    emvData.track2 = creditCard.getEmvData().getTrack2()
+                    emvData.iccData = creditCard.getEmvData().getIccData()
 
-            }
-            val entitiy = OnlineRespEntitiy()
-            entitiy.setRespCode("00")
-            entitiy.setIccData("")
-            onCompleted(TransactionResultCode.APPROVED_BY_ONLINE, creditCard)
-            /*if (response != null) {
+                }
+                val entitiy = OnlineRespEntitiy()
+                entitiy.setRespCode("00")
+                entitiy.setIccData("")
+                onCompleted(TransactionResultCode.APPROVED_BY_ONLINE, creditCard)
+                /*if (response != null) {
                 entitiy.setRespCode(response.getMsgRespCode())
                 entitiy.setIccData(response.getIccData())
             }
@@ -504,74 +605,87 @@ class DashboardRepository(private val context: Context) {
             } else {
                 onCompleted(DECLINED_BY_ONLINE, creditCard)
             }*/
-            return entitiy
-        }
+                return entitiy
+            }
 
-        override fun onCompleted(result: TransactionResultCode?, creditCard: CreditCard?) {
-            GlobalScope.launch(Dispatchers.Main) {
-                if (result == TransactionResultCode.ERROR_TRANSCATION_TIMEOUT || result == TransactionResultCode.ERROR_TRANSCATION_CANCEL) {
-                    _viewModelEvent.value = VMEvent.STOP_PROGRESSDIALOG_DISPLAYERROMSG(0, "Transaction timeout or canceled")
-                    _posInterface.emvReceivedFail(-1, "Transaction timeout or canceled")
-                    stopEmvProcess()
-                }else if (result == TransactionResultCode.DECLINED_BY_OFFLINE){
-                    if (creditCard != null) {
-                        if (creditCard.magData != null) {
-                            emvData.track2 = creditCard.getMagData().getTrack2()
+            override fun onCompleted(result: TransactionResultCode?, creditCard: CreditCard?) {
+                GlobalScope.launch(Dispatchers.Main) {
+                    if (result == TransactionResultCode.ERROR_TRANSCATION_TIMEOUT || result == TransactionResultCode.ERROR_TRANSCATION_CANCEL) {
+                        _viewModelEvent.value = VMEvent.STOP_PROGRESSDIALOG_DISPLAYERROMSG(
+                            0,
+                            "Transaction timeout or canceled"
+                        )
+                        _posInterface.emvReceivedFail(-1, "Transaction timeout or canceled")
+                        stopEmvProcess()
+                    } else if (result == TransactionResultCode.DECLINED_BY_OFFLINE) {
+                        if (creditCard != null) {
+                            if (creditCard.magData != null) {
+                                emvData.track2 = creditCard.getMagData().getTrack2()
+                            }
                         }
-                    }
-                    if (creditCard != null) {
-                        if (creditCard.emvData != null) {
-                            emvData.track2 = creditCard.emvData.track2
-                            emvData.iccData = creditCard.emvData.iccData
+                        if (creditCard != null) {
+                            if (creditCard.emvData != null) {
+                                emvData.track2 = creditCard.emvData.track2
+                                emvData.iccData = creditCard.emvData.iccData
+                            }
+                            emvData.pan = creditCard.cardNumber
+                            emvData.cardSequenceNo =
+                                creditCard.cardSequenceNumber.toString().padStart(3, '0')
+
+                            if (creditCard.holderName != null) emvData.cardHolderName =
+                                convertHexToString(creditCard.holderName)
+                            emvData.cardExpiryDate = creditCard.expireDate
+                            emvData.pindata = creditCard?.pin
+                            emvData.ac = creditCard?.ac
+                            emvData.tvr = creditCard?.tvr
+                            emvData.aid = creditCard.aid
+                            if (creditCard.cardName != null) emvData.cardName =
+                                convertHexToString(creditCard.cardName)
+                            emvData.tsi = creditCard?.tsi
+
+                            //emvData.pindata = payProcessor?.dukptDecryptPin(creditCard?.pin)
                         }
-                        emvData.pan = creditCard.cardNumber
-                        emvData.cardSequenceNo =  creditCard.cardSequenceNumber.toString().padStart(3, '0')
 
-                        if (creditCard.holderName != null) emvData.cardHolderName = convertHexToString(creditCard.holderName)
-                        emvData.cardExpiryDate = creditCard.expireDate
-                        emvData.pindata =   creditCard?.pin
-                        emvData.ac = creditCard?.ac
-                        emvData.tvr = creditCard?.tvr
-                        emvData.aid = creditCard.aid
-                       if (creditCard.cardName != null)  emvData.cardName = convertHexToString(creditCard.cardName)
-                        emvData.tsi = creditCard?.tsi
-
-                        //emvData.pindata = payProcessor?.dukptDecryptPin(creditCard?.pin)
+                        _viewModelEvent.value = VMEvent.PROGRESSDIALOG(">>>Completed: ", 0)
+                        _posInterface.emvReceivedSucccessful(emvData)
+                        stopEmvProcess()
+                    } else if (result == TransactionResultCode.ERROR_UNKNOWN) {
+                        _viewModelEvent.value = VMEvent.STOP_PROGRESSDIALOG_DISPLAYERROMSG(
+                            0,
+                            "Error Unknown or canceled"
+                        )
+                        _posInterface.emvReceivedFail(-1, "Error Unknown or canceled")
+                        stopEmvProcess()
+                    } else {
+                        _viewModelEvent.value = VMEvent.STOP_PROGRESSDIALOG_DISPLAYERROMSG(
+                            0,
+                            "Error Unknown or canceled"
+                        )
+                        _posInterface.emvReceivedFail(-1, "Transaction timeout or canceled")
+                        stopEmvProcess()
                     }
 
-                    _viewModelEvent.value = VMEvent.PROGRESSDIALOG(">>>Completed: ", 0)
-                    _posInterface.emvReceivedSucccessful(emvData)
-                    stopEmvProcess()
-                }else if (result == TransactionResultCode.ERROR_UNKNOWN){
-                    _viewModelEvent.value = VMEvent.STOP_PROGRESSDIALOG_DISPLAYERROMSG(0, "Error Unknown or canceled")
-                    _posInterface.emvReceivedFail(-1, "Error Unknown or canceled")
-                    stopEmvProcess()
-                }else{
-                    _viewModelEvent.value = VMEvent.STOP_PROGRESSDIALOG_DISPLAYERROMSG(0, "Error Unknown or canceled")
-                    _posInterface.emvReceivedFail(-1, "Transaction timeout or canceled")
-                    stopEmvProcess()
                 }
-
             }
-    }
-    private fun stopEmvProcess() {
 
-            try {
-                mEmvL2!!.stopEmvProcess()
-            } catch (e: RemoteException) {
-                e.printStackTrace()
-            } catch (e: NullPointerException) {
-                e.printStackTrace()
+            private fun stopEmvProcess() {
+
+                try {
+                    mEmvL2!!.stopEmvProcess()
+                } catch (e: RemoteException) {
+                    e.printStackTrace()
+                } catch (e: NullPointerException) {
+                    e.printStackTrace()
+                }
             }
         }
-    }
 
-     fun containsNumber(text: String): Boolean {
+    fun containsNumber(text: String): Boolean {
         val regex = ".*\\d.*".toRegex()
         return regex.matches(text)
     }
 
-     fun isNumericOrDouble(text: String): Boolean {
+    fun isNumericOrDouble(text: String): Boolean {
         // Use a regular expression to check if the string contains only numbers or a valid double
         val regex = """^-?\d+(\.\d+)?$""".toRegex()
         return regex.matches(text)
@@ -622,8 +736,13 @@ class DashboardRepository(private val context: Context) {
         return image
     }
 
-    fun generateEODBitmap(mit:List<POSTransactionResponse>, flag:Boolean, pageIndex:Int, pageSize:Int): Bitmap? {
-        val it = mit.filter { it.responseCode != "P01" && it.responseCode != "505"  }//.take(2)
+    fun generateEODBitmap(
+        mit: List<POSTransactionResponse>,
+        flag: Boolean,
+        pageIndex: Int,
+        pageSize: Int
+    ): Bitmap? {
+        val it = mit.filter { it.responseCode != "P01" && it.responseCode != "505" }//.take(2)
 
         val specificTransaction = it.getOrNull(0)
         var formattedTotalAmountSuccess = ""
@@ -642,13 +761,15 @@ class DashboardRepository(private val context: Context) {
         var approvedCount = 0
         var declinedCount = 0
 
-        val jsonString = sharedPreferencesManager.getString(WPConvars.intellifin_profile_setup_key, "")
+        val jsonString =
+            sharedPreferencesManager.getString(WPConvars.intellifin_profile_setup_key, "")
         val setupProfile = Gson().fromJson(jsonString, SetupProfiled::class.java)
-        val merchantName = setupProfile?.merchantLocation.takeIf { it?.isNotBlank() == true } ?: specificTransaction?.customerName.orEmpty()
+        val merchantName = setupProfile?.merchantLocation.takeIf { it?.isNotBlank() == true }
+            ?: specificTransaction?.customerName.orEmpty()
 
-        if(!specificTransaction?.terminalId.isNullOrBlank()){
+        if (!specificTransaction?.terminalId.isNullOrBlank()) {
             var sCode = getSortCodeThreeDigits(specificTransaction?.terminalId!!)
-            if(!setupProfile?.merchantLogoCode.isNullOrBlank()){
+            if (!setupProfile?.merchantLogoCode.isNullOrBlank()) {
                 sCode = setupProfile?.merchantLogoCode
             }
             sCode += ".bmp"
@@ -659,8 +780,6 @@ class DashboardRepository(private val context: Context) {
         }
 
 
-
-
         //Print Logo
         val combBitmap = CombBitmap()
         var bitmap: Bitmap = getImageFromAssetsFile(context, "coral_app_icon.bmp")!!
@@ -669,11 +788,19 @@ class DashboardRepository(private val context: Context) {
 
 
 
-        if(pageIndex == 0){
+        if (pageIndex == 0) {
             combBitmap.addBitmap(GenerateBitmap.generateGap(10)) // print row gap
             combBitmap.addBitmap(bitmap)
             //Title
-            combBitmap.addBitmap(GenerateBitmap.str2Bitmap(merchantName, 26, GenerateBitmap.AlignEnum.LEFT, true, false));
+            combBitmap.addBitmap(
+                GenerateBitmap.str2Bitmap(
+                    merchantName,
+                    26,
+                    GenerateBitmap.AlignEnum.LEFT,
+                    true,
+                    false
+                )
+            );
             combBitmap.addBitmap(
                 GenerateBitmap.str2Bitmap(
                     "$transDate $transTime",
@@ -700,7 +827,15 @@ class DashboardRepository(private val context: Context) {
             }else{
                 combBitmap.addBitmap(GenerateBitmap.str2Bitmap("TOTAL REPORT", 28, GenerateBitmap.AlignEnum.CENTER, true, false));
             }*/
-            combBitmap.addBitmap(GenerateBitmap.str2Bitmap("TRANSACTION REPORT", 28, GenerateBitmap.AlignEnum.CENTER, true, false));
+            combBitmap.addBitmap(
+                GenerateBitmap.str2Bitmap(
+                    "TRANSACTION REPORT",
+                    28,
+                    GenerateBitmap.AlignEnum.CENTER,
+                    true,
+                    false
+                )
+            );
             combBitmap.addBitmap(
                 GenerateBitmap.str2Bitmap(
                     "--------------------------------------",
@@ -754,24 +889,24 @@ class DashboardRepository(private val context: Context) {
 
         totalAmountFailure = specificTransaction?.totalDeclinedAmount ?: 0.0
 
-        if(specificTransaction?.totalDeclinedCount != null){
-           declinedCount = specificTransaction.totalDeclinedCount!!
-       }
-        formattedTotalAmountFailure = "₦ " + currencyFormatter( totalAmountFailure )
+        if (specificTransaction?.totalDeclinedCount != null) {
+            declinedCount = specificTransaction.totalDeclinedCount!!
+        }
+        formattedTotalAmountFailure = "₦ " + currencyFormatter(totalAmountFailure)
 
-        if(specificTransaction?.totalApprovedCount != null){
+        if (specificTransaction?.totalApprovedCount != null) {
             approvedCount = specificTransaction?.totalApprovedCount!!
         }
-        formattedTotalAmountSuccess = "₦ " + currencyFormatter( totalAmountSuccess )
+        formattedTotalAmountSuccess = "₦ " + currencyFormatter(totalAmountSuccess)
 
 
-            totalAmountDifference = ( totalAmountSuccess + totalAmountFailure )
-            formattedTotalAmountDifference = "₦ " + currencyFormatter( totalAmountDifference )
+        totalAmountDifference = (totalAmountSuccess + totalAmountFailure)
+        formattedTotalAmountDifference = "₦ " + currencyFormatter(totalAmountDifference)
 
 
 
-        if(flag){
-            if(pageIndex == 0){
+        if (flag) {
+            if (pageIndex == 0) {
                 combBitmap.addBitmap(
                     GenerateBitmap.str2Bitmap(
                         "Approved Count",
@@ -827,10 +962,19 @@ class DashboardRepository(private val context: Context) {
         }
         for (transaction in it) {
 
-            if(flag  && !transaction.responseCode.isNullOrBlank() && transaction.responseCode == "00"){
+            if (flag && !transaction.responseCode.isNullOrBlank() && transaction.responseCode == "00") {
                 mamount = transaction.realAmount?.let { "₦" + currencyFormatter(it) } ?: ""
-                combBitmap.addBitmap(GenerateBitmap.str2Bitmap(transaction.transTime, transaction.rrn?: "",mamount, 21, true, false))
-/*
+                combBitmap.addBitmap(
+                    GenerateBitmap.str2Bitmap(
+                        transaction.transTime,
+                        transaction.rrn ?: "",
+                        mamount,
+                        21,
+                        true,
+                        false
+                    )
+                )
+                /*
                 combBitmap.addBitmap(GenerateBitmap.str2Bitmap("STATUS", transaction.responseDescription?: "", 26, true, false))
                 combBitmap.addBitmap(GenerateBitmap.str2Bitmap("PAN", transaction.pan ?: "", 26, true, false))
                 combBitmap.addBitmap(GenerateBitmap.str2Bitmap("EXPIRY", transaction.expireDate ?: "", 26, true, false))
@@ -851,11 +995,11 @@ class DashboardRepository(private val context: Context) {
 
         }
 
-        if(flag){
+        if (flag) {
 
             combBitmap.addBitmap(GenerateBitmap.generateGap(10))
 
-            if(pageIndex == 0){
+            if (pageIndex == 0) {
                 combBitmap.addBitmap(
                     GenerateBitmap.str2Bitmap(
                         "Declined Count",
@@ -909,9 +1053,18 @@ class DashboardRepository(private val context: Context) {
 
             for (transaction in it) {
 
-                if(flag && !transaction.responseCode.isNullOrBlank() && transaction.responseCode != "00"){
+                if (flag && !transaction.responseCode.isNullOrBlank() && transaction.responseCode != "00") {
                     mamount = transaction.realAmount?.let { "₦" + currencyFormatter(it) } ?: ""
-                    combBitmap.addBitmap(GenerateBitmap.str2Bitmap(transaction.transTime, transaction.rrn?: "",mamount, 21, true, false))
+                    combBitmap.addBitmap(
+                        GenerateBitmap.str2Bitmap(
+                            transaction.transTime,
+                            transaction.rrn ?: "",
+                            mamount,
+                            21,
+                            true,
+                            false
+                        )
+                    )
                     combBitmap.addBitmap(
                         GenerateBitmap.str2Bitmap(
                             "--------------------------------------",
@@ -927,24 +1080,86 @@ class DashboardRepository(private val context: Context) {
 
             }
         }
-        if(!flag){
-            combBitmap.addBitmap(GenerateBitmap.str2Bitmap("APPROVED", formattedTotalAmountSuccess,26, true, false))
-            combBitmap.addBitmap( GenerateBitmap.str2Bitmap("DECLINED", formattedTotalAmountFailure, 26, true, false))
-            combBitmap.addBitmap(GenerateBitmap.str2Bitmap("===============", 20, GenerateBitmap.AlignEnum.RIGHT, true, false))
-            combBitmap.addBitmap(GenerateBitmap.str2Bitmap("", formattedTotalAmountDifference, 26, true, false))
-            combBitmap.addBitmap(GenerateBitmap.str2Bitmap("===============", 20, GenerateBitmap.AlignEnum.RIGHT, true, false))
+        if (!flag) {
+            combBitmap.addBitmap(
+                GenerateBitmap.str2Bitmap(
+                    "APPROVED",
+                    formattedTotalAmountSuccess,
+                    26,
+                    true,
+                    false
+                )
+            )
+            combBitmap.addBitmap(
+                GenerateBitmap.str2Bitmap(
+                    "DECLINED",
+                    formattedTotalAmountFailure,
+                    26,
+                    true,
+                    false
+                )
+            )
+            combBitmap.addBitmap(
+                GenerateBitmap.str2Bitmap(
+                    "===============",
+                    20,
+                    GenerateBitmap.AlignEnum.RIGHT,
+                    true,
+                    false
+                )
+            )
+            combBitmap.addBitmap(
+                GenerateBitmap.str2Bitmap(
+                    "",
+                    formattedTotalAmountDifference,
+                    26,
+                    true,
+                    false
+                )
+            )
+            combBitmap.addBitmap(
+                GenerateBitmap.str2Bitmap(
+                    "===============",
+                    20,
+                    GenerateBitmap.AlignEnum.RIGHT,
+                    true,
+                    false
+                )
+            )
             combBitmap.addBitmap(GenerateBitmap.generateGap(10))
         }
 
-        if(pageIndex == pageSize || !flag){
+        if (pageIndex == pageSize || !flag) {
             combBitmap.addBitmap(GenerateBitmap.generateLine(1)) // print one line
             combBitmap.addBitmap(GenerateBitmap.generateGap(10)) // print row gap
-            combBitmap.addBitmap(GenerateBitmap.str2Bitmap("Please Retain Receipt", 23, GenerateBitmap.AlignEnum.CENTER, true, false));
-            combBitmap.addBitmap(GenerateBitmap.str2Bitmap("Thank You", 26, GenerateBitmap.AlignEnum.CENTER, true, false));
-            combBitmap.addBitmap(GenerateBitmap.str2Bitmap("*** Widerpay v1.0*** ", 23, GenerateBitmap.AlignEnum.CENTER, true, false));
+            combBitmap.addBitmap(
+                GenerateBitmap.str2Bitmap(
+                    "Please Retain Receipt",
+                    23,
+                    GenerateBitmap.AlignEnum.CENTER,
+                    true,
+                    false
+                )
+            );
+            combBitmap.addBitmap(
+                GenerateBitmap.str2Bitmap(
+                    "Thank You",
+                    26,
+                    GenerateBitmap.AlignEnum.CENTER,
+                    true,
+                    false
+                )
+            );
+            combBitmap.addBitmap(
+                GenerateBitmap.str2Bitmap(
+                    "*** Widerpay v1.0*** ",
+                    23,
+                    GenerateBitmap.AlignEnum.CENTER,
+                    true,
+                    false
+                )
+            );
         }
-
-
 
 
         //combBitmap.addBitmap(GenerateBitmap.str2Bitmap("Copyright 2023, Widerpay", 23, GenerateBitmap.AlignEnum.CENTER, true, false));
@@ -954,201 +1169,708 @@ class DashboardRepository(private val context: Context) {
 
         return combBitmap.getCombBitmap()
     }
-     fun generateTestBitmap(it:POSTransactionResponse, title:String): Bitmap? {
-         val jsonString = sharedPreferencesManager.getString(WPConvars.intellifin_profile_setup_key, "")
-         val setupProfile = Gson().fromJson(jsonString, SetupProfiled::class.java)
-         //val merchantName = setupProfile?.merchantLocation.takeIf { it?.isNotBlank() == true } ?: it?.customerName.orEmpty()
-         val merchantName = when {
-             !setupProfile?.merchantLocation.isNullOrBlank() -> setupProfile?.merchantLocation ?: ""
-             !it?.customerName.isNullOrBlank() -> it?.customerName ?: ""
-             else -> it?.merchantName ?: ""
-         }
-         ///Print Logo
-         val combBitmap = CombBitmap()
-         val mamount = it.amount?.let { "NGN $it" } ?: ""
-         val transTime = it.transTime?.takeIf { it.length > 8 }?.substring(0, it.transTime!!.length - 8) ?: ""
-         val dateTime = if (it.transDate != null) {
-             it.transDate + " " + transTime
-         } else { "" }
 
-         if(!it?.terminalId.isNullOrBlank()){
-             var sCode = getSortCodeThreeDigits(it?.terminalId?:"")
+    fun generateTestBitmap(it: POSTransactionResponse, title: String): Bitmap? {
 
-             if(!setupProfile?.merchantLogoCode.isNullOrBlank()){
-                 sCode = setupProfile?.merchantLogoCode
-             }
+        if(it.narration in listOf("NIP Transaction","Widerpay Transfer Account","VAS Transaction")){
+            //NIP
+            val jsonString =
+                sharedPreferencesManager.getString(WPConvars.intellifin_profile_setup_key, "")
+            val setupProfile = Gson().fromJson(jsonString, SetupProfiled::class.java)
+            //val merchantName = setupProfile?.merchantLocation.takeIf { it?.isNotBlank() == true } ?: it?.customerName.orEmpty()
+            val merchantName = when {
+                !setupProfile?.merchantLocation.isNullOrBlank() -> setupProfile?.merchantLocation ?: ""
+                !it?.customerName.isNullOrBlank() -> it?.customerName ?: ""
+                else -> it?.merchantName ?: ""
+            }
+            ///Print Logo
+            val combBitmap = CombBitmap()
+            val mamount = it.amount?.let { "NGN $it" } ?: ""
+            val transTime =
+                it.transTime?.takeIf { it.length > 8 }?.substring(0, it.transTime!!.length - 8) ?: ""
+            val dateTime = if (it.transDate != null) {
+                it.transDate + " " + transTime
+            } else {
+                ""
+            }
 
-             sCode += ".bmp"
+            if (!it?.terminalId.isNullOrBlank()) {
+                var sCode = getSortCodeThreeDigits(it?.terminalId ?: "")
 
-             if (isAssetFileExists(context, sCode!!)) {
-                 //bitmap = getImageFromAssetsFile(context, sCode)!!
-             }
-         }
+                if (!setupProfile?.merchantLogoCode.isNullOrBlank()) {
+                    sCode = setupProfile?.merchantLogoCode
+                }
+
+                sCode += ".bmp"
+
+                if (isAssetFileExists(context, sCode!!)) {
+                    //bitmap = getImageFromAssetsFile(context, sCode)!!
+                }
+            }
 
 
-         var bitmap: Bitmap = getImageFromAssetsFile(context, "coral_app_icon.bmp")!!
+            var bitmap: Bitmap = getImageFromAssetsFile(context, "coral_app_icon.bmp")!!
 
 
+            var title_text = ""
+            if (!title.isNullOrBlank()) {
+                title_text = "**** $title ****"
+            }
+
+            //val bitmap: Bitmap = getImageFromAssetsFile(context, "coral_app_icon.bmp")!!
+
+            combBitmap.addBitmap(GenerateBitmap.generateGap(10)) // print row gap
+            combBitmap.addBitmap(bitmap)
+            //Title
+            combBitmap.addBitmap(
+                GenerateBitmap.str2Bitmap(
+                    merchantName,
+                    22,
+                    GenerateBitmap.AlignEnum.CENTER,
+                    true,
+                    false
+                )
+            );
+            combBitmap.addBitmap(GenerateBitmap.generateGap(10)) // print row gap
+            combBitmap.addBitmap(
+                GenerateBitmap.str2Bitmap(
+                    it.transDate ?: "",
+                    it.transTime ?: "",
+                    26,
+                    true,
+                    false
+                )
+            )
+            combBitmap.addBitmap(
+                GenerateBitmap.str2Bitmap(
+                    "REF",
+                    it.transRef ?: "",
+                    26,
+                    true,
+                    false
+                )
+            )
+            //combBitmap.addBitmap(GenerateBitmap.str2Bitmap("MERCHANT ID",it.merchantid ?: "",26, true, false))
+            combBitmap.addBitmap(GenerateBitmap.generateGap(5))
+            combBitmap.addBitmap(
+                GenerateBitmap.str2Bitmap(
+                    "--------------------------------------",
+                    20,
+                    GenerateBitmap.AlignEnum.CENTER,
+                    true,
+                    false
+                )
+            )
+            combBitmap.addBitmap(GenerateBitmap.generateGap(5))
+            //combBitmap.addBitmap(GenerateBitmap.str2Bitmap("PURCHASE", 28, GenerateBitmap.AlignEnum.CENTER, true, false));
+            combBitmap.addBitmap(
+                GenerateBitmap.str2Bitmap(
+                    when (it.responseCode ?: "") {
+                        "P01" -> "PENDING"
+                        "00" -> "APPROVED"
+                        else -> "FAILED"
+                    },
+                    26,
+                    GenerateBitmap.AlignEnum.CENTER,
+                    true,
+                    false
+                )
+            )
+            combBitmap.addBitmap(GenerateBitmap.generateGap(5)) // print row gap
+            combBitmap.addBitmap(
+                GenerateBitmap.str2Bitmap(
+                    "--------------------------------------",
+                    20,
+                    GenerateBitmap.AlignEnum.CENTER,
+                    true,
+                    false
+                )
+            )
+            combBitmap.addBitmap(GenerateBitmap.generateGap(5))
+            combBitmap.addBitmap(
+                GenerateBitmap.str2Bitmap(
+                    title_text,
+                    26,
+                    GenerateBitmap.AlignEnum.CENTER,
+                    true,
+                    false
+                )
+            );
+
+            combBitmap.addBitmap(
+                GenerateBitmap.str2Bitmap(
+                    "--------------------------------------",
+                    20,
+                    GenerateBitmap.AlignEnum.CENTER,
+                    true,
+                    false
+                )
+            )
+            combBitmap.addBitmap(GenerateBitmap.generateGap(10))
+            combBitmap.addBitmap(
+                GenerateBitmap.str2Bitmap(
+                    "Type",
+                    it.narration ?: "",
+                    22,
+                    true,
+                    false
+                )
+            )
+            combBitmap.addBitmap(
+                GenerateBitmap.str2Bitmap(
+                    "Account",
+                    it.customerPhoneNo ?: "",
+                    22,
+                    true,
+                    false
+                )
+            )
+            combBitmap.addBitmap(GenerateBitmap.str2Bitmap("NAME", 22,GenerateBitmap.AlignEnum.LEFT, true, false))
+            combBitmap.addBitmap(
+                GenerateBitmap.str2Bitmap(
+                    it.customerName ?: "",
+                    24,
+                    GenerateBitmap.AlignEnum.RIGHT,
+                    true,
+                    false
+                )
+            )
+            //combBitmap.addBitmap(GenerateBitmap.str2Bitmap("BATCH NO.", it.batchno ?: "", 26, true, false))
+            //combBitmap.addBitmap(GenerateBitmap.str2Bitmap("SEQ No.", it.sequenceno ?: "", 26, true, false))
+
+            combBitmap.addBitmap(GenerateBitmap.str2Bitmap("AMOUNT:", mamount, 30, true, false))
+
+            combBitmap.addBitmap(
+                GenerateBitmap.str2Bitmap(
+                    "--------------------------------------",
+                    20,
+                    GenerateBitmap.AlignEnum.CENTER,
+                    true,
+                    false
+                )
+            )
+            //combBitmap.addBitmap(GenerateBitmap.str2Bitmap("AID:",it.aid ?: "",26,true,false))
+            combBitmap.addBitmap(
+                GenerateBitmap.str2Bitmap(
+                    it.responseDescription ?: "",
+                    26,
+                    GenerateBitmap.AlignEnum.CENTER,
+                    true,
+                    false
+                )
+            )
+            combBitmap.addBitmap(
+                GenerateBitmap.str2Bitmap(
+                    "RESPONSE CODE",
+                    it.responseCode ?: "",
+                    26,
+                    true,
+                    false
+                )
+            )
+            /*        combBitmap.addBitmap(GenerateBitmap.str2Bitmap("AC", it.ac ?: "", 26, true, false))
+             combBitmap.addBitmap(GenerateBitmap.str2Bitmap("TVR", it.tvr ?: "", 26, true, false))
+             combBitmap.addBitmap(GenerateBitmap.str2Bitmap("TSI", it.tsi ?: "", 26, true, false))
+             combBitmap.addBitmap(
+                 GenerateBitmap.str2Bitmap(
+                     "**************************************",
+                     20,
+                     GenerateBitmap.AlignEnum.CENTER,
+                     true,
+                     false
+                 )
+             )*/
+            combBitmap.addBitmap(GenerateBitmap.generateGap(10)) // print row gap
+            combBitmap.addBitmap(GenerateBitmap.generateLine(1)) // print one line
+            combBitmap.addBitmap(GenerateBitmap.generateGap(10)) // print row gap
+            combBitmap.addBitmap(
+                GenerateBitmap.str2Bitmap(
+                    "Please Retain Receipt",
+                    23,
+                    GenerateBitmap.AlignEnum.CENTER,
+                    true,
+                    false
+                )
+            );
+            combBitmap.addBitmap(
+                GenerateBitmap.str2Bitmap(
+                    "Thank You",
+                    26,
+                    GenerateBitmap.AlignEnum.CENTER,
+                    true,
+                    false
+                )
+            );
+            combBitmap.addBitmap(
+                GenerateBitmap.str2Bitmap(
+                    "*** Widerpay v1.0*** ",
+                    23,
+                    GenerateBitmap.AlignEnum.CENTER,
+                    true,
+                    false
+                )
+            );
+            //combBitmap.addBitmap(GenerateBitmap.str2Bitmap("Copyright 2023, Widerpay.", 23, GenerateBitmap.AlignEnum.CENTER, true, false));
+            combBitmap.addBitmap(GenerateBitmap.generateGap(60)) // print row gap
+            return combBitmap.getCombBitmap()
+
+            //NIP
+        }else{
+            //POS
+            val jsonString =
+                sharedPreferencesManager.getString(WPConvars.intellifin_profile_setup_key, "")
+            val setupProfile = Gson().fromJson(jsonString, SetupProfiled::class.java)
+            //val merchantName = setupProfile?.merchantLocation.takeIf { it?.isNotBlank() == true } ?: it?.customerName.orEmpty()
+            val merchantName = when {
+                !setupProfile?.merchantLocation.isNullOrBlank() -> setupProfile?.merchantLocation ?: ""
+                !it?.customerName.isNullOrBlank() -> it?.customerName ?: ""
+                else -> it?.merchantName ?: ""
+            }
+            ///Print Logo
+            val combBitmap = CombBitmap()
+            val mamount = it.amount?.let { "NGN $it" } ?: ""
+            val transTime =
+                it.transTime?.takeIf { it.length > 8 }?.substring(0, it.transTime!!.length - 8) ?: ""
+            val dateTime = if (it.transDate != null) {
+                it.transDate + " " + transTime
+            } else {
+                ""
+            }
+
+            if (!it?.terminalId.isNullOrBlank()) {
+                var sCode = getSortCodeThreeDigits(it?.terminalId ?: "")
+
+                if (!setupProfile?.merchantLogoCode.isNullOrBlank()) {
+                    sCode = setupProfile?.merchantLogoCode
+                }
+
+                sCode += ".bmp"
+
+                if (isAssetFileExists(context, sCode!!)) {
+                    //bitmap = getImageFromAssetsFile(context, sCode)!!
+                }
+            }
 
 
-         var title_text = ""
-         if(!title.isNullOrBlank()){title_text = "**** $title ****"}
+            var bitmap: Bitmap = getImageFromAssetsFile(context, "coral_app_icon.bmp")!!
 
-         //val bitmap: Bitmap = getImageFromAssetsFile(context, "coral_app_icon.bmp")!!
 
-         combBitmap.addBitmap(GenerateBitmap.generateGap(10)) // print row gap
-         combBitmap.addBitmap(bitmap)
+            var title_text = ""
+            if (!title.isNullOrBlank()) {
+                title_text = "**** $title ****"
+            }
+
+            //val bitmap: Bitmap = getImageFromAssetsFile(context, "coral_app_icon.bmp")!!
+
+            combBitmap.addBitmap(GenerateBitmap.generateGap(10)) // print row gap
+            combBitmap.addBitmap(bitmap)
+            //Title
+            combBitmap.addBitmap(
+                GenerateBitmap.str2Bitmap(
+                    merchantName,
+                    22,
+                    GenerateBitmap.AlignEnum.CENTER,
+                    true,
+                    false
+                )
+            );
+            combBitmap.addBitmap(GenerateBitmap.generateGap(10)) // print row gap
+            combBitmap.addBitmap(
+                GenerateBitmap.str2Bitmap(
+                    it.transDate ?: "",
+                    it.transTime ?: "",
+                    26,
+                    true,
+                    false
+                )
+            )
+            combBitmap.addBitmap(
+                GenerateBitmap.str2Bitmap(
+                    "TERMINAL ID",
+                    it.terminalId ?: "",
+                    26,
+                    true,
+                    false
+                )
+            )
+            //combBitmap.addBitmap(GenerateBitmap.str2Bitmap("MERCHANT ID",it.merchantid ?: "",26, true, false))
+            combBitmap.addBitmap(GenerateBitmap.generateGap(5))
+            combBitmap.addBitmap(
+                GenerateBitmap.str2Bitmap(
+                    "--------------------------------------",
+                    20,
+                    GenerateBitmap.AlignEnum.CENTER,
+                    true,
+                    false
+                )
+            )
+            combBitmap.addBitmap(GenerateBitmap.generateGap(5))
+            //combBitmap.addBitmap(GenerateBitmap.str2Bitmap("PURCHASE", 28, GenerateBitmap.AlignEnum.CENTER, true, false));
+            combBitmap.addBitmap(
+                GenerateBitmap.str2Bitmap(
+                    it.transactionType ?: "",
+                    when (it.responseCode ?: "") {
+                        "P01" -> "PENDING"
+                        "00" -> "APPROVED"
+                        else -> "FAILED"
+                    },
+                    26,
+                    true,
+                    false
+                )
+            )
+            combBitmap.addBitmap(GenerateBitmap.generateGap(5)) // print row gap
+            combBitmap.addBitmap(
+                GenerateBitmap.str2Bitmap(
+                    "--------------------------------------",
+                    20,
+                    GenerateBitmap.AlignEnum.CENTER,
+                    true,
+                    false
+                )
+            )
+            combBitmap.addBitmap(GenerateBitmap.generateGap(5))
+            combBitmap.addBitmap(
+                GenerateBitmap.str2Bitmap(
+                    title_text,
+                    26,
+                    GenerateBitmap.AlignEnum.CENTER,
+                    true,
+                    false
+                )
+            );
+
+            combBitmap.addBitmap(
+                GenerateBitmap.str2Bitmap(
+                    "--------------------------------------",
+                    20,
+                    GenerateBitmap.AlignEnum.CENTER,
+                    true,
+                    false
+                )
+            )
+            combBitmap.addBitmap(GenerateBitmap.generateGap(10))
+            combBitmap.addBitmap(
+                GenerateBitmap.str2Bitmap(
+                    "PAN",
+                    it.pan ?: "",
+                    26,
+                    true,
+                    false
+                )
+            )
+            combBitmap.addBitmap(
+                GenerateBitmap.str2Bitmap(
+                    "EXPIRY",
+                    it.expireDate ?: "",
+                    26,
+                    true,
+                    false
+                )
+            )
+            combBitmap.addBitmap(
+                GenerateBitmap.str2Bitmap(
+                    "NAME",
+                    it.cardHolderName ?: "",
+                    26,
+                    true,
+                    false
+                )
+            )
+            combBitmap.addBitmap(GenerateBitmap.str2Bitmap("MODE", "CONTACT CHIP", 26, true, false))
+            //combBitmap.addBitmap(GenerateBitmap.str2Bitmap("BATCH NO.", it.batchno ?: "", 26, true, false))
+            //combBitmap.addBitmap(GenerateBitmap.str2Bitmap("SEQ No.", it.sequenceno ?: "", 26, true, false))
+            combBitmap.addBitmap(GenerateBitmap.str2Bitmap("STAN:", it.stan ?: "", 26, true, false))
+            combBitmap.addBitmap(
+                GenerateBitmap.str2Bitmap(
+                    "RRN",
+                    it.rrn ?: "",
+                    26,
+                    true,
+                    false
+                )
+            )
+            combBitmap.addBitmap(
+                GenerateBitmap.str2Bitmap(
+                    "AUTHID",
+                    it.authcode ?: "",
+                    26,
+                    true,
+                    false
+                )
+            )
+            combBitmap.addBitmap(
+                GenerateBitmap.str2Bitmap(
+                    "ACCOUNT TYPE",
+                    it.accountType ?: "",
+                    26,
+                    true,
+                    false
+                )
+            )
+            combBitmap.addBitmap(GenerateBitmap.str2Bitmap("AMOUNT:", mamount, 30, true, false))
+
+            combBitmap.addBitmap(
+                GenerateBitmap.str2Bitmap(
+                    "--------------------------------------",
+                    20,
+                    GenerateBitmap.AlignEnum.CENTER,
+                    true,
+                    false
+                )
+            )
+            //combBitmap.addBitmap(GenerateBitmap.str2Bitmap("AID:",it.aid ?: "",26,true,false))
+            combBitmap.addBitmap(
+                GenerateBitmap.str2Bitmap(
+                    "CARD",
+                    it.cardType ?: "",
+                    26,
+                    true,
+                    false
+                )
+            )
+            combBitmap.addBitmap(
+                GenerateBitmap.str2Bitmap(
+                    "RESPONSE CODE",
+                    it.responseCode ?: "",
+                    26,
+                    true,
+                    false
+                )
+            )
+            /*        combBitmap.addBitmap(GenerateBitmap.str2Bitmap("AC", it.ac ?: "", 26, true, false))
+             combBitmap.addBitmap(GenerateBitmap.str2Bitmap("TVR", it.tvr ?: "", 26, true, false))
+             combBitmap.addBitmap(GenerateBitmap.str2Bitmap("TSI", it.tsi ?: "", 26, true, false))
+             combBitmap.addBitmap(
+                 GenerateBitmap.str2Bitmap(
+                     "**************************************",
+                     20,
+                     GenerateBitmap.AlignEnum.CENTER,
+                     true,
+                     false
+                 )
+             )*/
+            combBitmap.addBitmap(GenerateBitmap.generateGap(10)) // print row gap
+            combBitmap.addBitmap(GenerateBitmap.generateLine(1)) // print one line
+            combBitmap.addBitmap(GenerateBitmap.generateGap(10)) // print row gap
+            combBitmap.addBitmap(
+                GenerateBitmap.str2Bitmap(
+                    "Please Retain Receipt",
+                    23,
+                    GenerateBitmap.AlignEnum.CENTER,
+                    true,
+                    false
+                )
+            );
+            combBitmap.addBitmap(
+                GenerateBitmap.str2Bitmap(
+                    "Thank You",
+                    26,
+                    GenerateBitmap.AlignEnum.CENTER,
+                    true,
+                    false
+                )
+            );
+            combBitmap.addBitmap(
+                GenerateBitmap.str2Bitmap(
+                    "*** Widerpay v1.0*** ",
+                    23,
+                    GenerateBitmap.AlignEnum.CENTER,
+                    true,
+                    false
+                )
+            );
+            //combBitmap.addBitmap(GenerateBitmap.str2Bitmap("Copyright 2023, Widerpay.", 23, GenerateBitmap.AlignEnum.CENTER, true, false));
+            combBitmap.addBitmap(GenerateBitmap.generateGap(60)) // print row gap
+            return combBitmap.getCombBitmap()
+
+            //POS
+        }
+    }
+
+    fun generateTestBitmapTransfer(it: POSTransactionResponse, title: String): Bitmap? {
+        val jsonString =
+            sharedPreferencesManager.getString(WPConvars.intellifin_profile_setup_key, "")
+        val setupProfile = Gson().fromJson(jsonString, SetupProfiled::class.java)
+        //val merchantName = setupProfile?.merchantLocation.takeIf { it?.isNotBlank() == true } ?: it?.customerName.orEmpty()
+        val merchantName = when {
+            !setupProfile?.merchantLocation.isNullOrBlank() -> setupProfile?.merchantLocation ?: ""
+            !it?.customerName.isNullOrBlank() -> it?.customerName ?: ""
+            else -> it?.merchantName ?: ""
+        }
+        ///Print Logo
+        val combBitmap = CombBitmap()
+        val mamount = it.amount?.let { "NGN $it" } ?: ""
+        val transTime =
+            it.transTime?.takeIf { it.length > 8 }?.substring(0, it.transTime!!.length - 8) ?: ""
+        val dateTime = if (it.transDate != null) {
+            it.transDate + " " + transTime
+        } else {
+            ""
+        }
+
+        if (!it?.terminalId.isNullOrBlank()) {
+            var sCode = getSortCodeThreeDigits(it?.terminalId ?: "")
+
+            if (!setupProfile?.merchantLogoCode.isNullOrBlank()) {
+                sCode = setupProfile?.merchantLogoCode
+            }
+
+            sCode += ".bmp"
+
+            if (isAssetFileExists(context, sCode!!)) {
+                //bitmap = getImageFromAssetsFile(context, sCode)!!
+            }
+        }
+
+
+        var bitmap: Bitmap = getImageFromAssetsFile(context, "coral_app_icon.bmp")!!
+
+
+        var title_text = ""
+        if (!title.isNullOrBlank()) {
+            title_text = "**** $title ****"
+        }
+
+        //val bitmap: Bitmap = getImageFromAssetsFile(context, "coral_app_icon.bmp")!!
+
+        combBitmap.addBitmap(GenerateBitmap.generateGap(10)) // print row gap
+        combBitmap.addBitmap(bitmap)
         //Title
-         combBitmap.addBitmap(GenerateBitmap.str2Bitmap(merchantName, 22, GenerateBitmap.AlignEnum.CENTER, true, false));
-         combBitmap.addBitmap(GenerateBitmap.generateGap(10)) // print row gap
-         combBitmap.addBitmap(
-             GenerateBitmap.str2Bitmap(
-                 it.transDate ?: "",
-                 it.transTime ?: "",
-                 26,
-                 true,
-                 false
-             )
-         )
-         combBitmap.addBitmap(
-             GenerateBitmap.str2Bitmap(
-                 "TERMINAL ID",
-                 it.terminalId ?: "",
-                 26,
-                 true,
-                 false
-             )
-         )
-         //combBitmap.addBitmap(GenerateBitmap.str2Bitmap("MERCHANT ID",it.merchantid ?: "",26, true, false))
-         combBitmap.addBitmap(GenerateBitmap.generateGap(5))
-         combBitmap.addBitmap(
-             GenerateBitmap.str2Bitmap(
-                 "--------------------------------------",
-                 20,
-                 GenerateBitmap.AlignEnum.CENTER,
-                 true,
-                 false
-             )
-         )
-         combBitmap.addBitmap(GenerateBitmap.generateGap(5))
-         //combBitmap.addBitmap(GenerateBitmap.str2Bitmap("PURCHASE", 28, GenerateBitmap.AlignEnum.CENTER, true, false));
-         combBitmap.addBitmap(
-             GenerateBitmap.str2Bitmap(
-                 it.transactionType ?: "",
-                 when (it.responseCode ?: "") {
-                     "P01" -> "PENDING"
-                     "00" -> "APPROVED"
-                     else -> "FAILED"
-                 },
-                 26,
-                 true,
-                 false
-             )
-         )
-         combBitmap.addBitmap(GenerateBitmap.generateGap(5)) // print row gap
-         combBitmap.addBitmap(
-             GenerateBitmap.str2Bitmap(
-                 "--------------------------------------",
-                 20,
-                 GenerateBitmap.AlignEnum.CENTER,
-                 true,
-                 false
-             )
-         )
-         combBitmap.addBitmap(GenerateBitmap.generateGap(5))
-         combBitmap.addBitmap(GenerateBitmap.str2Bitmap(title_text, 26, GenerateBitmap.AlignEnum.CENTER, true, false));
+        combBitmap.addBitmap(
+            GenerateBitmap.str2Bitmap(
+                merchantName,
+                22,
+                GenerateBitmap.AlignEnum.CENTER,
+                true,
+                false
+            )
+        );
+        combBitmap.addBitmap(GenerateBitmap.generateGap(10)) // print row gap
+        combBitmap.addBitmap(
+            GenerateBitmap.str2Bitmap(
+                it.transDate ?: "",
+                it.transTime ?: "",
+                26,
+                true,
+                false
+            )
+        )
+        combBitmap.addBitmap(
+            GenerateBitmap.str2Bitmap(
+                "REF",
+                it.transRef ?: "",
+                26,
+                true,
+                false
+            )
+        )
+        //combBitmap.addBitmap(GenerateBitmap.str2Bitmap("MERCHANT ID",it.merchantid ?: "",26, true, false))
+        combBitmap.addBitmap(GenerateBitmap.generateGap(5))
+        combBitmap.addBitmap(
+            GenerateBitmap.str2Bitmap(
+                "--------------------------------------",
+                20,
+                GenerateBitmap.AlignEnum.CENTER,
+                true,
+                false
+            )
+        )
+        combBitmap.addBitmap(GenerateBitmap.generateGap(5))
+        //combBitmap.addBitmap(GenerateBitmap.str2Bitmap("PURCHASE", 28, GenerateBitmap.AlignEnum.CENTER, true, false));
+        combBitmap.addBitmap(
+            GenerateBitmap.str2Bitmap(
+                it.responseDescription ?: "",
+                26,
+                GenerateBitmap.AlignEnum.CENTER,
+                true,
+                false
+            )
+        )
+        combBitmap.addBitmap(GenerateBitmap.generateGap(5)) // print row gap
+        combBitmap.addBitmap(
+            GenerateBitmap.str2Bitmap(
+                "--------------------------------------",
+                20,
+                GenerateBitmap.AlignEnum.CENTER,
+                true,
+                false
+            )
+        )
+        combBitmap.addBitmap(GenerateBitmap.generateGap(5))
+        combBitmap.addBitmap(
+            GenerateBitmap.str2Bitmap(
+                title_text,
+                26,
+                GenerateBitmap.AlignEnum.CENTER,
+                true,
+                false
+            )
+        );
 
-         combBitmap.addBitmap(
-             GenerateBitmap.str2Bitmap(
-                 "--------------------------------------",
-                 20,
-                 GenerateBitmap.AlignEnum.CENTER,
-                 true,
-                 false
-             )
-         )
-         combBitmap.addBitmap(GenerateBitmap.generateGap(10))
-         combBitmap.addBitmap(
-             GenerateBitmap.str2Bitmap(
-                 "PAN",
-                 it.pan ?: "",
-                 26,
-                 true,
-                 false
-             )
-         )
-         combBitmap.addBitmap(
-             GenerateBitmap.str2Bitmap(
-                 "EXPIRY",
-                 it.expireDate ?: "",
-                 26,
-                 true,
-                 false
-             )
-         )
-         combBitmap.addBitmap(
-             GenerateBitmap.str2Bitmap(
-                 "NAME",
-                 it.cardHolderName ?: "",
-                 26,
-                 true,
-                 false
-             )
-         )
-         combBitmap.addBitmap(GenerateBitmap.str2Bitmap("MODE", "CONTACT CHIP", 26, true, false))
-         //combBitmap.addBitmap(GenerateBitmap.str2Bitmap("BATCH NO.", it.batchno ?: "", 26, true, false))
-         //combBitmap.addBitmap(GenerateBitmap.str2Bitmap("SEQ No.", it.sequenceno ?: "", 26, true, false))
-         combBitmap.addBitmap(GenerateBitmap.str2Bitmap("STAN:", it.stan ?: "", 26, true, false))
-         combBitmap.addBitmap(
-             GenerateBitmap.str2Bitmap(
-                 "RRN",
-                 it.rrn ?: "",
-                 26,
-                 true,
-                 false
-             )
-         )
-         combBitmap.addBitmap(
-             GenerateBitmap.str2Bitmap(
-                 "AUTHID",
-                 it.authcode ?: "",
-                 26,
-                 true,
-                 false
-             )
-         )
-         combBitmap.addBitmap(
-             GenerateBitmap.str2Bitmap(
-                 "ACCOUNT TYPE",
-                 it.accountType ?: "",
-                 26,
-                 true,
-                 false
-             )
-         )
-         combBitmap.addBitmap(GenerateBitmap.str2Bitmap("AMOUNT:", mamount, 30, true, false))
+        combBitmap.addBitmap(
+            GenerateBitmap.str2Bitmap(
+                "--------------------------------------",
+                20,
+                GenerateBitmap.AlignEnum.CENTER,
+                true,
+                false
+            )
+        )
+        combBitmap.addBitmap(GenerateBitmap.generateGap(10))
+        combBitmap.addBitmap(
+            GenerateBitmap.str2Bitmap(
+                "Type",
+                it.narration ?: "",
+                26,
+                true,
+                false
+            )
+        )
+        combBitmap.addBitmap(
+            GenerateBitmap.str2Bitmap(
+                "Account",
+                it.customerPhoneNo ?: "",
+                20,
+                true,
+                false
+            )
+        )
+        combBitmap.addBitmap(
+            GenerateBitmap.str2Bitmap(
+                "NAME",
+                it.customerName ?: "",
+                20,
+                true,
+                false
+            )
+        )
+        //combBitmap.addBitmap(GenerateBitmap.str2Bitmap("BATCH NO.", it.batchno ?: "", 26, true, false))
+        //combBitmap.addBitmap(GenerateBitmap.str2Bitmap("SEQ No.", it.sequenceno ?: "", 26, true, false))
 
-         combBitmap.addBitmap(
-             GenerateBitmap.str2Bitmap(
-                 "--------------------------------------",
-                 20,
-                 GenerateBitmap.AlignEnum.CENTER,
-                 true,
-                 false
-             )
-         )
-         //combBitmap.addBitmap(GenerateBitmap.str2Bitmap("AID:",it.aid ?: "",26,true,false))
-         combBitmap.addBitmap(
-             GenerateBitmap.str2Bitmap(
-                 "CARD",
-                 it.cardType ?: "",
-                 26,
-                 true,
-                 false
-             )
-         )
-         combBitmap.addBitmap(GenerateBitmap.str2Bitmap("RESPONSE CODE", it.responseCode ?: "", 26, true, false))
- /*        combBitmap.addBitmap(GenerateBitmap.str2Bitmap("AC", it.ac ?: "", 26, true, false))
+        combBitmap.addBitmap(GenerateBitmap.str2Bitmap("AMOUNT:", mamount, 30, true, false))
+
+        combBitmap.addBitmap(
+            GenerateBitmap.str2Bitmap(
+                "--------------------------------------",
+                20,
+                GenerateBitmap.AlignEnum.CENTER,
+                true,
+                false
+            )
+        )
+        //combBitmap.addBitmap(GenerateBitmap.str2Bitmap("AID:",it.aid ?: "",26,true,false))
+
+        combBitmap.addBitmap(
+            GenerateBitmap.str2Bitmap(
+                "RESPONSE CODE",
+                it.responseCode ?: "",
+                26,
+                true,
+                false
+            )
+        )
+        /*        combBitmap.addBitmap(GenerateBitmap.str2Bitmap("AC", it.ac ?: "", 26, true, false))
          combBitmap.addBitmap(GenerateBitmap.str2Bitmap("TVR", it.tvr ?: "", 26, true, false))
          combBitmap.addBitmap(GenerateBitmap.str2Bitmap("TSI", it.tsi ?: "", 26, true, false))
          combBitmap.addBitmap(
@@ -1160,16 +1882,41 @@ class DashboardRepository(private val context: Context) {
                  false
              )
          )*/
-         combBitmap.addBitmap(GenerateBitmap.generateGap(10)) // print row gap
-         combBitmap.addBitmap(GenerateBitmap.generateLine(1)) // print one line
-         combBitmap.addBitmap(GenerateBitmap.generateGap(10)) // print row gap
-         combBitmap.addBitmap(GenerateBitmap.str2Bitmap("Please Retain Receipt", 23, GenerateBitmap.AlignEnum.CENTER, true, false));
-         combBitmap.addBitmap(GenerateBitmap.str2Bitmap("Thank You", 26, GenerateBitmap.AlignEnum.CENTER, true, false));
-         combBitmap.addBitmap(GenerateBitmap.str2Bitmap("*** Widerpay v1.0*** ", 23, GenerateBitmap.AlignEnum.CENTER, true, false));
-         //combBitmap.addBitmap(GenerateBitmap.str2Bitmap("Copyright 2023, Widerpay.", 23, GenerateBitmap.AlignEnum.CENTER, true, false));
-         combBitmap.addBitmap(GenerateBitmap.generateGap(60)) // print row gap
+        combBitmap.addBitmap(GenerateBitmap.generateGap(10)) // print row gap
+        combBitmap.addBitmap(GenerateBitmap.generateLine(1)) // print one line
+        combBitmap.addBitmap(GenerateBitmap.generateGap(10)) // print row gap
+        combBitmap.addBitmap(
+            GenerateBitmap.str2Bitmap(
+                "Please Retain Receipt",
+                23,
+                GenerateBitmap.AlignEnum.CENTER,
+                true,
+                false
+            )
+        );
+        combBitmap.addBitmap(
+            GenerateBitmap.str2Bitmap(
+                "Thank You",
+                26,
+                GenerateBitmap.AlignEnum.CENTER,
+                true,
+                false
+            )
+        );
+        combBitmap.addBitmap(
+            GenerateBitmap.str2Bitmap(
+                "*** Widerpay v1.0*** ",
+                23,
+                GenerateBitmap.AlignEnum.CENTER,
+                true,
+                false
+            )
+        );
+        //combBitmap.addBitmap(GenerateBitmap.str2Bitmap("Copyright 2023, Widerpay.", 23, GenerateBitmap.AlignEnum.CENTER, true, false));
+        combBitmap.addBitmap(GenerateBitmap.generateGap(60)) // print row gap
         return combBitmap.getCombBitmap()
     }
+
     fun convertHexToString(hex: String): String? {
         val sb = java.lang.StringBuilder()
         val temp = java.lang.StringBuilder()
@@ -1190,23 +1937,24 @@ class DashboardRepository(private val context: Context) {
         }
         return sb.toString()
     }
-    fun injectPOSWithAIDAndCaps(mflag : Boolean = false): Boolean {
+
+    fun injectPOSWithAIDAndCaps(mflag: Boolean = false): Boolean {
 
         //see the update here in this section  Get another push check  v9
         val capkEntityList: List<CapkEntity> = AidsUtil.getAllCapks()
         val aidEntityList: List<AidEntity> = AidsUtil.getAllAids()
 
         try {
-           if (!mflag){
-                 val mAid = mEmvL2!!.deleteAllAids()
-                 val mCap = mEmvL2!!.deleteAllCapks()
+            if (!mflag) {
+                val mAid = mEmvL2!!.deleteAllAids()
+                val mCap = mEmvL2!!.deleteAllCapks()
 
-               // val mm = mPinPad?.setKeyAlgorithm(PinpadConst.KeyAlgorithm.DUKPT_2)
+                // val mm = mPinPad?.setKeyAlgorithm(PinpadConst.KeyAlgorithm.DUKPT_2)
 
-                val caps =  mEmvL2!!.addCapks(capkEntityList)
-                val aid =  mEmvL2!!.addAids(aidEntityList)
+                val caps = mEmvL2!!.addCapks(capkEntityList)
+                val aid = mEmvL2!!.addAids(aidEntityList)
                 return true
-          }
+            }
 
             /*val key = "C1D0F8FB4958670DBA40AB1F3752EF0D"
             val ksn = "FFFF9876543210" + "000000"
@@ -1230,91 +1978,156 @@ class DashboardRepository(private val context: Context) {
         return false
     }
 
-    suspend fun getWiderpayCustomerDetails(request: NameEnquiry, api_token: String?): JsonResponse? {
+    suspend fun getWiderpayCustomerDetails(
+        request: NameEnquiry,
+        api_token: String?
+    ): JsonResponse? {
         var mresponse: JsonResponse? = null
-        val jsonbodyString:String = Gson().toJson(request)
-        val encbody: String? = ETLPerform.encrypt(jsonbodyString, pri_api_id, api_token!!, pri_mobile_mac, "")
+        val jsonbodyString: String = Gson().toJson(request)
+        val encbody: String? =
+            ETLPerform.encrypt(jsonbodyString, pri_api_id, api_token!!, pri_mobile_mac, "")
         try {
             val mresul = mproxyRemote.getWiderpayCustomerDetails(encbody!!)
-            if (mresul != null){
-                mresponse = if (mresul.isSuccessful){
+            if (mresul != null) {
+                mresponse = if (mresul.isSuccessful) {
                     val mes = ETLPerform.decrypt(mresul.body().toString(), api_token!!)
                     Gson()?.fromJson(mes, JsonResponse::class.java)
-                }else {
+                } else {
                     null
                 }
             }
-        }catch (e:Exception){
+        } catch (e: Exception) {
             val mm = e.message
         }
-        return  mresponse
+        return mresponse
     }
-    suspend fun getTransactionHistoryByLocalref(vlocal_ref : String): Transaction_History? {
+
+    private suspend fun fetchFromAPI(startDate: String, endDate: String): List<TransactionOnline>? {
+  /*      var mresponse: List<TransactionOnline>? = null
+        val request = PeriodicParameter(startDate, endDate)
+        val jsonbodyString:String = Gson().toJson(request)
+        val encbody: String? = ETLPerform.encrypt(jsonbodyString, "", api_key!!, "", "")
+        val mresult = mproxyRemote.getAllBanks(encbody!!)
+        if (mresult != null){
+            mresponse = if (mresult.isSuccessful) {
+                val mes = ETLPerform.decrypt(mresult.body().toString(), api_key!!)
+                val typeToken = object : TypeToken<List<Banks_entity>>() {}.type
+                Gson()?.fromJson<List<Banks_entity>>(mes, typeToken)
+            }else{
+                null
+            }
+        }
+        return  mresponse*/
+        return null
+    }
+    suspend fun getOnlineTransactions(
+        request: PeriodicParameter,
+        api_token: String?
+    ): List<TransactionOnline>? {
+        var mresponse: List<TransactionOnline>? =  null
+        var mHistoryresponse: List<TransactionOnline>? =  null
+        val jsonbodyString: String = Gson().toJson(request)
+        val encbody: String? =
+            ETLPerform.encrypt(jsonbodyString, pri_api_id, api_token!!, pri_mobile_mac, "")
+        try {
+            val mresul = mproxyRemote.getOnlineTransactions(encbody!!)
+            if (mresul != null) {
+                mresponse = if (mresul.isSuccessful) {
+                  val mes = ETLPerform.decrypt(mresul.body().toString(), api_token!!)
+                  val typeToken = object : TypeToken<List<TransactionOnline>>() {}.type
+                  Gson()?.fromJson<List<TransactionOnline>>(mes, typeToken)
+                }else{
+                    null
+                }
+            }
+        } catch (e: Exception) {
+            val mm = e.message
+        }
+        return mresponse
+    }
+
+    suspend fun getTransactionHistoryByLocalref(vlocal_ref: String): Transaction_History? {
         return mproxyDAOR.getUssdTransactionResponseByLocalRef(vlocal_ref)
     }
+
     suspend fun logTransactionHistory(request: Transaction_History): Boolean {
         var vresult = false
         try {
             request.api_id = pri_api_id
             val mm = mproxyDAOR.addTransactionHistory(request)
             mm.let { vresult = true }
-        }catch (e:Exception){
+        } catch (e: Exception) {
             val mm = e.message
         }
-        return  vresult
+        return vresult
     }
 
-    suspend fun getViewTransactionHistoryLimitedFivethy() : List<POSTransactionResponse>? {
+    suspend fun getViewTransactionHistoryLimitedFivethy(): List<POSTransactionResponse>? {
         /*val mm = mproxyDAOR.deleteAllTransactionHistory()*/
         return mproxyDAOR.getTransactionHistoryAllLimitTwenty(pri_api_id)
     }
-    suspend fun getViewLastTransactionHistoryLimitedOne() : POSTransactionResponse? {
+
+    suspend fun getViewLastTransactionHistoryLimitedOne(): POSTransactionResponse? {
         /*val mm = mproxyDAOR.deleteAllTransactionHistory()*/
         return mproxyDAOR.getLastTransactionHistoryAllLimitOne(pri_api_id)
     }
-    suspend fun getViewTransactionHistoryEOD(date_val:String) : List<POSTransactionResponse>? {
+
+    suspend fun getViewTransactionHistoryEOD(date_val: String): List<POSTransactionResponse>? {
         return mproxyDAOR.getTransactionHistoryEOD(pri_api_id, date_val)
     }
 
 
-    suspend fun getViewTransactionHistoryTotal() : TransactionTotal? {
+    suspend fun getViewTransactionHistoryTotal(): TransactionTotal? {
         return mproxyDAOR.getTransactionHistoryTotal(pri_api_id)
     }
-    suspend fun deleteAllTransactionHistory() : Int? {
+
+    suspend fun deleteAllTransactionHistory(): Int? {
         return mproxyDAOR.deleteAllTransactionHistory()
     }
+
     suspend fun duplicateTransactionHistory(originalId: Int, numberOfCopies: Int = 100): Boolean {
-     try {
-         // Retrieve the original transaction history record
-         val originalTransaction = mproxyDAOR.getTransactionHistoryById(originalId)
-         var local_reference = "0"; var remote_reference = "0"; var rrn = "0"
+        try {
+            // Retrieve the original transaction history record
+            val originalTransaction = mproxyDAOR.getTransactionHistoryById(originalId)
+            var local_reference = "0";
+            var remote_reference = "0";
+            var rrn = "0"
 
-         if (originalTransaction != null) {
-             for (i in 1..numberOfCopies) {
-                 // Create a new copy of the original transaction
-                 local_reference = generateRandomNumber(17); rrn = generateRandomNumber(12); remote_reference = rrn.toString()
-                 val newTransaction = originalTransaction.copy(id = 0 )
-                 newTransaction.rrn = rrn; newTransaction.local_reference = local_reference; newTransaction.remote_reference = remote_reference
-                 newTransaction.transDate = "2024-05-31"
-                 // Insert the new transaction into the database
-                 mproxyDAOR.addTransactionHistory(newTransaction)
-             }
-             return true
-         } else {
-             //_viewModelEvent.value = VMEvent.TOASTDIALOG("Transaction history with ID $originalId not found.")
-             //throw IllegalArgumentException("Transaction history with ID $originalId not found.")
-             return false
-         }
-     }catch (ex:Exception){
-         return false
-     }
+            if (originalTransaction != null) {
+                for (i in 1..numberOfCopies) {
+                    // Create a new copy of the original transaction
+                    local_reference = generateRandomNumber(17); rrn =
+                        generateRandomNumber(12); remote_reference = rrn.toString()
+                    val newTransaction = originalTransaction.copy(id = 0)
+                    newTransaction.rrn = rrn; newTransaction.local_reference =
+                        local_reference; newTransaction.remote_reference = remote_reference
+                    newTransaction.transDate = "2024-05-31"
+                    // Insert the new transaction into the database
+                    mproxyDAOR.addTransactionHistory(newTransaction)
+                }
+                return true
+            } else {
+                //_viewModelEvent.value = VMEvent.TOASTDIALOG("Transaction history with ID $originalId not found.")
+                //throw IllegalArgumentException("Transaction history with ID $originalId not found.")
+                return false
+            }
+        } catch (ex: Exception) {
+            return false
+        }
     }
 
-    suspend fun getViewTransactionHistoryByDate(startDate:String,endDate:String) : List<POSTransactionResponse>? {
+    suspend fun getViewTransactionHistoryByDate(
+        startDate: String,
+        endDate: String
+    ): List<POSTransactionResponse>? {
         /*val mm = mproxyDAOR.deleteAllTransactionHistory()*/
-        return mproxyDAOR.getTransactionHistoryAllByDate(pri_api_id, startDate,endDate)
+        return mproxyDAOR.getTransactionHistoryAllByDate(pri_api_id, startDate, endDate)
     }
-       suspend fun processDownloadNusParameter(payload: DownloadParameterModel, processorID: Int? = 0): Triple<String, String, NusDownloadParameter?> {
+
+    suspend fun processDownloadNusParameter(
+        payload: DownloadParameterModel,
+        processorID: Int? = 0
+    ): Triple<String, String, NusDownloadParameter?> {
         var code = "505" // Default code for an error
         var msg = "Unknown Error"
         var nusDownloadParameter: NusDownloadParameter? = null
@@ -1322,17 +2135,24 @@ class DashboardRepository(private val context: Context) {
         try {
             val setupProfile = retrievedProfileSetup()
 
-            if (processorID != null && processorID == 1)  { // 1 means povas
+            if (processorID != null && processorID == 1) { // 1 means povas
                 val baseurlAndAct = setupProfile?.povas?.let { parseUrl(it) }
-                val requeryService = RequeryService.getInstance(context, baseurlAndAct?.baseUrl, true)
+                val requeryService =
+                    RequeryService.getInstance(context, baseurlAndAct?.baseUrl, true)
                 mresul = requeryService.genericAPI("prep_posvas", payload)
-            }else{
+            } else {
                 val baseurlAndAct = setupProfile?.nus?.let { parseUrl(it) }   //nus purchase is 0
-                val requeryService = RequeryService.getInstance(context, baseurlAndAct?.baseUrl, true)
-                mresul = baseurlAndAct?.actionName?.let { requeryService.genericAPI("prep_nus", payload) }
+                val requeryService =
+                    RequeryService.getInstance(context, baseurlAndAct?.baseUrl, true)
+                mresul = baseurlAndAct?.actionName?.let {
+                    requeryService.genericAPI(
+                        "prep_nus",
+                        payload
+                    )
+                }
             }
 
-         if (mresul != null) {
+            if (mresul != null) {
                 if (mresul.isSuccessful) {
                     code = "00"
                     msg = "Successful"
@@ -1344,12 +2164,10 @@ class DashboardRepository(private val context: Context) {
         } catch (e: SocketTimeoutException) {
             code = "P01"
             msg = e.message ?: "Socket Timeout Exception"
-        }
-        catch (e: MalformedJsonException){
+        } catch (e: MalformedJsonException) {
             code = "05"
             msg = "Masterkey Download Failed"
-        }
-        catch (e: Exception) {
+        } catch (e: Exception) {
             code = "505"
             msg = e.message ?: "Unknown Error"
         }
@@ -1357,24 +2175,25 @@ class DashboardRepository(private val context: Context) {
     }
     ///upodate for the journal
 
-    suspend fun processPurchase(request: EmvCardData): Triple<String, String, POSTransactionResponse?>
-    {
+    suspend fun processPurchase(request: EmvCardData): Triple<String, String, POSTransactionResponse?> {
         var code = "505" // Default code for an error
-        var msg = "Unknown Error" ;  var mresponse: POSTransactionResponse? = POSTransactionResponse("")
+        var msg = "Unknown Error";
+        var mresponse: POSTransactionResponse? = POSTransactionResponse("")
         var mCardresponse: CardBalance? = CardBalance("")
-        var api_key:String? = null
+        var api_key: String? = null
 
-        val username = pri_api_id; val mobile_mac = pri_mobile_mac
+        val jsonbodyString: String = Gson().toJson(request)
+        var encbody: String? =
+            ETLPerform.encrypt(jsonbodyString, null, api_token!!, "macAddress", "")
+        if (request.realamount == "000") {
+            var mresponse: JsonResponse? = null;
+            val username = pri_api_id;
+            val mobile_mac = pri_mobile_mac
 
-        val reg = mproxyDAOR.getOnlyRegister(1)
-        if (reg != null){
-            api_key = reg.api_token
-        }
-
-        val jsonbodyString:String = Gson().toJson(request)
-        var encbody: String? = ETLPerform.encrypt(jsonbodyString,pri_api_id, api_key!!, mobile_mac, "")
-        if(request.realamount == "000"){
-
+            val reg = mproxyDAOR.getOnlyRegister(1)
+            if (reg != null) {
+                api_key = reg.api_token
+            }
             encbody = ETLPerform.encrypt(jsonbodyString, username, api_key!!, mobile_mac, "")
         }
         try {
@@ -1383,78 +2202,85 @@ class DashboardRepository(private val context: Context) {
             } else {
                 mproxyRemote.submitPOSPurchasedDesktop(encbody!!)
             }
-          if (mresult == null) return Triple(code, "Empty response", mresponse)
-
-          if (mresult?.isSuccessful == true){
-              if(request.realamount.equals("000")){
-                  val mes = ETLPerform.decrypt(mresult.body().toString(), api_key!!)
-                  mCardresponse = Gson()?.fromJson(mes, CardBalance::class.java)
-                  mresponse?.totalApprovedAmount = mCardresponse?.availableBalance?.toDoubleOrNull() ?: 0.0
-                  mresponse?.totalDeclinedAmount = mCardresponse?.currentBalance?.toDoubleOrNull() ?: 0.0
-                  mresponse?.pan = mCardresponse?.pan
-                  return Triple("00", "Done", mresponse)
-                  //transfer the reponse to interswitch resoponse
-              }else{
-                  val mes = ETLPerform.decrypt(mresult.body().toString(), api_token!!)
-                  mresponse = Gson()?.fromJson(mes, POSTransactionResponse::class.java)
-                  return Triple("00", "Successful", mresponse)
-                  //transfer the reponse to interswitch resoponse
-              }
-
-          }else{
-              val mm4 = mresult?.errorBody()?.source()?.buffer?.readString(Charset.defaultCharset())
-          }
-
-        }
-        catch (e: SocketTimeoutException){
-            code = "P01"; msg = "Transaction timed out after 20 seconds."
-        }
-        catch (e: Exception){
-             msg = "${e.message}"
-        }
-        return Triple(code, msg, mresponse)
-    }
-
-    suspend fun RequeryTransaction(request: queryParameter): Triple<String, String, POSTransactionResponse?>
-    {
-        var code = "505" // Default code for an error
-        var msg = "Unknown Error" ;  var mresponse: POSTransactionResponse? = POSTransactionResponse("")
-
-        val jsonbodyString:String = Gson().toJson(request)
-        val encbody: String? = ETLPerform.encrypt(jsonbodyString, null, api_token!!, "macAddress", "")
-        try {
-            var mresult =   mproxyRemote.POSTransactionRequery(encbody!!)
             if (mresult == null) return Triple(code, "Empty response", mresponse)
 
-            if (mresult?.isSuccessful == true){
-                val mes = ETLPerform.decrypt(mresult.body().toString(), api_token!!)
-                mresponse = Gson()?.fromJson(mes, POSTransactionResponse::class.java)
-                return Triple("00", "Successful", mresponse)
-                //transfer the reponse to interswitch resoponse
-            }else{
-                val mm4 = mresult?.errorBody()?.source()?.buffer?.readString(Charset.defaultCharset())
+            if (mresult?.isSuccessful == true) {
+                if (request.realamount.equals("000")) {
+                    val mes = ETLPerform.decrypt(mresult.body().toString(), api_key!!)
+                    mCardresponse = Gson()?.fromJson(mes, CardBalance::class.java)
+                    mresponse?.totalApprovedAmount =
+                        mCardresponse?.availableBalance?.toDoubleOrNull() ?: 0.0
+                    mresponse?.totalDeclinedAmount =
+                        mCardresponse?.currentBalance?.toDoubleOrNull() ?: 0.0
+                    mresponse?.pan = mCardresponse?.pan
+                    return Triple("00", "Done", mresponse)
+                    //transfer the reponse to interswitch resoponse
+                } else {
+                    val mes = ETLPerform.decrypt(mresult.body().toString(), api_token!!)
+                    mresponse = Gson()?.fromJson(mes, POSTransactionResponse::class.java)
+                    return Triple("00", "Successful", mresponse)
+                    //transfer the reponse to interswitch resoponse
+                }
+
+            } else {
+                val mm4 =
+                    mresult?.errorBody()?.source()?.buffer?.readString(Charset.defaultCharset())
             }
 
-        }
-        catch (e: SocketTimeoutException){
-            code = "P01"; msg = "Transaction timed out after 45 seconds."
-        }
-        catch (e: Exception){
+        } catch (e: SocketTimeoutException) {
+            code = "P01"; msg = "Transaction timed out after 20 seconds."
+        } catch (e: Exception) {
             msg = "${e.message}"
         }
         return Triple(code, msg, mresponse)
     }
 
-    suspend fun CheckBillerFromGroup2(groupID: Int, _viewModelEvent:SingleLiveEvent<VMEvent>, vlistofVasBillerByGroup: MutableLiveData<List<VasBillerFromGroup>?>) {
+    suspend fun RequeryTransaction(request: queryParameter): Triple<String, String, POSTransactionResponse?> {
+        var code = "505" // Default code for an error
+        var msg = "Unknown Error";
+        var mresponse: POSTransactionResponse? = POSTransactionResponse("")
+
+        val jsonbodyString: String = Gson().toJson(request)
+        val encbody: String? =
+            ETLPerform.encrypt(jsonbodyString, null, api_token!!, "macAddress", "")
         try {
-            _viewModelEvent.value =  VMEvent.PROGRESSDIALOG("Please wait, while loading Data-Biller", 1)
+            var mresult = mproxyRemote.POSTransactionRequery(encbody!!)
+            if (mresult == null) return Triple(code, "Empty response", mresponse)
+
+            if (mresult?.isSuccessful == true) {
+                val mes = ETLPerform.decrypt(mresult.body().toString(), api_token!!)
+                mresponse = Gson()?.fromJson(mes, POSTransactionResponse::class.java)
+                return Triple("00", "Successful", mresponse)
+                //transfer the reponse to interswitch resoponse
+            } else {
+                val mm4 =
+                    mresult?.errorBody()?.source()?.buffer?.readString(Charset.defaultCharset())
+            }
+
+        } catch (e: SocketTimeoutException) {
+            code = "P01"; msg = "Transaction timed out after 45 seconds."
+        } catch (e: Exception) {
+            msg = "${e.message}"
+        }
+        return Triple(code, msg, mresponse)
+    }
+
+    suspend fun CheckBillerFromGroup2(
+        groupID: Int,
+        _viewModelEvent: SingleLiveEvent<VMEvent>,
+        vlistofVasBillerByGroup: MutableLiveData<List<VasBillerFromGroup>?>
+    ) {
+        try {
+            _viewModelEvent.value =
+                VMEvent.PROGRESSDIALOG("Please wait, while loading Data-Biller", 1)
             vlistofVasBillerByGroup.value = getListOfBillerByGroupID(groupID)
             if (vlistofVasBillerByGroup.value == null || vlistofVasBillerByGroup.value!!.size <= 0) {
                 //Load Biller Group 6 from remote server
                 val registration: Registration? = getMerchantProfile()
                 if (registration != null) {
                     val request = ParameterIDOnly(groupID.toString())
-                    val mresponse: List<BillersModel>? =  getListOfBillerModel(request, registration.api_token)
+                    val mresponse: List<BillersModel>? =
+                        getListOfBillerModel(request, registration.api_token)
                     if (mresponse != null) {
                         val billerFromGroups = mresponse.map {
                             VasBillerFromGroup(
@@ -1475,15 +2301,18 @@ class DashboardRepository(private val context: Context) {
                 }
 
             }
-            _viewModelEvent.value = VMEvent.PROGRESSDIALOG("Please wait, while loading Data-Biller", 0)
+            _viewModelEvent.value =
+                VMEvent.PROGRESSDIALOG("Please wait, while loading Data-Biller", 0)
         } catch (e: Exception) {
 
         }
 
     }
-    suspend fun CheckBillerFromGroup(groupID: Int, _viewModelEvent:SingleLiveEvent<VMEvent>) {
+
+    suspend fun CheckBillerFromGroup(groupID: Int, _viewModelEvent: SingleLiveEvent<VMEvent>) {
         try {
-            _viewModelEvent.value =  VMEvent.PROGRESSDIALOG("Please wait, while loading Data-Biller", 1)
+            _viewModelEvent.value =
+                VMEvent.PROGRESSDIALOG("Please wait, while loading Data-Biller", 1)
             val vasBillerG: VasBillerFromGroup? = CheckIfThereIsBillerGroupSix(groupID)
             if (vasBillerG == null) {
                 //Load Biller Group 6 from remote server
@@ -1511,7 +2340,8 @@ class DashboardRepository(private val context: Context) {
                 }
 
             }
-            _viewModelEvent.value = VMEvent.PROGRESSDIALOG("Please wait, while loading Data-Biller", 0)
+            _viewModelEvent.value =
+                VMEvent.PROGRESSDIALOG("Please wait, while loading Data-Biller", 0)
         } catch (e: Exception) {
             var err = e.message
             _viewModelEvent.value =
@@ -1519,70 +2349,85 @@ class DashboardRepository(private val context: Context) {
         }
 
     }
+
     suspend fun getBillerGroupsFromServer(api_token: String?): List<BillerGroupsModel>? {
         val request = UserAccount(pri_api_id, "", pri_mobile_mac)
         var mresponse: List<BillerGroupsModel>? = null;
-        val jsonbodyString:String = Gson().toJson(request)
-        val encbody: String? = ETLPerform.encrypt(jsonbodyString, pri_api_id, api_token!!, pri_mobile_mac, "")
+        val jsonbodyString: String = Gson().toJson(request)
+        val encbody: String? =
+            ETLPerform.encrypt(jsonbodyString, pri_api_id, api_token!!, pri_mobile_mac, "")
         try {
             val mresul = mproxyRemote.getBillerGroup(encbody!!)
-            if (mresul != null){
-                if (mresul.isSuccessful){
+            if (mresul != null) {
+                if (mresul.isSuccessful) {
                     val mes = ETLPerform.decrypt(mresul.body().toString(), api_token!!)
                     val typeToken = object : TypeToken<List<BillerGroupsModel>>() {}.type
-                    mresponse =     Gson()?.fromJson<List<BillerGroupsModel>>(mes, typeToken)
-                }else if (!mresul.isSuccessful){
-                    val mm4 = mresul.errorBody()?.source()?.buffer?.readString(Charset.defaultCharset())
-                    mresponse = if (ETLPerform.isValidJson(mm4.toString())){
+                    mresponse = Gson()?.fromJson<List<BillerGroupsModel>>(mes, typeToken)
+                } else if (!mresul.isSuccessful) {
+                    val mm4 =
+                        mresul.errorBody()?.source()?.buffer?.readString(Charset.defaultCharset())
+                    mresponse = if (ETLPerform.isValidJson(mm4.toString())) {
                         null
-                    }else {
+                    } else {
                         null
                     }
                 }
             }
-        }catch (e: SocketTimeoutException){
+        } catch (e: SocketTimeoutException) {
             //mresponse  =   JsonResponse("P01", e.message)
-        }
-        catch (e:Exception){
+        } catch (e: Exception) {
             //mresponse  =   JsonResponse("505", e.message)
         }
-        return  mresponse
+        return mresponse
     }
-    suspend fun getDefaultGroupDeller() : VasBillerGroup?{
-        return  mproxyDAOR.getCheckIFBillerGroupExit()
+
+    suspend fun getDefaultGroupDeller(): VasBillerGroup? {
+        return mproxyDAOR.getCheckIFBillerGroupExit()
     }
+
     suspend fun LogVasBillerGroup(vasBillerGroup: List<VasBillerGroup>) {
         mproxyDAOR.addVasBillerGroup(vasBillerGroup)
     }
-    suspend fun CheckIfThereIsBillerGroupSix(groupID:Int): VasBillerFromGroup? {
-        return  mproxyDAOR.getCheckIFBillerFromGroupExit(groupID)
+
+    suspend fun CheckIfThereIsBillerGroupSix(groupID: Int): VasBillerFromGroup? {
+        return mproxyDAOR.getCheckIFBillerFromGroupExit(groupID)
     }
-    suspend fun getSavedBeneficiaryVas(sortC:String) : List<VasCustomerBase>? {
+
+    suspend fun getSavedBeneficiaryVas(sortC: String): List<VasCustomerBase>? {
         return mproxyDAOR.getVasCustomerBaseAll()
     }
-    suspend fun validateCustomer(request: CustomerEnquiryRequestModel, api_token: String?): CustomerEnquiryResponseModel? {
-        var mresponse: CustomerEnquiryResponseModel?= null
-        val jsonbodyString:String = Gson().toJson(request)
-        val encbody: String? = ETLPerform.encrypt(jsonbodyString, pri_api_id, api_token!!, pri_mobile_mac, "")
+
+    suspend fun validateCustomer(
+        request: CustomerEnquiryRequestModel,
+        api_token: String?
+    ): CustomerEnquiryResponseModel? {
+        var mresponse: CustomerEnquiryResponseModel? = null
+        val jsonbodyString: String = Gson().toJson(request)
+        val encbody: String? =
+            ETLPerform.encrypt(jsonbodyString, pri_api_id, api_token!!, pri_mobile_mac, "")
         try {
             val mresul = mproxyRemote.validateVasCustomer(encbody!!)
-            if (mresul != null){
-                mresponse = if (mresul.isSuccessful){
+            if (mresul != null) {
+                mresponse = if (mresul.isSuccessful) {
                     val mes = ETLPerform.decrypt(mresul.body().toString(), api_token!!)
-                    Gson().fromJson(mes,CustomerEnquiryResponseModel::class.java)
-                }else {
+                    Gson().fromJson(mes, CustomerEnquiryResponseModel::class.java)
+                } else {
                     null
                 }
             }
-        }catch (e: SocketTimeoutException){
-            mresponse  =   null
+        } catch (e: SocketTimeoutException) {
+            mresponse = null
+        } catch (e: Exception) {
+            mresponse = null
         }
-        catch (e:Exception){
-            mresponse  =   null
-        }
-        return  mresponse
+        return mresponse
     }
-    suspend fun ProcessedToGetBillerByLocalOrRemote(billerID: Int, _viewModelEvent: SingleLiveEvent<VMEvent>, p_productListSelectedByBillerID: MutableLiveData<List<VasProductFromBiller>?>) {
+
+    suspend fun ProcessedToGetBillerByLocalOrRemote(
+        billerID: Int,
+        _viewModelEvent: SingleLiveEvent<VMEvent>,
+        p_productListSelectedByBillerID: MutableLiveData<List<VasProductFromBiller>?>
+    ) {
         _viewModelEvent.value = VMEvent.PROGRESSDIALOG("Please wait..", 1)
         try {
             p_productListSelectedByBillerID.value = getVasProductList(billerID)
@@ -1620,121 +2465,168 @@ class DashboardRepository(private val context: Context) {
         _viewModelEvent.value = VMEvent.PROGRESSDIALOG("Please wait..", 0)
     }
 
-    suspend fun InsertVasCustomerBase(vasCustomerBase: VasCustomerBase) : Long {
-        return  mproxyDAOR.insertVasCustomerBase(vasCustomerBase)
+    suspend fun InsertVasCustomerBase(vasCustomerBase: VasCustomerBase): Long {
+        return mproxyDAOR.insertVasCustomerBase(vasCustomerBase)
     }
+
     suspend fun getVasCustomerBaseByID(vasCustomerBaseID: String): VasCustomerBase? {
         return mproxyDAOR.getVasCustomerBaseByID(vasCustomerBaseID)
     }
+
     suspend fun getVasProductList(billerID: Int): List<VasProductFromBiller>? {
-        return  mproxyDAOR.getVasProductListByBillerID(billerID)
+        return mproxyDAOR.getVasProductListByBillerID(billerID)
     }
+
     suspend fun LogVasProductFromBillerID(value: List<VasProductFromBiller>) {
         mproxyDAOR.addVasProductFromBiller(value)
     }
-    suspend fun getProductListByBillerID(request: ParameterIDOnly, api_token: String?): List<PackagesModel>? {
-        var mresponse: List<PackagesModel>?= null
-        val jsonbodyString:String = Gson().toJson(request)
-        val encbody: String? = ETLPerform.encrypt(jsonbodyString, pri_api_id, api_token!!, pri_mobile_mac, "")
+
+    suspend fun getProductListByBillerID(
+        request: ParameterIDOnly,
+        api_token: String?
+    ): List<PackagesModel>? {
+        var mresponse: List<PackagesModel>? = null
+        val jsonbodyString: String = Gson().toJson(request)
+        val encbody: String? =
+            ETLPerform.encrypt(jsonbodyString, pri_api_id, api_token!!, pri_mobile_mac, "")
         try {
             val mresul = mproxyRemote.getProductListByBillerID(encbody!!)
-            if (mresul != null){
-                mresponse = if (mresul.isSuccessful){
+            if (mresul != null) {
+                mresponse = if (mresul.isSuccessful) {
                     val mes = ETLPerform.decrypt(mresul.body().toString(), api_token!!)
                     val typeToken = object : TypeToken<List<PackagesModel>>() {}.type
                     Gson()?.fromJson<List<PackagesModel>>(mes, typeToken)
-                }else {
+                } else {
                     null
                 }
             }
-        }catch (e: SocketTimeoutException){
-            mresponse  =   null
+        } catch (e: SocketTimeoutException) {
+            mresponse = null
+        } catch (e: Exception) {
+            mresponse = null
         }
-        catch (e:Exception){
-            mresponse  =   null
-        }
-        return  mresponse
+        return mresponse
     }
-    suspend fun postVasTransaction(request: VasTransactionProcess, api_token: String?, vPin:String): VasTransactionProcessResponseModel? {
+
+    suspend fun postVasTransaction(
+        request: VasTransactionProcess,
+        api_token: String?,
+        vPin: String
+    ): VasTransactionProcessResponseModel? {
         var mresponse: VasTransactionProcessResponseModel? = null;
-        val jsonbodyString:String = Gson().toJson(request)
-        val encbody: String? = ETLPerform.encrypt(jsonbodyString, pri_api_id, api_token!!, pri_mobile_mac, vPin)
+        val jsonbodyString: String = Gson().toJson(request)
+        val encbody: String? =
+            ETLPerform.encrypt(jsonbodyString, pri_api_id, api_token!!, pri_mobile_mac, vPin)
         try {
             val mresul = mproxyRemote.posVasTransaction(encbody!!)
-            if (mresul != null){
-                if (mresul.isSuccessful){
+            if (mresul != null) {
+                if (mresul.isSuccessful) {
                     val mes = ETLPerform.decrypt(mresul.body().toString(), api_token!!)
-                    mresponse =     Gson().fromJson(mes, VasTransactionProcessResponseModel::class.java)
-                }else if (!mresul.isSuccessful){
-                    val mm4 = mresul.errorBody()?.source()?.buffer?.readString(Charset.defaultCharset())
-                    mresponse = if (ETLPerform.isValidJson(mm4.toString())){
+                    mresponse = Gson().fromJson(mes, VasTransactionProcessResponseModel::class.java)
+                } else if (!mresul.isSuccessful) {
+                    val mm4 =
+                        mresul.errorBody()?.source()?.buffer?.readString(Charset.defaultCharset())
+                    mresponse = if (ETLPerform.isValidJson(mm4.toString())) {
                         null
-                    }else {
+                    } else {
                         null
                     }
                 }
             }
-        }catch (e: SocketTimeoutException){
-            mresponse  =   VasTransactionProcessResponseModel("true", "", "Transaction timeout after 20second", "P01", "", "", null)
+        } catch (e: SocketTimeoutException) {
+            mresponse = VasTransactionProcessResponseModel(
+                "true",
+                "",
+                "Transaction timeout after 20second",
+                "P01",
+                "",
+                "",
+                null
+            )
+        } catch (e: Exception) {
+            e.let {
+                mresponse = VasTransactionProcessResponseModel(
+                    "true",
+                    "",
+                    it.message!!,
+                    "505",
+                    "",
+                    "",
+                    null
+                )
+            }
         }
-        catch (e:Exception){
-            e.let {  mresponse  =   VasTransactionProcessResponseModel("true", "", it.message!!, "505", "", "", null) }
-        }
-        return  mresponse
+        return mresponse
     }
-    suspend fun getListOfBillerModel(request: ParameterIDOnly, api_token: String?): List<BillersModel>? {
-        var mresponse: List<BillersModel>?= null
-        val jsonbodyString:String = Gson().toJson(request)
-        val encbody: String? = ETLPerform.encrypt(jsonbodyString, pri_api_id, api_token!!, pri_mobile_mac, "")
+
+    suspend fun getListOfBillerModel(
+        request: ParameterIDOnly,
+        api_token: String?
+    ): List<BillersModel>? {
+        var mresponse: List<BillersModel>? = null
+        val jsonbodyString: String = Gson().toJson(request)
+        val encbody: String? =
+            ETLPerform.encrypt(jsonbodyString, pri_api_id, api_token!!, pri_mobile_mac, "")
         try {
             val mresul = mproxyRemote.getBillerFromGroupID(encbody!!)
-            if (mresul != null){
-                mresponse = if (mresul.isSuccessful){
+            if (mresul != null) {
+                mresponse = if (mresul.isSuccessful) {
                     val mes = ETLPerform.decrypt(mresul.body().toString(), api_token!!)
                     val typeToken = object : TypeToken<List<BillersModel>>() {}.type
                     Gson()?.fromJson<List<BillersModel>>(mes, typeToken)
-                }else {
+                } else {
                     null
                 }
             }
-        }catch (e: SocketTimeoutException){
-            mresponse  =   null
+        } catch (e: SocketTimeoutException) {
+            mresponse = null
+        } catch (e: Exception) {
+            mresponse = null
         }
-        catch (e:Exception){
-            mresponse  =   null
-        }
-        return  mresponse
+        return mresponse
     }
-   suspend fun processNibbsPurchase(payload: IntellifinPurchaseRequest, processorID: Int?, tranType: Int = 1): Triple<String, String, IntellifinNibssResponse?> {
+
+    suspend fun processNibbsPurchase(
+        payload: IntellifinPurchaseRequest,
+        processorID: Int?,
+        tranType: Int = 1
+    ): Triple<String, String, IntellifinNibssResponse?> {
         var code = "505" // Default code for an error
         var msg = "Unknown Error"
         var purcahseresponse: IntellifinNibssResponse? = null
         var mresul: Response<IntellifinNibssResponse?>? = null
         var mresultv2: Response<ResponseBody?>? = null
         var mresultInterswitch: Response<InterswitchResponse?>? = null
-       val setupProfile = retrievedProfileSetup()
+        val setupProfile = retrievedProfileSetup()
         try {
-            if (processorID != null && processorID == 1)  { // 1 means povas
+            if (processorID != null && processorID == 1) { // 1 means povas
                 val baseurlAndAct = setupProfile?.povas?.let { parseUrl(it) }
-                val requeryService = RequeryService.getInstance(context, baseurlAndAct?.baseUrl, true)
+                val requeryService =
+                    RequeryService.getInstance(context, baseurlAndAct?.baseUrl, true)
                 payload.transtype = tranType.toString()
                 mresul = baseurlAndAct?.actionName?.let { requeryService.genericAPI(it, payload) }
                 //mresul = mproxyRequery.NissPurchasePosvas(payload)
-            } else if (processorID != null && processorID == 2 ) // 2 means Interswitch
+            } else if (processorID != null && processorID == 2) // 2 means Interswitch
             {
                 val baseurlAndAct = setupProfile?.interswitch?.let { parseUrl(it) }
                 //val baseUrl = "http://104.130.26.206/interswitch/api/"
-                val requeryService = RequeryService.getInstance(context, baseurlAndAct?.baseUrl, true)
+                val requeryService =
+                    RequeryService.getInstance(context, baseurlAndAct?.baseUrl, true)
                 val requestIntsw: IntellifinInterSwitchRequest = getInterswitchPrep(payload)
                 requestIntsw.CardSeqNo = requestIntsw.CardSeqNo?.takeLast(3)
                 requestIntsw.LocCity = requestIntsw.LocCity?.let { extractCharactersAndPad(it, 13) }
-                requestIntsw.LocInfo = requestIntsw.LocInfo?.let {  extractCharactersAndPad(it, 23) }
+                requestIntsw.LocInfo = requestIntsw.LocInfo?.let { extractCharactersAndPad(it, 23) }
                 requestIntsw.TranType = tranType.toString()
-                mresultInterswitch = baseurlAndAct?.actionName?.let { requeryService.genericAPIString(it, requestIntsw) }
-            }
-            else{
+                mresultInterswitch = baseurlAndAct?.actionName?.let {
+                    requeryService.genericAPIString(
+                        it,
+                        requestIntsw
+                    )
+                }
+            } else {
                 val baseurlAndAct = setupProfile?.nus?.let { parseUrl(it) }   //nus purchase is 0
-                val requeryService = RequeryService.getInstance(context, baseurlAndAct?.baseUrl, true)
+                val requeryService =
+                    RequeryService.getInstance(context, baseurlAndAct?.baseUrl, true)
                 payload.transtype = tranType.toString()
                 mresul = baseurlAndAct?.actionName?.let { requeryService.genericAPI(it, payload) }
                 //mresultv2 = baseurlAndAct?.actionName?.let { requeryService.genericAPISringBody(it, payload) }
@@ -1746,11 +2638,19 @@ class DashboardRepository(private val context: Context) {
                     msg = "Successful"
                     val mresult2 = mresultInterswitch.body()
                     if (mresult2 != null) {
-                        purcahseresponse = IntellifinNibssResponse(mresult2.Response, mresult2.STAN, mresult2.REFNO, mresult2.STAN, mresult2.iccResponse, mresult2.Message)
+                        purcahseresponse = IntellifinNibssResponse(
+                            mresult2.Response,
+                            mresult2.STAN,
+                            mresult2.REFNO,
+                            mresult2.STAN,
+                            mresult2.iccResponse,
+                            mresult2.Message
+                        )
                     }
                 } else if (!mresultInterswitch.isSuccessful) {
                     val mm5 = mresultInterswitch.errorBody().toString()
-                    msg = "An error occurred due to the sending of the purchase transaction request." //jjh
+                    msg =
+                        "An error occurred due to the sending of the purchase transaction request." //jjh
                 }
             }
             if (mresultv2 != null) {
@@ -1761,7 +2661,8 @@ class DashboardRepository(private val context: Context) {
                     val mm = rawString
                     //purcahseresponse = mresul.body()
                 } else if (!mresultv2.isSuccessful) {
-                    msg = "An error occurred due to the sending of the purchase transaction request."
+                    msg =
+                        "An error occurred due to the sending of the purchase transaction request."
                 }
             }
             if (mresul != null) {
@@ -1771,102 +2672,132 @@ class DashboardRepository(private val context: Context) {
                     purcahseresponse = mresul.body()
                 } else if (!mresul.isSuccessful) {
                     val errobody = mresul.errorBody()?.string() //j
-                    msg = "An error occurred due to the sending of the purchase transaction request."
+                    msg =
+                        "An error occurred due to the sending of the purchase transaction request."
                 }
             }
         } catch (e: SocketTimeoutException) {
             code = "P01"
             msg = e.message ?: "Socket Timeout Exception"
             purcahseresponse = IntellifinNibssResponse(code, "", payload.rrn, "", msg)
-        }
-        catch (e: MalformedJsonException){
-           val mesge =  e.message
+        } catch (e: MalformedJsonException) {
+            val mesge = e.message
             code = "505"
             msg = "An error occurred due to a serialized response model."
             purcahseresponse = IntellifinNibssResponse(code, "", payload.rrn, "", msg)
-        }
-        catch (e: Exception) {
+        } catch (e: Exception) {
             code = "505"
             msg = e.message ?: "Unknown Error"
             purcahseresponse = IntellifinNibssResponse(code, "", payload.rrn, "", msg)
         }
         return Triple(code, msg, purcahseresponse)
     }
+
     fun extractCharactersAndPad(input: String, minLength: Int): String {
         require(minLength >= 0) { "Minimum length must be non-negative" }
 
         return input.take(minLength).padEnd(minLength, '0')
     }
+
     suspend fun LogVasBillerFromGroup(billerFromGroups: List<VasBillerFromGroup>) {
         mproxyDAOR.addVasBillerfromGroupID(billerFromGroups)
     }
-    private fun getInterswitchPrep(payload: IntellifinPurchaseRequest, tranType : Int = 1): IntellifinInterSwitchRequest {
+
+    private fun getInterswitchPrep(
+        payload: IntellifinPurchaseRequest,
+        tranType: Int = 1
+    ): IntellifinInterSwitchRequest {
         return IntellifinInterSwitchRequest(
-            payload.merchantid, payload.pinblock ?: "", "370011", payload.amount, getCurrentUnixTime11Digits().toString(),
-            payload.merchant_address?.let { padMerchantValue(it, 23) }, payload.merchant_address?.let {  padMerchantValue(it, 13) },
-            "LA", "NG", "", payload.track2, payload.panseqno, "0", getCurrentUnixTime11Digits().toString().substring(0, 6),
-            "${padMerchantValue(getCurrentUnixTime11Digits().toString(), 12) }", payload.iccdata, tranType.toString(), "566","566","5999", "0", payload.terminalid, "0"
+            payload.merchantid,
+            payload.pinblock ?: "",
+            "370011",
+            payload.amount,
+            getCurrentUnixTime11Digits().toString(),
+            payload.merchant_address?.let { padMerchantValue(it, 23) },
+            payload.merchant_address?.let { padMerchantValue(it, 13) },
+            "LA",
+            "NG",
+            "",
+            payload.track2,
+            payload.panseqno,
+            "0",
+            getCurrentUnixTime11Digits().toString().substring(0, 6),
+            "${padMerchantValue(getCurrentUnixTime11Digits().toString(), 12)}",
+            payload.iccdata,
+            tranType.toString(),
+            "566",
+            "566",
+            "5999",
+            "0",
+            payload.terminalid,
+            "0"
         )
     }
-    suspend fun getListOfBillerByGroupID(groupID:Int): List<VasBillerFromGroup>? {
-        return  mproxyDAOR.getListOfBillerByGroupID(groupID)
+
+    suspend fun getListOfBillerByGroupID(groupID: Int): List<VasBillerFromGroup>? {
+        return mproxyDAOR.getListOfBillerByGroupID(groupID)
     }
+
     fun getMerchantProfile(): Registration? {
         try {
             val jsonString = FlatFile.prefs.pull(WPConvars.widerpay_user_profile, "")
-            return  Gson().fromJson(jsonString, Registration::class.java)
-        }catch (e :Exception){
+            return Gson().fromJson(jsonString, Registration::class.java)
+        } catch (e: Exception) {
 
         }
         return null
     }
+
     fun padMerchantValue(merchantValue: String, paddingValue: Int): String {
         require(paddingValue >= 0) { "Padding value must be non-negative" }
 
         val paddedMerchantValue = merchantValue.padEnd(paddingValue, '0')
         return paddedMerchantValue
     }
+
     fun getCurrentUnixTime11Digits(): Long {
         val currentTimeMillis = System.currentTimeMillis()
         return currentTimeMillis / 1000 // Convert milliseconds to seconds
     }
 
-   suspend fun callhomeSubmit(request: CallHomeRequest): Triple<String, String, CallHomeResponse?> {
-       var mresponse: CallHomeResponse? = null
-       var code = "505" // Default code for an error
-       var msg = "Unknown Error"
-       try {
-           val setupProfile = retrievedProfileSetup()
-           val resultBaseComb = parseUrl(setupProfile?.nus.toString())
+    suspend fun callhomeSubmit(request: CallHomeRequest): Triple<String, String, CallHomeResponse?> {
+        var mresponse: CallHomeResponse? = null
+        var code = "505" // Default code for an error
+        var msg = "Unknown Error"
+        try {
+            val setupProfile = retrievedProfileSetup()
+            val resultBaseComb = parseUrl(setupProfile?.nus.toString())
 
-           val requeryService = RequeryService.getInstance(context, resultBaseComb.baseUrl, true)
-           val mresul = requeryService.genericAPI("callhome_nus",request)
-           if (mresul != null){
-               if (mresul.isSuccessful){
-                   mresponse = mresul.body()
-                   code = "00"
-               }else if (!mresul.isSuccessful){
-                   code = "00"
-                   msg  = mresul.errorBody().toString()
-               }
-           }
-       }catch (e: SocketTimeoutException){
-           msg = e.message.toString()
-       }
-       catch (e:Exception){
-           msg = e.message.toString()
-       }
-       return  Triple(code, msg, mresponse)
+            val requeryService = RequeryService.getInstance(context, resultBaseComb.baseUrl, true)
+            val mresul = requeryService.genericAPI("callhome_nus", request)
+            if (mresul != null) {
+                if (mresul.isSuccessful) {
+                    mresponse = mresul.body()
+                    code = "00"
+                } else if (!mresul.isSuccessful) {
+                    code = "00"
+                    msg = mresul.errorBody().toString()
+                }
+            }
+        } catch (e: SocketTimeoutException) {
+            msg = e.message.toString()
+        } catch (e: Exception) {
+            msg = e.message.toString()
+        }
+        return Triple(code, msg, mresponse)
     }
-       fun parseUrl(url: String): UrlInfo {
+
+    fun parseUrl(url: String): UrlInfo {
         val parsedUrl = URL(url)
         val pathSegments = parsedUrl.path.split('/').filter { it.isNotEmpty() }
         val baseUrlPath = pathSegments.dropLast(1).joinToString("/") + "/"
-        val baseUrl = "${parsedUrl.protocol}://${parsedUrl.host}${if (parsedUrl.port != -1) ":${parsedUrl.port}" else ""}/$baseUrlPath"
+        val baseUrl =
+            "${parsedUrl.protocol}://${parsedUrl.host}${if (parsedUrl.port != -1) ":${parsedUrl.port}" else ""}/$baseUrlPath"
         val actionName = pathSegments.lastOrNull() ?: ""
         return UrlInfo(baseUrl, actionName)
     }
-   suspend fun NotifyIntellifinJournal(request: IntellifinWebHookNotification): Triple<String, String, IntellifinWebHookResponse?>  {
+
+    suspend fun NotifyIntellifinJournal(request: IntellifinWebHookNotification): Triple<String, String, IntellifinWebHookResponse?> {
         var mresponse: IntellifinWebHookResponse? = null
         var code = "505" // Default code for an
         var msg = "Unknown Error"
@@ -1874,69 +2805,71 @@ class DashboardRepository(private val context: Context) {
             val setupProfile = retrievedProfileSetup()
             val baseurlAndAct = setupProfile?.journal?.let { parseUrl(it) }
             val requeryService = RequeryService.getInstance(context, baseurlAndAct?.baseUrl, true)
-            val mresul = baseurlAndAct?.actionName?.let { requeryService.genericAPI(it,request) }
-            if (mresul != null){
-                if (mresul.isSuccessful){
+            val mresul = baseurlAndAct?.actionName?.let { requeryService.genericAPI(it, request) }
+            if (mresul != null) {
+                if (mresul.isSuccessful) {
                     mresponse = mresul.body()
                     code = "00"
-                }else if (!mresul.isSuccessful){
+                } else if (!mresul.isSuccessful) {
                     code = "00"
-                    msg  = mresul.errorBody()?.string().toString()
+                    msg = mresul.errorBody()?.string().toString()
                 }
             }
-        }catch (e: SocketTimeoutException){
+        } catch (e: SocketTimeoutException) {
+            msg = e.message.toString()
+        } catch (e: Exception) {
             msg = e.message.toString()
         }
-        catch (e:Exception){
-            msg = e.message.toString()
-        }
-        return  Triple(code, msg, mresponse)
+        return Triple(code, msg, mresponse)
     }
-   suspend fun processDownloadNusParameterv(payload: DownloadParameterModel): NusDownloadParameter? {
-       var mresponse: NusDownloadParameter? = null
-       try {
-           val mresul = mproxyRequery.NissNUSSDownload(payload)
-           if (mresul != null){
-               if (mresul.isSuccessful){
-                   mresponse = mresul.body()
-               }else if (!mresul.isSuccessful){
 
-               }
-           }
-       }catch (e: SocketTimeoutException){
-           //mresponse  =   POSTransactionResponse("P01", e.message)
-       }
-       catch (e:Exception){
-          // mresponse  =   POSTransactionResponse("505", e.message)
-       }
-       return  mresponse
+    suspend fun processDownloadNusParameterv(payload: DownloadParameterModel): NusDownloadParameter? {
+        var mresponse: NusDownloadParameter? = null
+        try {
+            val mresul = mproxyRequery.NissNUSSDownload(payload)
+            if (mresul != null) {
+                if (mresul.isSuccessful) {
+                    mresponse = mresul.body()
+                } else if (!mresul.isSuccessful) {
+
+                }
+            }
+        } catch (e: SocketTimeoutException) {
+            //mresponse  =   POSTransactionResponse("P01", e.message)
+        } catch (e: Exception) {
+            // mresponse  =   POSTransactionResponse("505", e.message)
+        }
+        return mresponse
 
     }
 
     fun injectMasterkeyAndEpin(nusDownloadParameter: NusDownloadParameter): Boolean {
-            try {
+        try {
 //widerpay default inject
-                mPinPad?.setKeyAlgorithm(PinpadConst.KeyAlgorithm.DES)
-                val masterKey: ByteArray = HexUtil.hexStringToByte("26025E495D37D362AE8364582F255BFD")
-                val result = mPinPad?.injectClearTMK(0, masterKey, ByteArray(4))
-                if (result != null && result == true) {
+            mPinPad?.setKeyAlgorithm(PinpadConst.KeyAlgorithm.DES)
+            val masterKey: ByteArray = HexUtil.hexStringToByte("26025E495D37D362AE8364582F255BFD")
+            val result = mPinPad?.injectClearTMK(0, masterKey, ByteArray(4))
+            if (result != null && result == true) {
 
-                    //Encrypted PIN key
-                    val pinKey = HexUtil.hexStringToByte("25986B80D38F31070D8FCD67E59B8F08")
-                    val kcv = HexUtil.hexStringToByte("00000000") // load PIN key "D0FB24EA73F599C1D0FB24EA73F599C1"
-                    val result2 = mPinPad?.injectWorkKey(0, PinpadConst.PinPadKeyType.TPINK, pinKey, kcv)
-                    if (result2 != null && result2 == true){
-                       // mPinPad?.setKeyAlgorithm(PinpadConst.KeyAlgorithm.DES)
-                        return true
-                    }
-                } else {
-
+                //Encrypted PIN key
+                val pinKey = HexUtil.hexStringToByte("25986B80D38F31070D8FCD67E59B8F08")
+                val kcv =
+                    HexUtil.hexStringToByte("00000000") // load PIN key "D0FB24EA73F599C1D0FB24EA73F599C1"
+                val result2 =
+                    mPinPad?.injectWorkKey(0, PinpadConst.PinPadKeyType.TPINK, pinKey, kcv)
+                if (result2 != null && result2 == true) {
+                    // mPinPad?.setKeyAlgorithm(PinpadConst.KeyAlgorithm.DES)
+                    return true
                 }
-            }catch (e:Exception){
-                e.printStackTrace()
+            } else {
+
             }
-            return  false
+        } catch (e: Exception) {
+            e.printStackTrace()
+        }
+        return false
     }
+
     fun injectMasterkeyAndEpin(): Boolean {
         try {
             injectPOSWithAIDAndCaps()
@@ -1947,19 +2880,21 @@ class DashboardRepository(private val context: Context) {
 
                 //Encrypted PIN key
                 val pinKey = HexUtil.hexStringToByte("25986B80D38F31070D8FCD67E59B8F08")
-                val kcv = HexUtil.hexStringToByte("00000000") // load PIN key "D0FB24EA73F599C1D0FB24EA73F599C1"
-                val result2 = mPinPad?.injectWorkKey(0, PinpadConst.PinPadKeyType.TPINK, pinKey, kcv)
-                if (result2 != null && result2 == true){
+                val kcv =
+                    HexUtil.hexStringToByte("00000000") // load PIN key "D0FB24EA73F599C1D0FB24EA73F599C1"
+                val result2 =
+                    mPinPad?.injectWorkKey(0, PinpadConst.PinPadKeyType.TPINK, pinKey, kcv)
+                if (result2 != null && result2 == true) {
                     // mPinPad?.setKeyAlgorithm(PinpadConst.KeyAlgorithm.DES)
                     return true
                 }
             } else {
 
             }
-        }catch (e:Exception){
+        } catch (e: Exception) {
             e.printStackTrace()
         }
-        return  false
+        return false
     }
 
 
@@ -1972,6 +2907,7 @@ class DashboardRepository(private val context: Context) {
 
         return null
     }
+
     fun isAssetFileExists(context: Context, fileName: String): Boolean {
         try {
             context.assets.open(fileName).close()
@@ -1982,7 +2918,7 @@ class DashboardRepository(private val context: Context) {
         }
     }
 
-suspend fun requeryNibssTransaction(request: NibssRequeryRequest): Triple<String, String, NibssRequeryResponse?>  {
+    suspend fun requeryNibssTransaction(request: NibssRequeryRequest): Triple<String, String, NibssRequeryResponse?> {
         var mresponse: NibssRequeryResponse? = null
         var code = "505" // Default code for an
         var msg = "Unknown Error"
@@ -1990,97 +2926,109 @@ suspend fun requeryNibssTransaction(request: NibssRequeryRequest): Triple<String
             val setupProfile = retrievedProfileSetup()
             val baseurlAndAct = setupProfile?.requery?.let { parseUrl(it) }
             val requeryService = RequeryService.getInstance(context, baseurlAndAct?.baseUrl, true)
-            val mresul = baseurlAndAct?.actionName?.let { requeryService.genericAPI(it,request) }
-            if (mresul != null){
-                if (mresul.isSuccessful){
+            val mresul = baseurlAndAct?.actionName?.let { requeryService.genericAPI(it, request) }
+            if (mresul != null) {
+                if (mresul.isSuccessful) {
                     mresponse = mresul.body()
                     code = "00"
-                }else if (!mresul.isSuccessful){
+                } else if (!mresul.isSuccessful) {
                     code = "00"
-                    msg  = mresul.errorBody()?.string().toString()
+                    msg = mresul.errorBody()?.string().toString()
                 }
             }
-        }catch (e: SocketTimeoutException){
+        } catch (e: SocketTimeoutException) {
+            msg = e.message.toString()
+        } catch (e: Exception) {
             msg = e.message.toString()
         }
-        catch (e:Exception){
-            msg = e.message.toString()
-        }
-        return  Triple(code, msg, mresponse)
+        return Triple(code, msg, mresponse)
     }
-    suspend fun logFailedPrinting(request: List <POSTransactionResponse>, errorCode:Int, printType:String): Triple<String, String, ResponseBody?>  {
+
+    suspend fun logFailedPrinting(
+        request: List<POSTransactionResponse>,
+        errorCode: Int,
+        printType: String
+    ): Triple<String, String, ResponseBody?> {
         var mresponse: ResponseBody? = null
         var code = "505" // Default code for an
         var msg = "Unknown Error"
         var merch = ""
         try {
             val setupProfile = retrievedProfileSetup()
-            if(setupProfile != null){merch = setupProfile.terminalId!! + "_" + getCurrentDate2() + "_ErrorCode: " + errorCode + "_Flag:" + printType}
+            if (setupProfile != null) {
+                merch =
+                    setupProfile.terminalId!! + "_" + getCurrentDate2() + "_ErrorCode: " + errorCode + "_Flag:" + printType
+            }
             var baseUrl = "https://intellifin-840cb-default-rtdb.firebaseio.com/$merch.json/"
             val jsonData = convertListToJson(request)
             //val baseurlAndAct = setupProfile?.requery?.let { parseUrl(it) }
             val requeryService = RequeryService.getInstance(context, baseUrl, true)
-            val mresul = "/".let { requeryService.genericAPI(it,jsonData) }
-            if (mresul != null){
-                if (mresul.isSuccessful){
+            val mresul = "/".let { requeryService.genericAPI(it, jsonData) }
+            if (mresul != null) {
+                if (mresul.isSuccessful) {
                     mresponse = mresul.body()
                     code = "00"
-                }else if (!mresul.isSuccessful){
+                } else if (!mresul.isSuccessful) {
                     code = "00"
-                    msg  = mresul.errorBody()?.string().toString()
+                    msg = mresul.errorBody()?.string().toString()
                 }
             }
-        }catch (e: SocketTimeoutException){
+        } catch (e: SocketTimeoutException) {
+            msg = e.message.toString()
+        } catch (e: Exception) {
             msg = e.message.toString()
         }
-        catch (e:Exception){
-            msg = e.message.toString()
-        }
-        return  Triple(code, msg, mresponse)
+        return Triple(code, msg, mresponse)
     }
 
     suspend fun resetPin(otpValue: String?, pinChanges: String?): JsonResponse? {
-        var mresponse: JsonResponse? = null ; val jsonString = FlatFile.prefs.pull<String>(WPConvars.widerpay_user_profile, "")
+        var mresponse: JsonResponse? = null;
+        val jsonString = FlatFile.prefs.pull<String>(WPConvars.widerpay_user_profile, "")
         val vreg = Gson().fromJson(jsonString, Registration::class.java)
-        val api_token = vreg.api_token; val request = PhoneOnly(vreg.cus_ID, otpValue, "", "macAddress", pinChanges, "")
-        val jsonbodyString:String = Gson().toJson(request)
-        val encbody: String? = ETLPerform.encrypt(jsonbodyString, pri_api_id, api_token!!, "macAddress", "")
+        val api_token = vreg.api_token;
+        val request = PhoneOnly(vreg.cus_ID, otpValue, "", "macAddress", pinChanges, "")
+        val jsonbodyString: String = Gson().toJson(request)
+        val encbody: String? =
+            ETLPerform.encrypt(jsonbodyString, pri_api_id, api_token!!, "macAddress", "")
         try {
             val mresul = mproxyRemote.ResetPin(encbody!!)
-            if (mresul != null){
-                mresponse = if (mresul.isSuccessful){
+            if (mresul != null) {
+                mresponse = if (mresul.isSuccessful) {
                     val mes = ETLPerform.decrypt(mresul.body().toString(), api_token!!)
                     Gson()?.fromJson(mes, JsonResponse::class.java)
-                }else {
+                } else {
                     null
                 }
             }
-        }catch (e:Exception){
+        } catch (e: Exception) {
             val mm = e.message
         }
-        return  mresponse
+        return mresponse
     }
 
     suspend fun verifyPin(otpValue: String?, pinChanges: String?): JsonResponse? {
-        var mresponse: JsonResponse? = null ; val jsonString = FlatFile.prefs.pull<String>(WPConvars.widerpay_user_profile, "")
+        var mresponse: JsonResponse? = null;
+        val jsonString = FlatFile.prefs.pull<String>(WPConvars.widerpay_user_profile, "")
         val vreg = Gson().fromJson(jsonString, Registration::class.java)
-        val api_token = vreg.api_token; val request = PhoneOnly(vreg.cus_ID, otpValue, "", "macAddress", "", "")
-        val jsonbodyString:String = Gson().toJson(request)
-        val encbody: String? = ETLPerform.encrypt(jsonbodyString, pri_api_id, api_token!!, "macAddress", "")
+        val api_token = vreg.api_token;
+        val request = PhoneOnly(vreg.cus_ID, otpValue, "", "macAddress", "", "")
+        val jsonbodyString: String = Gson().toJson(request)
+        val encbody: String? =
+            ETLPerform.encrypt(jsonbodyString, pri_api_id, api_token!!, "macAddress", "")
         try {
             val mresul = mproxyRemote.VerifyPin(encbody!!)
-            if (mresul != null){
-                mresponse = if (mresul.isSuccessful){
+            if (mresul != null) {
+                mresponse = if (mresul.isSuccessful) {
                     val mes = ETLPerform.decrypt(mresul.body().toString(), api_token!!)
                     Gson()?.fromJson(mes, JsonResponse::class.java)
-                }else {
+                } else {
                     null
                 }
             }
-        }catch (e:Exception){
+        } catch (e: Exception) {
             val mm = e.message
         }
-        return  mresponse
+        return mresponse
     }
 
     fun getCurrentDate2(): String {
@@ -2103,7 +3051,7 @@ suspend fun requeryNibssTransaction(request: NibssRequeryRequest): Triple<String
         val yesterdayDate = Calendar.getInstance()
         yesterdayDate.time = currentDate
         yesterdayDate.add(Calendar.DAY_OF_YEAR, -1)
-       println(dateFormat.format(yesterdayDate.time))
+        println(dateFormat.format(yesterdayDate.time))
         return dateFormat.format(yesterdayDate.time)
     }
 
@@ -2151,7 +3099,6 @@ suspend fun requeryNibssTransaction(request: NibssRequeryRequest): Triple<String
     }
 
 
-
     fun copyToClipboard(context: Context, label: String, text: String) {
         val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
         val clip = ClipData.newPlainText(label, text)
@@ -2174,4 +3121,33 @@ suspend fun requeryNibssTransaction(request: NibssRequeryRequest): Triple<String
         val packageInfo = packageManager.getPackageInfo(packageName, 0)
         return packageInfo.versionName.toDouble()
     }
+
+    fun getAppVersionCode(): Int {
+        try {
+            val packageName = context.packageName
+            val packageManager = context.packageManager
+            val pInfo = packageManager.getPackageInfo(packageName, 0)
+            return pInfo.versionCode
+        } catch (e: PackageManager.NameNotFoundException) {
+            e.printStackTrace()
+        }
+        return 0
+    }
+
+    fun formatDateString(input: String): String? {
+        // Check if the input string is longer than 8 characters and is all digits
+        if (input.length > 8 && input.all { it.isDigit() }) {
+            // Extract the first 8 digits as the date components
+            val year = input.substring(0, 4)
+            val month = input.substring(4, 6)
+            val day = input.substring(6, 8)
+
+            // Return the formatted date string
+            return "$year-$month-$day"
+        }
+        return null // Return null if conditions are not met
+    }
+
+
+
 }

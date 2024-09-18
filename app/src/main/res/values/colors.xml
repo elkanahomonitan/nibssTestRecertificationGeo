@@ -153,6 +153,8 @@
     <color name="paleturquoise">#AFEEEE</color><!--苍宝石绿 -->
 
     <color name="greenyellow">#ADFF2F</color><!--黄绿色 -->
+    <color name="lightestgreen">#defade</color><!--黄绿色 -->
+    <color name="lightestred">#FF7F7F</color><!--黄绿色 -->
 
     <color name="lightblue">#ADD8E6</color><!--亮蓝色 -->
 

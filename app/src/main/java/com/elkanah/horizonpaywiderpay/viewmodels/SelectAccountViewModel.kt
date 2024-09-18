@@ -12,6 +12,7 @@ import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.elkanah.horizonpaywiderpay.DeviceHelper
+import com.elkanah.horizonpaywiderpay.UpdateInfo
 import com.elkanah.horizonpaywiderpay.adapters.currencyFormatter
 import com.elkanah.horizonpaywiderpay.callbackinterface.EmvCallbackInterface
 import com.elkanah.horizonpaywiderpay.etlutil.Counter
@@ -20,6 +21,7 @@ import com.elkanah.horizonpaywiderpay.etlutil.FlatFile
 import com.elkanah.horizonpaywiderpay.etlutil.NoConnectivityException
 import com.elkanah.horizonpaywiderpay.models.*
 import com.elkanah.horizonpaywiderpay.repository.DashboardRepository
+import com.elkanah.horizonpaywiderpay.services.WiderpayService
 import com.elkanah.horizonpaywiderpay.viewmodels.viewModelEvent.SingleLiveEvent
 import com.elkanah.horizonpaywiderpay.viewmodels.viewModelEvent.VMEvent
 import com.google.gson.Gson
@@ -94,11 +96,13 @@ class SelectAccountViewModel(private val mproxy: DashboardRepository): ViewModel
     val unwantedControlVasWithToken = MutableLiveData<Boolean>()
     val unwantedControlPosTransactionFlag = MutableLiveData<Boolean>()
     val beneficiaryDescp = MutableLiveData<String?>()
-    var versionCode = "V8"
+    private val localAppVersion:Int = mproxy.getAppVersionCode()
+    val welcomeText = MutableLiveData<String?>()
+    var versionCode = "V9"
 
     init {
         accountType.value = "00" ;  processorType.value = "00"
-        accountType.value = "00"; profileButtonLabel.value = "Save"
+        accountType.value = "00"; profileButtonLabel.value = "Save"; welcomeText.value = "Welcome back!"
         bonus.value = "₦0.00" ; btnRefreshEnable.value = true; determineRefreshClick.value = false; showStatus.value = false
         unwantedControlCardPaymentFlag.value = true; unwantedControlPosTransactionFlag.value = true ;
         beneficiaryDescp.value = "Beneficiary Name:";
@@ -112,7 +116,7 @@ class SelectAccountViewModel(private val mproxy: DashboardRepository): ViewModel
         radioButtonDefault.value = RadioCheckProcessor(true)
         emptyIndicator.value = true; getViewTransaction(); getMerchantInfoFromFlatFile(); getViewTransactionTotal()
         //duplicateTransaction()
-
+        CheckAppVersion()
 
     }
 
@@ -246,6 +250,12 @@ class SelectAccountViewModel(private val mproxy: DashboardRepository): ViewModel
                     levelFlag.value = registration?.value?.accountLevel
                     customerPhonenumber.value = registration?.value!!.cus_ID
                     FlatFile.prefs.push(WPConvars.merchant_name, customerFullname.value.toString())
+                    var fullText = "Welcome back! ${customerFullname.value}"
+                    welcomeText.value = if (fullText.length > 30) {
+                        "${fullText!!.substring(0, 27)}..." // Truncate and add "..."
+                    } else {
+                        fullText
+                    }
 
                     //check pin/reset
                     var pinData = FlatFile.prefs.pull(WPConvars.biometric_flag_pay_pin, "")
@@ -277,6 +287,32 @@ class SelectAccountViewModel(private val mproxy: DashboardRepository): ViewModel
             }
         }
     }
+    private fun CheckAppVersion() {
+        viewModelScope.launch {
+            try {
+                val reg = mproxy.getRegistrationOnly()
+                if (reg != null){
+                    val phone = PhoneOnly(reg.cphoneno)
+                    val mresponse:UpdateInfo? = mproxy.getAppVersion(phone, reg.api_token)
+                    if (mresponse != null && mresponse.versionCode != null && mresponse.versionType != null){
+                        val appVersionString = mresponse.versionCode
+                        val appVersionTypeString = mresponse.versionType
+
+
+                                FlatFile.prefs.push(WPConvars.update_force_flag, appVersionTypeString)
+                                FlatFile.prefs.push(WPConvars.update_version_flag, appVersionString)
+                                if (localAppVersion < appVersionString){
+                                   //_viewModelEvent.value = VMEvent.NAVIGATETOACTIVITY(appVersionTypeString.toString(), 17)
+                                }
+
+
+                    }
+                }
+            }catch (e:Exception){
+
+            }
+        }
+    }
     private fun LoadRegistrationFromFlatFile()
     {
         val jsonString = FlatFile.prefs.pull(WPConvars.widerpay_user_profile, "")
@@ -299,7 +335,10 @@ class SelectAccountViewModel(private val mproxy: DashboardRepository): ViewModel
                             bonus.value = "₦" + String.format("%.2f", balance?.value?.Bonus)
 
                         }
+
                         var balanceMain = "₦" + String.format("%.2f", balance?.value?.Balance)
+                        if(balance?.value?.Balance != null){balanceMain =  "₦" + mproxy.currencyFormatter(balance?.value?.Balance!!)!!
+                        }
                         FlatFile.prefs.push(WPConvars.balance_flag, balance.value?.Balance.toString())
                         FlatFile.prefs.push(WPConvars.bonus_flag, balance?.value?.Bonus.toString())
                         _viewModelEvent.value = VMEvent.ALERTDIALOG(balanceMain,0)
@@ -778,7 +817,8 @@ class SelectAccountViewModel(private val mproxy: DashboardRepository): ViewModel
                                                 if (code == "P01"){
                                                         withContext(Dispatchers.Main){  _viewModelEvent.value = VMEvent.PROGRESSDIALOG("Transaction timed out after 45 seconds. Please wait,while  re-requery.", 1) } //Transaction timed out after 80 seconds. Please wait, then re-requery the transaction to obtain the final transaction status.
                                                         val requeryRequest = queryParameter(purchaseRequest?.studentdata?.client_trans_id)
-                                                        val (codereq, msgreq, mresultreq) =  mproxy.RequeryTransaction(requeryRequest);
+                                                        val (codereq, msgreq, mresultreq) =  mproxy.RequeryTransaction(requeryRequest)
+
                                                         msg = msgreq
                                                         if (codereq == "00"){
                                                             mresposne = prepPOSResponse(emvData, mresultreq)
@@ -1119,6 +1159,11 @@ class SelectAccountViewModel(private val mproxy: DashboardRepository): ViewModel
         try {
             val history = Transaction_History(0, emvModel?.studentdata?.client_trans_id, emvModel?.studentdata?.macAddress, 4, emvModel?.studentdata?.client_trans_id, amount.value?.toDouble(), "POS Transaction", "", "P01"
                 , "Pending...")
+            //set time if null
+            val (formattedDate, formattedTime, combinedDateTime) = getCurrentDateTime()
+            history.transDate = history?.transDate ?: formattedDate
+            history.transTime = history?.transTime ?: formattedTime
+
             val mresult = mproxy.logTransactionHistory(history)
             if (mresult == true) mresponse = history
         }catch (e:Exception){
@@ -1255,6 +1300,9 @@ class SelectAccountViewModel(private val mproxy: DashboardRepository): ViewModel
 
     fun  navigateToBills(){
         viewModelEvent.value = VMEvent.NAVIGATETOACTIVITY("navigateToBills", 13)
+    }
+    fun  transHistoryOnline(){
+        viewModelEvent.value = VMEvent.NAVIGATETOACTIVITY("transHistoryOnline", 18)
     }
 
 

@@ -28,15 +28,15 @@ abstract class BaseActivity : AppCompatActivity() {
     private var dialog: Dialog? = null
     private var userInteracted = false
     private lateinit var repo: DashboardRepository
-    private var localAppVersion:Double = 0.0
+    private var localAppVersion:Int = 0
     lateinit var oFlagF:String
-    var oFlagV:Double = 0.0
+    var oFlagV:Int = 0
     private var Loggedin_Flag:Boolean = false
 
     private val receiver = object : BroadcastReceiver() {
         override fun onReceive(context: Context, intent: Intent) {
-            if (intent.action == "logout") {doLogout() }
-            if (intent.action == "logout_one") { showTimeout()}
+           // if (intent.action == "logout") {doLogout() }
+           // if (intent.action == "logout_one") { showTimeout()}
         }
     }
 
@@ -44,10 +44,10 @@ abstract class BaseActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
      try{
          val repo = DashboardRepository(this)
-         localAppVersion = repo.LocalAppVersion()
+         localAppVersion = repo.getAppVersionCode()
          oFlagF = FlatFile.prefs.pull(WPConvars.update_force_flag, "")
-         oFlagV = FlatFile.prefs.pull(WPConvars.update_version_flag, 0.0)
-         if (localAppVersion < oFlagV && oFlagF == "2"){
+         oFlagV = FlatFile.prefs.pull(WPConvars.update_version_flag, 0)
+         if (localAppVersion < oFlagV){
              DisplayBlockUIForTypeOfUpdate(oFlagF)
          }
 
@@ -60,8 +60,8 @@ abstract class BaseActivity : AppCompatActivity() {
         try{
             userInteracted = true
             if(oFlag){
-                stopService(Intent(this, InactivityService::class.java))
-                startService(Intent(this, InactivityService::class.java))
+                //stopService(Intent(this, InactivityService::class.java))
+                //startService(Intent(this, InactivityService::class.java))
             }
         }catch (ex:Exception){}
     }
@@ -151,8 +151,8 @@ abstract class BaseActivity : AppCompatActivity() {
                         isDialogOpen = false
                         //showDashboard(activityName)
                         if(oFlag){
-                            stopService(Intent(this@BaseActivity, InactivityService::class.java))
-                            startService(Intent(this@BaseActivity, InactivityService::class.java))
+                            //stopService(Intent(this@BaseActivity, InactivityService::class.java))
+                            //startService(Intent(this@BaseActivity, InactivityService::class.java))
                         }
                     }
 
@@ -181,7 +181,12 @@ abstract class BaseActivity : AppCompatActivity() {
                     DialogBoxCallBackInterface {
                     override fun onOkClick() {
                         try {
-                            startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://play.google.com/store/apps/details?id=${WPConvars.get_widerpay_packageName}")))
+                            //startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://play.google.com/store/apps/details?id=${WPConvars.get_widerpay_packageName}")))
+                            val intent = Intent(this@BaseActivity, CheckUpdateActivity::class.java)
+                            intent.putExtra(WPConvars.update_version_flag, updateType!!.ID.toString())
+                            startActivity(intent)
+
+
                         } catch (e: ActivityNotFoundException) {
                             // startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("market://details?id=$appPackageName")))
                         }

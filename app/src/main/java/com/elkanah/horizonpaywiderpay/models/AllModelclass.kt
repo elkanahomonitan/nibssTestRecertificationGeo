@@ -31,6 +31,7 @@ data class POSParameterRequery(val transacDate: String, val client_trans_id: Str
 data class BVN_entity(var cus_ID:String? = null, var bvn:String? = null, var merchant_img_base64:String? = null, var utility_bill_base64: String? = null, var id_card_base64: String? = null, var idCardTypeTile: String? = null)
 
 data class NameEnquiry(val cbnCode:String, val accountId: String)
+data class PeriodicParameter(val DateFrom:String, val DateTo: String)
 data class  TransferModel(val useraccount:String, val amount: Double, val customerId:String, val customerName: String, val usercbnCode:String, val rechargePIN: String, val requestReference:String, val userNarration:String, var ipAddress: String? = "", var payment_method:String? = "")
 data class  FCMAccountToAccount(val useraccount:String, val amount: Double, val customerId:String, val customerName: String, val usercbnCode:String, val rechargePIN: String, val requestReference:String, val userNarration:String, var ipAddress: String? = "", var transacDate:String? = "", var transTime:String? = "")
 
@@ -106,6 +107,15 @@ data class EmvCardData(var aid: String? = null, var iad: String? = null, var app
 
 @Parcelize
 data class POSTransactionResponse(var responseCode: String? = null, var responseDescription: String? = null, var transactionType: String? = null, var aid: String? = null, var expireDate: String? = null, var cardHolderName: String? = null, var cardType: String? = null, var accountType: String? = null, var terminalId: String? = null, var transDate: String? = null, var transTime: String? = null, var transRef: String? = null, var pan: String? = null, var amount: String? = null, var realAmount: Double? = 0.00 ,var customerName: String? = null, var authcode: String? = null, var stan: String? = null, var customerPhoneNo: String? = null, var merchantName: String? = null, var narration: String? = null, var rrn: String? = null,var batchno:  String? = null, var sequenceno:  String? = null, var merchantid:  String? = null, var ac:  String? = null, var tvr:  String? = null, var tsi:  String? = null , val totalApprovedCount: Int? = 0, var totalDeclinedCount: Int? = 0, var totalApprovedAmount: Double? = 0.0, var totalDeclinedAmount: Double? = 0.0): Parcelable
+
+@Parcelize
+data class TransactionOnline(
+    val transactionType: String? = null,
+    val transacTime: String? = null,
+    val vchno: String? = null,
+    val transactionAmount: Double? = 0.0,
+    val narration: String? = null
+): Parcelable
 
 @Parcelize
 data class TransactionTotal(var totamount: Double? = null, var totCount: String? = null, var totCountApproved: String? = null, var totCountFailed: String? = null): Parcelable

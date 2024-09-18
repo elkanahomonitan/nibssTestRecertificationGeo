@@ -3,12 +3,15 @@ package com.elkanah.horizonpaywiderpay.services
 import android.content.Context
 import com.elkanah.horizonpaywiderpay.BuildConfig
 import com.elkanah.horizonpaywiderpay.etlutil.NetworkConnectionInterceptor
+import com.elkanah.horizonpaywiderpay.models.POSParameterRequery
+import com.elkanah.horizonpaywiderpay.models.POSTransactionResponse
 import okhttp3.OkHttpClient
 import retrofit2.Response
 import retrofit2.Retrofit
 import retrofit2.converter.gson.GsonConverterFactory
 import retrofit2.converter.scalars.ScalarsConverterFactory
 import retrofit2.http.Body
+import retrofit2.http.GET
 import retrofit2.http.POST
 import java.util.concurrent.TimeUnit
 
@@ -96,7 +99,8 @@ interface WiderpayService {
     @POST("POSTransactionv5")
     suspend fun submitPOSPurchased(@Body encbody: String): Response<String?>
 
-    @POST("POSTransactionValidateWithPOSSerial")
+    //@POST("POSTransactionValidateWithPOSSerial")POSTransactionValidateWithUserLogin
+    @POST("POSTransactionValidateWithUserLogin")
     suspend fun submitPOSPurchasedDesktop(@Body encbody: String): Response<String?>
 
     @POST("POSTransactionRequeryWithRef")
@@ -118,6 +122,8 @@ interface WiderpayService {
 
     @POST("getAppVersion")
     suspend fun getAppVersion(@Body encbody: String): Response<String?>
+    @GET("appupdate")
+    suspend fun getAppVersionNew(): Response<String?>
 
     @POST("CreateVirtualAccount")
     suspend fun createVirtualAccount(@Body encbody: String): Response<String?>
@@ -127,6 +133,12 @@ interface WiderpayService {
 
     @POST("POSCheckBalance")
     suspend fun POSCheckBalance(@Body encbody: String): Response<String?>
+
+    @POST("RequeryByClientRef")
+    suspend fun RequeryByClientRef(@Body encbody: POSParameterRequery): Response<POSTransactionResponse?>
+
+    @POST("getTransactionHistoryByDate")
+    suspend fun getOnlineTransactions(@Body encbody: String): Response<String?>
 
 
 
@@ -139,7 +151,8 @@ interface WiderpayService {
         fun getInstance(context: Context, mFlag: Boolean, oType:Int) : WiderpayService {
             var baseUrl = BuildConfig.BASE_URL_MAIN
             if(mFlag){baseUrl = BuildConfig.BASE_URL_MAIN_JWT}
-            //if(mFlag && oType == 1){baseUrl = BuildConfig.BASE_URL_MAIN_REQUERY}
+            if(mFlag && oType == 1){baseUrl = BuildConfig.BASE_URL_UPDATE}
+            if(mFlag && oType == 2){baseUrl = BuildConfig.BASE_URL_REQUERY}
             if (retrofitService == null || mFlag  || (!mFlag && baseUrl == BuildConfig.BASE_URL_MAIN)) {
                 val okHttpClient = OkHttpClient.Builder()
                     .connectTimeout(45, TimeUnit.SECONDS)
