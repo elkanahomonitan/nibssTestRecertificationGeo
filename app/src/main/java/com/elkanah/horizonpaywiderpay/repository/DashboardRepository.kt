@@ -1364,15 +1364,17 @@ class DashboardRepository(private val context: Context) {
         var mCardresponse: CardBalance? = CardBalance("")
         var api_key:String? = null
 
-        val jsonbodyString:String = Gson().toJson(request)
-        var encbody: String? = ETLPerform.encrypt(jsonbodyString,null, api_token!!, "macAddress", "")
-        if(request.realamount == "000"){
-            var mresponse:JsonResponse? = null; val username = pri_api_id; val mobile_mac = pri_mobile_mac
+        val username = pri_api_id; val mobile_mac = pri_mobile_mac
 
-            val reg = mproxyDAOR.getOnlyRegister(1)
-            if (reg != null){
-                api_key = reg.api_token
-            }
+        val reg = mproxyDAOR.getOnlyRegister(1)
+        if (reg != null){
+            api_key = reg.api_token
+        }
+
+        val jsonbodyString:String = Gson().toJson(request)
+        var encbody: String? = ETLPerform.encrypt(jsonbodyString,pri_api_id, api_key!!, mobile_mac, "")
+        if(request.realamount == "000"){
+
             encbody = ETLPerform.encrypt(jsonbodyString, username, api_key!!, mobile_mac, "")
         }
         try {
