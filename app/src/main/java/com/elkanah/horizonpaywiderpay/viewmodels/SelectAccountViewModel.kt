@@ -749,7 +749,7 @@ class SelectAccountViewModel(private val mproxy: DashboardRepository): ViewModel
                                     }
 
                                     try {
-                                        //getDefaultProcessorID() yes
+                                        //getDefaultProcessorID() yes tes
                                         emvData?.studentdata?.client_id = posSerialNo.value
                                         val logHistory = LogTransaction(emvData)
                                         if (logHistory != null){
