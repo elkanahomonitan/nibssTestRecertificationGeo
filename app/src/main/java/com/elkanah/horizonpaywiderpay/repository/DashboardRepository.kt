@@ -2215,7 +2215,7 @@ class DashboardRepository(private val context: Context) {
                     return Triple("00", "Done", mresponse)
                     //transfer the reponse to interswitch resoponse
                 } else {
-                    val mes = ETLPerform.decrypt(mresult.body().toString(), api_token!!)
+                    val mes = ETLPerform.decrypt(mresult.body().toString(), api_key!!)
                     mresponse = Gson()?.fromJson(mes, POSTransactionResponse::class.java)
                     return Triple("00", "Successful", mresponse)
                     //transfer the reponse to interswitch resoponse
