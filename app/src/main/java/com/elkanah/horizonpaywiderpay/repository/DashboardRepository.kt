@@ -2181,19 +2181,18 @@ class DashboardRepository(private val context: Context) {
         var mresponse: POSTransactionResponse? = POSTransactionResponse("")
         var mCardresponse: CardBalance? = CardBalance("")
         var api_key: String? = null
+        val username = pri_api_id;
+        val mobile_mac = pri_mobile_mac
+
+        val reg = mproxyDAOR.getOnlyRegister(1)
+        if (reg != null) {
+            api_key = reg.api_token
+        }
 
         val jsonbodyString: String = Gson().toJson(request)
-        var encbody: String? =
-            ETLPerform.encrypt(jsonbodyString, null, api_token!!, "macAddress", "")
+        var encbody: String? = ETLPerform.encrypt(jsonbodyString, username, api_key!!, mobile_mac, "")
         if (request.realamount == "000") {
-            var mresponse: JsonResponse? = null;
-            val username = pri_api_id;
-            val mobile_mac = pri_mobile_mac
 
-            val reg = mproxyDAOR.getOnlyRegister(1)
-            if (reg != null) {
-                api_key = reg.api_token
-            }
             encbody = ETLPerform.encrypt(jsonbodyString, username, api_key!!, mobile_mac, "")
         }
         try {
@@ -2216,7 +2215,7 @@ class DashboardRepository(private val context: Context) {
                     return Triple("00", "Done", mresponse)
                     //transfer the reponse to interswitch resoponse
                 } else {
-                    val mes = ETLPerform.decrypt(mresult.body().toString(), api_token!!)
+                    val mes = ETLPerform.decrypt(mresult.body().toString(), api_key!!)
                     mresponse = Gson()?.fromJson(mes, POSTransactionResponse::class.java)
                     return Triple("00", "Successful", mresponse)
                     //transfer the reponse to interswitch resoponse
