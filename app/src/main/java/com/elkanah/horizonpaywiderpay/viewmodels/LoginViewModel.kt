@@ -27,7 +27,7 @@ class LoginViewModel(private val mproxy: LoginRepository):ViewModel() {
         userDetail.value = UserAccount("", "")
         btnEnable.value = false; DefaultDetectFingerPrint()
 
-        //userDetail.value!!.username = "john"; userDetail.value!!.userpassword = "da"
+        userDetail.value!!.username = "john"; userDetail.value!!.userpassword = "da"
 
     }
     private fun DefaultDetectFingerPrint(){

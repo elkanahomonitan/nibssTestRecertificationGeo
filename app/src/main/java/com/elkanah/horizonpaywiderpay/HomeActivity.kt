@@ -254,6 +254,12 @@ class HomeActivity : BaseActivity() {
                 //val intent = Intent(this, CheckUpdateActivity::class.java)
                 //startActivity(intent)
             }
+            18 -> {
+                //navigate Online History
+                adminLogin("Supervisor Login",
+                    "Enter supervisor PIN then click login or close to dismiss.",
+                    "Enter supervisor PIN", 1,4)
+            }
             else -> {}
         }
     }
@@ -305,6 +311,16 @@ class HomeActivity : BaseActivity() {
 
                             } else {
                                 showMessage("Please enter your four digits PIN")
+                            }
+                        }
+                        4 -> {
+                            val adminPwd =
+                                repoMaster.sharedPreferencesManager.getStringSocket(WPConvars.supervisor_password, WPConvars.supervisor_default_password)
+                            if (!enteredPassword.isNullOrBlank() && enteredPassword == adminPwd ) {
+                                val intent = Intent(this@HomeActivity, TransactionHistoryOnlineActivity::class.java)
+                                startActivity(intent)
+                            } else {
+                                showMessage("Incorrect Supervisor PIN")
                             }
                         }
                     }

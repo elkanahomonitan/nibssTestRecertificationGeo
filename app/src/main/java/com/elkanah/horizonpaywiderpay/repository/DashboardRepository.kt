@@ -2002,6 +2002,50 @@ class DashboardRepository(private val context: Context) {
         return mresponse
     }
 
+    private suspend fun fetchFromAPI(startDate: String, endDate: String): List<TransactionOnline>? {
+  /*      var mresponse: List<TransactionOnline>? = null
+        val request = PeriodicParameter(startDate, endDate)
+        val jsonbodyString:String = Gson().toJson(request)
+        val encbody: String? = ETLPerform.encrypt(jsonbodyString, "", api_key!!, "", "")
+        val mresult = mproxyRemote.getAllBanks(encbody!!)
+        if (mresult != null){
+            mresponse = if (mresult.isSuccessful) {
+                val mes = ETLPerform.decrypt(mresult.body().toString(), api_key!!)
+                val typeToken = object : TypeToken<List<Banks_entity>>() {}.type
+                Gson()?.fromJson<List<Banks_entity>>(mes, typeToken)
+            }else{
+                null
+            }
+        }
+        return  mresponse*/
+        return null
+    }
+    suspend fun getOnlineTransactions(
+        request: PeriodicParameter,
+        api_token: String?
+    ): List<TransactionOnline>? {
+        var mresponse: List<TransactionOnline>? =  null
+        var mHistoryresponse: List<TransactionOnline>? =  null
+        val jsonbodyString: String = Gson().toJson(request)
+        val encbody: String? =
+            ETLPerform.encrypt(jsonbodyString, pri_api_id, api_token!!, pri_mobile_mac, "")
+        try {
+            val mresul = mproxyRemote.getOnlineTransactions(encbody!!)
+            if (mresul != null) {
+                mresponse = if (mresul.isSuccessful) {
+                  val mes = ETLPerform.decrypt(mresul.body().toString(), api_token!!)
+                  val typeToken = object : TypeToken<List<TransactionOnline>>() {}.type
+                  Gson()?.fromJson<List<TransactionOnline>>(mes, typeToken)
+                }else{
+                    null
+                }
+            }
+        } catch (e: Exception) {
+            val mm = e.message
+        }
+        return mresponse
+    }
+
     suspend fun getTransactionHistoryByLocalref(vlocal_ref: String): Transaction_History? {
         return mproxyDAOR.getUssdTransactionResponseByLocalRef(vlocal_ref)
     }

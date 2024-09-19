@@ -4,10 +4,20 @@ import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.elkanah.horizonpaywiderpay.etlutil.FlatFile
+import com.elkanah.horizonpaywiderpay.etlutil.NoConnectivityException
+import com.elkanah.horizonpaywiderpay.models.CustomerAccountDetail
+import com.elkanah.horizonpaywiderpay.models.JsonResponse
+import com.elkanah.horizonpaywiderpay.models.NameEnquiry
 import com.elkanah.horizonpaywiderpay.models.POSTransactionResponse
+import com.elkanah.horizonpaywiderpay.models.PeriodicParameter
+import com.elkanah.horizonpaywiderpay.models.Registration
+import com.elkanah.horizonpaywiderpay.models.TransactionOnline
+import com.elkanah.horizonpaywiderpay.models.WPConvars
 import com.elkanah.horizonpaywiderpay.repository.DashboardRepository
 import com.elkanah.horizonpaywiderpay.viewmodels.viewModelEvent.SingleLiveEvent
 import com.elkanah.horizonpaywiderpay.viewmodels.viewModelEvent.VMEvent
+import com.google.gson.Gson
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 
@@ -23,12 +33,22 @@ class TransactionsViewModel(private val mproxy: DashboardRepository): ViewModel(
         get() = _viewModelEvent
     val startDate = MutableLiveData<String?>()
     val endDate = MutableLiveData<String?>()
+
+    private val _transaction_history_online = MutableLiveData<List<TransactionOnline>?>()
+    val ViewTransactionHistoryOnline: LiveData<List<TransactionOnline>?>
+        get() = _transaction_history_online
+
     init {
+        startDate.value = mproxy.getCurrentDate(); endDate.value = mproxy.getCurrentDate()
         emptyIndicator.value = true
     }
 
     fun getLatest() {
         getViewTransaction(startDate.value, endDate.value)
+    }
+
+    fun getOnlineTransaction() {
+        getViewOnlineTransaction(startDate.value!!, endDate.value!!)
     }
 
 
@@ -53,7 +73,66 @@ class TransactionsViewModel(private val mproxy: DashboardRepository): ViewModel(
         }
     }
 
+    private fun getViewOnlineTransaction(startDate: String, endDate: String) {
+        job = viewModelScope.launch {
+            try {
+
+                val reg = mproxy.getRegistrationOnly()
+                if (reg != null){
+                    _viewModelEvent.value = VMEvent.PROGRESSDIALOG("Please wait.........", 1)
+                    val request = PeriodicParameter(startDate, endDate)
+                    //val jsonString = FlatFile.prefs.pull<String>(WPConvars.widerpay_user_profile, "")
+
+                    val mresponse: List<TransactionOnline>? = mproxy.getOnlineTransactions(request, reg.api_token)
+                    if (mresponse != null && mresponse.isNotEmpty()){
+                        _transaction_history_online.value = mresponse
+                    }else {
+                        //default transactions
+                      /*  _transaction_history_online.value = listOf(
+                            TransactionOnline(
+                                transactionType = "Deposit",
+                                transacTime = "08:30:00",
+                                vchno = "0000000000001",
+                                transactionAmount = 50.0,
+                                narration = "Initial deposit"
+                            ),
+                            TransactionOnline(
+                                transactionType = "Withdrawal",
+                                transacTime = "14:45:00",
+                                vchno = "0000000000002",
+                                transactionAmount = -25.0,
+                                narration = "ATM withdrawal"
+                            ),
+                            TransactionOnline(
+                                transactionType = "Transfer",
+                                transacTime = "19:00:00",
+                                vchno = "0000000000003",
+                                transactionAmount = 100.0,
+                                narration = "Funds transfer"
+                            )
+                        )*/
+                            _viewModelEvent.value = VMEvent.TOASTDIALOG("No record found, please try again.")
+                    }
+                }
+
+
+            }catch (e: NoConnectivityException){
+                showerror(e.message)
+            }catch (e:Exception){
+                showerror(e.message)
+            }
+            _viewModelEvent.value = VMEvent.PROGRESSDIALOG("Please wait.........", 0)
+        }
+    }
+
     fun  navigateDate(flag: Int){
         viewModelEvent.value = VMEvent.NAVIGATETOACTIVITY("GotoDate", flag)
+    }
+
+    private fun showerror(message: String?) {
+        if(!message.isNullOrBlank()){
+            viewModelEvent.value = VMEvent.TOASTDIALOG(message!!)
+        }
+        viewModelEvent.value = VMEvent.PROGRESSDIALOG("disabled", 0)
     }
 }

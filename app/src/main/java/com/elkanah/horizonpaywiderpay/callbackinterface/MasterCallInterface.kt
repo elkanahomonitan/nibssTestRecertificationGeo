@@ -35,6 +35,9 @@ interface BluetoothCallBackInterface {
 interface HistoryItemCallBackInterface{
     fun ItemClick(transHistory: POSTransactionResponse)
 }
+interface HistoryOnlineItemCallBackInterface{
+    fun ItemClick(transHistory: TransactionOnline)
+}
 interface DialogOkBoxCallBackInterface {
     fun onOkClick()
 }

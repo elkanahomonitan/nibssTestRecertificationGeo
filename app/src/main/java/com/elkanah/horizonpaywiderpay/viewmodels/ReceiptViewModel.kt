@@ -11,6 +11,7 @@ import com.elkanah.horizonpaywiderpay.models.POSParameterRequery
 import com.elkanah.horizonpaywiderpay.models.POSTransactionResponse
 import com.elkanah.horizonpaywiderpay.models.ParameterID
 import com.elkanah.horizonpaywiderpay.models.Registration
+import com.elkanah.horizonpaywiderpay.models.TransactionOnline
 import com.elkanah.horizonpaywiderpay.models.UssdResponseGetRef
 import com.elkanah.horizonpaywiderpay.models.WPConvars
 import com.elkanah.horizonpaywiderpay.repository.DashboardRepository
@@ -38,6 +39,11 @@ class ReceiptViewModel(private val mproxy: DashboardRepository): ViewModel() {
     private val _observerUssdModelReceipt = SingleLiveEvent<UssdResponseGetRef?>()
     val oberservationUssdModel: SingleLiveEvent<UssdResponseGetRef?>
         get() = _observerUssdModelReceipt
+
+    val modelToshowOnlineReceipt = MutableLiveData<TransactionOnline>()
+    private val _observerModelOnlineReceipt = SingleLiveEvent<TransactionOnline?>()
+    val oberservationOnlineModel: SingleLiveEvent<TransactionOnline?>
+        get() = _observerModelOnlineReceipt
 
 
 

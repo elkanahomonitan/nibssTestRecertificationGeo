@@ -99,7 +99,8 @@ interface WiderpayService {
     @POST("POSTransactionv5")
     suspend fun submitPOSPurchased(@Body encbody: String): Response<String?>
 
-    @POST("POSTransactionValidateWithPOSSerial")
+    //@POST("POSTransactionValidateWithPOSSerial")POSTransactionValidateWithUserLogin
+    @POST("POSTransactionValidateWithUserLogin")
     suspend fun submitPOSPurchasedDesktop(@Body encbody: String): Response<String?>
 
     @POST("POSTransactionRequeryWithRef")
@@ -135,6 +136,9 @@ interface WiderpayService {
 
     @POST("RequeryByClientRef")
     suspend fun RequeryByClientRef(@Body encbody: POSParameterRequery): Response<POSTransactionResponse?>
+
+    @POST("getTransactionHistoryByDate")
+    suspend fun getOnlineTransactions(@Body encbody: String): Response<String?>
 
 
 

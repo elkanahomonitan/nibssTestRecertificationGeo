@@ -97,11 +97,12 @@ class SelectAccountViewModel(private val mproxy: DashboardRepository): ViewModel
     val unwantedControlPosTransactionFlag = MutableLiveData<Boolean>()
     val beneficiaryDescp = MutableLiveData<String?>()
     private val localAppVersion:Int = mproxy.getAppVersionCode()
+    val welcomeText = MutableLiveData<String?>()
     var versionCode = "V9"
 
     init {
         accountType.value = "00" ;  processorType.value = "00"
-        accountType.value = "00"; profileButtonLabel.value = "Save"
+        accountType.value = "00"; profileButtonLabel.value = "Save"; welcomeText.value = "Welcome back!"
         bonus.value = "₦0.00" ; btnRefreshEnable.value = true; determineRefreshClick.value = false; showStatus.value = false
         unwantedControlCardPaymentFlag.value = true; unwantedControlPosTransactionFlag.value = true ;
         beneficiaryDescp.value = "Beneficiary Name:";
@@ -249,6 +250,12 @@ class SelectAccountViewModel(private val mproxy: DashboardRepository): ViewModel
                     levelFlag.value = registration?.value?.accountLevel
                     customerPhonenumber.value = registration?.value!!.cus_ID
                     FlatFile.prefs.push(WPConvars.merchant_name, customerFullname.value.toString())
+                    var fullText = "Welcome back! ${customerFullname.value}"
+                    welcomeText.value = if (fullText.length > 30) {
+                        "${fullText!!.substring(0, 27)}..." // Truncate and add "..."
+                    } else {
+                        fullText
+                    }
 
                     //check pin/reset
                     var pinData = FlatFile.prefs.pull(WPConvars.biometric_flag_pay_pin, "")
@@ -1293,6 +1300,9 @@ class SelectAccountViewModel(private val mproxy: DashboardRepository): ViewModel
 
     fun  navigateToBills(){
         viewModelEvent.value = VMEvent.NAVIGATETOACTIVITY("navigateToBills", 13)
+    }
+    fun  transHistoryOnline(){
+        viewModelEvent.value = VMEvent.NAVIGATETOACTIVITY("transHistoryOnline", 18)
     }
 
 
