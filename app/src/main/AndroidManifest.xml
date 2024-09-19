@@ -30,7 +30,8 @@
         <activity
             android:name=".PaymentReceiptOnlineActivity"
             android:exported="false"
-            android:theme="@style/Theme.HorizonpayNewVOne.NoActionBar">
+            android:label="@string/online_transaction_details_label"
+            android:parentActivityName=".TransactionHistoryOnlineActivity">
             <meta-data
                 android:name="android.app.lib_name"
                 android:value="" />

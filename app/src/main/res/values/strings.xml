@@ -58,6 +58,7 @@
     <string name="search_product">Search Product</string>
     <string name="topup_label">Topup</string>
     <string name="online_transaction_label">Online Transaction</string>
+    <string name="online_transaction_details_label">Transaction Details</string>
     <string name="title_activity_utility">Utility Activity</string>
     <string name="transfer_widerpay">Transfer to Widerpay Account</string>
 
