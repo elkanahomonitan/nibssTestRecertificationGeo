@@ -29,6 +29,7 @@ xmlns:tools="http://schemas.android.com/tools">
         app:layout_constraintTop_toTopOf="parent">
 
         <androidx.appcompat.widget.LinearLayoutCompat
+            android:visibility="gone"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="20dp"
@@ -85,25 +86,25 @@ xmlns:tools="http://schemas.android.com/tools">
                     android:orientation="vertical">
 
 
-
                     <LinearLayout
                         android:id="@+id/trx_type"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:background="@drawable/rounded_shape"
                         android:backgroundTint='@{vmDetails.modelToshowOnlineReceipt.transactionAmount &lt; 0 ? @color/lightestred : @color/lightestgreen}'
-
                         android:paddingHorizontal="10sp"
-                        android:paddingTop="2dp"
+                        android:paddingTop="8dp"
                         android:paddingBottom="8dp"
                         android:layout_gravity="center"
                         android:orientation="horizontal">
+
                         <ImageView
                             android:layout_width="15sp"
-                            android:layout_height="15sp"
-                            app:tint="@color/black"
+                            android:layout_height="15dp"
                             android:paddingEnd="5sp"
-                            android:src="@drawable/arrow_left"/>
+                            android:rotation='@{vmDetails.modelToshowOnlineReceipt.transactionAmount &lt; 0 ? 90f : -90f}'
+                            android:src="@drawable/arrow_left"
+                            app:tint="@color/black" />
                         <TextView
                             android:id="@+id/transaction_type_text"
                             android:layout_width="wrap_content"
@@ -139,6 +140,7 @@ xmlns:tools="http://schemas.android.com/tools">
                                 android:textSize="28sp"
                                 android:textStyle="bold" />
                             <TextView
+                                android:visibility="gone"
                                 android:id="@+id/trx_date"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
@@ -174,6 +176,7 @@ xmlns:tools="http://schemas.android.com/tools">
                     </LinearLayout>
 
                     <androidx.appcompat.widget.LinearLayoutCompat
+                        android:visibility="gone"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginHorizontal="20sp"
@@ -206,6 +209,7 @@ xmlns:tools="http://schemas.android.com/tools">
 
 
                     <androidx.appcompat.widget.LinearLayoutCompat
+                        android:visibility="gone"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginHorizontal="20sp"
@@ -250,6 +254,38 @@ xmlns:tools="http://schemas.android.com/tools">
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginHorizontal="20sp"
+                        android:layout_marginTop="15sp"
+                        android:orientation="horizontal">
+
+                        <TextView
+                            android:layout_width="0sp"
+                            android:layout_height="wrap_content"
+                            android:layout_marginBottom="5sp"
+                            android:layout_weight="1"
+                            android:gravity="start"
+                            android:text="Transaction Time:"
+                            android:textSize="16sp"
+                            android:textStyle="bold" />
+
+                        <TextView
+                            android:id="@+id/trx_time"
+                            android:layout_width="0sp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:gravity="end"
+                            android:text="@{vmDetails.modelToshowOnlineReceipt.transacTime}"
+                            android:textColor="@color/black"
+                            android:textSize="12sp"
+                            android:textStyle="bold" />
+
+
+                    </androidx.appcompat.widget.LinearLayoutCompat>
+
+                    <androidx.appcompat.widget.LinearLayoutCompat
+                        android:visibility="gone"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginHorizontal="20sp"
                         android:layout_marginTop="5sp"
                         android:orientation="horizontal">
 
@@ -275,6 +311,7 @@ xmlns:tools="http://schemas.android.com/tools">
 
 
                     </androidx.appcompat.widget.LinearLayoutCompat>
+
 
                     <androidx.appcompat.widget.LinearLayoutCompat
                         android:layout_width="match_parent"
@@ -366,6 +403,7 @@ xmlns:tools="http://schemas.android.com/tools">
             </ScrollView>
 
             <androidx.appcompat.widget.LinearLayoutCompat
+                android:visibility="gone"
                 android:id="@+id/footer_btn"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"

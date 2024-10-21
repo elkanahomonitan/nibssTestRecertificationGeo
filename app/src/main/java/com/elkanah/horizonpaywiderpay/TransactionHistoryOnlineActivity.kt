@@ -98,6 +98,20 @@ class TransactionHistoryOnlineActivity : AppCompatActivity() {
                     //transHistory.realAmount = 2000.00; transHistory.amount = "2000"
                     //transHistory.transactionAmount = transHistory.realAmount?.toString() ?: transHistory.amount
                     var intent = Intent(this@TransactionHistoryOnlineActivity, PaymentReceiptOnlineActivity::class.java)
+
+                   try{
+                       if (!transHistory.transacTime.isNullOrEmpty()) {
+                           // Input time format with milliseconds
+                           val inputFormat = SimpleDateFormat("HH:mm:ss.SSSSSSS", Locale.getDefault())
+                           // Output format with AM/PM
+                           val outputFormat = SimpleDateFormat("hh:mm:ss a", Locale.getDefault())
+                           val date = inputFormat.parse(transHistory.transacTime)
+                           val formattedTime = outputFormat.format(date!!)
+                           transHistory.transacTime = "${transactionViewModel.startDate.value} $formattedTime"
+                       }
+                   }catch (ex:Exception){
+
+                   }
                     intent.putExtra(WPConvars.receipt, transHistory)
                     intent.putExtra(WPConvars.pos_Interface_title, "")
                     intent.putExtra(WPConvars.otp_key, transactionViewModel.customerPhonenumber.value)
@@ -171,13 +185,18 @@ class TransactionHistoryOnlineActivity : AppCompatActivity() {
             }
             3 -> {
                 try{
+                    if(!transactionViewModel.startDate.value.isNullOrBlank()){
+                        transactionViewModel.endDate.value = transactionViewModel.startDate.value
+                    }
                     if(!transactionViewModel.startDate.value.isNullOrBlank() && !transactionViewModel.endDate.value.isNullOrBlank()){
                         val sdf = SimpleDateFormat("yyyy-MM-dd", Locale.getDefault())
                         val startDate = sdf.parse(transactionViewModel.startDate.value)
                         val endDate = sdf.parse(transactionViewModel.endDate.value)
 
+
                         if (endDate.before(startDate)) {
-                            toastMessage("End date is earlier than start date.")
+                            refreshAction()
+                            //toastMessage("End date is earlier than start date.")
                         } else {
                             refreshAction()
                             //toastMessage("End date is not earlier than start date.")
@@ -197,8 +216,8 @@ class TransactionHistoryOnlineActivity : AppCompatActivity() {
 
             // running a for loop to compare elements.
             for (item in listofVewHistoryTransac!!) {
-                if(!item.vchno.isNullOrBlank()){
-                    if (item.vchno?.lowercase(Locale.getDefault())!!.contains(text.lowercase(Locale.getDefault()))) {
+                if(!item.transactionType.isNullOrBlank()){
+                    if (item.transactionType?.lowercase(Locale.getDefault())!!.contains(text.lowercase(Locale.getDefault()))) {
                         filteredlist.add(item)
                     }
                 }

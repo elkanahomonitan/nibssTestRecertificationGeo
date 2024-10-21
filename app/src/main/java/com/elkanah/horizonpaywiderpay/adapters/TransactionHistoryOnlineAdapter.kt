@@ -3,6 +3,7 @@ package com.elkanah.horizonpaywiderpay.adapters
 import android.graphics.Color
 import android.view.LayoutInflater
 import android.view.ViewGroup
+import androidx.core.content.ContextCompat
 import androidx.recyclerview.widget.RecyclerView
 import com.elkanah.horizonpaywiderpay.R
 import com.elkanah.horizonpaywiderpay.callbackinterface.HistoryItemCallBackInterface
@@ -67,10 +68,17 @@ class TransactionHistoryOnlineAdapter(private var transHistorys:List<Transaction
 
             if(ViewHistory.responseCode.equals("P01")){ViewHistory.responseDescription = "Pending"}*/
 
-            when(ViewHistory.narration){
-                "POS Transaction" -> binding.imageView.setImageResource(R.drawable.pos_transaction)
-                else -> binding.imageView.setImageResource(R.drawable.other_transaction)
+
+            if(ViewHistory.transactionAmount!! < 0){
+                binding.imageView.setImageResource(android.R.drawable.arrow_down_float)
+                binding.imageView.rotation = 180.0f
+                binding.imageView.setColorFilter(ContextCompat.getColor(binding.imageView.context, R.color.red))
+            }else{
+                binding.imageView.setImageResource(android.R.drawable.arrow_down_float)
+                binding.imageView.rotation = 360.0f
+                binding.imageView.setColorFilter(ContextCompat.getColor(binding.imageView.context, R.color.green))
             }
+
             binding.historyModelOnline = ViewHistory
             /* binding.setVariable(BR.bankModel, bank)
              binding.executePendingBindings()*/

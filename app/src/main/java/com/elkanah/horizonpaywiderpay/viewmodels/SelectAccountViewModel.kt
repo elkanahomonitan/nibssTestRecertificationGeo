@@ -98,7 +98,7 @@ class SelectAccountViewModel(private val mproxy: DashboardRepository): ViewModel
     val beneficiaryDescp = MutableLiveData<String?>()
     private val localAppVersion:Int = mproxy.getAppVersionCode()
     val welcomeText = MutableLiveData<String?>()
-    var versionCode = "V9"
+    var versionCode = "V11"
 
     init {
         accountType.value = "00" ;  processorType.value = "00"

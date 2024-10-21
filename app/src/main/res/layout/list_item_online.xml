@@ -34,7 +34,6 @@
                     android:layout_alignParentLeft="true"
                     android:layout_marginStart="8sp"
                     android:layout_marginEnd="7sp"
-                    app:rotation='@{HistoryModelOnline.transactionAmount &lt; 0 ? 90 : -90}'
                     android:src="@android:drawable/arrow_down_float"
                     android:contentDescription="Icon" />
 
@@ -99,7 +98,6 @@
                             android:layout_height="wrap_content"
                             android:background="@drawable/rounded_shape"
                             android:backgroundTint='@{HistoryModelOnline.transactionAmount &lt; 0 ? @color/lightestred : @color/lightestgreen}'
-
                             android:paddingHorizontal="5sp"
                             android:paddingTop="0dp"
                             android:paddingBottom="1sp"

@@ -111,7 +111,7 @@ data class POSTransactionResponse(var responseCode: String? = null, var response
 @Parcelize
 data class TransactionOnline(
     val transactionType: String? = null,
-    val transacTime: String? = null,
+    var transacTime: String? = null,
     val vchno: String? = null,
     val transactionAmount: Double? = 0.0,
     val narration: String? = null

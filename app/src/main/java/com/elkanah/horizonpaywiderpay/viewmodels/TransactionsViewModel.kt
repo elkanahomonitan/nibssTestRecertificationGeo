@@ -20,6 +20,8 @@ import com.elkanah.horizonpaywiderpay.viewmodels.viewModelEvent.VMEvent
 import com.google.gson.Gson
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
+import java.text.SimpleDateFormat
+import java.util.Locale
 
 class TransactionsViewModel(private val mproxy: DashboardRepository): ViewModel() {
     val emptyIndicator = MutableLiveData<Boolean?>()
@@ -48,6 +50,7 @@ class TransactionsViewModel(private val mproxy: DashboardRepository): ViewModel(
     }
 
     fun getOnlineTransaction() {
+        endDate.value = startDate.value
         getViewOnlineTransaction(startDate.value!!, endDate.value!!)
     }
 
@@ -85,7 +88,17 @@ class TransactionsViewModel(private val mproxy: DashboardRepository): ViewModel(
 
                     val mresponse: List<TransactionOnline>? = mproxy.getOnlineTransactions(request, reg.api_token)
                     if (mresponse != null && mresponse.isNotEmpty()){
-                        _transaction_history_online.value = mresponse
+
+                        val sortedList = mresponse.sortedByDescending { transaction ->
+                            try {
+                                SimpleDateFormat("HH:mm:ss.SSSSSSS", Locale.getDefault()).parse(transaction.transacTime)?.time
+                            } catch (e: Exception) {
+                                // Return a default value in case parsing fails (e.g., Long.MAX_VALUE to push invalid dates to the end)
+                                Long.MAX_VALUE
+                            }
+                        }
+
+                        _transaction_history_online.value = sortedList //mresponse
                     }else {
                         //default transactions
                       /*  _transaction_history_online.value = listOf(
