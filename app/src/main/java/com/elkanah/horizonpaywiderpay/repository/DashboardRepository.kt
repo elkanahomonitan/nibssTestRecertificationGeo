@@ -2176,7 +2176,7 @@ class DashboardRepository(private val context: Context) {
     ///upodate for the journal
 
     suspend fun processPurchase(request: EmvCardData): Triple<String, String, POSTransactionResponse?> {
-        var code = "505" // Default code for an error
+        var code = "505" // Default code for an error yes
         var msg = "Unknown Error";
         var mresponse: POSTransactionResponse? = POSTransactionResponse("")
         var mCardresponse: CardBalance? = CardBalance("")
