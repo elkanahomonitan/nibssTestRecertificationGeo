@@ -7,14 +7,19 @@ import android.app.Dialog
 import android.content.Context
 import android.content.Intent
 import android.content.SharedPreferences
+import android.content.pm.PackageInfo
 import android.media.MediaPlayer
+import android.os.Build
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
 import android.os.RemoteException
+import android.util.DisplayMetrics
 import android.view.View
+import android.view.WindowInsets
 import android.widget.GridLayout
 import android.widget.HorizontalScrollView
+import android.widget.LinearLayout
 import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.viewModels
@@ -159,6 +164,35 @@ class HomeActivity : BaseActivity() {
     messageViewModel.messageLiveData.observe(this, Observer { message ->
         updateUIWithMessage(message)
     })
+
+
+    //change by display
+    // Get the screen height
+    val displayMetrics = resources.displayMetrics
+    val screenHeight = displayMetrics.heightPixels
+
+    //showMessage(screenHeight.toString())
+
+    // Calculate weights based on screen height
+    val weightOne = if (screenHeight >= 1280) 2f else 3f
+    val weightTwo = if (screenHeight >= 1280) 4.2f else 5.8f
+
+    // Get references to the layouts
+    val homeLayoutOneParams = findViewById<View>(R.id.home_layout_one).layoutParams as LinearLayout.LayoutParams
+    val homeLayoutTwoParams = findViewById<View>(R.id.home_layout_two).layoutParams as LinearLayout.LayoutParams
+
+    // Set the layout weights
+    homeLayoutOneParams.weight = weightOne
+    homeLayoutTwoParams.weight = weightTwo
+
+    // Apply the changes
+    //findViewById<View>(R.id.home_layout_one).layoutParams = homeLayoutOneParams
+    //findViewById<View>(R.id.home_layout_two).layoutParams = homeLayoutTwoParams
+
+
+    //change by display end
+    val info: PackageInfo = this.packageManager.getPackageInfo(this.packageName, 0)
+    posViewModel.versionCode = "V ${info.versionName}"
 
 
     initialisedActions()
@@ -939,5 +973,20 @@ class HomeActivity : BaseActivity() {
             }
         }
         return false
+    }
+
+    private fun getScreenHeight(): Int {
+        val displayMetrics = DisplayMetrics()
+        windowManager.defaultDisplay.getMetrics(displayMetrics)
+
+        return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            val windowMetrics = windowManager.currentWindowMetrics
+            val insets = windowMetrics.windowInsets
+
+            val displayInsets = insets.getInsets(WindowInsets.Type.displayCutout())
+            displayMetrics.heightPixels - displayInsets.bottom
+        } else {
+            displayMetrics.heightPixels
+        }
     }
 }
