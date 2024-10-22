@@ -2214,7 +2214,7 @@ class DashboardRepository(private val context: Context) {
                         mCardresponse?.currentBalance?.toDoubleOrNull() ?: 0.0
                     mresponse?.pan = mCardresponse?.pan
                     return Triple("00", "Done", mresponse)
-                    //transfer the reponse to interswitch resoponse
+                    //transfer the reponse to interswitch resoponse yes
                 } else {
                     val mes = ETLPerform.decrypt(mresult.body().toString(), api_key!!)
                     mresponse = Gson()?.fromJson(mes, POSTransactionResponse::class.java)
