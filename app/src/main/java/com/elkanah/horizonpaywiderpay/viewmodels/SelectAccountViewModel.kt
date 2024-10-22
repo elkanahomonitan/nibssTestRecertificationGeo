@@ -35,7 +35,9 @@ class SelectAccountViewModel(private val mproxy: DashboardRepository): ViewModel
 
     private val amount = MutableLiveData<Double?>()
     private val paymentref = MutableLiveData<String?>()
+
     val bankName = MutableLiveData<String?>()
+    val accountBalanceTitle = MutableLiveData<String?>().apply { value = "Account Balance" }
     val amountText = MutableLiveData<String?>()
     val posSerialNo = MutableLiveData<String?>()
     val deviceInfoHelper = MutableLiveData<Bundle?>()
@@ -923,7 +925,13 @@ class SelectAccountViewModel(private val mproxy: DashboardRepository): ViewModel
                                                         emvData.RRN = mresult?.transRef;
                                                         //val mresult2 =  saveHistoryLog(emvData, mresposne!!)
                                                         mresposne?.transRef = emvData.studentdata?.client_trans_id
-                                                        _viewModelEvent.value = VMEvent.PROCESSDONEDIALOG(mresposne?.totalApprovedAmount.toString(), mresposne?.pan.toString())
+                                                        if (mresult?.responseCode.equals("00")){
+                                                            _viewModelEvent.value = VMEvent.PROCESSDONEDIALOG(mresult?.totalApprovedAmount.toString(), mresposne?.pan.toString())
+                                                        }else{
+                                                            accountBalanceTitle?.value = "Balance Response"
+                                                            _viewModelEvent.value = VMEvent.PROCESSDONEDIALOG(mresult?.responseDescription!!, mresposne?.pan.toString())
+                                                        }
+
                                                     }
 
 
@@ -933,7 +941,9 @@ class SelectAccountViewModel(private val mproxy: DashboardRepository): ViewModel
                                                     mresposne = prepPOSResponse(emvData, mresult!!)
                                                     //mresposne?.amount = mresposne?.amount?.takeIf { it.isNotBlank() }?.toDouble()?.div(100)?.toString() ?: "0"
                                                     if (code == "P01"){
-
+                                                        withContext(Dispatchers.Main) {
+                                                            _viewModelEvent.value = VMEvent.STOP_PROGRESSDIALOG_DISPLAYERROMSG(222, msg)
+                                                        }
                                                     }
                                                     else
                                                     {

@@ -167,7 +167,7 @@ class PurchaseActivity : AppCompatActivity() {
                 val boxImage = R.drawable.ic_naira
                 val titleColor = R.color.purple
                 val messageColor = R.color.black
-                val message = balance; val title = "Account Balance"
+                val message = balance; val title =  posViewModel?.accountBalanceTitle?.value  //"Account Balance"
                 val panMasked = "Masked PAN:\n$pan"
                 alert.showDialog(this,boxImage, message, panMasked, title, "OK",titleColor,messageColor, object :
                     DialogOkBoxCallBackInterface {
