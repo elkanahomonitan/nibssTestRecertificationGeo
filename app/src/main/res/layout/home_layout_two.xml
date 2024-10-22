@@ -67,7 +67,7 @@
                         android:layout_marginHorizontal="5sp"
                         android:layout_marginVertical="7sp"
                         android:textSize="10sp"
-                        android:text="WITHDRAWAL"
+                        android:text="WITHDRAWAL\n"
                         android:onClick="@{() -> vmHome.navigatePurchase()}"
                         />
 

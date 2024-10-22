@@ -98,7 +98,7 @@ class SelectAccountViewModel(private val mproxy: DashboardRepository): ViewModel
     val beneficiaryDescp = MutableLiveData<String?>()
     private val localAppVersion:Int = mproxy.getAppVersionCode()
     val welcomeText = MutableLiveData<String?>()
-    var versionCode = "V11"
+    var versionCode = "V12"
 
     init {
         accountType.value = "00" ;  processorType.value = "00"
@@ -366,9 +366,9 @@ class SelectAccountViewModel(private val mproxy: DashboardRepository): ViewModel
                 val jsonString =  FlatFile.prefs.pull(WPConvars.virtual_account_responseJsonData, "")
                 if (!jsonString.isNullOrBlank()){
                     virtualAccountData.value = Gson().fromJson(jsonString, virtual_account::class.java)
-                    if(virtualAccountData.value?.mphone != registration.value?.cus_ID){
+                    //if(virtualAccountData.value?.mphone != registration.value?.cus_ID){
                         CreateVirtualAccount()
-                    }
+                    //}
                 }else{
                     CreateVirtualAccount()
                 }

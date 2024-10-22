@@ -31,7 +31,7 @@ class NetworkConnectionInterceptor(
         return try {
             val timeoutMs = 6500
             val sock = Socket()
-            val sockaddr = InetSocketAddress("96.127.155.74", 80)
+            val sockaddr = InetSocketAddress("8.8.8.8", 443) //InetSocketAddress("96.127.155.74", 80)
             sock.connect(sockaddr, timeoutMs)
             sock.close()
 
