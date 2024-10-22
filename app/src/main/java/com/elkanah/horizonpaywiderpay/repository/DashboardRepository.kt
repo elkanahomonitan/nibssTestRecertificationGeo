@@ -2208,11 +2208,9 @@ class DashboardRepository(private val context: Context) {
                     val mes = ETLPerform.decrypt(mresult.body().toString(), api_key!!)
                     mCardresponse = Gson()?.fromJson(mes, CardBalance::class.java)
                     println("Card bal response:$mCardresponse")
-                    mresponse?.totalApprovedAmount =
-                        mCardresponse?.availableBalance?.toDoubleOrNull() ?: 0.0
-                    mresponse?.totalDeclinedAmount =
-                        mCardresponse?.currentBalance?.toDoubleOrNull() ?: 0.0
-                    mresponse?.pan = mCardresponse?.pan
+                    mresponse?.totalApprovedAmount = mCardresponse?.availableBalance?.toDoubleOrNull() ?: 0.0
+                    mresponse?.totalDeclinedAmount = mCardresponse?.currentBalance?.toDoubleOrNull() ?: 0.0
+                    mresponse?.pan = mCardresponse?.pan; mresponse?.responseDescription = mCardresponse?.responseDescription; mresponse?.responseCode = mCardresponse?.responseCode
                     return Triple("00", "Done", mresponse)
                     //transfer the reponse to interswitch resoponse yes
                 } else {

@@ -13,7 +13,7 @@ data class JsonResponse(var code:String? = "", var msg:String? = "", val jsonMes
 data class UserAccount(var username:String? = "", var userpassword:String? = "", var mobile_mac:String? = "", var cpin:String? = "")
 data class Balance(var Cus_ID:String? = null, var Balance:Double? = 0.00, var Bonus:Double? = 0.00, var Charges:Double? = 0.00, var percentage:Double? = 0.00)
 
-data class CardBalance(var availableBalance:String? = "", var currentBalance:String? = "", var pan:String? = "")
+data class CardBalance(var availableBalance:String? = "", var currentBalance:String? = "", var pan:String? = "", var responseCode:String? = "", var responseDescription:String? = "")
 
 
 data class ViewTransactionHistory(var local_reference:String? = null,var transDate:String? = null, var transTime:String? = null, var narration: String? = null, var gatewayID: Int? = null, var amount: Double? = null, var remote_reference: String? = null, var responseCode:String? = null, var responseMessage:String? = null, var additionalinfo:String? = null, var customerName: String? = null, var customerPhoneNo:String? = null, var cardType:String? = null, var cardHolderName: String? = null, var terminalId:String? = null, var pan:String? = null, var authCode:String? = null, var stan:String? = null, var aid: String? = null)
