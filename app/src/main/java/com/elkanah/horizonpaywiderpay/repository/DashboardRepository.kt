@@ -2207,10 +2207,8 @@ class DashboardRepository(private val context: Context) {
                 if (request.realamount.equals("000")) {
                     val mes = ETLPerform.decrypt(mresult.body().toString(), api_key!!)
                     mCardresponse = Gson()?.fromJson(mes, CardBalance::class.java)
-                    mresponse?.totalApprovedAmount =
-                        mCardresponse?.availableBalance?.toDoubleOrNull() ?: 0.0
-                    mresponse?.totalDeclinedAmount =
-                        mCardresponse?.currentBalance?.toDoubleOrNull() ?: 0.0
+                    mresponse?.totalApprovedAmount = mCardresponse?.availableBalance?.toDoubleOrNull() ?: 0.0
+                    mresponse?.totalDeclinedAmount = mCardresponse?.currentBalance?.toDoubleOrNull() ?: 0.0
                     mresponse?.pan = mCardresponse?.pan
                     return Triple("00", "Done", mresponse)
                     //transfer the reponse to interswitch resoponse
@@ -2222,8 +2220,7 @@ class DashboardRepository(private val context: Context) {
                 }
 
             } else {
-                val mm4 =
-                    mresult?.errorBody()?.source()?.buffer?.readString(Charset.defaultCharset())
+                val mm4 = mresult?.errorBody()?.source()?.buffer?.readString(Charset.defaultCharset())
             }
 
         } catch (e: SocketTimeoutException) {

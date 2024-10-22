@@ -933,7 +933,9 @@ class SelectAccountViewModel(private val mproxy: DashboardRepository): ViewModel
                                                     mresposne = prepPOSResponse(emvData, mresult!!)
                                                     //mresposne?.amount = mresposne?.amount?.takeIf { it.isNotBlank() }?.toDouble()?.div(100)?.toString() ?: "0"
                                                     if (code == "P01"){
-
+                                                        withContext(Dispatchers.Main) {
+                                                            _viewModelEvent.value = VMEvent.STOP_PROGRESSDIALOG_DISPLAYERROMSG(222, msg)
+                                                        }
                                                     }
                                                     else
                                                     {
