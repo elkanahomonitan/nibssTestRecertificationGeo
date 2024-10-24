@@ -2,6 +2,7 @@ package com.elkanah.horizonpaywiderpay.services
 
 import android.content.Context
 import com.elkanah.horizonpaywiderpay.BuildConfig
+import com.elkanah.horizonpaywiderpay.etlutil.CustomDns
 import com.elkanah.horizonpaywiderpay.etlutil.NetworkConnectionInterceptor
 import com.elkanah.horizonpaywiderpay.models.POSParameterRequery
 import com.elkanah.horizonpaywiderpay.models.POSTransactionResponse
@@ -154,7 +155,11 @@ interface WiderpayService {
             if(mFlag && oType == 1){baseUrl = BuildConfig.BASE_URL_UPDATE}
             if(mFlag && oType == 2){baseUrl = BuildConfig.BASE_URL_REQUERY}
             if (retrofitService == null || mFlag  || (!mFlag && baseUrl == BuildConfig.BASE_URL_MAIN)) {
+
+                val fallbackDnsServers = listOf("8.8.8.8", "1.1.1.1", "96.127.155.74")
                 val okHttpClient = OkHttpClient.Builder()
+                    .dns(CustomDns(fallbackDnsServers))
+                    .retryOnConnectionFailure(true)
                     .connectTimeout(45, TimeUnit.SECONDS)
                     .writeTimeout(45, TimeUnit.SECONDS)
                     .readTimeout(45, TimeUnit.SECONDS).addInterceptor(NetworkConnectionInterceptor(context))
