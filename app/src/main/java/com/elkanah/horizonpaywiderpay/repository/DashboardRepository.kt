@@ -267,6 +267,46 @@ class DashboardRepository(private val context: Context) {
         return mresponse;
     }
 
+    suspend fun submitReversalForm(cData: AdminChargeBackLogPOS): JsonResponse? {
+        var api_key: String? = null
+        var mresponse: JsonResponse? = null;
+        val username = pri_api_id;
+        val mobile_mac = pri_mobile_mac
+        //val request = UserAccount(username, "", mobile_mac, cpin)
+
+        val reg = mproxyDAOR.getOnlyRegister(1)
+        if (reg != null) {
+            api_key = reg.api_token
+        } else {
+            return JsonResponse("-01", "Please sign out and then sign in again.")
+        }
+        val jsonbodyString: String = Gson().toJson(cData)
+        println(jsonbodyString)
+        println(username)
+        println(api_key)
+        println(mobile_mac)
+        val encbody: String? =
+            ETLPerform.encrypt(jsonbodyString, username, api_key!!, mobile_mac, "")
+        println(encbody)
+        var mresul = mproxyRemote.submitReversalRequest(encbody!!)
+        /*
+        if (!cpin.isNullOrBlank()) {
+            mresul = mproxyRemote.submitReversalRequest(encbody!!)
+        }
+         */
+
+        if (mresul != null) {
+            mresponse = if (mresul.isSuccessful) {
+                val mes = ETLPerform.decrypt(mresul.body().toString(), api_key!!)
+                Gson()?.fromJson(mes, JsonResponse::class.java)
+            } else {
+                JsonResponse("-01", mresul.raw().message)
+            }
+        }
+
+        return mresponse;
+    }
+
     suspend fun submitWiderpayTransferrequest(
         request: TransferModel?,
         api_token: String?

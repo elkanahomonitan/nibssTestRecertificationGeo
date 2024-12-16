@@ -4,6 +4,7 @@ import android.content.Intent
 import android.os.Bundle
 import android.text.Editable
 import android.text.TextWatcher
+import android.view.View
 import android.widget.Toast
 import androidx.lifecycle.ViewModelProvider
 import com.elkanah.horizonpaywiderpay.adapters.BankAdapter
@@ -20,7 +21,6 @@ import com.elkanah.horizonpaywiderpay.modalsheet.BottomSheetConfirmBankTransfer
 import com.elkanah.horizonpaywiderpay.models.Banks_entity
 import com.elkanah.horizonpaywiderpay.models.CustomerAccountDetail
 import com.elkanah.horizonpaywiderpay.models.POSTransactionResponse
-import com.elkanah.horizonpaywiderpay.models.UssdResponseGetRef
 import com.elkanah.horizonpaywiderpay.models.WPConvars
 import com.elkanah.horizonpaywiderpay.repository.DashboardRepository
 import com.elkanah.horizonpaywiderpay.viewmodels.TransferBankViewModel
@@ -29,6 +29,9 @@ import com.google.android.material.textfield.TextInputEditText
 import java.text.DecimalFormat
 import java.text.NumberFormat
 import java.util.*
+import androidx.appcompat.app.AlertDialog
+import com.elkanah.horizonpaywiderpay.callbackinterface.DialogOkBoxCallBackInterface
+import com.elkanah.horizonpaywiderpay.modalsheet.OkDialog
 
 class TransferBankActivity : BaseActivity(), BottomSheetListener {
     private lateinit var transferBankViewModel: TransferBankViewModel
@@ -37,6 +40,7 @@ class TransferBankActivity : BaseActivity(), BottomSheetListener {
     private lateinit var beneficiaries: List<CustomerAccountDetail>
     private val progressDialog by lazy { CustomProgressDialog(this) }
     private lateinit var editText: TextInputEditText
+    private var trxData: POSTransactionResponse? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -48,6 +52,35 @@ class TransferBankActivity : BaseActivity(), BottomSheetListener {
         biding.lifecycleOwner = this
         editText = findViewById(R.id.amount)
         editText.addTextChangedListener(onTextChangedListener());
+
+        trxData = intent.getParcelableExtra<POSTransactionResponse>(WPConvars.receipt)
+        if(trxData != null &&  trxData!!.amount != null){
+            transferBankViewModel.posData.value = trxData
+            transferBankViewModel.amountText.value = trxData!!.amount; transferBankViewModel.reversalRequestFlag.value = true
+            setTitle("Request Reversal"); biding.transferBankLayoutOne.selectBeneficiary.visibility = View.GONE;
+            biding.transferBankLayoutOne.amount.setText(trxData!!.amount);
+            biding.transferBankLayoutOne.amount.apply {
+                isFocusable = false
+                isClickable = false
+                isCursorVisible = false // Optional: Hide the cursor
+            }
+            biding.transferBankLayoutOne.phoneNumberMainView.visibility = View.VISIBLE
+            biding.transferBankLayoutOne.amountError.visibility = View.GONE;
+            biding.transferBankLayoutOne.tvAmountCharges.visibility = View.GONE; biding.transferBankLayoutTwo.remarkMainView.visibility = View.GONE;
+            biding.transferBankLayoutTwo.saveBeneficiaryView.visibility = View.GONE;
+            biding.transferBankLayoutTwo.infoText.setText("Please ensure you enter correct customer information")
+
+
+            val sData = transferBankViewModel.getRecordByClientTransId(trxData?.transRef!!)
+            if(sData != null){
+                transferBankViewModel.storedEmvCardData.value = sData
+                transferBankViewModel.storedRef.value = transferBankViewModel.storedEmvCardData.value!!.studentdata!!.client_trans_id!!
+            }else{
+                processDone("Reversal request could not be processed at this time. Please contact the administrator for assistance.",1)
+            }
+
+        }
+
         initialisedActions()
     }
 
@@ -73,7 +106,8 @@ class TransferBankActivity : BaseActivity(), BottomSheetListener {
                 is VMEvent.NAVIGATETOACTIVITY -> showNextScreen(it.activityName, it.flag)
                 is VMEvent.PROGRESSDIALOG -> showProgressBar(it.message, it.flag)
                 is VMEvent.ALERTDIALOG -> showAlertDialog(it.message, it.flag)
-                is VMEvent.ERRORTEXTVIEW -> showErrorToView(it.textViewName, it.textMessage);
+                is VMEvent.ERRORTEXTVIEW -> showErrorToView(it.textViewName, it.textMessage)
+                is VMEvent.ALERTDIALOGDONE -> processDone(it.message, it.flag!!)
                 else -> {}
             }
         }
@@ -123,6 +157,9 @@ class TransferBankActivity : BaseActivity(), BottomSheetListener {
                 displayReceipt(transferBankViewModel.posResponse.value)
             }
             4 -> showBottomSheetBeneficiaries()
+            5 -> {
+                showAreYouSureDialog(transferBankViewModel)
+            }
             else -> {}
 
 
@@ -210,6 +247,48 @@ class TransferBankActivity : BaseActivity(), BottomSheetListener {
 
     override fun onBankItemClicked(bankItem: Banks_entity?) {
         transferBankViewModel.getSelectedBank(bankItem)
+    }
+
+    private fun processDone(message: String, flag: Int){
+        try{
+            if(!message.isNullOrBlank()){
+                val alert = OkDialog()
+                var boxImage = R.drawable.success_icon
+                if(flag == 1){boxImage = R.drawable.failed_trx}
+                val titleColor = R.color.purple
+                val messageColor = R.color.black
+                val title = "Information!"
+                alert.showDialog(this,boxImage, message,"", title, "OK",titleColor,messageColor, object :
+                    DialogOkBoxCallBackInterface {
+                    override fun onOkClick() {
+                        //showDashboard(activityName)
+                        finish()
+                    }
+
+                })
+            }
+        }catch (ex:Exception){}
+        // if(!message.isNullOrBlank()){Toast.makeText(this, message, Toast.LENGTH_SHORT).show()}
+    }
+    fun showAreYouSureDialog(transferBankViewModel: TransferBankViewModel) {
+        val builder = AlertDialog.Builder(this) // Replace `context` with your activity/fragment context
+        builder.setTitle("Confirmation")
+        builder.setMessage("Are you sure you want to request reversal to ${transferBankViewModel.p_accountName.value}?")
+
+        // Positive Button
+        builder.setPositiveButton("Yes") { dialog, which ->
+            transferBankViewModel.RequestReversal()
+        }
+
+        // Negative Button
+        builder.setNegativeButton("No") { dialog, which ->
+            // Action for "No"
+            //Toast.makeText(this, "You chose No.", Toast.LENGTH_SHORT).show()
+        }
+
+        // Show the AlertDialog
+        builder.setCancelable(false)
+        builder.create().show()
     }
 }
 

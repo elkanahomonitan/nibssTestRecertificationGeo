@@ -121,7 +121,11 @@ class PaymentReceiptActivity : AppCompatActivity() {
             posViewModel.modelToshowReceipt.value!!.amount = amount
                 ?.let { currencyFormatter(it) }
         }
-        posViewModel.unwantedControlVasWithToken.value = response?.authcode.toString() == GateWayValuesDefault.VasGatewayID.toString()
+        if(response?.batchno.isNullOrEmpty()){response?.batchno = response?.gatewayID.toString()}
+        posViewModel.unwantedControlCardPaymentFlag.value = response?.batchno.toString() == "3" || response?.batchno.toString() == "6" || response?.batchno.toString() == "7"
+        posViewModel.unwantedControlPosTransactionFlag.value = response?.batchno.toString() == "4"
+        posViewModel.unwantedControlVasWithToken.value = response?.batchno.toString() == GateWayValuesDefault.VasGatewayID.toString() ||
+                (response?.authcode?.length ?: 0) > 10
 
 
         //posViewModel.modelToshowReceipt.value!!.amount =  String.format("%.2f", response!!.amount)
@@ -141,6 +145,7 @@ class PaymentReceiptActivity : AppCompatActivity() {
                 is VMEvent.PROGRESSDIALOG -> showProgressBar(it.message, it.flag)
                 is VMEvent.STOP_PROGRESSDIALOG_DISPLAYERROMSG -> stopProgressDilogAndDisplayMessage(it.flagCode, it.textMessage)
                 is VMEvent.SHOW_RECEIPT_POS -> showReceiptDialog(it.history)
+                is VMEvent.NAVIGATETOACTIVITYREVERSAL -> goToReversalForm(it.response)
                 else -> {}
             }
         })
@@ -274,7 +279,7 @@ class PaymentReceiptActivity : AppCompatActivity() {
                 }
             }
 
-            if(it.authcode in listOf("3", "5") || it.narration in listOf("NIP Transaction", "VAS Transaction","Widerpay Transfer Account") ){
+            if(it.batchno in listOf("3", "5") || it.narration in listOf("NIP Transaction", "VAS Transaction","Widerpay Transfer Account") ){
                 posViewModel.showStatus.value = true; biding.beneficiaryField.text = "Sender:"
                 //biding.footerBtn.visibility = View.GONE
 
@@ -380,5 +385,11 @@ class PaymentReceiptActivity : AppCompatActivity() {
             clipboard2.setPrimaryClip(clip)
         }
         Toast.makeText(this,"Token code copied", Toast.LENGTH_SHORT).show()
+    }
+
+    private fun goToReversalForm(vData: POSTransactionResponse){
+        val intent = Intent(this, TransferBankActivity::class.java)
+        intent.putExtra(WPConvars.receipt, vData)
+        startActivity(intent)
     }
 }

@@ -29,6 +29,7 @@ class ReceiptViewModel(private val mproxy: DashboardRepository): ViewModel() {
 
     val modelToshowReceipt = MutableLiveData<POSTransactionResponse>()
     val unwantedControlCardPaymentFlag = MutableLiveData<Boolean>()
+    val unwantedControlPosTransactionFlag = MutableLiveData<Boolean>()
     val unwantedControlVasWithToken = MutableLiveData<Boolean>()
     val showStatus = MutableLiveData<Boolean?>()
     private val _observerModelReceipt = SingleLiveEvent<POSTransactionResponse?>()
@@ -52,7 +53,7 @@ class ReceiptViewModel(private val mproxy: DashboardRepository): ViewModel() {
 
 
     init {
-        unwantedControlCardPaymentFlag.value = true; showStatus.value = false
+        unwantedControlCardPaymentFlag.value = true; unwantedControlPosTransactionFlag.value = true ; showStatus.value = false
         unwantedControlVasWithToken.value = false;
     }
 
@@ -168,6 +169,9 @@ class ReceiptViewModel(private val mproxy: DashboardRepository): ViewModel() {
 
     fun copyToClipboard(){
         _viewModelEvent.value = VMEvent.NAVIGATETOACTIVITY(modelToshowReceipt.value?.authcode, 2)
+    }
+    fun requestReversal(){
+        _viewModelEvent.value = VMEvent.NAVIGATETOACTIVITYREVERSAL(modelToshowReceipt.value!!, 2)
     }
 
 

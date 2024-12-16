@@ -69,10 +69,16 @@ class TopupActivity : BaseActivity() {
     private fun showReceipt(his: Transaction_History) {
         if (progressDialog != null)  progressDialog.stop()
         var intent = Intent(this@TopupActivity, PaymentReceiptActivity::class.java)
-
-        var receiptModel = POSTransactionResponse(his.responseCode,his.responseMessage,"VAS Transaction","","", his.customerName
-        ,"","",his.terminalId,his.transDate,his.transTime,his.local_reference,"",his.amount.toString(),his.amount,his.customerName,his.gatewayID.toString()
-        ,"",his.customerPhoneNo,"",his.narration,his.rrn,"","","",""
+        var auth_code = ""
+        if(his.authCode.isNullOrEmpty()){
+            auth_code = his.gatewayID.toString()
+        }else{
+            auth_code = his.authCode.toString()
+        }
+         //using batchno for gatewayID
+        var receiptModel = POSTransactionResponse(his.responseCode,his.responseMessage,"VAS Transaction",his.aid,"", his.customerName
+        ,"","",his.terminalId,his.transDate,his.transTime,his.local_reference,"",his.amount.toString(),his.amount,his.customerName,auth_code
+        ,his.stan,his.customerPhoneNo,"",his.narration,his.rrn,his.gatewayID,his.gatewayID.toString(),"","",""
         ,"","",0,0,0.0,0.0
         )
 

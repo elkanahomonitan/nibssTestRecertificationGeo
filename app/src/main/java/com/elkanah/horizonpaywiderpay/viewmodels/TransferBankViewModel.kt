@@ -20,6 +20,7 @@ import com.elkanah.horizonpaywiderpay.models.*
 import com.elkanah.horizonpaywiderpay.viewmodels.viewModelEvent.SingleLiveEvent
 import com.elkanah.horizonpaywiderpay.viewmodels.viewModelEvent.VMEvent
 import com.google.gson.Gson
+import com.google.gson.reflect.TypeToken
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import java.nio.charset.Charset
@@ -54,6 +55,11 @@ class TransferBankViewModel(private val mproxy: DashboardRepository) : ViewModel
     val userDetail = MutableLiveData<UserAccount>()
     val timeOutFlag = MutableLiveData<Boolean>()
     val showPinView = MutableLiveData<Boolean>()
+    val reversalRequestFlag = MutableLiveData<Boolean>()
+    val CustomerPhoneno = MutableLiveData<String>()
+    val posData = MutableLiveData<POSTransactionResponse>()
+    val storedEmvCardData = MutableLiveData<EmvCardData>()
+    val storedRef = MutableLiveData<String>()
 
 
     private var requeryFlag = MutableLiveData<Boolean>()
@@ -86,7 +92,7 @@ class TransferBankViewModel(private val mproxy: DashboardRepository) : ViewModel
             getBeneficiaries(sortCode)
         }
         finishCounting.value = true; requeryFlag.value = false; havecompletedBtnVisible.value = false; p_saveBeneficiary.value = false ; unwantedControlTransferFlag.value = false; unwantedControlWiderpayAccountTransferFlag.value = false ; unwantedControlAmountFlag.value = false ; unwantedControlButtonFlag.value = false
-        walletBalance.value = mproxy.getWalletBalance(); p_transferType.value = TransferType.NIP_TRANSFER
+        walletBalance.value = mproxy.getWalletBalance(); p_transferType.value = TransferType.NIP_TRANSFER; reversalRequestFlag.value = false
         btnFingerPrint.value = false; userDetail.value = UserAccount("", "");
         when(FlatFile.prefs.pull(WPConvars.biometric_flag_pay, false)){
             true -> showPinView.value = false
@@ -134,6 +140,12 @@ class TransferBankViewModel(private val mproxy: DashboardRepository) : ViewModel
     fun bankOnTextChanged(s: CharSequence, start: Int, before: Int, count: Int) {
         if (s.toString().length >= 3 && p_accountNo.value != null && p_accountNo.value.toString().length >= 10) {
             validateAccountNo(p_accountNo.value)
+        }
+    }
+    fun phoneOnTextChanged(s: CharSequence, start: Int, before: Int, count: Int) {
+        if (s.toString().length == 11 ) {
+            CustomerPhoneno.value = s.toString()
+            enableBtn(true)
         }
     }
     fun amountOnTextChanged(s: CharSequence, start: Int, before: Int, count: Int) {
@@ -230,15 +242,18 @@ class TransferBankViewModel(private val mproxy: DashboardRepository) : ViewModel
                 val getfromLocalDB:CustomerAccountDetail? = searchAccountDetail(request)
                 if (getfromLocalDB != null){
                     p_accountName.value = getfromLocalDB.accountName.toString() ; unwantedControlTransferFlag.value = true
+                    enableBtn(true)
                 }else{
                     val mresponse:JsonResponse? = mproxy.getAccountCustomerDetails(request, registration.value?.api_token)
                     if (mresponse != null && mresponse.code.equals("00")){
                         p_accountName.value = mresponse.msg.toString() ; unwantedControlTransferFlag.value = true
+                        enableBtn(true)
                     }else {
                         if (mresponse != null && !mresponse.code.isNullOrEmpty() && !mresponse.msg.isNullOrEmpty()){
                             mresponse.msg.let {   _viewModelEvent.value = VMEvent.TOASTDIALOG(it.toString()); p_accountName.value = it.toString()}
                         }else {
                             _viewModelEvent.value = VMEvent.TOASTDIALOG("Unable to verifying this account no ($vaccountNo)"); p_accountName.value = "Unable to verifying the account"
+                            enableBtn(false)
                         }
                     }
                 }
@@ -248,6 +263,26 @@ class TransferBankViewModel(private val mproxy: DashboardRepository) : ViewModel
                 showerror(e.message)
             }
             _viewModelEvent.value = VMEvent.PROGRESSDIALOG("Please wait.........", 0)
+        }
+    }
+
+    private fun enableBtn( flag: Boolean){
+        try {
+            //check if reversal
+            if(reversalRequestFlag.value!!){
+                if(flag){
+                    if(!p_accountName.value!!.isNullOrEmpty() && !CustomerPhoneno.value!!.isNullOrEmpty() && CustomerPhoneno.value!!.length == 11){
+                        p_remark.value = "Reversal Request"; unwantedControlButtonFlag.value = true
+                    }else{
+                        p_remark.value = "Reversal Request"; unwantedControlButtonFlag.value = false
+                        _viewModelEvent.value = VMEvent.TOASTDIALOG("Please enter valid phone number.")
+                    }
+
+                }else{p_remark.value = "Reversal Request"; unwantedControlButtonFlag.value = false}
+
+            }
+        }catch (ex:Exception){
+
         }
     }
 
@@ -357,7 +392,7 @@ class TransferBankViewModel(private val mproxy: DashboardRepository) : ViewModel
                             posResponse.value = POSTransactionResponse(mresponse.code,vHistory?.responseMessage,vHistory?.transactionType,vHistory?.aid,vHistory?.expireDate
                             ,vHistory?.customerName,vHistory?.cardType,vHistory?.accountType,vHistory?.terminalId,vHistory?.transDate,vHistory?.transTime,vHistory?.local_reference,vHistory?.pan,vHistory?.amount.toString()
                             ,vHistory?.amount,vHistory?.customerName, vHistory?.gatewayID.toString(),vHistory?.stan,vHistory?.customerPhoneNo,"",vHistory?.narration
-                            ,vHistory?.remote_reference,"","","","","","",0,0,0.0
+                            ,vHistory?.remote_reference,vHistory?.gatewayID,"","","","","","",0,0,0.0
                             ,0.0)
 
                            _viewModelEvent.value = VMEvent.NAVIGATETOACTIVITY("Display Receipt", 3)
@@ -381,6 +416,48 @@ class TransferBankViewModel(private val mproxy: DashboardRepository) : ViewModel
         }
 
     }
+
+    fun RequestReversal(){
+        processReversalForm()
+    }
+    private fun processReversalForm(){
+        job = viewModelScope.launch {
+            try {
+
+                _viewModelEvent.value = VMEvent.PROGRESSDIALOG("Please wait.....", 1)
+                val storedEmv = storedEmvCardData.value
+                val request = AdminChargeBackLogPOS(
+                    posData.value!!.rrn!!, p_accountNo.value!!, p_accountName.value!!,
+                    bankSelected.value?.sortcode!!, CustomerPhoneno.value!!, storedEmv!!)
+                val mresponse:JsonResponse? = mproxy.submitReversalForm(request)
+                if (mresponse != null){
+                    if(mresponse.code.equals("00")){
+                        //_viewModelEvent.value = VMEvent.TOASTDIALOG("Reversal Request Submitted Successfuly.")
+                        _viewModelEvent.value = VMEvent.ALERTDIALOGDONE(mresponse.msg!!, 0)
+                    }else if(mresponse.code.equals("-01")){
+                        _viewModelEvent.value = VMEvent.ALERTDIALOGDONE(mresponse.msg!!, 1)
+                    }else{
+                        _viewModelEvent.value = VMEvent.TOASTDIALOG("Something went wrong, please retry.")
+                    }
+
+                }else {
+                    _viewModelEvent.value = VMEvent.TOASTDIALOG("Empty response from remote server")
+                }
+
+                if(mresponse != null && mresponse.code == "505"){
+                    _viewModelEvent.value = VMEvent.TOASTDIALOG("Empty response from remote server")
+                }
+
+            }
+            catch (e: NoConnectivityException){
+                e.let { showerror(it.message) }
+            }catch (e:Exception){
+                e.let { showerror(it.message) }
+            }
+            _viewModelEvent.value = VMEvent.PROGRESSDIALOG("Please wait.....", 0)
+        }
+    }
+
 
     private suspend fun logAccountVerifyIntoDBIfCheckBoxChecked() {
         val customer = CustomerAccountDetail(p_accountNo.value.toString() + bankSelected.value?.sortcode.toString(), p_accountNo.value.toString(), bankSelected.value?.sortcode.toString(), p_accountName.value.toString())
@@ -456,7 +533,15 @@ class TransferBankViewModel(private val mproxy: DashboardRepository) : ViewModel
 
     fun  navigateConfirm(){
         if (!bankSelected.value?.sortcode.isNullOrEmpty() && !p_accountNo.value.isNullOrEmpty() && !p_remark.value.isNullOrEmpty() && !amountText.value.isNullOrEmpty()){
-            viewModelEvent.value = VMEvent.NAVIGATETOACTIVITY("GotoConfirmActivity", 2)
+
+            if(reversalRequestFlag.value!!){
+                if(CustomerPhoneno.value!!.length == 11){
+                    viewModelEvent.value = VMEvent.NAVIGATETOACTIVITY("GotoConfirmActivity", 5)
+                }else{ _viewModelEvent.value = VMEvent.TOASTDIALOG("Please enter correct phone number.")}
+
+            }else{
+                viewModelEvent.value = VMEvent.NAVIGATETOACTIVITY("GotoConfirmActivity", 2)
+            }
         }else{
             _viewModelEvent.value = VMEvent.TOASTDIALOG("All fields are required")
         }
@@ -553,5 +638,22 @@ class TransferBankViewModel(private val mproxy: DashboardRepository) : ViewModel
 
     fun biometricFingerprint(activity: AppCompatActivity){
         //mproxy.validateByBiometric(activity,_viewModelEvent, btnFingerPrint, userDetail, timeOutFlag)
+    }
+
+    fun getRecordByClientTransId(clientTransId: String): EmvCardData? {
+        // Retrieve the existing data from SharedPreferences
+        val prefsKey = WPConvars.log_for_reversal
+        val existingDataJson = FlatFile.prefs.pull(prefsKey, "")
+
+        // Convert JSON to a list of EmvCardData
+        val listType = object : TypeToken<List<EmvCardData>>() {}.type
+        val dataList: List<EmvCardData> = if (!existingDataJson.isNullOrEmpty()) {
+            Gson().fromJson(existingDataJson, listType)
+        } else {
+            emptyList()
+        }
+
+        // Filter the list to find the record with the matching client_trans_id
+        return dataList.find { it.studentdata?.client_trans_id == clientTransId }
     }
 }

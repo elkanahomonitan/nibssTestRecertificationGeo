@@ -343,7 +343,7 @@ class TopupViewModel(private val mproxy: DashboardRepository): ViewModel() {
                     val request = VasTransactionProcess(ETLPerform.getTrx(), p_phoneno.value!!, packageID, p_phoneno.value!!, p_amountEntered.value!!, ETLPerform.getTrx(), packageID, "WEB", registration.cus_ID, registration.cemail, "", p_payment_type?.value?.name )
                     val mresponse = mproxy.postVasTransaction(request, registration.api_token, vPin)
                     if (mresponse != null && mresponse.error.equals("false") && mresponse.responseCode.equals("00")){
-                        _viewModelEvent.value = VMEvent.TOASTDIALOG(mresponse.message)
+                        //_viewModelEvent.value = VMEvent.TOASTDIALOG(mresponse.message)
                     }else {
                         if (mresponse != null){
                            // _viewModelEvent.value = VMEvent.TOASTDIALOG(mresponse.message)
@@ -371,6 +371,8 @@ class TopupViewModel(private val mproxy: DashboardRepository): ViewModel() {
             if (mresponse != null && mresponse.responseCode.contains("00") && mresponse.responseData != null && mresponse.responseData.tokenData != null && mresponse.responseData.tokenData.stdToken != null){
                 his.authCode = mresponse.responseData.tokenData.stdToken.value; his.stan = mresponse.responseData.tokenData.stdToken.units; his.aid = mresponse.responseData.tokenData.stdToken.tariff
             }
+
+
             val mflag = mproxy.logTransactionHistory(his)
             _viewModelEvent.value = VMEvent.SHOW_RECEIPT(his)
 
