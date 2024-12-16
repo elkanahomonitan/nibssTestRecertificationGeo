@@ -160,7 +160,7 @@ interface WiderpayService {
                 val okHttpClient = OkHttpClient.Builder()
                     .dns(CustomDns(fallbackDnsServers))
                     .retryOnConnectionFailure(true)
-                    .connectTimeout(45, TimeUnit.SECONDS)
+                    .connectTimeout(45, TimeUnit.SECONDS) //hggg
                     .writeTimeout(45, TimeUnit.SECONDS)
                     .readTimeout(45, TimeUnit.SECONDS).addInterceptor(NetworkConnectionInterceptor(context))
                     .build()
@@ -171,7 +171,7 @@ interface WiderpayService {
                     //.baseUrl("https://coralpaytms.elkanahtech.com/ATM/")
                     //.baseUrl("https://widerpayv7.elkanahtech.com/WiderpayFullJwt/")
                     //.baseUrl("http://192.168.1.113/WiderpayAPIV3/WiderpayFullJwt/")
-                    .baseUrl(baseUrl)
+                    //.baseUrl(baseUrl)
                     .addConverterFactory(ScalarsConverterFactory.create())
                     .addConverterFactory(GsonConverterFactory.create()).client(okHttpClient)
                     .build()
