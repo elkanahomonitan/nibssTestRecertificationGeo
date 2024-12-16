@@ -76,12 +76,18 @@ class UtilityActivity : BaseActivity() {
         if (progressDialog != null)  progressDialog.stop()
         var intent = Intent(this@UtilityActivity, PaymentReceiptActivity::class.java)
 
-        var receiptModel = POSTransactionResponse(his.responseCode,his.responseMessage,"VAS Transaction","","", his.customerName
+    /*    var receiptModel = POSTransactionResponse(his.responseCode,his.responseMessage,"VAS Transaction","","", his.customerName
             ,"","",his.terminalId,his.transDate,his.transTime,his.local_reference,"",his.amount.toString(),his.amount,his.customerName,his.gatewayID.toString()
-            ,"",his.customerPhoneNo,"",his.narration,his.rrn,"","","",""
+            ,"",his.customerPhoneNo,"",his.narration,his.rrn,his.gatewayID,his.gatewayID.toString(),"","",""
+            ,"","",0,0,0.0,0.0
+        )*/
+
+        //using batchno for gatewayID
+        var receiptModel = POSTransactionResponse(his.responseCode,his.responseMessage,"VAS Transaction",his.aid,"", his.customerName
+            ,"","",his.terminalId,his.transDate,his.transTime,his.local_reference,"",his.amount.toString(),his.amount,his.customerName,his.authCode
+            ,his.stan,his.customerPhoneNo,"",his.narration,his.rrn,his.gatewayID,his.gatewayID.toString(),"","",""
             ,"","",0,0,0.0,0.0
         )
-
 
         intent.putExtra(WPConvars.receipt, receiptModel)
         intent.putExtra(WPConvars.pos_Interface_title, "com.elkanah.horizonpaywiderpay.HomeActivity")

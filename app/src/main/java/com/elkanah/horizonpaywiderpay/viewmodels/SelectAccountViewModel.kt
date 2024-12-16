@@ -25,6 +25,7 @@ import com.elkanah.horizonpaywiderpay.services.WiderpayService
 import com.elkanah.horizonpaywiderpay.viewmodels.viewModelEvent.SingleLiveEvent
 import com.elkanah.horizonpaywiderpay.viewmodels.viewModelEvent.VMEvent
 import com.google.gson.Gson
+import com.google.gson.reflect.TypeToken
 import com.horizonpay.smartpossdk.data.SysConst.DeviceInfo
 import kotlinx.coroutines.*
 import java.text.DecimalFormat
@@ -119,6 +120,8 @@ class SelectAccountViewModel(private val mproxy: DashboardRepository): ViewModel
         emptyIndicator.value = true; getViewTransaction(); getMerchantInfoFromFlatFile(); getViewTransactionTotal()
         //duplicateTransaction()
         CheckAppVersion()
+        deleteOldRecordsOnceADay()
+
 
     }
 
@@ -794,6 +797,8 @@ class SelectAccountViewModel(private val mproxy: DashboardRepository): ViewModel
                                         emvData?.studentdata?.client_id = posSerialNo.value
                                         val logHistory = LogTransaction(emvData)
                                         if (logHistory != null){
+                                            //Log for reversal
+                                            appendToSharedPref(emvData!!)
                                         if(setupProfile.value?.requery != null){
                                             val purchaseRequest:EmvCardData = getPurchaseRequest(emvData)
                                             var (code, msg, mresult) = mproxy.processPurchase(emvData)
@@ -1338,6 +1343,75 @@ class SelectAccountViewModel(private val mproxy: DashboardRepository): ViewModel
         totCountFailed.value = "*****"
     }
 
+    fun appendToSharedPref(emvModel: EmvCardData) {
+        // Retrieve the existing data
+        val prefsKey = WPConvars.log_for_reversal
+        val existingDataJson = FlatFile.prefs.pull(prefsKey, "")
 
+        // Convert the JSON string to a mutable list
+        val listType = object : TypeToken<MutableList<EmvCardData>>() {}.type
+        val existingList: MutableList<EmvCardData> = if (!existingDataJson.isNullOrEmpty()) {
+            Gson().fromJson(existingDataJson, listType)
+        } else {
+            mutableListOf()
+        }
+
+        // Add the new data
+        existingList.add(emvModel)
+
+        // Convert the updated list back to JSON and save it in SharedPreferences
+        val updatedDataJson = Gson().toJson(existingList)
+        FlatFile.prefs.push(prefsKey, updatedDataJson)
+    }
+
+    fun deleteOldRecordsOnceADay() {
+        try {
+            val lastExecutionKey = "last_execution_date"
+            val prefs = FlatFile.prefs
+            val prefsKey = WPConvars.log_for_reversal
+
+            // Get the current date in yyyyMMdd format
+            val dateFormatter = SimpleDateFormat("yyyyMMdd", Locale.getDefault())
+            val currentDate = dateFormatter.format(Date())
+
+            // Check the last execution date
+            val lastExecutionDate = FlatFile.prefs.pull(lastExecutionKey, "")
+
+            if (lastExecutionDate.isNotEmpty() && lastExecutionDate == currentDate) {
+                // The function has already been called today
+                return
+            }
+
+            // Proceed to delete old records
+            val existingDataJson = FlatFile.prefs.pull(prefsKey, "")
+            if (existingDataJson.isNotEmpty()) {
+                val listType = object : TypeToken<List<EmvCardData>>() {}.type
+                val dataList: List<EmvCardData> = Gson().fromJson(existingDataJson, listType)
+
+                // Get the threshold date (3 days ago)
+                val calendar = Calendar.getInstance()
+                calendar.add(Calendar.DAY_OF_YEAR, -3)
+                val threeDaysAgo = calendar.time
+
+                // Filter out old records
+                val updatedList = dataList.filter { record ->
+                    val dateStr = record.studentdata?.client_trans_id?.take(8)
+                    val recordDate = try {
+                        dateFormatter.parse(dateStr ?: "")
+                    } catch (e: Exception) {
+                        null
+                    }
+                    recordDate?.after(threeDaysAgo) ?: false
+                }
+
+                // Save updated records
+                val updatedJson = Gson().toJson(updatedList)
+                FlatFile.prefs.push(prefsKey, updatedJson)
+            }
+
+            // Update the last execution date
+            FlatFile.prefs.push(lastExecutionKey, currentDate)
+        }catch (ex:Exception){}
+    }
 
 }

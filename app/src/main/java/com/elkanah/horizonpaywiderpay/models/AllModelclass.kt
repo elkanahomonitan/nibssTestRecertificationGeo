@@ -106,7 +106,7 @@ data class queryParameter(val id: String? = "")
 data class EmvCardData(var aid: String? = null, var iad: String? = null, var appLabel: String? = null, var pan: String? = null, var cardHolderName: String? = null, var cardSequenceNo:String? = null, var track2: String? = null, var cardExpiryDate: String? = null, var pindata: String? = null, var terminalCapabilities: String? = null, var unpredictablenumber: String? = null, var issuerapplicationdiscretionarydata: String? = null, var cryptograminformationdata: String? = null, var apptransactioncounter: String? = null, var transactiontype: String? = null, var terminalcountrycode: String? = null, var transactiondate: String? = null, var transactionamount:String? = null, var otheramount:String? = null, var cardholdervmresult: String? = null, var termialtype:String? = null, var currencycode: String? = null, var accType: String? = null, var iccData:String? = null, var Cryptogram: String? = null, var atc: String? = null, var aip: String? = null, var studentdata: StudentData? = null, var RRN: String? = null, var stan: String? = null, var realamount: String? = null, var iin:String? = null, var track1: String? = null, var terminalID: String? = null, var sub: Subscriptions? = null, var processorID: String? = null, var cardAcceptorNameLoc: String? = null, var bluetoothmacAddress:String? = null, var C1:String? = null, var C7:String? = null, var cardName:String? = null, var ac:String? = null, var tvr: String? = null, var tsi:String? = null)
 
 @Parcelize
-data class POSTransactionResponse(var responseCode: String? = null, var responseDescription: String? = null, var transactionType: String? = null, var aid: String? = null, var expireDate: String? = null, var cardHolderName: String? = null, var cardType: String? = null, var accountType: String? = null, var terminalId: String? = null, var transDate: String? = null, var transTime: String? = null, var transRef: String? = null, var pan: String? = null, var amount: String? = null, var realAmount: Double? = 0.00 ,var customerName: String? = null, var authcode: String? = null, var stan: String? = null, var customerPhoneNo: String? = null, var merchantName: String? = null, var narration: String? = null, var rrn: String? = null,var batchno:  String? = null, var sequenceno:  String? = null, var merchantid:  String? = null, var ac:  String? = null, var tvr:  String? = null, var tsi:  String? = null , val totalApprovedCount: Int? = 0, var totalDeclinedCount: Int? = 0, var totalApprovedAmount: Double? = 0.0, var totalDeclinedAmount: Double? = 0.0): Parcelable
+data class POSTransactionResponse(var responseCode: String? = null, var responseDescription: String? = null, var transactionType: String? = null, var aid: String? = null, var expireDate: String? = null, var cardHolderName: String? = null, var cardType: String? = null, var accountType: String? = null, var terminalId: String? = null, var transDate: String? = null, var transTime: String? = null, var transRef: String? = null, var pan: String? = null, var amount: String? = null, var realAmount: Double? = 0.00 ,var customerName: String? = null, var authcode: String? = null, var stan: String? = null, var customerPhoneNo: String? = null, var merchantName: String? = null, var narration: String? = null, var rrn: String? = null,var gatewayID: Int? = null,var batchno:  String? = null, var sequenceno:  String? = null, var merchantid:  String? = null, var ac:  String? = null, var tvr:  String? = null, var tsi:  String? = null , val totalApprovedCount: Int? = 0, var totalDeclinedCount: Int? = 0, var totalApprovedAmount: Double? = 0.0, var totalDeclinedAmount: Double? = 0.0): Parcelable
 
 @Parcelize
 data class TransactionOnline(
@@ -184,6 +184,11 @@ data class PackagesModel(val id: Int, val name: String, val slug: String, val am
 data class MessageData(val amount: String, val paymentRef: String, val terminalSerial: String, val accountType: String)
 data class WebSocketMessage( val type: String, val terminalSerial: String,val message: String)
 
+data class AdminChargeBackLogPOS( val TRRN: String, val AccountNo: String, val AccountName: String, val cbnSortCode: String, val CustomerPhoneno: String, val emvCardaData: EmvCardData)
+
+
+
+
 
 
 object  WPConvars {
@@ -249,6 +254,7 @@ object  WPConvars {
     const val biometric_flag_pay_pin_user:String = "biometric_flag_pay_pin_user"
     const val biometric_flag_pay:String = "biometric_flag_pay_status"
     const val virtual_account_responseJsonData:String = "virtual_account_number"
+    const val log_for_reversal:String = "log_for_reversal"
 }
 
 

@@ -127,7 +127,8 @@ class TransferWiderpayActivity : BaseActivity() {
 
         var receiptModel = POSTransactionResponse(his?.responseCode,his?.responsemessage,"Widerpay Transfer Account","","", his?.customer_name
             ,"","",his?.terminalId,his?.transacDate,his?.transTime,his?.reference,"",his?.amount.toString(),his?.amount,his?.customer_name,his?.authCode.toString()
-            ,"",his?.customer_mobile,"",his?.shortName,his?.rrn,"","","",""
+            ,"",his?.customer_mobile,"",his?.shortName,his?.rrn,
+            his?.shortcode!!.toIntOrNull(),"","","",""
             ,"","",0,0,0.0,0.0
         )
 

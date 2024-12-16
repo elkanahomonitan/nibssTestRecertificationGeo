@@ -139,6 +139,21 @@
                                     android:background="@drawable/curved_effects_btn_one"
                                     android:text="Requery Transaction"/>
 
+                                <androidx.appcompat.widget.AppCompatButton
+                                    android:layout_margin="10dp"
+                                    android:id="@+id/reversal_btn"
+                                    android:layout_gravity="center"
+                                    android:textColor="@color/white"
+                                    android:paddingHorizontal="20sp"
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="45sp"
+                                    android:drawablePadding="10sp"
+                                    android:drawableRight="@drawable/reload"
+                                    android:onClick="@{() -> vmReceipt.requestReversal()}"
+                                    android:visibility='@{!vmReceipt.modelToshowReceipt.responseCode.equals("00") &amp; vmReceipt.modelToshowReceipt.transactionType.equals("PURCHASE") ? View.VISIBLE : View.GONE}'
+                                    android:background="@drawable/curved_effects_btn_one"
+                                    android:text="Request Reversal"/>
+
                                 <androidx.appcompat.widget.LinearLayoutCompat
                                     android:layout_width="match_parent"
                                     android:layout_height="wrap_content"

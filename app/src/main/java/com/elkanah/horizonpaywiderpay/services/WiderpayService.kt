@@ -141,6 +141,9 @@ interface WiderpayService {
     @POST("getTransactionHistoryByDate")
     suspend fun getOnlineTransactions(@Body encbody: String): Response<String?>
 
+    @POST("logPOSChargeBack")
+    suspend fun submitReversalRequest(@Body encbody: String): Response<String?>
+
 
 
 
@@ -170,7 +173,7 @@ interface WiderpayService {
                     ///*val mm = ash "yes Rem Commit again yrss" yesIOOIUPPPPP2*/
                     //.baseUrl("https://coralpaytms.elkanahtech.com/ATM/")
                     //.baseUrl("https://widerpayv7.elkanahtech.com/WiderpayFullJwt/")
-                    //.baseUrl("http://192.168.1.113/WiderpayAPIV3/WiderpayFullJwt/")
+                    //.baseUrl("https://widerpaystaging.elkanahtech.com/WiderpayFullJwt/")
                     .baseUrl(baseUrl)
                     .addConverterFactory(ScalarsConverterFactory.create())
                     .addConverterFactory(GsonConverterFactory.create()).client(okHttpClient)

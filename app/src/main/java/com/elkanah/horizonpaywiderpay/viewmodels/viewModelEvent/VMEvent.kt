@@ -16,4 +16,7 @@ sealed class VMEvent{
     data class CONNECTIONSTATUS(var message: String): VMEvent()
     data class STOP_PROGRESSDIALOG_DISPLAYRESPONSE(val flagCode: Int? = 0, var response: POSTransactionResponse): VMEvent()
     data class PROCESSDONEDIALOG(val messageone:String, val messagetwo:String,  val flag:Int? = 0):VMEvent()
+    data class NAVIGATETOACTIVITYREVERSAL(var response: POSTransactionResponse, val flagCode: Int? = 0): VMEvent()
+
+    data class ALERTDIALOGDONE(val message:String, val flag:Int? = 0):VMEvent()
 }

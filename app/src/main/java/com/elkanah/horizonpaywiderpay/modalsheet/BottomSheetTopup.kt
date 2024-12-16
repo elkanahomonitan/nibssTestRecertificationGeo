@@ -93,6 +93,7 @@ class BottomSheetTopup(private var vm: TopupViewModel): BottomSheetDialogFragmen
             if (currentTime - lastClickTime >= throttleTimeInMillis) {
                 lastClickTime = currentTime
                 vm.processVasPayment(tv_pin?.text.toString(), activity as AppCompatActivity)
+                //dismiss()
             }
         }
 
