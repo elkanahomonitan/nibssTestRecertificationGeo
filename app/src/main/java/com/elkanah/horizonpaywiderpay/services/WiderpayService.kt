@@ -169,12 +169,12 @@ interface WiderpayService {
                     .build()
 
                 val retrofit = Retrofit.Builder()
-                    //.baseUrl("http://192.168.1.213/CoralPayTMS/ATM/")
+                    .baseUrl("http://192.168.1.114/WiderpayAPIV3/WiderpayFullJwt/")
                     ///*val mm = ash "yes Rem Commit again yrss" yesIOOIUPPPPP2*/
                     //.baseUrl("https://coralpaytms.elkanahtech.com/ATM/")
                     //.baseUrl("https://widerpayv7.elkanahtech.com/WiderpayFullJwt/")
                     //.baseUrl("https://widerpaystaging.elkanahtech.com/WiderpayFullJwt/")
-                    .baseUrl(baseUrl)
+                    //.baseUrl(baseUrl)
                     .addConverterFactory(ScalarsConverterFactory.create())
                     .addConverterFactory(GsonConverterFactory.create()).client(okHttpClient)
                     .build()
