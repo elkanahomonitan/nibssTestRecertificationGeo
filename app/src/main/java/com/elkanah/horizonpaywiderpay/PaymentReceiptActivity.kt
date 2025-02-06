@@ -86,6 +86,7 @@ class PaymentReceiptActivity : AppCompatActivity() {
 
         response = intent.getParcelableExtra<POSTransactionResponse>(WPConvars.receipt)
         //response?.realAmount = 2000.00; response?.amount = "2000"
+
         initialisedActions()
         changeViewReceit(response, viewType!!)
         //print(response)
@@ -124,6 +125,9 @@ class PaymentReceiptActivity : AppCompatActivity() {
         if(response?.batchno.isNullOrEmpty()){response?.batchno = response?.gatewayID.toString()}
         posViewModel.unwantedControlCardPaymentFlag.value = response?.batchno.toString() == "3" || response?.batchno.toString() == "6" || response?.batchno.toString() == "7"
         posViewModel.unwantedControlPosTransactionFlag.value = response?.batchno.toString() == "4"
+
+
+
         posViewModel.unwantedControlVasWithToken.value = response?.batchno.toString() == GateWayValuesDefault.VasGatewayID.toString() ||
                 (response?.authcode?.length ?: 0) > 10
 

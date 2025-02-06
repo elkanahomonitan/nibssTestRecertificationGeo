@@ -428,7 +428,7 @@ class TransferBankViewModel(private val mproxy: DashboardRepository) : ViewModel
                 val storedEmv = storedEmvCardData.value
                 val request = AdminChargeBackLogPOS(
                     posData.value!!.rrn!!, p_accountNo.value!!, p_accountName.value!!,
-                    bankSelected.value?.sortcode!!, CustomerPhoneno.value!!, storedEmv!!)
+                    bankSelected.value?.sortcode!!, CustomerPhoneno.value!!,MPOSorPOS.POS, storedEmv!!)
                 val mresponse:JsonResponse? = mproxy.submitReversalForm(request)
                 if (mresponse != null){
                     if(mresponse.code.equals("00")){

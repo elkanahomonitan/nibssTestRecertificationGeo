@@ -1234,6 +1234,13 @@ class DashboardRepository(private val context: Context) {
                 ""
             }
 
+            //add token to receipt
+            val isTokenPresent = it?.batchno.toString() == GateWayValuesDefault.VasGatewayID.toString() ||
+                    (it?.authcode?.length ?: 0) > 10
+
+            //add token to receipt
+
+
             if (!it?.terminalId.isNullOrBlank()) {
                 var sCode = getSortCodeThreeDigits(it?.terminalId ?: "")
 
@@ -1356,6 +1363,7 @@ class DashboardRepository(private val context: Context) {
                     false
                 )
             )
+
             combBitmap.addBitmap(
                 GenerateBitmap.str2Bitmap(
                     "Account",
@@ -1365,6 +1373,47 @@ class DashboardRepository(private val context: Context) {
                     false
                 )
             )
+            if(isTokenPresent){
+                combBitmap.addBitmap(
+                    GenerateBitmap.str2Bitmap(
+                        "Meter No",
+                        it.customerPhoneNo ?: "",
+                        22,
+                        true,
+                        false
+                    )
+                )
+
+                combBitmap.addBitmap(GenerateBitmap.str2Bitmap("Token", 22,GenerateBitmap.AlignEnum.LEFT, true, false))
+                combBitmap.addBitmap(
+                    GenerateBitmap.str2Bitmap(
+                        it.authcode ?: "",
+                        24,
+                        GenerateBitmap.AlignEnum.RIGHT,
+                        true,
+                        false
+                    )
+                )
+                combBitmap.addBitmap(
+                    GenerateBitmap.str2Bitmap(
+                        "Units",
+                        it.stan ?: "",
+                        22,
+                        true,
+                        false
+                    )
+                )
+                combBitmap.addBitmap(
+                    GenerateBitmap.str2Bitmap(
+                        "Tariff",
+                        it.aid ?: "",
+                        22,
+                        true,
+                        false
+                    )
+                )
+            }
+
             combBitmap.addBitmap(GenerateBitmap.str2Bitmap("NAME", 22,GenerateBitmap.AlignEnum.LEFT, true, false))
             combBitmap.addBitmap(
                 GenerateBitmap.str2Bitmap(

@@ -184,8 +184,10 @@ data class PackagesModel(val id: Int, val name: String, val slug: String, val am
 data class MessageData(val amount: String, val paymentRef: String, val terminalSerial: String, val accountType: String)
 data class WebSocketMessage( val type: String, val terminalSerial: String,val message: String)
 
-data class AdminChargeBackLogPOS( val TRRN: String, val AccountNo: String, val AccountName: String, val cbnSortCode: String, val CustomerPhoneno: String, val emvCardaData: EmvCardData)
-
+data class AdminChargeBackLogPOS( val TRRN: String, val AccountNo: String, val AccountName: String, val cbnSortCode: String, val CustomerPhoneno: String, val MPOSorPOS: MPOSorPOS, val emvCardaData: EmvCardData)
+enum class MPOSorPOS{
+    POS, MPOS
+}
 
 
 
