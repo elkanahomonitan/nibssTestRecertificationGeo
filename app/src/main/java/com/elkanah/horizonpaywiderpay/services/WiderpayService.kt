@@ -159,13 +159,13 @@ interface WiderpayService {
             if(mFlag && oType == 2){baseUrl = BuildConfig.BASE_URL_REQUERY}
             if (retrofitService == null || mFlag  || (!mFlag && baseUrl == BuildConfig.BASE_URL_MAIN)) {
 
-                val fallbackDnsServers = listOf("8.8.8.8", "1.1.1.1", "96.127.155.74")
+                val fallbackDnsServers = listOf("8.8.8.8", "1.1.1.1")
                 val okHttpClient = OkHttpClient.Builder()
                     .dns(CustomDns(fallbackDnsServers))
                     .retryOnConnectionFailure(true)
-                    .connectTimeout(2, TimeUnit.SECONDS)
-                    .writeTimeout(2, TimeUnit.SECONDS) //iuuyy
-                    .readTimeout(2, TimeUnit.SECONDS).addInterceptor(NetworkConnectionInterceptor(context))
+                    .connectTimeout(30, TimeUnit.SECONDS)
+                    .writeTimeout(45, TimeUnit.SECONDS) //iuuyy
+                    .readTimeout(45, TimeUnit.SECONDS).addInterceptor(NetworkConnectionInterceptor(context))
                     .build()
 
                 val retrofit = Retrofit.Builder()

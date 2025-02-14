@@ -111,7 +111,7 @@ public class PayProcessor {
             mListener.onRetry(0);
             startTick = System.currentTimeMillis();
             creditCard = new CreditCard();
-            mCardReader.searchCard(true, true, true, 100, checkCardListener);
+            mCardReader.searchCard(true, true, true, 5, checkCardListener);
         } catch (RemoteException e) {
             mListener.onCompleted(ERROR_UNKNOWN, new CreditCard());
             e.printStackTrace();
@@ -652,6 +652,7 @@ public class PayProcessor {
                     builder.append("\nPIN Block:" + HexUtil.bytesToHexString(data));
                     builder.append("\nksn: " + s);
                     mEmvL2.requestPinResp(data, noPin);
+                    creditCard.setOffLinePIN(ConvertUtils.bytes2HexString(data));
                     //creditCard.setPIN(ConvertUtils.bytes2HexString(data));
                 }
 
