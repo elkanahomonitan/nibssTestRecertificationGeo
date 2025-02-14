@@ -164,7 +164,7 @@ interface WiderpayService {
                     .dns(CustomDns(fallbackDnsServers))
                     .retryOnConnectionFailure(true)
                     .connectTimeout(30, TimeUnit.SECONDS)
-                    .writeTimeout(45, TimeUnit.SECONDS) //iuuyy
+                    .writeTimeout(45, TimeUnit.SECONDS) //iu
                     .readTimeout(45, TimeUnit.SECONDS).addInterceptor(NetworkConnectionInterceptor(context))
                     .build()
 
