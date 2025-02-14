@@ -9,10 +9,15 @@ import android.graphics.Color
 import android.graphics.PorterDuff
 import android.graphics.drawable.Drawable
 import android.os.Build
+import android.view.View
+import android.view.ViewGroup
 import android.widget.ProgressBar
 import android.widget.TextView
+import androidx.appcompat.widget.AppCompatButton
 import androidx.cardview.widget.CardView
 import androidx.core.content.res.ResourcesCompat
+import com.airbnb.lottie.LottieAnimationView
+import com.elkanah.horizonpaywiderpay.LoginActivity
 import com.elkanah.horizonpaywiderpay.R
 
 class CustomProgressDialog(context: Context) {
@@ -21,6 +26,9 @@ class CustomProgressDialog(context: Context) {
     private var cpTitle: TextView
     private var cpCardView: CardView
     private var progressBar: ProgressBar
+    private var closeBtn: AppCompatButton
+    private var aniView: LottieAnimationView
+
 
     fun start(title: String = "") {
         cpTitle.text = title
@@ -38,9 +46,32 @@ class CustomProgressDialog(context: Context) {
         cpTitle = view.findViewById(R.id.cp_title)
         cpCardView = view.findViewById(R.id.cp_cardview)
         progressBar = view.findViewById(R.id.cp_pbar)
+        closeBtn = view.findViewById(R.id.close_btn)
+        aniView = view.findViewById(R.id.animationView)
+
+        // Show closeBtn only if the calling context is LoginActivity
+
+        // Adjust properties dynamically
+        if (context is LoginActivity) {
+            closeBtn.visibility = View.VISIBLE
+            val params = aniView.layoutParams as ViewGroup.MarginLayoutParams
+            params.topMargin = -40
+            aniView.layoutParams = params
+        } else {
+            closeBtn.visibility = View.GONE
+            val params = aniView.layoutParams as ViewGroup.MarginLayoutParams
+            params.topMargin = -10
+            aniView.layoutParams = params
+
+
+            val titleParams = cpTitle.layoutParams as ViewGroup.MarginLayoutParams
+            titleParams.topMargin = -30
+            cpTitle.layoutParams = titleParams
+        }
 
         // Card Color
         cpCardView.setCardBackgroundColor(Color.parseColor("#70000000"))
+
 
         // Progress Bar Color
         setColorFilter(
@@ -55,6 +86,12 @@ class CustomProgressDialog(context: Context) {
         dialog = CustomDialog(context)
         dialog.setCancelable(false)
         dialog.setContentView(view)
+
+
+        closeBtn.setOnClickListener {
+            stop()
+            (context as? Activity)?.finish()
+        }
     }
 
     private fun setColorFilter(drawable: Drawable, color: Int) {

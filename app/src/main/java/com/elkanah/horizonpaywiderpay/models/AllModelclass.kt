@@ -189,6 +189,16 @@ enum class MPOSorPOS{
     POS, MPOS
 }
 
+data class BoardMessage(
+    val message: String,
+    val details: String,
+    val status: Int // 1 for active, 0 for inactive
+)
+data class MessageBoard(
+    val status: Int, // Overall status
+    val messages: List<BoardMessage>
+)
+
 
 
 
@@ -257,6 +267,7 @@ object  WPConvars {
     const val biometric_flag_pay:String = "biometric_flag_pay_status"
     const val virtual_account_responseJsonData:String = "virtual_account_number"
     const val log_for_reversal:String = "log_for_reversal"
+    const val notice_board:String = "notice_board"
 }
 
 

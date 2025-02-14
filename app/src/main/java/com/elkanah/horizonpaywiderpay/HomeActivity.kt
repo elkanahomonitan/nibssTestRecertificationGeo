@@ -1,5 +1,6 @@
 package com.elkanah.horizonpaywiderpay
 
+import android.animation.ObjectAnimator
 import android.app.Activity
 import android.app.ActivityManager
 import android.app.DatePickerDialog
@@ -15,8 +16,11 @@ import android.os.Handler
 import android.os.Looper
 import android.os.RemoteException
 import android.util.DisplayMetrics
+import android.util.TypedValue
 import android.view.View
 import android.view.WindowInsets
+import android.view.animation.AccelerateDecelerateInterpolator
+import android.view.animation.DecelerateInterpolator
 import android.widget.GridLayout
 import android.widget.HorizontalScrollView
 import android.widget.LinearLayout
@@ -25,6 +29,7 @@ import android.widget.Toast
 import androidx.activity.viewModels
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.content.ContextCompat
 import androidx.lifecycle.Observer
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.lifecycleScope
@@ -42,6 +47,7 @@ import com.elkanah.horizonpaywiderpay.modalsheet.LogoutDialog
 import com.elkanah.horizonpaywiderpay.modalsheet.OkDialog
 import com.elkanah.horizonpaywiderpay.modalsheet.RadioDialog
 import com.elkanah.horizonpaywiderpay.modalsheet.TransferOkDialog
+import com.elkanah.horizonpaywiderpay.models.BoardMessage
 import com.elkanah.horizonpaywiderpay.models.POSTransactionResponse
 import com.elkanah.horizonpaywiderpay.models.Transaction_History
 import com.elkanah.horizonpaywiderpay.models.TransferType
@@ -92,6 +98,8 @@ class HomeActivity : BaseActivity() {
     private lateinit var sharedPref: SharedPreferences
     private lateinit var messageViewModel: MessageViewModel
     private var mediaPlayer: MediaPlayer? = null
+    private var listofMessages:List<BoardMessage>? = null
+    private lateinit var homeLayoutTwoParams: LinearLayout.LayoutParams
 
 
 ///
@@ -179,7 +187,7 @@ class HomeActivity : BaseActivity() {
 
     // Get references to the layouts
     val homeLayoutOneParams = findViewById<View>(R.id.home_layout_one).layoutParams as LinearLayout.LayoutParams
-    val homeLayoutTwoParams = findViewById<View>(R.id.home_layout_two).layoutParams as LinearLayout.LayoutParams
+    homeLayoutTwoParams = findViewById<View>(R.id.home_layout_two).layoutParams as LinearLayout.LayoutParams
 
     // Set the layout weights
     homeLayoutOneParams.weight = weightOne
@@ -211,6 +219,28 @@ class HomeActivity : BaseActivity() {
 
     private fun initialisedActions() {
 
+        posViewModel.ListOfBoardMessages.observe(this){
+            listofMessages = it
+            listofMessages?.let { it1 -> updateNoticeBoard(it1) }
+
+            if(it?.isNotEmpty()!!){
+                val topMarginInPixels = 1 // 16dp top margin
+                homeLayoutTwoParams.topMargin = topMarginInPixels.dpToPx(resources.displayMetrics)
+
+                val paddingInPx = TypedValue.applyDimension(
+                    TypedValue.COMPLEX_UNIT_SP, 50f, biding.root.resources.displayMetrics
+                ).toInt()
+
+                biding.homeLayoutOne.homeTwo.setPadding(
+                    biding.homeLayoutOne.homeTwo.paddingLeft,  // Keep existing left padding
+                    biding.homeLayoutOne.homeTwo.paddingBottom, // Keep existing top padding
+                    biding.homeLayoutOne.homeTwo.paddingRight, // Keep existing right padding
+                    paddingInPx,  // Apply new bottom padding
+                )
+
+            }
+        }
+
         posViewModel.viewModelEvent.observe(this, Observer {
             when(it)
             {
@@ -223,6 +253,9 @@ class HomeActivity : BaseActivity() {
             }
         })
     }
+
+
+
     private fun updateUIWithMessage(message: String) {
         try{
 
@@ -989,4 +1022,113 @@ class HomeActivity : BaseActivity() {
             displayMetrics.heightPixels
         }
     }
+
+    private fun updateNoticeBoard(messages: List<BoardMessage>) {
+        val noticeBoard = biding.homeLayoutOne.noticeBoard
+        val messageContainer = biding.homeLayoutOne.messageContainer
+        val scrollView = biding.homeLayoutOne.scrollView
+
+        val handler = Handler(Looper.getMainLooper())
+        var autoScrollRunnable: Runnable? = null
+
+        // Show notice board if there are active messages, otherwise hide it
+        noticeBoard.visibility = if (messages.isNotEmpty()) View.VISIBLE else View.GONE
+
+        // Clear previous messages
+        messageContainer.removeAllViews()
+
+        // Add messages dynamically
+        messages.forEachIndexed { index, msg ->
+            val textView = TextView(this).apply {
+                text = msg.message
+                setTextColor(ContextCompat.getColor(context, R.color.black))
+                setPadding(20, 10, 20, 10)
+                setBackgroundDrawable(ContextCompat.getDrawable(context, R.drawable.curved_effects_one_one))
+                tag = index
+
+                // Set OnClickListener to pause scrolling and show an alert dialog
+                setOnClickListener {
+                    // Pause scrolling
+                    handler.removeCallbacks(autoScrollRunnable!!)
+
+                    // Show dialog
+                    try{
+                        val alert = OkDialog()
+                        val boxImage = R.drawable.information_icon
+                        //val message = "It seems you have been away for a while." ;
+                        val title = "Notice"
+
+                        val titleColor = R.color.green
+                        val messageColor = R.color.black
+
+                        alert.showDialog(this@HomeActivity,boxImage,  msg.message,"", title,"Ok",titleColor, messageColor, object :
+                            DialogOkBoxCallBackInterface {
+                            override fun onOkClick() {
+                                //showDashboard(activityName)
+                                handler.postDelayed(autoScrollRunnable!!, 1000)
+                            }
+
+                        })
+                        progressDialog.stop()
+                    }catch (ex:Exception){}
+                }
+            }
+            // Create LayoutParams to set margins between TextViews
+            val layoutParams = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.WRAP_CONTENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT
+            ).apply {
+                setMargins(10, 0, 10, 0) // Add horizontal margins (16dp left and right)
+            }
+
+            textView.layoutParams = layoutParams
+            messageContainer.addView(textView)
+        }
+
+        // Start auto-scrolling
+        //autoScroll(scrollView, messageContainer)
+        autoScrollRunnable = autoScroll(scrollView, messageContainer, handler)
+        handler.postDelayed(autoScrollRunnable, 1000)
+    }
+
+
+    private fun autoScroll(scrollView: HorizontalScrollView, messageContainer: LinearLayout, handler: Handler): Runnable {
+        var currentIndex = 0
+
+        return object : Runnable {
+            override fun run() {
+                if (messageContainer.childCount == 0) return
+
+                // Reset all backgrounds to gray
+                for (i in 0 until messageContainer.childCount) {
+                    val child = messageContainer.getChildAt(i) as TextView
+                    child.background = ContextCompat.getDrawable(child.context, R.drawable.curved_effects_one_one)
+                }
+
+                // Highlight the current item with green background
+                val currentChild = messageContainer.getChildAt(currentIndex) as TextView
+                currentChild.background = ContextCompat.getDrawable(currentChild.context, R.drawable.curved_effects_btn_green)
+
+                // Scroll to the current item
+                val targetScrollX = currentChild.left - scrollView.paddingLeft
+                ObjectAnimator.ofInt(scrollView, "scrollX", targetScrollX).apply {
+                    duration = 800 // Smooth transition (0.8 seconds)
+                    interpolator = AccelerateDecelerateInterpolator()
+                    start()
+                }
+
+                // Move to next message or reset if at the end
+                currentIndex = (currentIndex + 1) % messageContainer.childCount
+                handler.postDelayed(this, 4000)
+            }
+        }
+    }
+
+
+    fun Int.dpToPx(displayMetrics: DisplayMetrics): Int {
+        return (this * displayMetrics.density).toInt()
+    }
+
+
+
 }
