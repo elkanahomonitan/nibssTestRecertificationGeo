@@ -45,12 +45,15 @@ import kotlinx.coroutines.*
 import okhttp3.ResponseBody
 import retrofit2.Response
 import java.io.IOException
+import java.net.ConnectException
 import java.net.SocketTimeoutException
 import java.net.URL
+import java.net.UnknownHostException
 import java.nio.charset.Charset
 import java.text.DecimalFormat
 import java.text.SimpleDateFormat
 import java.util.*
+import javax.net.ssl.SSLException
 import kotlin.random.Random
 
 
@@ -307,10 +310,8 @@ class DashboardRepository(private val context: Context) {
         return mresponse;
     }
 
-    suspend fun submitWiderpayTransferrequest(
-        request: TransferModel?,
-        api_token: String?
-    ): JsonResponse? {
+    suspend fun submitWiderpayTransferrequest(request: TransferModel?, api_token: String?): JsonResponse?
+    {
         var mresponse: JsonResponse? = null; request?.ipAddress = pri_mobile_mac
         val jsonbodyString: String = Gson().toJson(request)
         val encbody: String? = ETLPerform.encrypt(
@@ -336,18 +337,21 @@ class DashboardRepository(private val context: Context) {
                     }
                 }
             }
-        } catch (e: SocketTimeoutException) {
-            mresponse = JsonResponse("P01", e.message)
+        } catch (e: IOException) {
+            when (e){
+                is SocketTimeoutException -> { mresponse = JsonResponse("P01", "Transaction timed out after 20 seconds.");}
+                is SSLException -> {mresponse = JsonResponse("P01", "(SSL Exception)Transaction timed out after 20 seconds.");}
+                is ConnectException -> {mresponse = JsonResponse("P01", "(Connection Exception)Transaction timed out after 20 seconds.");}
+                is UnknownHostException -> {mresponse = JsonResponse("P01", "(UnknownHostException Exception)Transaction timed out after 20 seconds.");}
+                else -> {mresponse = JsonResponse("P01", "(Other Network Exception)Transaction timed out after 20 seconds.");}
+            }
         } catch (e: Exception) {
             mresponse = JsonResponse("505", e.message)
         }
         return mresponse
     }
 
-    suspend fun submitInstanceTransferrequest(
-        request: TransferModel?,
-        api_token: String?
-    ): JsonResponse? {
+    suspend fun submitInstanceTransferrequest(request: TransferModel?, api_token: String?): JsonResponse? {
         var mresponse: JsonResponse? = null; request?.ipAddress = pri_mobile_mac
         val jsonbodyString: String = Gson().toJson(request)
         val encbody: String? = ETLPerform.encrypt(
@@ -373,8 +377,14 @@ class DashboardRepository(private val context: Context) {
                     }
                 }
             }
-        } catch (e: SocketTimeoutException) {
-            mresponse = JsonResponse("P01", e.message)
+        } catch (e: IOException) {
+            when (e){
+                is SocketTimeoutException -> { mresponse = JsonResponse("P01", "Transaction timed out after 20 seconds.");}
+                is SSLException -> {mresponse = JsonResponse("P01", "(SSL Exception)Transaction timed out after 20 seconds.");}
+                is ConnectException -> {mresponse = JsonResponse("P01", "(Connection Exception)Transaction timed out after 20 seconds.");}
+                is UnknownHostException -> {mresponse = JsonResponse("P01", "(UnknownHostException Exception)Transaction timed out after 20 seconds.");}
+                else -> {mresponse = JsonResponse("P01", "(Other Network Exception)Transaction timed out after 20 seconds.");}
+            }
         } catch (e: Exception) {
             mresponse = JsonResponse("505", e.message)
         }
@@ -540,11 +550,7 @@ class DashboardRepository(private val context: Context) {
         return PosDeviceInitializationResult(false, Bundle())
     }
 
-    fun startPOSTransaction(
-        viewModelEvent: SingleLiveEvent<VMEvent>,
-        _emvData: EmvCardData,
-        posInterface: EmvCallbackInterface
-    ) {
+    fun startPOSTransaction(viewModelEvent: SingleLiveEvent<VMEvent>, _emvData: EmvCardData, posInterface: EmvCallbackInterface) {
         payProcessor = PayProcessor(mCardReader, mEmvL2, mPinPad);
         emvData = _emvData
         _viewModelEvent = viewModelEvent
@@ -679,7 +685,19 @@ class DashboardRepository(private val context: Context) {
                         )
                         _posInterface.emvReceivedFail(-1, "Transaction timeout or canceled")
                         stopEmvProcess()
-                    } else if (result == TransactionResultCode.DECLINED_BY_OFFLINE) {
+                        return@launch
+                    }
+                    else if (creditCard?.pin.isNullOrEmpty() && creditCard?.offLinePIN.isNullOrBlank() )
+                    {
+                        _viewModelEvent.value = VMEvent.STOP_PROGRESSDIALOG_DISPLAYERROMSG(
+                            0,
+                            "Transaction Canceled: PIN Not Entered."
+                        )
+                        _posInterface.emvReceivedFail(-1, "Transaction Canceled: PIN Not Entered.")
+                        stopEmvProcess()
+                        return@launch
+                    }
+                    else if (result == TransactionResultCode.DECLINED_BY_OFFLINE) {
                         if (creditCard != null) {
                             if (creditCard.magData != null) {
                                 emvData.track2 = creditCard.getMagData().getTrack2()
@@ -694,15 +712,13 @@ class DashboardRepository(private val context: Context) {
                             emvData.cardSequenceNo =
                                 creditCard.cardSequenceNumber.toString().padStart(3, '0')
 
-                            if (creditCard.holderName != null) emvData.cardHolderName =
-                                convertHexToString(creditCard.holderName)
+                            if (creditCard.holderName != null) emvData.cardHolderName = convertHexToString(creditCard.holderName)
                             emvData.cardExpiryDate = creditCard.expireDate
                             emvData.pindata = creditCard?.pin
                             emvData.ac = creditCard?.ac
                             emvData.tvr = creditCard?.tvr
                             emvData.aid = creditCard.aid
-                            if (creditCard.cardName != null) emvData.cardName =
-                                convertHexToString(creditCard.cardName)
+                            if (creditCard.cardName != null) emvData.cardName = convertHexToString(creditCard.cardName)
                             emvData.tsi = creditCard?.tsi
 
                             //emvData.pindata = payProcessor?.dukptDecryptPin(creditCard?.pin)
@@ -2336,8 +2352,15 @@ class DashboardRepository(private val context: Context) {
                     mresult?.errorBody()?.source()?.buffer?.readString(Charset.defaultCharset())
             }
 
-        } catch (e: SocketTimeoutException) {
-            code = "P01"; msg = "Transaction timed out after 20 seconds."
+        } catch (e: IOException) {
+            when (e){
+                is SocketTimeoutException -> {code = "P01"; msg = "Transaction timed out after 20 seconds.";}
+                is SSLException -> {code = "P01"; msg = "(SSL Exception)Transaction timed out after 20 seconds.";}
+                is ConnectException -> {code = "P01"; msg = "(Connection Exception)Transaction timed out after 20 seconds.";}
+                is UnknownHostException -> {code = "P01"; msg = "(UnknownHostException Exception)Transaction timed out after 20 seconds.";}
+                else -> {code = "P01"; msg = "(Other Network Exception)Transaction timed out after 20 seconds.";}
+            }
+
         } catch (e: Exception) {
             msg = "${e.message}"
         }

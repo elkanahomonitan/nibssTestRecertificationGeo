@@ -162,17 +162,17 @@ interface WiderpayService {
             if(mFlag && oType == 2){baseUrl = BuildConfig.BASE_URL_REQUERY}
             if (retrofitService == null || mFlag  || (!mFlag && baseUrl == BuildConfig.BASE_URL_MAIN)) {
 
-                val fallbackDnsServers = listOf("8.8.8.8", "1.1.1.1", "96.127.155.74")
+                val fallbackDnsServers = listOf("8.8.8.8", "1.1.1.1")
                 val okHttpClient = OkHttpClient.Builder()
                     .dns(CustomDns(fallbackDnsServers))
                     .retryOnConnectionFailure(true)
-                    .connectTimeout(45, TimeUnit.SECONDS)
-                    .writeTimeout(45, TimeUnit.SECONDS) //iuuyy
+                    .connectTimeout(30, TimeUnit.SECONDS)
+                    .writeTimeout(45, TimeUnit.SECONDS) //iu
                     .readTimeout(45, TimeUnit.SECONDS).addInterceptor(NetworkConnectionInterceptor(context))
                     .build()
 
                 val retrofit = Retrofit.Builder()
-                    //.baseUrl("http://192.168.1.213/CoralPayTMS/ATM/")
+                    //.baseUrl("http://192.168.1.114/WiderpayAPIV3/WiderpayFullJwt/")
                     ///*val mm = ash "yes Rem Commit again yrss" yesIOOIUPPPPP2*/
                     //.baseUrl("https://coralpaytms.elkanahtech.com/ATM/")
                     //.baseUrl("https://widerpayv7.elkanahtech.com/WiderpayFullJwt/")

@@ -65,6 +65,7 @@ public class CreditCard {
     private String holderName;
     private String serviceCode;
     private String PIN;
+    private String OffLinePIN;
     private String cardSequenceNumber;
     private MagData magData;
     private EmvData emvData;
@@ -183,6 +184,11 @@ public class CreditCard {
 
     public void setPIN(String PIN) {
         this.PIN = PIN;
+    }
+
+    public String getOffLinePIN() {return OffLinePIN;}
+    public void setOffLinePIN(String OfflinePIN){
+        this.OffLinePIN = OfflinePIN;
     }
 
     public String getCardSequenceNumber() {
