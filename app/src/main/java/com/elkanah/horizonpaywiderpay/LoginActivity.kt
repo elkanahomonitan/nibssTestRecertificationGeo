@@ -130,7 +130,11 @@ class LoginActivity : AppCompatActivity() {
 
 
     private fun showAlertDialog(message: String, flag: Int?) {
-        Toast.makeText(this, message, Toast.LENGTH_LONG).show()
+        var msg = message
+        if(message.contains("This phone number does not exist")){
+            msg = "Invalid username. Please try again."
+        }
+        Toast.makeText(this, msg, Toast.LENGTH_LONG).show()
     }
 
     private fun showProgressBar(message: String, flag: Int?) {

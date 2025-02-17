@@ -126,6 +126,9 @@ interface WiderpayService {
     @GET("appupdate")
     suspend fun getAppVersionNew(): Response<String?>
 
+    @GET("noticeboard")
+    suspend fun getNoticeBoard(): Response<String?>
+
     @POST("CreateVirtualAccount")
     suspend fun createVirtualAccount(@Body encbody: String): Response<String?>
 

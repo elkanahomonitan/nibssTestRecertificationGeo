@@ -101,7 +101,14 @@ class SelectAccountViewModel(private val mproxy: DashboardRepository): ViewModel
     val beneficiaryDescp = MutableLiveData<String?>()
     private val localAppVersion:Int = mproxy.getAppVersionCode()
     val welcomeText = MutableLiveData<String?>()
-    var versionCode = "V12"
+
+    private val _list_of_board_messages = MutableLiveData<List<BoardMessage>?>()
+    val ListOfBoardMessages: LiveData<List<BoardMessage>?>
+        get() = _list_of_board_messages
+
+
+
+    var versionCode = "V13"
 
     init {
         accountType.value = "00" ;  processorType.value = "00"
@@ -119,7 +126,7 @@ class SelectAccountViewModel(private val mproxy: DashboardRepository): ViewModel
         radioButtonDefault.value = RadioCheckProcessor(true)
         emptyIndicator.value = true; getViewTransaction(); getMerchantInfoFromFlatFile(); getViewTransactionTotal()
         //duplicateTransaction()
-        CheckAppVersion()
+        CheckAppVersion(); CheckNoticeBoard()
         deleteOldRecordsOnceADay()
 
 
@@ -309,6 +316,38 @@ class SelectAccountViewModel(private val mproxy: DashboardRepository): ViewModel
                                 if (localAppVersion < appVersionString){
                                    //_viewModelEvent.value = VMEvent.NAVIGATETOACTIVITY(appVersionTypeString.toString(), 17)
                                 }
+
+
+                    }
+                }
+            }catch (e:Exception){
+
+            }
+        }
+    }
+
+    private fun CheckNoticeBoard() {
+        viewModelScope.launch {
+            try {
+                val reg = mproxy.getRegistrationOnly()
+                if (reg != null){
+                    val phone = PhoneOnly(reg.cphoneno)
+                    val mresponse:MessageBoard? = mproxy.getNoticeBoard(phone, reg.api_token)
+                    if (mresponse != null && mresponse.status == 1 && !mresponse.messages.isNullOrEmpty()){
+                        val activeMessages = mresponse.messages.filter { it.status == 1 }
+
+                        // If there are active messages, update the UI
+                        if (activeMessages.isNotEmpty()) {
+                            withContext(Dispatchers.Main) {
+                                //updateNoticeBoard(activeMessages)
+                                _list_of_board_messages.value = activeMessages
+                            }
+                        }
+
+                        val msgString = Gson().toJson( mresponse.messages)
+                        //_viewModelEvent.value = VMEvent.ALERTDIALOG(msgString,0)
+                        FlatFile.prefs.push(WPConvars.notice_board, mresponse)
+
 
 
                     }
