@@ -800,7 +800,7 @@ class SelectAccountViewModel(private val mproxy: DashboardRepository): ViewModel
                                             //Log for reversal
                                             appendToSharedPref(emvData!!)
                                         if(setupProfile.value?.requery != null){
-                                            val purchaseRequest:EmvCardData = getPurchaseRequest(emvData)
+
                                             var (code, msg, mresult) = mproxy.processPurchase(emvData)
                                             if (code == "00" ){
                                                 mresposne = prepPOSResponse(emvData, mresult)
@@ -822,35 +822,16 @@ class SelectAccountViewModel(private val mproxy: DashboardRepository): ViewModel
                                                 mresposne = prepPOSResponse(emvData, mresult!!)
                                                 //mresposne?.amount = mresposne?.amount?.takeIf { it.isNotBlank() }?.toDouble()?.div(100)?.toString() ?: "0"
                                                 if (code == "P01"){
-                                                        withContext(Dispatchers.Main){  _viewModelEvent.value = VMEvent.PROGRESSDIALOG("Transaction timed out after 45 seconds. Please wait,while  re-requery.", 1) } //Transaction timed out after 80 seconds. Please wait, then re-requery the transaction to obtain the final transaction status.
-                                                        val requeryRequest = queryParameter(purchaseRequest?.studentdata?.client_trans_id)
-                                                        val (codereq, msgreq, mresultreq) =  mproxy.RequeryTransaction(requeryRequest)
-
-                                                        msg = msgreq
-                                                        if (codereq == "00"){
-                                                            mresposne = prepPOSResponse(emvData, mresultreq)
-                                                            // mresposne?.amount = mresposne?.amount?.takeIf { it.isNotBlank() }?.toDouble()?.div(100)?.toString() ?: "0"
-                                                            withContext(Dispatchers.Main) {
-                                                                if(emvData.terminalID.isNullOrBlank()){emvData.terminalID = mresult?.terminalId}
-                                                                if(mresposne?.terminalId.isNullOrBlank()){mresposne?.terminalId = mresult?.terminalId}
-                                                                emvData.RRN = mresult?.transRef;
-                                                                val mresult2 =  saveHistoryLog(emvData, mresposne!!)
-                                                                mresposne?.transRef = emvData.studentdata?.client_trans_id
-                                                                _viewModelEvent.value = VMEvent.STOP_PROGRESSDIALOG_DISPLAYRESPONSE(222, mresposne!!)
-                                                            }
-
-                                                        }else{
-                                                            mresposne?.responseCode = "99"; mresposne?.responseDescription = "No response from server"
-
-                                                        }
-
                                                     withContext(Dispatchers.Main) {
+                                                        if(emvData.terminalID.isNullOrBlank()){emvData.terminalID = mresult?.terminalId}
+                                                        if(mresposne?.terminalId.isNullOrBlank()){mresposne?.terminalId = mresult?.terminalId}
+                                                        emvData.RRN = mresult?.transRef; mresposne?.amount = amount.value.toString()
+                                                        mresposne?.realAmount = amount.value; mresposne?.narration = "POS Transaction"
+                                                        mresposne?.responseCode = code; mresposne?.responseDescription = msg;
                                                         val mresult2 =  saveHistoryLog(emvData, mresposne!!)
                                                         mresposne?.transRef = emvData.studentdata?.client_trans_id
-                                                        //mresposne?.transRef = mresposne?.rrn
                                                         _viewModelEvent.value = VMEvent.STOP_PROGRESSDIALOG_DISPLAYRESPONSE(222, mresposne!!)
                                                     }
-
                                                 }
                                                 else
                                                 {
@@ -858,8 +839,6 @@ class SelectAccountViewModel(private val mproxy: DashboardRepository): ViewModel
                                                         _viewModelEvent.value = VMEvent.STOP_PROGRESSDIALOG_DISPLAYERROMSG(222, msg)
                                                     }
                                                 }
-
-
                                             }
                                         }else{
                                             withContext(Dispatchers.Main) {
