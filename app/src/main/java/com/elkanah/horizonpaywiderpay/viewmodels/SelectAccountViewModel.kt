@@ -107,8 +107,8 @@ class SelectAccountViewModel(private val mproxy: DashboardRepository): ViewModel
         get() = _list_of_board_messages
 
 
-
-    var versionCode = "V13"
+    var enable_pin_status = false;
+    var versionCode = "V15"
 
     init {
         accountType.value = "00" ;  processorType.value = "00"
@@ -128,6 +128,11 @@ class SelectAccountViewModel(private val mproxy: DashboardRepository): ViewModel
         //duplicateTransaction()
         CheckAppVersion(); CheckNoticeBoard()
         deleteOldRecordsOnceADay()
+
+        val resp =  FlatFile.prefs.pull(WPConvars.enable_pin_status, false)
+        if (resp){
+            enable_pin_status = resp
+        }
 
 
     }
@@ -402,6 +407,38 @@ class SelectAccountViewModel(private val mproxy: DashboardRepository): ViewModel
             //if (determineRefreshClick.value == true)
                 viewModelEvent.value = VMEvent.PROGRESSDIALOG("Disable Progressbar", 0)
             btnRefreshEnable.value = true
+        }
+    }
+    fun verifyPinWithBalance(cpin:String = "", flag:Int){
+        job = viewModelScope.launch {
+            try {
+                //if (determineRefreshClick.value == true)
+                viewModelEvent.value = VMEvent.PROGRESSDIALOG("Please wait.....", 1)
+                var pinStatus = false
+                val acCODE =  FlatFile.prefs.pull(WPConvars.accessCode, "")
+                if(acCODE.isNotEmpty() && (acCODE == cpin)){
+                    pinStatus = true
+                    _viewModelEvent.value = VMEvent.ALERTDIALOG("success",flag)
+                }else{
+                    val mresponse = mproxy.getBalance(cpin)
+                    if (mresponse != null && mresponse.code.equals("00")){
+                        FlatFile.prefs.push(WPConvars.accessCode, cpin)
+                        _viewModelEvent.value = VMEvent.ALERTDIALOG("success",flag)
+                    }else{
+                        _viewModelEvent.value = VMEvent.TOASTDIALOG(mresponse?.msg.toString())
+                    }
+                    //btnRefreshEnable.value = true // Enable Refresh button
+                }
+
+
+            }catch (e: NoConnectivityException){
+                showerror(e.message)
+            }catch (e:Exception){
+                showerror(e.message)
+            }
+            //if (determineRefreshClick.value == true)
+            viewModelEvent.value = VMEvent.PROGRESSDIALOG("Disable Progressbar", 0)
+            //btnRefreshEnable.value = true
         }
     }
     private fun getVirtualAccount(){
@@ -1292,16 +1329,20 @@ class SelectAccountViewModel(private val mproxy: DashboardRepository): ViewModel
         viewModelEvent.value = VMEvent.NAVIGATETOACTIVITY("navigatePurchase", 1)
     }
     fun  navigatePrint(){
-        viewModelEvent.value = VMEvent.NAVIGATETOACTIVITY("navigatePrint", 2)
+        if(isPinAccessSelected(MenuOptions.END_OF_DAY)) {viewModelEvent.value = VMEvent.NAVIGATETOACTIVITY("navigatePrint", 2)}
+        else{_viewModelEvent.value = VMEvent.NAVIGATETOACTIVITY("2_137", 2)}
     }
     fun  navigateQr(){
         viewModelEvent.value = VMEvent.NAVIGATETOACTIVITY("navigateQr", 3)
     }
     fun  navigateSettings(){
-        viewModelEvent.value = VMEvent.NAVIGATETOACTIVITY("navigateSettings", 4)
+        //viewModelEvent.value = VMEvent.NAVIGATETOACTIVITY("navigateSettings", 4)
+        if(isPinAccessSelected(MenuOptions.SETTINGS)) {viewModelEvent.value = VMEvent.NAVIGATETOACTIVITY("navigateSettings", 4)}
+        else{_viewModelEvent.value = VMEvent.NAVIGATETOACTIVITY("4_137", 4)}
     }
     fun transHistory(){
-        _viewModelEvent.value = VMEvent.NAVIGATETOACTIVITY("transHistory", 5)
+        if(isPinAccessSelected(MenuOptions.OFFLINE_TRANSACTION_HISTORY)) {viewModelEvent.value = VMEvent.NAVIGATETOACTIVITY("transHistory", 5)}
+        else{_viewModelEvent.value = VMEvent.NAVIGATETOACTIVITY("5_137", 5)}
     }
 
     fun  navigateClearData(){
@@ -1335,7 +1376,46 @@ class SelectAccountViewModel(private val mproxy: DashboardRepository): ViewModel
         viewModelEvent.value = VMEvent.NAVIGATETOACTIVITY("navigateToBills", 13)
     }
     fun  transHistoryOnline(){
-        viewModelEvent.value = VMEvent.NAVIGATETOACTIVITY("transHistoryOnline", 18)
+        if(isPinAccessSelected(MenuOptions.ONLINE_TRANSACTION_HISTORY)) {
+            viewModelEvent.value = VMEvent.NAVIGATETOACTIVITY("transHistoryOnline", 18)
+        }else{
+            viewModelEvent.value = VMEvent.NAVIGATETOACTIVITY("18_137", 18)
+        }
+
+    }
+    fun  navigateToEnablePinAccess(){
+        viewModelEvent.value = VMEvent.NAVIGATETOACTIVITY("navigateToEnablePinAccess", 10)
+    }
+
+    private fun isPinAccessSelectedOOLd(option: String): Boolean {
+        val existingDataJson = FlatFile.prefs.pull(WPConvars.pin_menu_access_values, "")
+
+        return if (existingDataJson.isNullOrEmpty()) {
+            false // Return false if no data is found
+        } else {
+            try {
+                val savedList: List<String> = Gson().fromJson(existingDataJson, object : TypeToken<List<String>>() {}.type) ?: emptyList()
+                savedList.contains(option)
+            } catch (e: Exception) {
+                false // Return false if JSON parsing fails
+            }
+        }
+    }
+
+
+    private fun isPinAccessSelected(option: MenuOptions): Boolean {
+        val existingDataJson = FlatFile.prefs.pull(WPConvars.pin_menu_access_values, "")
+
+        return if (existingDataJson.isNullOrEmpty()) {
+            false // No saved data, return false
+        } else {
+            try {
+                val savedList: List<String> = Gson().fromJson(existingDataJson, object : TypeToken<List<String>>() {}.type) ?: emptyList()
+                savedList.contains(option.name) // Compare using enum name
+            } catch (e: Exception) {
+                false // Return false if JSON parsing fails
+            }
+        }
     }
 
 

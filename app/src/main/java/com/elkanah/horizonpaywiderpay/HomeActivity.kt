@@ -247,7 +247,7 @@ class HomeActivity : BaseActivity() {
                 is VMEvent.NAVIGATETOACTIVITY -> showNextScreen(it.activityName, it.flag)
                 is VMEvent.TOASTDIALOG -> showMessage(it.message)
                 is VMEvent.PROGRESSDIALOG -> showProgressBar(it.message, it.flag)
-                is VMEvent.ALERTDIALOG -> processDone(it.message)
+                is VMEvent.ALERTDIALOG -> processDone(it.message, it.flag)
 
                 else -> {}
             }
@@ -276,20 +276,31 @@ class HomeActivity : BaseActivity() {
                 startActivity(intent)
             }
             2 -> {
-                adminLogin("Supervisor Login",
-                    "Enter supervisor PIN then click login or close to dismiss.",
-                    "Enter supervisor PIN", 1,1)
+                //adminLogin("Supervisor Login","Enter supervisor PIN then click login or close to dismiss.","Enter supervisor PIN", 1,1)
+                if(activityName.equals("2_137")) {
+                    showSupportBottomSheet()
+                }else{
+                    adminLogin("Enter your PIN","Please enter your PIN then click Proceed or Close to dismiss.","Enter PIN", 2,7)
+                }
             }
             3 -> {showMessage("Feature coming soon")}
             4 -> {
-                adminLogin("Admin Login",
-                "Enter administrator password then click login or close to dismiss.",
-                "Enter admin password", 0,0)
+                //adminLogin("Enter your PIN","Please enter your PIN then click Proceed or Close to dismiss.","Enter PIN", 2,8)
+                if(activityName.equals("4_137")) {
+                    adminLogin("Admin Login","Enter administrator password then click login or close to dismiss.","Enter admin password", 0,0)
+                }else{
+                    adminLogin("Enter your PIN","Please enter your PIN then click Proceed or Close to dismiss.","Enter PIN", 2,8)
+                }
             }
             5 -> {
-                adminLogin("Supervisor Login",
-                    "Enter supervisor PIN then click login or close to dismiss.",
-                    "Enter supervisor PIN", 1,2)
+                //adminLogin("Supervisor Login","Enter supervisor PIN then click login or close to dismiss.","Enter supervisor PIN", 1,2)
+                //adminLogin("Enter your PIN","Please enter your PIN then click Proceed or Close to dismiss.","Enter PIN", 2,6)
+                if(activityName.equals("5_137")) {
+                    val intent = Intent(this@HomeActivity, TransactionHistoryActivity::class.java)
+                    startActivity(intent)
+                }else{
+                    adminLogin("Enter your PIN","Please enter your PIN then click Proceed or Close to dismiss.","Enter PIN", 2,6)
+                }
             }
             10 -> {
                 startActivity(Intent(this, TransferBankActivity::class.java))
@@ -323,9 +334,14 @@ class HomeActivity : BaseActivity() {
             }
             18 -> {
                 //navigate Online History
-                adminLogin("Supervisor Login",
-                    "Enter supervisor PIN then click login or close to dismiss.",
-                    "Enter supervisor PIN", 1,4)
+                //adminLogin("Supervisor Login","Enter supervisor PIN then click login or close to dismiss.","Enter supervisor PIN", 1,4)
+                if(activityName.equals("18_137")) {
+                    val intent = Intent(this@HomeActivity, TransactionHistoryOnlineActivity::class.java)
+                    startActivity(intent)
+                }else{
+                    adminLogin("Enter your PIN","Please enter your PIN then click Proceed or Close to dismiss.","Enter PIN", 2,5)
+                }
+
             }
             else -> {}
         }
@@ -388,6 +404,13 @@ class HomeActivity : BaseActivity() {
                                 startActivity(intent)
                             } else {
                                 showMessage("Incorrect Supervisor PIN")
+                            }
+                        }
+                        5,6,7,8 -> {
+                            if (!enteredPassword.isNullOrBlank()  || enteredPassword.length == 4 ) {
+                                posViewModel.verifyPinWithBalance(enteredPassword, flag)
+                            } else {
+                                showMessage("Please enter your four digits PIN")
                             }
                         }
                     }
@@ -492,22 +515,48 @@ class HomeActivity : BaseActivity() {
         if(!message.isNullOrBlank()){Toast.makeText(this, message, Toast.LENGTH_SHORT).show()}
     }
 
-    private fun processDone(balance: String){
+    private fun processDone(balance: String, flag:Int?){
         try{
-          if(!balance.isNullOrBlank()){
-              val alert = OkDialog()
-              val boxImage = R.drawable.ic_naira
-              val titleColor = R.color.purple
-              val messageColor = R.color.black
-              val message = balance; val title = "Account Balance"
-              alert.showDialog(this,boxImage, message,"", title, "OK",titleColor,messageColor, object :
-                  DialogOkBoxCallBackInterface {
-                  override fun onOkClick() {
-                      //showDashboard(activityName)
+          if(balance.isNotBlank()){
+
+              when(flag){
+
+                  0 -> {
+                      val alert = OkDialog()
+                      val boxImage = R.drawable.ic_naira
+                      val titleColor = R.color.purple
+                      val messageColor = R.color.black
+                      val message = balance; val title = "Account Balance"
+                      alert.showDialog(this,boxImage, message,"", title, "OK",titleColor,messageColor, object :
+                          DialogOkBoxCallBackInterface {
+                          override fun onOkClick() {
+                              //showDashboard(activityName)
+                          }
+
+                      })
+                  }
+                  5 ->{
+                      val intent = Intent(this@HomeActivity, TransactionHistoryOnlineActivity::class.java)
+                      startActivity(intent)
+                  }
+                  6 ->{
+                      val intent = Intent(this@HomeActivity, TransactionHistoryActivity::class.java)
+                      startActivity(intent)
+                  }
+                  7 ->{
+                      showSupportBottomSheet()
+                  }
+                  8 ->{
+                      val intent = Intent(this@HomeActivity, SettingsActivity::class.java)
+                      startActivity(intent)
                   }
 
-              })
+                  else ->{
+
+                  }
+              }
           }
+
         }catch (ex:Exception){}
        // if(!message.isNullOrBlank()){Toast.makeText(this, message, Toast.LENGTH_SHORT).show()}
     }
@@ -1061,7 +1110,7 @@ class HomeActivity : BaseActivity() {
                         val titleColor = R.color.green
                         val messageColor = R.color.black
 
-                        alert.showDialog(this@HomeActivity,boxImage,  msg.message,"", title,"Ok",titleColor, messageColor, object :
+                        alert.showDialog(this@HomeActivity,boxImage,  msg.details,"", title,"Ok",titleColor, messageColor, object :
                             DialogOkBoxCallBackInterface {
                             override fun onOkClick() {
                                 //showDashboard(activityName)
