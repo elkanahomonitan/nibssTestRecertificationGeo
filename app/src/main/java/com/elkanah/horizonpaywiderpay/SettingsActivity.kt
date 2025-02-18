@@ -12,13 +12,18 @@ import androidx.lifecycle.ViewModelProvider
 import com.elkanah.horizonpaywiderpay.callbackinterface.DialogBoxCallBackInterface
 import com.elkanah.horizonpaywiderpay.databinding.ActivitySettingsBinding
 import com.elkanah.horizonpaywiderpay.etlutil.CustomProgressDialog
+import com.elkanah.horizonpaywiderpay.etlutil.FlatFile
 import com.elkanah.horizonpaywiderpay.factory.SelectAccountFactory
 import com.elkanah.horizonpaywiderpay.modalsheet.AdminLoginDialog
+import com.elkanah.horizonpaywiderpay.models.MenuOptions
+import com.elkanah.horizonpaywiderpay.models.Registration
 import com.elkanah.horizonpaywiderpay.models.WPConvars
 import com.elkanah.horizonpaywiderpay.repository.DashboardRepository
 import com.elkanah.horizonpaywiderpay.viewmodels.SelectAccountViewModel
 import com.elkanah.horizonpaywiderpay.viewmodels.viewModelEvent.VMEvent
 import com.google.android.material.snackbar.Snackbar
+import com.google.gson.Gson
+import com.google.gson.reflect.TypeToken
 
 class SettingsActivity : AppCompatActivity() {
     private lateinit var posViewModel: SelectAccountViewModel
@@ -89,9 +94,72 @@ class SettingsActivity : AppCompatActivity() {
                 val intent = Intent(this, CheckUpdateActivity::class.java)
                 startActivity(intent)
             }
+            10 ->{
+                try {
+                    // Convert MenuOptions enum values to their display names
+                    val options = MenuOptions.values().map { it.displayName }.toTypedArray()
+
+                    // Load saved values as Enum list
+                    val selectedValues = loadPreferences()
+
+                    // Map selected values correctly using safe checks (compare display names)
+                    val checkedItems = BooleanArray(options.size) { i -> selectedValues.any { it.displayName == options[i] } }
+
+                    val builder = AlertDialog.Builder(this)
+                    builder.setTitle("Select Options")
+
+                    // Multi-choice dialog
+                    builder.setMultiChoiceItems(options, checkedItems) { _, which, isChecked ->
+                        checkedItems[which] = isChecked
+                    }
+
+                    builder.setNegativeButton("Cancel") { dialog, _ -> dialog.dismiss() }
+                    builder.setPositiveButton("Save") { _, _ ->
+                        savePreferences(checkedItems)
+                    }
+                    builder.setCancelable(false)
+                    builder.create().show()
+                } catch (ex: Exception) {
+                    ex.printStackTrace()
+                }
+
+            }
             else -> {}
         }
     }
+
+    private fun savePreferences(checkedItems: BooleanArray) {
+        val selectedItems = MenuOptions.values()
+            .filterIndexed { index, _ -> checkedItems[index] }
+            .map { it.name } // Store ENUM name, not display name
+        val jsonString = Gson().toJson(selectedItems)
+        FlatFile.prefs.push(WPConvars.pin_menu_access_values, jsonString)
+        showMessage("Your selections have been saved successfully.")
+    }
+
+
+    private fun loadPreferences(): List<MenuOptions> {
+        val existingDataJson = FlatFile.prefs.pull(WPConvars.pin_menu_access_values, "")
+
+        return if (existingDataJson.isNullOrEmpty()) {
+            emptyList()
+        } else {
+            try {
+                val savedNames: List<String> = Gson().fromJson(existingDataJson, object : TypeToken<List<String>>() {}.type) ?: emptyList()
+                savedNames.mapNotNull { name ->
+                    try {
+                        MenuOptions.valueOf(name) // Convert back to Enum
+                    } catch (e: IllegalArgumentException) {
+                        null // Ignore invalid names
+                    }
+                }
+            } catch (e: Exception) {
+                emptyList()
+            }
+        }
+    }
+
+
 
     private fun showProgressBar(message: String, flag: Int?) {
         when(flag){

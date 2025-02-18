@@ -298,6 +298,49 @@
                             android:background="@color/gray" />
                     </LinearLayout>
                 </LinearLayout>
+                <LinearLayout
+                    android:id="@+id/enable_pin_btn"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:paddingEnd="0sp"
+                    android:paddingStart="5sp"
+                    android:onClick="@{() -> vmSettings.navigateToEnablePinAccess()}">
+                    >
+                    <ImageView
+                        android:layout_width="35sp"
+                        android:layout_height="35sp"
+                        android:layout_marginTop="5sp"
+
+                        android:paddingTop="5sp"
+                        android:paddingStart="5sp"
+                        android:src="@drawable/password_reset"/>
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:paddingTop="10sp"
+                        android:paddingStart="10sp"
+                        android:paddingHorizontal="0sp"
+                        android:orientation="vertical">
+                        <TextView
+                            android:layout_width="match_parent"
+                            android:layout_height="match_parent"
+                            android:text="Enable Pin Access"
+                            android:textColor="@color/black"
+                            android:textStyle="bold"
+                            android:textSize="16sp"/>
+                        <TextView
+                            android:layout_width="match_parent"
+                            android:layout_height="match_parent"
+                            android:paddingEnd="20dp"
+                            android:text="You can use this feature to allow access to app menus using your PIN."
+                            android:textSize="12sp"/>
+                        <View
+                            android:layout_width="match_parent"
+                            android:layout_marginTop="10sp"
+                            android:layout_height="1dp"
+                            android:background="@color/gray" />
+                    </LinearLayout>
+                </LinearLayout>
 
 
 

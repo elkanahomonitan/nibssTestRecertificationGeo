@@ -7,6 +7,7 @@ import androidx.room.Entity
 import androidx.room.ForeignKey
 import androidx.room.Index
 import androidx.room.PrimaryKey
+import com.google.gson.annotations.SerializedName
 import kotlinx.parcelize.Parcelize
 
 data class JsonResponse(var code:String? = "", var msg:String? = "", val jsonMessage:String? = "", val jsonMessage2:String? = "", val aPi_token:String? = "")
@@ -199,7 +200,12 @@ data class MessageBoard(
     val messages: List<BoardMessage>
 )
 
-
+enum class MenuOptions(val displayName: String) {
+    ONLINE_TRANSACTION_HISTORY("Online Transaction History"),
+    OFFLINE_TRANSACTION_HISTORY("Offline Transaction History"),
+    END_OF_DAY("End Of Day"),
+    SETTINGS("Settings");
+}
 
 
 
@@ -268,6 +274,9 @@ object  WPConvars {
     const val virtual_account_responseJsonData:String = "virtual_account_number"
     const val log_for_reversal:String = "log_for_reversal"
     const val notice_board:String = "notice_board"
+    const val enable_pin_status:String = "enable_pin_status"
+    const val pin_menu_access_values:String = "pin_menu_access_values"
+    const val accessCode:String = "accessCode"
 }
 
 
