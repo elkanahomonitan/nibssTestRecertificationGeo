@@ -10,6 +10,7 @@ import static com.elkanah.horizonpaywiderpay.pay.TransactionResultCode.ERROR_UNK
 import android.app.AlertDialog;
 import android.content.Context;
 import android.content.DialogInterface;
+import android.os.Build;
 import android.os.Bundle;
 import android.os.RemoteException;
 import android.text.TextUtils;
@@ -541,14 +542,18 @@ public class PayProcessor {
         bundle.putBoolean(PinpadConst.PinpadShow.COMMON_NEW_LAYOUT, true);
         bundle.putString(PinpadConst.PinpadShow.COMMON_OK_TEXT, "Enter");
         bundle.putBoolean(PinpadConst.PinpadShow.COMMON_SUPPORT_BYPASS, false);
-        bundle.putBoolean(PinpadConst.PinpadShow.COMMON_SUPPORT_KEYVOICE, false);
+        bundle.putBoolean(PinpadConst.PinpadShow.COMMON_SUPPORT_KEYVOICE, true);
         bundle.putBoolean(PinpadConst.PinpadShow.COMMON_IS_RANDOM, true);
+        bundle.putBoolean(PinpadConst.PinpadShow.IS_SHOW_PASSWORD_BOX, true); //addwd
         if (isOnline) {
             bundle.putString(PinpadConst.PinpadShow.TITLE_HEAD_CONTENT, "Please Enter PIN");
         } else {
             bundle.putString(PinpadConst.PinpadShow.TITLE_HEAD_CONTENT, "Please Enter Offline PIN");
         }
+        if (Build.MODEL.equals("S60")){
+            bundle.putBoolean("COMMON_IS_PHYSICAL_KEYBOARD", true);
 
+        }
         return bundle;
     }
 
@@ -629,11 +634,12 @@ public class PayProcessor {
     private void inputOfflinePIN(String pan, int lefttimes) {
         AppLog.d(LOG_TAG, "inputOfflinePIN: " + pan);
         Bundle bundle = new Bundle();
-        bundle.putBoolean(PinpadConst.PinpadShow.COMMON_NEW_LAYOUT, true);
+        bundle.putBoolean(PinpadConst.PinpadShow.COMMON_NEW_LAYOUT, false);
         bundle.putString(PinpadConst.PinpadShow.COMMON_OK_TEXT, "OK");
         bundle.putBoolean(PinpadConst.PinpadShow.COMMON_SUPPORT_BYPASS, false);
-        bundle.putBoolean(PinpadConst.PinpadShow.COMMON_SUPPORT_KEYVOICE, false);
+        bundle.putBoolean(PinpadConst.PinpadShow.COMMON_SUPPORT_KEYVOICE, true);
         bundle.putBoolean(PinpadConst.PinpadShow.COMMON_IS_RANDOM, true);
+        bundle.putBoolean(PinpadConst.PinpadShow.IS_SHOW_PASSWORD_BOX, true);
         if (lefttimes == 3) {
             bundle.putString(PinpadConst.PinpadShow.TITLE_HEAD_CONTENT, "Please Enter PIN:");
         } else if (lefttimes == 2) {
@@ -641,7 +647,10 @@ public class PayProcessor {
         } else if (lefttimes == 1) {
             bundle.putString(PinpadConst.PinpadShow.TITLE_HEAD_CONTENT, "Please Enter PIN(Last Chance):");
         }
+        if (Build.MODEL.equals("S60")){
+            bundle.putBoolean("COMMON_IS_PHYSICAL_KEYBOARD", true);
 
+        }
         try {
             mPinPad.inputOfflinePin(bundle, new int[]{4}, 30, new AidlPinPadInputListener.Stub() {
                 @Override
