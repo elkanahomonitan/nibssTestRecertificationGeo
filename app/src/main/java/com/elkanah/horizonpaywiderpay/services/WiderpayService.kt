@@ -167,8 +167,8 @@ interface WiderpayService {
                     .dns(CustomDns(fallbackDnsServers))
                     .retryOnConnectionFailure(true)
                     .connectTimeout(30, TimeUnit.SECONDS)
-                    .writeTimeout(45, TimeUnit.SECONDS) //iu
-                    .readTimeout(45, TimeUnit.SECONDS).addInterceptor(NetworkConnectionInterceptor(context))
+                    .writeTimeout(40, TimeUnit.SECONDS) //iu
+                    .readTimeout(40, TimeUnit.SECONDS).addInterceptor(NetworkConnectionInterceptor(context))
                     .build()
 
                 val retrofit = Retrofit.Builder()

@@ -2354,7 +2354,10 @@ class DashboardRepository(private val context: Context) {
 
         } catch (e: IOException) {
             when (e){
-                is SocketTimeoutException -> {code = "P01"; msg = "Transaction timed out after 20 seconds.";}
+                is SocketTimeoutException -> {
+                    code = "P01";
+                    msg = "Transaction timed out after 20 seconds.";
+                }
                 is SSLException -> {code = "P01"; msg = "(SSL Exception)Transaction timed out after 20 seconds.";}
                 is ConnectException -> {code = "P01"; msg = "(Connection Exception)Transaction timed out after 20 seconds.";}
                 is UnknownHostException -> {code = "P01"; msg = "(UnknownHostException Exception)Transaction timed out after 20 seconds.";}
