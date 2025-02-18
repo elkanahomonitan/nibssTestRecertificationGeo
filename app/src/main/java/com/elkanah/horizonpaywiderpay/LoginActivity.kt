@@ -54,7 +54,7 @@ class LoginActivity : AppCompatActivity() {
         ActivityResultContracts.RequestPermission()
     ) { isGranted: Boolean ->
         if (isGranted) {
-            //Toast.makeText(this, "Notifications permission granted", Toast.LENGTH_SHORT).show()
+            ///Toast.makeText(this, "Notifications permission granted", Toast.LENGTH_SHORT).show()
         } else {
             //Toast.makeText(this, "Widerpay can't post notifications without NOTIFICATIONS permission", Toast.LENGTH_LONG).show()
         }
