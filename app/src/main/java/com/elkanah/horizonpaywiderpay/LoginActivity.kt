@@ -227,7 +227,7 @@ class LoginActivity : AppCompatActivity() {
           alert.showDialog(this,boxImage,  message,"", title,"Ok",titleColor, messageColor, object :
               DialogOkBoxCallBackInterface {
               override fun onOkClick() {
-                  //showDashboard(activityName)
+                  ///showDashboard(activityName)
               }
 
           })
