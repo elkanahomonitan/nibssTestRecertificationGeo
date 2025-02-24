@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<shape xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Semi-transparent background (gray with 20% opacity) -->
+    <solid android:color="#33FFFFFF" />
+    <!-- Thin border for definition -->
+    <stroke
+        android:width="1dp"
+        android:color="#80FFFFFF" /> <!-- White with 50% opacity -->
+    <!-- Rounded corners -->
+    <corners android:radius="16dp" />
+</shape>

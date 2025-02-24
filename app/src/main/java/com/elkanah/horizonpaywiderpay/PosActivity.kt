@@ -3,6 +3,7 @@ package com.elkanah.horizonpaywiderpay
 import android.content.Intent
 import androidx.appcompat.app.AppCompatActivity
 import android.os.Bundle
+import android.view.KeyEvent
 import android.view.View
 import android.view.inputmethod.InputMethodManager
 import android.widget.TextView
@@ -139,6 +140,16 @@ class PosActivity : AppCompatActivity() {
         textViewOne.text = ""
         posViewModel.amountText.value = ""
     }
+
+    override fun dispatchKeyEvent(event: KeyEvent?): Boolean {
+        if (event?.keyCode == KeyEvent.KEYCODE_ENTER && event.action == KeyEvent.ACTION_UP) {
+            showNextScreen("go", 14)
+            return true
+        }
+        return super.dispatchKeyEvent(event)
+    }
+
+
 
     private fun goToNextActivity(activityName: String?) {
         try{
