@@ -596,7 +596,7 @@ public class PayProcessor {
         Bundle bundle = setPinpadUI(true);
 
         try {
-            mPinPad.inputOnlinePin(bundle, new int[]{4, 6}, 30, sPAN, 0, PinpadConst.PinAlgorithmMode.ISO9564FMT1, new AidlPinPadInputListener.Stub() {
+            mPinPad.inputOnlinePin(bundle, new int[]{4, 4}, 30, sPAN, 0, PinpadConst.PinAlgorithmMode.ISO9564FMT1, new AidlPinPadInputListener.Stub() {
                 @Override
                 public void onConfirm(byte[] data, boolean noPin, String s) throws RemoteException {
                     StringBuilder builder = new StringBuilder();

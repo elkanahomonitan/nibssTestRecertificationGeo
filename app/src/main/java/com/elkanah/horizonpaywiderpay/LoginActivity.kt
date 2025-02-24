@@ -10,6 +10,7 @@ import android.content.Intent
 import android.content.IntentFilter
 import android.content.pm.PackageInfo
 import android.content.pm.PackageManager
+import android.graphics.Color
 import android.os.Build
 import androidx.appcompat.app.AppCompatActivity
 import android.os.Bundle
@@ -29,6 +30,8 @@ import com.elkanah.horizonpaywiderpay.callbackinterface.DialogOkBoxCallBackInter
 import com.elkanah.horizonpaywiderpay.databinding.ActivityLoginBinding
 import com.elkanah.horizonpaywiderpay.etlutil.CustomProgressDialog
 import com.elkanah.horizonpaywiderpay.etlutil.FlatFile
+import com.elkanah.horizonpaywiderpay.etlutil.SmoothTextTransitionHelper
+import com.elkanah.horizonpaywiderpay.etlutil.TextAnimationHelper
 import com.elkanah.horizonpaywiderpay.factory.LoginFactory
 import com.elkanah.horizonpaywiderpay.modalsheet.ChangeDeviceDialog
 import com.elkanah.horizonpaywiderpay.modalsheet.OkDialog
@@ -48,13 +51,15 @@ class LoginActivity : AppCompatActivity() {
     private var dialog: Dialog? = null
     var printer: IAidlPrinter? = null
     private var msg: String = ""
+    private lateinit var textAnimationHelper: TextAnimationHelper
+    private lateinit var smoothTextTransitionHelper: SmoothTextTransitionHelper
 
 
     private val requestPermissionLauncher = registerForActivityResult(
         ActivityResultContracts.RequestPermission()
     ) { isGranted: Boolean ->
         if (isGranted) {
-            //Toast.makeText(this, "Notifications permission granted", Toast.LENGTH_SHORT).show()
+            ///Toast.makeText(this, "Notifications permission granted", Toast.LENGTH_SHORT).show()
         } else {
             //Toast.makeText(this, "Widerpay can't post notifications without NOTIFICATIONS permission", Toast.LENGTH_LONG).show()
         }
@@ -88,6 +93,26 @@ class LoginActivity : AppCompatActivity() {
 
         askNotificationPermission()
         initialisedActions()
+
+        biding.textOne.setTextColor(Color.WHITE)
+
+        val words = arrayOf("Widerpay Business", "Secure Payments", "Instant Transfer", "Seamless Pay")
+        textAnimationHelper = TextAnimationHelper(biding.textOne, words, "Welcome To ")
+
+        textAnimationHelper.startAnimation()
+
+        biding.headerOne.setTextColor(Color.WHITE)
+
+        val wordsHello = arrayOf("Hello Again!", "Ẹ káàbọ̀ lẹ́ẹ̀kan sí i!", "Sannu kuma!", "Nnoọ ọzọ!")
+        smoothTextTransitionHelper = SmoothTextTransitionHelper(
+            biding.headerOne,
+            wordsHello,
+            "",
+            transitionDuration = 500, // Customize fade duration
+            holdDuration = 1500 // Customize hold duration
+        )
+
+        smoothTextTransitionHelper.startAnimation()
 
 
     }
@@ -160,6 +185,14 @@ class LoginActivity : AppCompatActivity() {
             3 -> resetPassword()
             4 -> changeDevice()
             5 -> {}
+            6 ->{
+                val intent = Intent(this, CheckUpdateActivity::class.java)
+                startActivity(intent)
+            }
+            7 -> {
+                val intent = Intent(this, InternetCheckActivity::class.java)
+                startActivity(intent)
+            }
 
         }
     }
@@ -194,7 +227,7 @@ class LoginActivity : AppCompatActivity() {
           alert.showDialog(this,boxImage,  message,"", title,"Ok",titleColor, messageColor, object :
               DialogOkBoxCallBackInterface {
               override fun onOkClick() {
-                  //showDashboard(activityName)
+                  ////showDashboard(activityName)
               }
 
           })
@@ -272,6 +305,12 @@ class LoginActivity : AppCompatActivity() {
             }
         }
         return false
+    }
+
+    override fun onDestroy() {
+        super.onDestroy()
+        textAnimationHelper.stopAnimation() // Clear all pending messages to prevent memory leaks
+        smoothTextTransitionHelper.stopAnimation()
     }
 
 

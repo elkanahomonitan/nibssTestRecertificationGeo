@@ -61,6 +61,7 @@
     <string name="online_transaction_details_label">Transaction Details</string>
     <string name="title_activity_utility">Utility Activity</string>
     <string name="transfer_widerpay">Transfer to Widerpay Account</string>
+    <string name="check_connection">Check Connection</string>
 
 
     <string name="msg_printing">Printing</string>

@@ -86,6 +86,12 @@ class LoginViewModel(private val mproxy: LoginRepository):ViewModel() {
     fun showResetPassword(){
         viewModelEvent.value = VMEvent.NAVIGATETOACTIVITY("reset", 3)
     }
+    fun checkUpdate(){
+        viewModelEvent.value = VMEvent.NAVIGATETOACTIVITY("checkUpdate", 6)
+    }
+    fun checkConnection(){
+        viewModelEvent.value = VMEvent.NAVIGATETOACTIVITY("checkConnection", 7)
+    }
 
     override fun onCleared() {
         super.onCleared()

@@ -284,6 +284,85 @@ tools:context=".ui.LoginActivity">
 
         </androidx.appcompat.widget.LinearLayoutCompat>
 
+
+
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:gravity="center"
+            android:padding="16dp"
+            android:elevation="8dp"
+            android:background="@android:color/transparent"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintEnd_toEndOf="parent"
+            >
+            <LinearLayout
+                android:id="@+id/button_container"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"
+                android:layout_marginTop="400dp"
+                android:gravity="center"
+                android:padding="16dp"
+                android:elevation="8dp"
+                android:background="@android:color/transparent"
+                app:layout_constraintBottom_toBottomOf="parent"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintEnd_toEndOf="parent">
+
+                <!-- Check for Update Button -->
+                <androidx.appcompat.widget.AppCompatButton
+                    android:id="@+id/checkUpdateButton"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="Check for Update"
+                    android:textSize="12sp"
+                    android:textColor="@color/black"
+                    android:backgroundTint="#03DAC5"
+                    android:background="@drawable/curved_effects_btn_green"
+                    android:paddingHorizontal="5dp"
+                    android:layout_marginEnd="8dp"
+                    android:drawablePadding="2dp"
+                    app:cornerRadius="8dp"
+                    android:onClick="@{() -> vmLogin.checkUpdate()}"/>
+
+                <!-- Check Internet Connection Button -->
+                <androidx.appcompat.widget.AppCompatButton
+                    android:id="@+id/checkInternetButton"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="Check Connection"
+                    android:textSize="12sp"
+                    android:textColor="#FFFFFF"
+                    android:backgroundTint="#6200EE"
+                    android:background="@drawable/curved_effects_btn_green"
+                    android:paddingHorizontal="5dp"
+                    android:layout_marginStart="8dp"
+                    android:drawablePadding="2dp"
+                    app:cornerRadius="50dp"
+                    android:onClick="@{() -> vmLogin.checkConnection()}"/>
+
+            </LinearLayout>
+            <TextView
+                android:id="@+id/version_name"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="20sp"
+                android:text="@string/version_1_0_1"
+                android:textColor="@color/white"
+                android:textSize="12sp"
+                android:onClick="@{() -> vmLogin.checkUpdate()}"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toBottomOf="@+id/login_with_biometric" />
+        </LinearLayout>
+
+
         <TextView
             android:visibility="gone"
             android:id="@+id/info_one"
@@ -337,21 +416,12 @@ tools:context=".ui.LoginActivity">
             app:layout_constraintTop_toBottomOf="@+id/fingerprint_login" />
 
 
-        <TextView
-            android:id="@+id/version_name"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="20sp"
-            android:text="@string/version_1_0_1"
-            android:textColor="@color/white"
-            android:textSize="12sp"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@+id/login_with_biometric" />
 
         <ImageView
+            android:id="@+id/floral_image"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:layout_marginTop="-150dp"
             android:layout_gravity="fill_horizontal"
             android:adjustViewBounds="true"
             android:scaleType="fitCenter"

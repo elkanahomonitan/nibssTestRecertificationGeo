@@ -28,6 +28,11 @@
         android:usesCleartextTraffic="true"
         tools:targetApi="31">
         <activity
+            android:name=".InternetCheckActivity"
+            android:exported="true"
+            android:label="@string/check_connection"
+            android:parentActivityName=".LoginActivity"/>
+        <activity
             android:name=".PaymentReceiptOnlineActivity"
             android:exported="false"
             android:label="@string/online_transaction_details_label"
