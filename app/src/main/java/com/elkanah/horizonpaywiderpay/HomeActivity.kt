@@ -224,7 +224,6 @@ class HomeActivity : BaseActivity() {
 
         lifecycleScope.launch {
             val existingParameterDownload = FlatFile.prefs.pull(WPConvars.existingParameterDownload, "")
-
             if(existingParameterDownload.isNullOrBlank()){
                 //download param
                 posViewModel.downloadParameter()
