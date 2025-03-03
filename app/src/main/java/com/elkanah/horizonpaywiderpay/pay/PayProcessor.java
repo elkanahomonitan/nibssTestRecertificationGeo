@@ -12,8 +12,11 @@ import android.content.Context;
 import android.content.DialogInterface;
 import android.os.Build;
 import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
 import android.os.RemoteException;
 import android.text.TextUtils;
+import android.util.Log;
 
 
 import com.elkanah.horizonpaywiderpay.BuildConfig;
@@ -39,7 +42,9 @@ import com.horizonpay.smartpossdk.data.EmvConstant;
 import com.horizonpay.smartpossdk.data.PinpadConst;
 import com.horizonpay.utils.ConvertUtils;
 
+import java.text.SimpleDateFormat;
 import java.util.ArrayList;
+import java.util.Date;
 import java.util.List;
 
 /***************************************************************************************************
@@ -77,6 +82,7 @@ public class PayProcessor {
     private final String LOG_TAG = PayProcessor.class.getSimpleName();
     private Context mContext;
     private CreditCard creditCard;
+    private Handler handler;
 
     public PayProcessor(Context context) {
         mContext = context;
@@ -87,6 +93,7 @@ public class PayProcessor {
             mCardReader = DeviceHelper.getCardReader();
             mEmvL2 = DeviceHelper.getEmvHandler();
             mPinPad = DeviceHelper.getPinpad();
+            handler = new Handler(Looper.getMainLooper());
         } catch (RemoteException e) {
             e.printStackTrace();
         }
@@ -200,6 +207,13 @@ public class PayProcessor {
             mEmvL2.requestAidSelectResp(index);
             AppLog.d(LOG_TAG, "onRequestAidSelect: ");
             selApp(aids);
+        /*    AppLog.d(LOG_TAG, "onRequestAidSelect: ");
+            handler.post(new Runnable() {
+                @Override
+                public void run() {
+                    selApp(aids);
+                }
+            });*/
         }
 
         @Override
@@ -212,6 +226,7 @@ public class PayProcessor {
         public void onConfirmCardNo(final String cardNo) throws RemoteException {
             AppLog.d(LOG_TAG, "onConfirmCardNo: " + cardNo);
             AppLog.i(LOG_TAG, "time = " + (System.currentTimeMillis() - startTick) + "ms");
+
             mEmvL2.confirmCardNoResp(true);
         }
 
@@ -246,32 +261,37 @@ public class PayProcessor {
 
         @Override
         public void onRequestOnline(EmvTransOutputData emvTransOutputData) throws RemoteException {
+            Log.d("PURCHASE_POS", "onRequestOnline before getEmvCardInfo " +  getCurrentDateTime());
             getEmvCardInfo();
-            String respCode = "05";
-            String iccData = "";
+            Log.d("PURCHASE_POS", "onRequestOnline after getEmvCardInfo " +  getCurrentDateTime());
+            /*String respCode = "05";
+            String iccData = "910AF98D4B51B47634743030";
             AppLog.d(LOG_TAG, "onRequestOnline PIN : " + creditCard.getPIN());
             AppLog.d(LOG_TAG, "onRequestOnline: true");
             AppLog.d(LOG_TAG, "time = " + (System.currentTimeMillis() - startTick) + "ms");
+            //Log.d("PURCHASE_POS", "onRequestOnline after (System.currentTimeMillis() - startTick) " +  getCurrentDateTime());
             if (BuildConfig.DEBUG == true) {
                 AppLog.d(LOG_TAG, "onRequestOnline: Simulate Online process>>>>");
                 iccData = onlineProc();
             } else {
                 mOnlineRespEntitiy = mListener.onPerformOnlineProcessing(creditCard);
             }
-
+            Log.d("PURCHASE_POS", "onRequestOnline after First If condition " +  getCurrentDateTime());
             if (mOnlineRespEntitiy != null) {
                 respCode = mOnlineRespEntitiy.getRespCode();
                 iccData = mOnlineRespEntitiy.getIccData();
             }
             AppLog.d(LOG_TAG, "resp Code: " + respCode);
-            AppLog.d(LOG_TAG, "iccData: " + iccData);
-            mEmvL2.requestOnlineResp(respCode, iccData);
+            AppLog.d(LOG_TAG, "iccData: " + iccData);*/
+           // mOnlineRespEntitiy = mListener.onPerformOnlineProcessing(creditCard);
+            Log.d("PURCHASE_POS", "onRequestOnline before requestOnlineResp " +  getCurrentDateTime() + "  Icc Data ");
+            mEmvL2.requestOnlineResp("00", "910AF98D4B51B47634743030");
+            Log.d("PURCHASE_POS", "onRequestOnline after  requestOnlineResp " +  getCurrentDateTime() + "  Icc Data ");
         }
 
         @Override
         public void onFinish(final int emvResult, EmvTransOutputData emvTransOutputData) throws RemoteException {
-            AppLog.d(LOG_TAG, "CallBack onFinish: ");
-            AppLog.d(LOG_TAG, "time = " + (System.currentTimeMillis() - startTick) + "ms");
+            Log.d("PURCHASE_POS", "onFinish " + getCurrentDateTime());
 
             emvFinish(emvResult, emvTransOutputData);
         }
@@ -359,17 +379,17 @@ public class PayProcessor {
 
                 String aid = mEmvL2.getTagValue(EmvTags.EMV_TAG_IC_AID);
                 creditCard.setAid(aid);
+
                 String cardName = mEmvL2.getTagValue(EmvTags.EMV_TAG_IC_APNAME);
                 creditCard.setCardName(cardName);
-                String ac = mEmvL2.getTagValue(EmvTags.EMV_TAG_IC_AC);
-                creditCard.setAc(ac);
-                String tvr = mEmvL2.getTagValue(EmvTags.EMV_TAG_TM_TVR);
-                creditCard.setTvr(tvr);
-                String tsi = mEmvL2.getTagValue(EmvTags.EMV_TAG_TM_TSI);
-                creditCard.setTsi(tsi);
+                //String ac = mEmvL2.getTagValue(EmvTags.EMV_TAG_IC_AC);
+                creditCard.setAc("ac");
+               // String tvr = mEmvL2.getTagValue(EmvTags.EMV_TAG_TM_TVR);
+                creditCard.setTvr("tvr");
+                //String tsi = mEmvL2.getTagValue(EmvTags.EMV_TAG_TM_TSI);
+                creditCard.setTsi("tsi");
                 creditCard.setEmvData(emvData);
             }
-
             String name = EmvUtil.readCardHolder();
             creditCard.setHolderName(ConvertUtils.formatHexString(name));
         } catch (RemoteException e) {
@@ -454,7 +474,7 @@ public class PayProcessor {
             }
             AppLog.d(LOG_TAG, "emvFinish: " + transactionResultCode.toString());
         } else if (emvResult == EmvConstant.EmvTransResultCode.EMV_RESULT_NOAPP) {  // fallback
-            mCardReader.searchCard(true, false, false, 30, new AidlCheckCardListener.Stub() {
+            mCardReader.searchCard(true, false, false, 10, new AidlCheckCardListener.Stub() {
                 @Override
                 public void onFindMagCard(TrackData trackData) throws RemoteException {
                     AppLog.d(LOG_TAG, "card NO:" + trackData.getCardNo());
@@ -560,7 +580,7 @@ public class PayProcessor {
     public void magCardInputPIN(String sPAN) {
         Bundle bundle = setPinpadUI(true);
         try {
-            mPinPad.inputOnlinePin(bundle, new int[]{4, 6}, 300, sPAN, 0, PinpadConst.PinAlgorithmMode.ISO9564FMT1, new AidlPinPadInputListener.Stub() {
+            mPinPad.inputOnlinePin(bundle, new int[]{4, 4}, 10, sPAN, 0, PinpadConst.PinAlgorithmMode.ISO9564FMT1, new AidlPinPadInputListener.Stub() {
                 @Override
                 public void onConfirm(byte[] data, boolean noPin, String s) throws RemoteException {
 
@@ -596,7 +616,7 @@ public class PayProcessor {
         Bundle bundle = setPinpadUI(true);
 
         try {
-            mPinPad.inputOnlinePin(bundle, new int[]{4, 4}, 30, sPAN, 0, PinpadConst.PinAlgorithmMode.ISO9564FMT1, new AidlPinPadInputListener.Stub() {
+            mPinPad.inputOnlinePin(bundle, new int[]{4, 4}, 10, sPAN, 0, PinpadConst.PinAlgorithmMode.ISO9564FMT1, new AidlPinPadInputListener.Stub() {
                 @Override
                 public void onConfirm(byte[] data, boolean noPin, String s) throws RemoteException {
                     StringBuilder builder = new StringBuilder();
@@ -649,10 +669,9 @@ public class PayProcessor {
         }
         if (Build.MODEL.equals("S60")){
             bundle.putBoolean("COMMON_IS_PHYSICAL_KEYBOARD", true);
-
         }
         try {
-            mPinPad.inputOfflinePin(bundle, new int[]{4}, 30, new AidlPinPadInputListener.Stub() {
+            mPinPad.inputOfflinePin(bundle, new int[]{4}, 10, new AidlPinPadInputListener.Stub() {
                 @Override
                 public void onConfirm(byte[] data, boolean noPin, String s) throws RemoteException {
                     StringBuilder builder = new StringBuilder();
@@ -794,6 +813,10 @@ public class PayProcessor {
             e.printStackTrace();
         }
         return plainText;
+    }
+    public static String getCurrentDateTime() {
+        SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss");
+        return sdf.format(new Date());
     }
     private void selApp(List<CandidateAID> appList) {
         String[] options = new String[appList.size()];

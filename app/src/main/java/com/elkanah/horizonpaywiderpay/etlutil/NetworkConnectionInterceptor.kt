@@ -35,7 +35,7 @@ class NetworkConnectionInterceptor(context: Context) : Interceptor {
         return try {
             val url = URL("https://www.google.com")
             val connection = url.openConnection() as HttpURLConnection
-            connection.connectTimeout = 3000  // 3 seconds timeout for quick response
+            connection.connectTimeout = 2000  // 3 seconds timeout for quick response
             connection.connect()
 
             // Return true if we get an HTTP 200 response code from Google
