@@ -872,7 +872,7 @@ class SelectAccountViewModel(private val mproxy: DashboardRepository): ViewModel
                                         //getDefaultProcessorID() yes tes YES NERGED
                                         emvData?.studentdata?.client_id = posSerialNo.value
                                         //remove this later
-                                        emvData?.processorID = "ISWPB"
+                                        emvData?.ISWSwitchID = "ISWPB"
                                         val logHistory = LogTransaction(emvData)
                                         if (logHistory != null){
                                             //Log for reversal
