@@ -65,8 +65,13 @@ class DownloadParameterActivity : AppCompatActivity() {
         when(flagCode){
             1 -> { progressDialog.start(textMessage!!)}
             0 -> {progressDialog.stop()
-                if(textMessage!!.contains("Successful")) showDialog(textMessage!!, R.drawable.success_icon)
-                showMessage(textMessage!!)
+                if(!textMessage.isNullOrEmpty()){
+                    if(textMessage!!.contains("Successful")) {showDialog(textMessage!!, R.drawable.success_icon)}
+                    else{
+                        showMessage(textMessage!!); showDialog(textMessage, R.drawable.information_icon)
+                    }
+                }
+
             }
             else -> {}
         }

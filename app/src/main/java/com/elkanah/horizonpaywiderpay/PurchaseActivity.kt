@@ -14,6 +14,7 @@ import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 import androidx.lifecycle.Observer
 import androidx.lifecycle.ViewModelProvider
+import androidx.lifecycle.lifecycleScope
 import com.elkanah.horizonpaywiderpay.databinding.ActivityPurchaseBinding
 import com.elkanah.horizonpaywiderpay.callbackinterface.DialogOkBoxCallBackInterface
 import com.elkanah.horizonpaywiderpay.etlutil.CustomProgressDialog
@@ -149,6 +150,12 @@ class PurchaseActivity : AppCompatActivity() {
                     updateUIWithMessage("0")
                     repoMaster.sharedPreferencesManager.saveString(WPConvars.previous_amount, "0")
                 }
+                lifecycleScope.launch {
+                    val description = response.responseDescription ; val rrn = response.rrn
+                    if (!description.isNullOrEmpty() && !rrn.isNullOrEmpty()) {
+                        //repoMaster.logOnlineFB(rrn + "_" + description, 0, "POSTransactionResponse")
+                    }
+                }
  /*               var intent = Intent(this@PurchaseActivity, PaymentReceiptActivity::class.java)
                 intent.putExtra(WPConvars.receipt, response)
                 intent.putExtra(WPConvars.receipt_view_type, "1")
@@ -160,6 +167,7 @@ class PurchaseActivity : AppCompatActivity() {
             }
         }catch (ex:Exception){}
     }
+
     private fun processDone(balance: String, pan:String){
         try{
             if (progressDialog != null){progressDialog.stop()}

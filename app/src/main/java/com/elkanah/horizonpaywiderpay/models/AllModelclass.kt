@@ -277,6 +277,8 @@ object  WPConvars {
     const val enable_pin_status:String = "enable_pin_status"
     const val pin_menu_access_values:String = "pin_menu_access_values"
     const val accessCode:String = "accessCode"
+    const val existingParameterDownload:String = "existingParameterDownload"
+
 }
 
 

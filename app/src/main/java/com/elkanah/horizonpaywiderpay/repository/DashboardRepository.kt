@@ -3096,14 +3096,15 @@ class DashboardRepository(private val context: Context) {
         var mresponse: ResponseBody? = null
         var code = "505" // Default code for an
         var msg = "Unknown Error"
-        var merch = ""
+        var merch = "" ; var terminalID = "TID"
         try {
             val setupProfile = retrievedProfileSetup()
-            if (setupProfile != null) {
-                merch =
-                    setupProfile.terminalId!! + "_" + getCurrentDate2() + "_ErrorCode: " + errorCode + "_Flag:" + printType
+            if(setupProfile != null && setupProfile.terminalId?.isNotEmpty()!!){
+                terminalID = setupProfile.terminalId!!
             }
-            var baseUrl = "https://intellifin-840cb-default-rtdb.firebaseio.com/$merch.json/"
+            merch = terminalID + "_" + getCurrentDate2() + "_ErrorCode: " + errorCode + "_Flag:" + printType
+            Log.d("DEE_FIREBASE",merch)
+            var baseUrl = "https://widerpayhorizonpay-default-rtdb.firebaseio.com/$merch.json/"
             val jsonData = convertListToJson(request)
             //val baseurlAndAct = setupProfile?.requery?.let { parseUrl(it) }
             val requeryService = RequeryService.getInstance(context, baseUrl, true)
@@ -3124,6 +3125,45 @@ class DashboardRepository(private val context: Context) {
         }
         return Triple(code, msg, mresponse)
     }
+
+    suspend fun logOnlineFB(
+        request: String,
+        logCode: Int,
+        logType: String
+    ): Triple<String, String, ResponseBody?> {
+        var mresponse: ResponseBody? = null
+        var code = "505" // Default code for an
+        var msg = "Unknown Error"
+        var merch = "" ; var terminalID = "cphoneno"
+        try {
+            val setupProfile = getMerchantProfile()
+            if(!setupProfile?.cus_ID.isNullOrEmpty()){
+                terminalID = setupProfile!!.cus_ID!!
+            }
+            merch = terminalID + "_" + getCurrentDate2() + "_LogCode: " + logCode + "_Flag:" + logType
+            Log.d("DEE_FIREBASE",merch)
+            var baseUrl = "https://widerpayhorizonpay-default-rtdb.firebaseio.com/$merch.json/"
+            val jsonData = Gson().toJson(request) //convertListToJson(request)
+            //val baseurlAndAct = setupProfile?.requery?.let { parseUrl(it) }
+            val requeryService = RequeryService.getInstance(context, baseUrl, true)
+            val mresul = "/".let { requeryService.genericAPI(it, jsonData) }
+            if (mresul != null) {
+                if (mresul.isSuccessful) {
+                    mresponse = mresul.body()
+                    code = "00"
+                } else if (!mresul.isSuccessful) {
+                    code = "00"
+                    msg = mresul.errorBody()?.string().toString()
+                }
+            }
+        } catch (e: SocketTimeoutException) {
+            msg = e.message.toString()
+        } catch (e: Exception) {
+            msg = e.message.toString()
+        }
+        return Triple(code, msg, mresponse)
+    }
+
 
     suspend fun resetPin(otpValue: String?, pinChanges: String?): JsonResponse? {
         var mresponse: JsonResponse? = null;

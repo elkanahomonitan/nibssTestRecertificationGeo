@@ -680,7 +680,7 @@ class SelectAccountViewModel(private val mproxy: DashboardRepository): ViewModel
                 setupProfile.value?.defaultprocessor.let { updateValues(it!!) }
                 getPosserialNo()
             }else{
-                _viewModelEvent.value = VMEvent.NAVIGATETOACTIVITY("Finish the activity", 1)
+                //_viewModelEvent.value = VMEvent.NAVIGATETOACTIVITY("Finish the activity", 1)
             }
 
     }
