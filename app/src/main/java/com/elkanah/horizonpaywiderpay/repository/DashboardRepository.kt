@@ -10,6 +10,7 @@ import android.graphics.BitmapFactory
 import android.os.Bundle
 import android.os.RemoteException
 import android.telephony.MbmsGroupCallSession
+import android.util.Log
 import android.widget.Toast
 import androidx.lifecycle.MutableLiveData
 import com.elkanah.horizonpaywiderpay.DeviceHelper
@@ -637,7 +638,7 @@ class DashboardRepository(private val context: Context) {
             }
 
             override fun onPerformOnlineProcessing(creditCard: CreditCard): OnlineRespEntitiy? {
-
+                Log.d("PURCHASE_POS", "onPerformOnlineProcessing ${ETLPerform.getCurrentTime()}")
                 val request = BackEndRequest.TransRequest.BankTransInfoRequest()
                 request.CardDetectMode = PaymentCardDetectMode.ICC
                 request.CardNo = creditCard.getCardNumber()
@@ -677,6 +678,7 @@ class DashboardRepository(private val context: Context) {
             }
 
             override fun onCompleted(result: TransactionResultCode?, creditCard: CreditCard?) {
+                Log.d("PURCHASE_POS", "onCompleted V2 ${ETLPerform.getCurrentTime()}")
                 GlobalScope.launch(Dispatchers.Main) {
                     if (result == TransactionResultCode.ERROR_TRANSCATION_TIMEOUT || result == TransactionResultCode.ERROR_TRANSCATION_CANCEL) {
                         _viewModelEvent.value = VMEvent.STOP_PROGRESSDIALOG_DISPLAYERROMSG(
@@ -697,7 +699,7 @@ class DashboardRepository(private val context: Context) {
                         stopEmvProcess()
                         return@launch
                     }
-                    else if (result == TransactionResultCode.DECLINED_BY_OFFLINE) {
+                    else if (result == TransactionResultCode.DECLINED_BY_OFFLINE || result == TransactionResultCode.APPROVED_BY_ONLINE || result == TransactionResultCode.APPROVED_BY_OFFLINE) {
                         if (creditCard != null) {
                             if (creditCard.magData != null) {
                                 emvData.track2 = creditCard.getMagData().getTrack2()
@@ -726,7 +728,9 @@ class DashboardRepository(private val context: Context) {
 
                         _viewModelEvent.value = VMEvent.PROGRESSDIALOG(">>>Completed: ", 0)
                         _posInterface.emvReceivedSucccessful(emvData)
+
                         stopEmvProcess()
+                        Log.d("PURCHASE_POS", "onCompleted MOVING TO ONLINE ${ETLPerform.getCurrentTime()}")
                     } else if (result == TransactionResultCode.ERROR_UNKNOWN) {
                         _viewModelEvent.value = VMEvent.STOP_PROGRESSDIALOG_DISPLAYERROMSG(
                             0,
@@ -2317,6 +2321,7 @@ class DashboardRepository(private val context: Context) {
         }
 
         var jsonbodyString: String = Gson().toJson(request)
+        Log.d("PURCHASE_POS", "Sent Time Before decrpted ${ETLPerform.getCurrentTime()}")
         var encbody: String? = ETLPerform.encrypt(jsonbodyString, username, api_key!!, mobile_mac, "")
         if (request.realamount == "000") {
 
@@ -2326,6 +2331,7 @@ class DashboardRepository(private val context: Context) {
             val mresult = if (request.realamount == "000") {
                 mproxyRemote.POSCheckBalance(encbody!!)
             } else {
+                Log.d("PURCHASE_POS", "Sent Time ${ETLPerform.getCurrentTime()}")
                 mproxyRemote.submitPOSPurchasedDesktop(encbody!!)
             }
             if (mresult == null) return Triple(code, "Empty response", mresponse)
@@ -2341,8 +2347,10 @@ class DashboardRepository(private val context: Context) {
                     return Triple("00", "Done", mresponse)
                     //transfer the reponse to interswitch resoponse yes
                 } else {
+                    Log.d("PURCHASE_POS", "Received Time before Descript ${ETLPerform.getCurrentTime()}")
                     val mes = ETLPerform.decrypt(mresult.body().toString(), api_key!!)
                     mresponse = Gson()?.fromJson(mes, POSTransactionResponse::class.java)
+                    Log.d("PURCHASE_POS", "Received Time ${ETLPerform.getCurrentTime()}")
                     return Triple("00", "Successful", mresponse)
                     //transfer the reponse to interswitch resoponse
                 }
@@ -2367,6 +2375,7 @@ class DashboardRepository(private val context: Context) {
         } catch (e: Exception) {
             msg = "${e.message}"
         }
+        Log.d("PURCHASE_POS", "Received Time ${ETLPerform.getCurrentTime()}")
         return Triple(code, msg, mresponse)
     }
 
