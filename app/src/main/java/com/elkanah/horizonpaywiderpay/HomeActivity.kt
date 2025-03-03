@@ -39,6 +39,7 @@ import com.elkanah.horizonpaywiderpay.adapters.currencyFormatter
 import com.elkanah.horizonpaywiderpay.callbackinterface.*
 import com.elkanah.horizonpaywiderpay.databinding.ActivityHomeBinding
 import com.elkanah.horizonpaywiderpay.etlutil.CustomProgressDialog
+import com.elkanah.horizonpaywiderpay.etlutil.FlatFile
 import com.elkanah.horizonpaywiderpay.factory.SelectAccountFactory
 import com.elkanah.horizonpaywiderpay.modalsheet.AdminLoginDialog
 import com.elkanah.horizonpaywiderpay.modalsheet.BottomSheetPrint
@@ -165,6 +166,7 @@ class HomeActivity : BaseActivity() {
         }
 
         showDialog(msg,"₦$mainAmount".toString(),customerName)
+
     }
 
 
@@ -205,6 +207,7 @@ class HomeActivity : BaseActivity() {
 
     initialisedActions()
 
+
         biding.homeLayoutTwo.mainRecycler.setOnRefreshListener {
             refreshAction()
             biding.homeLayoutTwo.mainRecycler.isRefreshing = false   // reset the SwipeRefreshLayout (stop the loading spinner)
@@ -218,6 +221,15 @@ class HomeActivity : BaseActivity() {
     }
 
     private fun initialisedActions() {
+
+        lifecycleScope.launch {
+            val existingParameterDownload = FlatFile.prefs.pull(WPConvars.existingParameterDownload, "")
+
+            if(existingParameterDownload.isNullOrBlank()){
+                //download param
+                posViewModel.downloadParameter()
+            }
+        }
 
         posViewModel.ListOfBoardMessages.observe(this){
             listofMessages = it
@@ -248,6 +260,7 @@ class HomeActivity : BaseActivity() {
                 is VMEvent.TOASTDIALOG -> showMessage(it.message)
                 is VMEvent.PROGRESSDIALOG -> showProgressBar(it.message, it.flag)
                 is VMEvent.ALERTDIALOG -> processDone(it.message, it.flag)
+                is VMEvent.STOP_PROGRESSDIALOG_DISPLAYERROMSG -> stopProgressDilogAndDisplayMessage(it.flagCode, it.textMessage)
 
                 else -> {}
             }
@@ -1176,6 +1189,42 @@ class HomeActivity : BaseActivity() {
 
     fun Int.dpToPx(displayMetrics: DisplayMetrics): Int {
         return (this * displayMetrics.density).toInt()
+    }
+
+    private fun stopProgressDilogAndDisplayMessage(flagCode: Int?, textMessage: String?) {
+        when(flagCode){
+            1 -> { progressDialog.start(textMessage!!)}
+            0 -> {progressDialog.stop()
+               // if(textMessage!!.contains("Successful")) showDialog(textMessage!!, R.drawable.success_icon)
+                if(!textMessage.isNullOrEmpty()){
+                    showMessage(textMessage!!)
+                    showDialog(textMessage, R.drawable.information_icon)
+                    FlatFile.prefs.push(WPConvars.existingParameterDownload, textMessage)
+                }
+
+            }
+            else -> {}
+        }
+    }
+
+    private fun showDialog(msg:String, img:Int) {
+
+        try{
+            val alert = OkDialog()
+            val boxImage = img //R.drawable.failed_trx
+            val title = "Information"
+            val titleColor = R.color.green
+            val messageColor = R.color.black
+            alert.showDialog(this,boxImage, msg,"", title, "OK",titleColor, messageColor, object :
+                DialogOkBoxCallBackInterface {
+                override fun onOkClick() {
+                    //finish()
+                }
+
+            })
+
+        }catch (ex:Exception){}
+
     }
 
 
