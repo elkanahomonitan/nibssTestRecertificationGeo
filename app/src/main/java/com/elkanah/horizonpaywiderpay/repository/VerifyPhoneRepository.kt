@@ -26,70 +26,73 @@ class VerifyPhoneRepository(private val context: Context) {
 
     private val api_key = BuildConfig.API_KEY
 
-        private val mproxyRemote = WiderpayService.getInstance(context, false, 0)
-        private val mproxyDAOR = WiderpayLocalDB.getInstance(context).widerpayDAO
+    private val mproxyRemote = WiderpayService.getInstance(context, false, 0)
+    private val mproxyDAOR = WiderpayLocalDB.getInstance(context).widerpayDAO
 
-        suspend fun checkPhoneNo(phoneNoModel: PhoneOnly): JsonResponse?
-        {
-                var mresponse:JsonResponse? = null
-                val jsonbodyString:String = Gson().toJson(phoneNoModel)
-                val encbody: String? = ETLPerform.encrypt(jsonbodyString, "", api_key!!, "", "")
-
-                val mresul = mproxyRemote.checkPhoneNumber(encbody!!)
-                if (mresul != null){
-                        if (mresul.isSuccessful){
-                                val mes = ETLPerform.decrypt(mresul.body().toString(), api_key!!)
-                                mresponse = Gson()?.fromJson(mes, JsonResponse::class.java)
-                        }else {
-                                mresponse = JsonResponse("-01", mresul.errorBody().toString())
-                        }
-                }
-                return mresponse
-        }
-
-       suspend fun SendOTP(phoneNoModel: PhoneOnly):JsonResponse?
-       {
-           var mresponse:JsonResponse? = null
-           val jsonbodyString:String = Gson().toJson(phoneNoModel)
-           val encbody: String? = ETLPerform.encrypt(jsonbodyString, "", api_key!!, "", "")
-
-           val mresul = mproxyRemote.sendOTP(encbody!!)
-           if (mresul != null){
-               if (mresul.isSuccessful){
-                   val mes = ETLPerform.decrypt(mresul.body().toString(), api_key!!)
-                   mresponse = Gson()?.fromJson(mes, JsonResponse::class.java)
-               }else {
-                   mresponse = JsonResponse("-01", mresul.errorBody().toString())
-               }
-           }
-           return mresponse;
-       }
-    suspend fun validateOTP(phoneNoModel: PhoneOnly):JsonResponse?
-    {
-        var mresponse:JsonResponse? = null
-        val jsonbodyString:String = Gson().toJson(phoneNoModel)
+    suspend fun checkPhoneNo(phoneNoModel: PhoneOnly): JsonResponse? {
+        var mresponse: JsonResponse? = null
+        val jsonbodyString: String = Gson().toJson(phoneNoModel)
         val encbody: String? = ETLPerform.encrypt(jsonbodyString, "", api_key!!, "", "")
 
-        val requeryService = WiderpayService.getInstance(context, true, 0 )
+        val mresul = mproxyRemote.checkPhoneNumber(encbody!!)
+        if (mresul != null) {
+            if (mresul.isSuccessful) {
+                val mes = ETLPerform.decrypt(mresul.body().toString(), api_key!!)
+                mresponse = Gson()?.fromJson(mes, JsonResponse::class.java)
+            } else {
+                mresponse = JsonResponse("-01", mresul.errorBody().toString())
+            }
+        }
+        return mresponse
+    }
+
+    suspend fun SendOTP(phoneNoModel: PhoneOnly): JsonResponse? {
+        var mresponse: JsonResponse? = null
+        val jsonbodyString: String = Gson().toJson(phoneNoModel)
+        val encbody: String? = ETLPerform.encrypt(jsonbodyString, "", api_key!!, "", "")
+
+        val mresul = mproxyRemote.sendOTP(encbody!!)
+        if (mresul != null) {
+            if (mresul.isSuccessful) {
+                val mes = ETLPerform.decrypt(mresul.body().toString(), api_key!!)
+                mresponse = Gson()?.fromJson(mes, JsonResponse::class.java)
+            } else {
+                mresponse = JsonResponse("-01", mresul.errorBody().toString())
+            }
+        }
+        return mresponse;
+    }
+
+    suspend fun validateOTP(phoneNoModel: PhoneOnly): JsonResponse? {
+        var mresponse: JsonResponse? = null
+        val jsonbodyString: String = Gson().toJson(phoneNoModel)
+        val encbody: String? = ETLPerform.encrypt(jsonbodyString, "", api_key!!, "", "")
+
+        val requeryService = WiderpayService.getInstance(context, true, 0)
         val mresul = requeryService.validateOTP(encbody!!)
-        if (mresul != null){
-            mresponse = if (mresul.isSuccessful){
+        if (mresul != null) {
+            mresponse = if (mresul.isSuccessful) {
                 val mes = ETLPerform.decrypt(mresul.body().toString(), api_key!!)
                 Gson()?.fromJson(mes, JsonResponse::class.java)
-            }else {
+            } else {
                 JsonResponse("-01", mresul.errorBody().toString())
             }
         }
         return mresponse;
     }
-    suspend fun addRegistrationToDAOR(registration: Registration?, api_ID:String?, api_Key:String?):Boolean
-    {
-        var mflag:Boolean = false
+
+    suspend fun addRegistrationToDAOR(
+        registration: Registration?,
+        api_ID: String?,
+        api_Key: String?
+    ): Boolean {
+        var mflag: Boolean = false
         if (registration != null && api_ID != null && api_key != null) {
             registration.id = 1
-            registration.cpin = null; registration.username = null; registration.user_password = null
+            registration.cpin = null; registration.username = null; registration.user_password =
+                null
             registration.api_token = api_Key
-            val mresponse =  mproxyDAOR.addRegistration(registration)
+            val mresponse = mproxyDAOR.addRegistration(registration)
             FlatFile.prefs.push(WPConvars.key_api_id, api_ID)
             FlatFile.prefs.push(WPConvars.widerpay_user_profile, Gson().toJson(registration))
             addBanksIFNotExist()
@@ -97,6 +100,7 @@ class VerifyPhoneRepository(private val context: Context) {
         }
         return mflag
     }
+
     private suspend fun addBanksIFNotExist() {
         try {
             val bankonly = mproxyDAOR.getOneBankOnly()
@@ -108,52 +112,54 @@ class VerifyPhoneRepository(private val context: Context) {
                         val mm = e.message
                     }
                 }
-            }else {
+            } else {
                 /*val mm2 =   getListBankUssd()
                 val mmm  = 7*/
             }
-        }catch (e:Exception){
+        } catch (e: Exception) {
             val mm = e.message
         }
     }
+
     private suspend fun fetchFromAPI(): List<Banks_entity>? {
         var mresponse: List<Banks_entity>? = null
         val request = UserAccount("", "", "user")
-        val jsonbodyString:String = Gson().toJson(request)
+        val jsonbodyString: String = Gson().toJson(request)
         val encbody: String? = ETLPerform.encrypt(jsonbodyString, "", api_key!!, "", "")
         val mresult = mproxyRemote.getAllBanks(encbody!!)
-        if (mresult != null){
+        if (mresult != null) {
             mresponse = if (mresult.isSuccessful) {
                 val mes = ETLPerform.decrypt(mresult.body().toString(), api_key!!)
                 val typeToken = object : TypeToken<List<Banks_entity>>() {}.type
                 Gson()?.fromJson<List<Banks_entity>>(mes, typeToken)
-            }else{
+            } else {
                 null
             }
         }
-        return  mresponse
+        return mresponse
     }
-   suspend fun checkEmailIfExist(value: String?): JsonResponse? {
-        var mresponse:JsonResponse? = null
+
+    suspend fun checkEmailIfExist(value: String?): JsonResponse? {
+        var mresponse: JsonResponse? = null
         val model = PhoneOnly("", "", value, "")
 
-        val jsonbodyString:String = Gson().toJson(model)
+        val jsonbodyString: String = Gson().toJson(model)
         val encbody: String? = ETLPerform.encrypt(jsonbodyString, "", api_key!!, "", "")
 
         val mresul = mproxyRemote.checkEmailIfExist(encbody!!)
-        if (mresul != null){
-            mresponse = if (mresul.isSuccessful){
+        if (mresul != null) {
+            mresponse = if (mresul.isSuccessful) {
                 val mes = ETLPerform.decrypt(mresul.body().toString(), api_key!!)
                 Gson()?.fromJson(mes, JsonResponse::class.java)
-            }else {
+            } else {
                 JsonResponse("-E01", mresul.raw().message)
             }
         }
-        return  mresponse
+        return mresponse
     }
 
     fun landScape(v_main: LinearLayout, v_one: View, v_two: View, v_three: View, mFlag: Int) {
-        when(mFlag){
+        when (mFlag) {
             0 -> {
                 //Toast.makeText(this, "landscape", Toast.LENGTH_SHORT).show();
                 val mainMe: LinearLayout = v_main
@@ -172,6 +178,7 @@ class VerifyPhoneRepository(private val context: Context) {
                 layoutParamsTwo.gravity = ConstraintLayout.LayoutParams.END
                 viewTwo.layoutParams = layoutParamsTwo
             }
+
             1 -> {
                 val mainMe: LinearLayout = v_main
                 mainMe.orientation = LinearLayout.HORIZONTAL
@@ -199,7 +206,7 @@ class VerifyPhoneRepository(private val context: Context) {
 
 
     fun portScape(v_main: LinearLayout, v_one: View, v_two: View, v_three: View, mFlag: Int) {
-        when(mFlag){
+        when (mFlag) {
 
             0 -> {
                 //Toast.makeText(this, "portrait", Toast.LENGTH_SHORT).show();
@@ -218,6 +225,7 @@ class VerifyPhoneRepository(private val context: Context) {
                 layoutParamsTwo.weight = 3.0f
                 viewTwo.layoutParams = layoutParamsTwo
             }
+
             1 -> {
                 val mainMe: LinearLayout = v_main
                 mainMe.orientation = LinearLayout.VERTICAL

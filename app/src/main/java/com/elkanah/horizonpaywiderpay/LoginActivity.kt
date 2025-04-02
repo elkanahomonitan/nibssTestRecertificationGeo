@@ -40,6 +40,7 @@ import com.elkanah.horizonpaywiderpay.repository.LoginRepository
 import com.elkanah.horizonpaywiderpay.services.MyForegroundService
 import com.elkanah.horizonpaywiderpay.viewmodels.LoginViewModel
 import com.elkanah.horizonpaywiderpay.viewmodels.viewModelEvent.VMEvent
+import com.google.firebase.FirebaseApp
 import com.horizonpay.smartpossdk.aidl.printer.IAidlPrinter
 import java.util.*
 
@@ -92,6 +93,7 @@ class LoginActivity : AppCompatActivity() {
 
 
         askNotificationPermission()
+
         initialisedActions()
 
         biding.textOne.setTextColor(Color.WHITE)

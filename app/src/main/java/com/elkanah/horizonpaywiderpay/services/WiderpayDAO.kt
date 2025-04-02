@@ -134,6 +134,23 @@ interface WiderpayDAO {
     @Query("SELECT DISTINCT * FROM VasCustomerBase GROUP BY customerID")
     suspend fun getVasCustomerBaseAll(): List<VasCustomerBase>?
 
+    @Query("SELECT COUNT(*) FROM InventoryProductCategory WHERE customerId = :customerId AND categoryName = :categoryName")
+    suspend fun isCategoryExists(customerId: String, categoryName: String): Int
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun addInventoryProductCategory(productCategory: InventoryProductCategory):Long
+
+    @Query("SELECT * FROM InventoryProductCategory WHERE customerId = :id ORDER BY categoryName")
+    suspend fun getProdCategoriesList(id: String): List<InventoryProductCategory>?
+
+    @Query("SELECT COUNT(*) FROM InventoryProducts WHERE customerID = :customerId AND productName = :productName")
+    suspend fun isProductExists(customerId: String, productName: String): Int
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun addInventoryProduct(product: InventoryProducts):Long
+
+    @Query("SELECT * FROM InventoryProducts WHERE customerID = :id ORDER BY productName")
+    suspend fun getProductsList(id: String): List<InventoryProducts>?
+
+
 
 
 }

@@ -797,6 +797,8 @@ class SelectAccountViewModel(private val mproxy: DashboardRepository): ViewModel
         val mflagStatus:Boolean = mproxy.injectMasterkeyAndEpin();
         _viewModelEvent.value = VMEvent.STOP_PROGRESSDIALOG_DISPLAYERROMSG(0, "Terminal downloaded parameters successfully.")
     }
+
+
     private fun downloadParameterOnline(payload: DownloadParameterModel, defaultprocessor: Int?) {
            _viewModelEvent.value = VMEvent.PROGRESSDIALOG("Please wait...", 1)
             job = viewModelScope.launch {
@@ -1385,6 +1387,10 @@ class SelectAccountViewModel(private val mproxy: DashboardRepository): ViewModel
     }
     fun  navigateToEnablePinAccess(){
         viewModelEvent.value = VMEvent.NAVIGATETOACTIVITY("navigateToEnablePinAccess", 10)
+    }
+
+    fun  navigateToInventory(){
+        viewModelEvent.value = VMEvent.NAVIGATETOACTIVITY("navigateToInventory", 19)
     }
 
     private fun isPinAccessSelectedOOLd(option: String): Boolean {

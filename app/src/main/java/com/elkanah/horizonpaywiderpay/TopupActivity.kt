@@ -109,27 +109,38 @@ class TopupActivity : BaseActivity() {
     private fun showNextScreen(activityName: String?, flag: Int?) {
         when(flag){
             1 -> showFinalStage()
-            2 -> showBottomSheetVasProductFromBiller()
+            2 -> activityName?.let { showBottomSheetVasProductFromBiller(it) }
             else -> {}
 
         }
     }
-    private fun showBottomSheetVasProductFromBiller() {
-        var bottomSheet : BottomSheetProduct? = null
-        try{
-            val adapter = VasProductAdapter(topupViewModel.p_productListSelectedByBillerID.value!!, object:
-                VasProductCallBackInterface {
-               override fun onItemClick(vasProduct: VasProductFromBiller) {
-                    topupViewModel.setVasProductSelected(vasProduct)
-                    if (bottomSheet != null && bottomSheet?.isHidden == false){
+    private var bottomSheet: BottomSheetProduct? = null
+    private fun showBottomSheetVasProductFromBiller(name:String) {
+        try {
+            // 🔹 Close existing BottomSheet if it's open
+            bottomSheet?.dismiss()
+            bottomSheet = null  // Ensure reference is cleared
+
+            val adapter = VasProductAdapter(
+                topupViewModel.p_productListSelectedByBillerID.value!!,
+                object : VasProductCallBackInterface {
+                    override fun onItemClick(vasProduct: VasProductFromBiller) {
+                        topupViewModel.setVasProductSelected(vasProduct)
                         bottomSheet?.dismiss()
                     }
                 }
-            })
-            bottomSheet = BottomSheetProduct(adapter, topupViewModel.p_productListSelectedByBillerID.value!!)
-            bottomSheet.isCancelable = false
-            bottomSheet.show(supportFragmentManager, "ModalBottomSheet")
-        }catch (ex:Exception){}
+            )
+
+            if(!name.isNullOrEmpty() && name.equals("refreshList")){toastMessage("List updated successfully.")}
+
+            // 🔹 Create a new BottomSheetProduct instance
+            bottomSheet = BottomSheetProduct(this, adapter, topupViewModel.p_productListSelectedByBillerID.value!!)
+            bottomSheet?.isCancelable = false
+            bottomSheet?.show(supportFragmentManager, "ModalBottomSheet")
+
+        } catch (ex: Exception) {
+            ex.printStackTrace()  // 🔹 Log errors instead of swallowing them
+        }
     }
     private fun showFinalStage() {
             val bottomSheet = BottomSheetTopup(topupViewModel)

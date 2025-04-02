@@ -32,6 +32,7 @@ public class MyApplication extends Application {
     public void onCreate() {
         super.onCreate();
 
+
         // Initialize FlatFile
         FlatFile.initialize(this);
 

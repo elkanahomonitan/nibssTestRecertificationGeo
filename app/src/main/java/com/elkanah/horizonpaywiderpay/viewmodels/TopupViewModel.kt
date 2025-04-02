@@ -85,6 +85,9 @@ class TopupViewModel(private val mproxy: DashboardRepository): ViewModel() {
     private val _viewModelEvent = SingleLiveEvent<VMEvent>()
     val viewModelEvent: SingleLiveEvent<VMEvent>
         get() = _viewModelEvent
+
+    private val _isProductItemsUpdated = MutableLiveData<Boolean>()
+    val isProductItemsUpdated: LiveData<Boolean> get() = _isProductItemsUpdated
     init {
         payAmount.value = "PAY"; p_payment_type.value = Payment_Method.WALLET ; payBtnVisibility.value = false; selectDataDisabled.value = true; selectAmountBoxDisable.value = true
         radio_checked.value = R.id.mtn_checked; p_meter_text.value = "Enter meter number"; p_meter_label.value = "Meter Number" ; p_amountDisabledEdit.value = true
@@ -389,18 +392,22 @@ class TopupViewModel(private val mproxy: DashboardRepository): ViewModel() {
         if (radio_checked.value == R.id.ninemobile_checked) p_network_selected.value = Vas_VTU.NINE_MOBILE.name
     }
 
-    fun populateProductItems(){
+
+    fun populateProductItems(flag:Boolean){
         val BillerID = getBillerIDByNetworkSelected()
-        proceedToGetProductFromBillerID(BillerID)
+        proceedToGetProductFromBillerID(BillerID, flag)
+
+        // Notify observers that the operation is done
+        _isProductItemsUpdated.postValue(true)
 
     }
     fun utility_populateProductItems(){
         _viewModelEvent.value = VMEvent.NAVIGATETOACTIVITY("populate product", 2)
     }
 
-    private fun proceedToGetProductFromBillerID(billerID: Int) {
+    private fun proceedToGetProductFromBillerID(billerID: Int, flag:Boolean) {
             job = viewModelScope.launch {
-                mproxy.ProcessedToGetBillerByLocalOrRemote(billerID, _viewModelEvent, p_productListSelectedByBillerID)
+                mproxy.ProcessedToGetBillerByLocalOrRemote(billerID, _viewModelEvent, p_productListSelectedByBillerID, flag)
             }
     }
 
@@ -412,10 +419,10 @@ class TopupViewModel(private val mproxy: DashboardRepository): ViewModel() {
         _viewModelEvent.value = VMEvent.NAVIGATETOACTIVITY("BottomSheetBeneficiaries", 4)
     }
 
-    fun setVasBillerSelected(vasBiller: VasBillerFromGroup) {
+    fun setVasBillerSelected(vasBiller: VasBillerFromGroup, flag: Boolean) {
         p_vasBillerSelected.value = vasBiller
         p_selectedBillerName.value = p_vasBillerSelected.value?.billername!!
-        proceedToGetProductFromBillerID(p_vasBillerSelected.value?.billerID!!)
+        proceedToGetProductFromBillerID(p_vasBillerSelected.value?.billerID!!, flag)
     }
 
     private fun getBillerIDByNetworkSelected(): Int {

@@ -7,6 +7,7 @@ import android.media.MediaPlayer
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
+import android.util.Log
 import android.view.KeyEvent
 import android.view.View
 import android.widget.TextView
@@ -51,6 +52,8 @@ class PurchaseActivity : AppCompatActivity() {
     private var msg: String = ""
     private var mediaPlayer: MediaPlayer? = null
     private lateinit var sharedPref: SharedPreferences
+    private var transactionType: String = ""
+    private var  amount:String ="0"
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -61,7 +64,10 @@ class PurchaseActivity : AppCompatActivity() {
 
         root = biding.root
         repoMaster = DashboardRepository(this)
-        posViewModel = ViewModelProvider(this, SelectAccountFactory(repoMaster)).get(SelectAccountViewModel::class.java)
+        posViewModel = ViewModelProvider(
+            this,
+            SelectAccountFactory(repoMaster)
+        ).get(SelectAccountViewModel::class.java)
 
         //textView = biding.fragmentOne.mainAmount
         biding.vmSelectAccount = posViewModel
@@ -69,14 +75,16 @@ class PurchaseActivity : AppCompatActivity() {
 
         sharedPref = this.getSharedPreferences(WPConvars.socket_information, Context.MODE_PRIVATE)
 
-        val amount = intent.getStringExtra("amount")
+        amount = intent.getStringExtra("amount") ?: "0"
+        transactionType = intent.getStringExtra(WPConvars.transactionType) ?: ""
+        Log.e("CartManager", "Transaction Type: $transactionType")
         if (amount != null) {
             //posViewModel.setAmount("200", "63463646346364")
             updateUIWithMessage(amount)
-        }else{
+        } else {
             //I alway change this section inorder to test
-             //posViewModel.setAmount("2", "63463646346364")
-             updateUIWithMessage("0")
+            //posViewModel.setAmount("2", "63463646346364")
+            updateUIWithMessage("0")
         }
 
         initialisedActions()
@@ -84,110 +92,149 @@ class PurchaseActivity : AppCompatActivity() {
         mediaPlayer = MediaPlayer.create(this, R.raw.click_sound)
         if (mediaPlayer?.isPlaying == true) {
             //mediaPlayer?.stop() //mediaPlayer?.prepare()
-        }else{ //mediaPlayer?.start()
+        } else { //mediaPlayer?.start()
         }
 
     }
 
     private fun initialisedActions() {
         posViewModel.viewModelEvent.observe(this, Observer {
-            when(it)
-            {
+            when (it) {
                 is VMEvent.NAVIGATETOACTIVITY -> showNextScreen(it.activityName, it.flag)
                 is VMEvent.TOASTDIALOG -> {
-                    Toast.makeText(this, it.message, Toast.LENGTH_LONG).show() }
+                    Toast.makeText(this, it.message, Toast.LENGTH_LONG).show()
+                }
+
                 is VMEvent.PROGRESSDIALOG -> showProgressBar(it.message, it.flag)
-                is VMEvent.STOP_PROGRESSDIALOG_DISPLAYERROMSG -> stopProgressDilogAndDisplayMessage(it.flagCode, it.textMessage)
-                is VMEvent.STOP_PROGRESSDIALOG_DISPLAYRESPONSE -> stopProgressDilogAndDisplayReceipt(it.flagCode, it.response)
+                is VMEvent.STOP_PROGRESSDIALOG_DISPLAYERROMSG -> stopProgressDilogAndDisplayMessage(
+                    it.flagCode,
+                    it.textMessage
+                )
+
+                is VMEvent.STOP_PROGRESSDIALOG_DISPLAYRESPONSE -> stopProgressDilogAndDisplayReceipt(
+                    it.flagCode,
+                    it.response
+                )
                 //is VMEvent.SHOW_RECEIPT -> showReceiptDialog(it.history)
-                is VMEvent.PROCESSDONEDIALOG -> processDone(it.messageone,it.messagetwo)
+                is VMEvent.PROCESSDONEDIALOG -> processDone(it.messageone, it.messagetwo)
                 else -> {}
             }
         })
     }
 
-    private fun showMessage(message: String){
+    private fun showMessage(message: String) {
         Toast.makeText(this, message, Toast.LENGTH_SHORT).show()
     }
+
     private fun showNextScreen(activityName: String?, flag: Int?) {
-        when(flag){
+        when (flag) {
             1 -> {
                 val intent = Intent(this, SettingsActivity::class.java)
                 //intent.flags = Intent.FLAG_ACTIVITY_CLEAR_TASK or Intent.FLAG_ACTIVITY_NEW_TASK
                 startActivity(intent)
             }
+
             2 -> {}
             else -> {}
         }
     }
 
     private fun showProgressBar(message: String, flag: Int?) {
-        when(flag){
-            1 -> {progressDialog.start(message); BroadcastReceiverManager.setIsProcessing(true)}
-            0 -> {progressDialog.stop(); BroadcastReceiverManager.setIsProcessing(false)}
+        when (flag) {
+            1 -> {
+                progressDialog.start(message); BroadcastReceiverManager.setIsProcessing(true)
+            }
+
+            0 -> {
+                progressDialog.stop(); BroadcastReceiverManager.setIsProcessing(false)
+            }
+
             else -> {}
         }
     }
+
     private fun stopProgressDilogAndDisplayMessage(flagCode: Int?, textMessage: String?) {
-        if (progressDialog != null){progressDialog.stop()}
+        if (progressDialog != null) {
+            progressDialog.stop()
+        }
         BroadcastReceiverManager.setIsProcessing(false)
         if (textMessage != null) {
             failedResponse(POSTransactionResponse(), textMessage)
         }
     }
 
-    private fun stopProgressDilogAndDisplayReceipt(flagCode: Int?, response: POSTransactionResponse) {
-        try{
-            if (progressDialog != null){progressDialog.stop()}
+    private fun stopProgressDilogAndDisplayReceipt(
+        flagCode: Int?,
+        response: POSTransactionResponse
+    ) {
+        try {
+            if (progressDialog != null) {
+                progressDialog.stop()
+            }
             BroadcastReceiverManager.setIsProcessing(false)
-            if(response.amount.isNullOrBlank()) response.amount = "0"
-            if (progressDialog != null)  progressDialog.stop()
-            if(response.amount.isNullOrBlank()) response.amount = "0"
-            if(response.rrn.isNullOrBlank()) response.rrn= "0"
-            if(!response.responseDescription.isNullOrBlank() && !response.amount.isNullOrBlank() && !response.rrn.isNullOrBlank()){
+            if (response.amount.isNullOrBlank()) response.amount = "0"
+            if (progressDialog != null) progressDialog.stop()
+            if (response.amount.isNullOrBlank()) response.amount = "0"
+            if (response.rrn.isNullOrBlank()) response.rrn = "0"
+            if (!response.responseDescription.isNullOrBlank() && !response.amount.isNullOrBlank() && !response.rrn.isNullOrBlank()) {
                 showReceiptDialog(response)
                 runOnUiThread {
                     updateUIWithMessage("0")
                     repoMaster.sharedPreferencesManager.saveString(WPConvars.previous_amount, "0")
                 }
                 lifecycleScope.launch {
-                    val description = response.responseDescription ; val rrn = response.rrn
+                    val description = response.responseDescription;
+                    val rrn = response.rrn
                     if (!description.isNullOrEmpty() && !rrn.isNullOrEmpty()) {
                         //repoMaster.logOnlineFB(rrn + "_" + description, 0, "POSTransactionResponse")
                     }
                 }
- /*               var intent = Intent(this@PurchaseActivity, PaymentReceiptActivity::class.java)
-                intent.putExtra(WPConvars.receipt, response)
-                intent.putExtra(WPConvars.receipt_view_type, "1")
-                startActivity(intent)
-                finish()*/
+                /*               var intent = Intent(this@PurchaseActivity, PaymentReceiptActivity::class.java)
+                               intent.putExtra(WPConvars.receipt, response)
+                               intent.putExtra(WPConvars.receipt_view_type, "1")
+                               startActivity(intent)
+                               finish()*/
 
-            }else{
+            } else {
                 failedResponse(response, "")
             }
-        }catch (ex:Exception){}
+        } catch (ex: Exception) {
+        }
     }
 
-    private fun processDone(balance: String, pan:String){
-        try{
-            if (progressDialog != null){progressDialog.stop()}
-            if(!balance.isNullOrBlank()){
+    private fun processDone(balance: String, pan: String) {
+        try {
+            if (progressDialog != null) {
+                progressDialog.stop()
+            }
+            if (!balance.isNullOrBlank()) {
                 val alert = OkDialog()
                 val boxImage = R.drawable.ic_naira
                 val titleColor = R.color.purple
                 val messageColor = R.color.black
-                val message = balance; val title =  posViewModel?.accountBalanceTitle?.value  //"Account Balance"
+                val message = balance;
+                val title = posViewModel?.accountBalanceTitle?.value  //"Account Balance"
                 val panMasked = "Masked PAN:\n$pan"
-                alert.showDialog(this,boxImage, message, panMasked, title, "OK",titleColor,messageColor, object :
-                    DialogOkBoxCallBackInterface {
-                    override fun onOkClick() {
-                        //showDashboard(activityName)
-                        finish()
-                    }
+                alert.showDialog(
+                    this,
+                    boxImage,
+                    message,
+                    panMasked,
+                    title,
+                    "OK",
+                    titleColor,
+                    messageColor,
+                    object :
+                        DialogOkBoxCallBackInterface {
+                        override fun onOkClick() {
+                            //showDashboard(activityName)
+                            finish()
+                        }
 
-                })
+                    })
             }
-        }catch (ex:Exception){}
+        } catch (ex: Exception) {
+        }
         // if(!message.isNullOrBlank()){Toast.makeText(this, message, Toast.LENGTH_SHORT).show()}
     }
 
@@ -201,46 +248,57 @@ class PurchaseActivity : AppCompatActivity() {
     }
 
     private fun updateUIWithMessage(message: String) {
-      if (repoMaster.isNumericOrDouble(message)) {
+        if (repoMaster.isNumericOrDouble(message)) {
 
-          GlobalScope.launch(Dispatchers.IO) {
-              withContext(Dispatchers.Main) {
-                  val paymentRef = sharedPref.getString(WPConvars.payment_ref, "0")
-                  posViewModel.setAmount(message,paymentRef)
-                  //println("updateUIWithMessage Setting amount ${message + "--" + paymentRef}")
-              }
-          }
+            GlobalScope.launch(Dispatchers.IO) {
+                withContext(Dispatchers.Main) {
+                    val paymentRef = sharedPref.getString(WPConvars.payment_ref, "0")
+                    posViewModel.setAmount(message, paymentRef)
+                    //println("updateUIWithMessage Setting amount ${message + "--" + paymentRef}")
+                }
+            }
 
         } else {
             showSnack(biding.mainme, message)
         }
     }
 
-    private fun showDialog(msg:String) {
+    private fun showDialog(msg: String) {
 
-        try{
+        try {
             val alert = OkDialog()
             val boxImage = R.drawable.failed_trx
             val title = "Information"
             val titleColor = R.color.green
             val messageColor = R.color.black
-            alert.showDialog(this,boxImage, msg,"", title,"OK", titleColor, messageColor, object :
-                DialogOkBoxCallBackInterface {
-                override fun onOkClick() {
-                    //showDashboard(activityName)
-                }
+            alert.showDialog(
+                this,
+                boxImage,
+                msg,
+                "",
+                title,
+                "OK",
+                titleColor,
+                messageColor,
+                object :
+                    DialogOkBoxCallBackInterface {
+                    override fun onOkClick() {
+                        //showDashboard(activityName)
+                    }
 
-            })
-            if (progressDialog != null)  progressDialog.stop()
-        }catch (ex:Exception){}
+                })
+            if (progressDialog != null) progressDialog.stop()
+        } catch (ex: Exception) {
+        }
 
     }
-    private fun showReceiptDialog(his: POSTransactionResponse){
-        try{
-            if (progressDialog != null)  progressDialog.stop()
+
+    private fun showReceiptDialog(his: POSTransactionResponse) {
+        try {
+            if (progressDialog != null) progressDialog.stop()
             val alert = OkDialog()
             val responseCode = his.responseCode
-            val title = when (responseCode) {
+            var title = when (responseCode) {
                 "00" -> "Payment Approved"
                 "P01" -> "Payment Pending"
                 else -> "Payment Failed"
@@ -261,56 +319,104 @@ class PurchaseActivity : AppCompatActivity() {
                     else -> R.color.red
                 }
             val messageColor = R.color.black
-            alert.showDialog(this,boxImage, msg,"", title,"View Receipt",titleColor, messageColor, object :
-                DialogOkBoxCallBackInterface {
-                override fun onOkClick() {
-                    //showDashboard(activityName)
-                    var intent = Intent(this@PurchaseActivity, PaymentReceiptActivity::class.java)
-                    intent.putExtra(WPConvars.receipt, his)
-                    intent.putExtra(WPConvars.receipt_view_type, "1")
-                    startActivity(intent)
-                    finish()
-                }
 
-            })
-        }catch (ex:Exception){}
+            val transactionData = when (responseCode) {
+                "00" -> "Transaction Successful"
+                "P01" -> "Transaction Pending"
+                else -> "Transaction Failed"
+            }
 
+            if (transactionType.isNotEmpty() && transactionType.equals(TransactionType.INVENTORY.name)) {
+                title = "Order Receipt"
+            }
+
+            alert.showDialog(
+                this,
+                boxImage,
+                msg,
+                "",
+                title,
+                "View Receipt",
+                titleColor,
+                messageColor,
+                object :
+                    DialogOkBoxCallBackInterface {
+                    override fun onOkClick() {
+                        transactionType = intent.getStringExtra(WPConvars.transactionType) ?: "Unknown"
+                        if(transactionType.isNotEmpty() && transactionType.equals(TransactionType.INVENTORY.name)){
+
+                            val amt  = amount?.toDoubleOrNull()
+                            //val amount = intent.getDoubleExtra("amount", 0.0)
+                            Log.e("CartManager", "Transaction Type: $transactionType")
+                            Log.e("CartManager", "Amount: $amount")
+
+                            // Simulate a successful payment (replace with actual payment logic)
+                            // For demo purposes, we'll assume the payment is successful
+                            val discount = intent.getDoubleExtra(WPConvars.transactionDiscount, 0.0) // Pass discount if available
+                            val intent = Intent(this@PurchaseActivity, OrderReceiptActivity::class.java).apply {
+                                putExtra("amount", amt)
+                                putExtra(WPConvars.transactionData, transactionData)
+                                putExtra(WPConvars.transactionDiscount, discount)
+                                putExtra(WPConvars.transactionType, TransactionType.POS.name)
+                            }
+                            startActivity(intent)
+                            finish()
+                        }else{
+                            //showDashboard(activityName)
+                            var intent =
+                                Intent(this@PurchaseActivity, PaymentReceiptActivity::class.java)
+                            intent.putExtra(WPConvars.receipt, his)
+                            intent.putExtra(WPConvars.receipt_view_type, "1")
+                            startActivity(intent)
+                            finish()
+                        }
+
+                    }
+
+                })
+        } catch (ex: Exception) {
+        }
 
 
     }
 
-    private fun failedResponse(response:POSTransactionResponse, textMsg:String){
-       try{
-           val amt = sharedPref.getString(WPConvars.previous_amount, "0")
-           val payref = sharedPref.getString(WPConvars.payment_ref, "0")
-           val textMessage = response.responseDescription ?: textMsg
-           val failedResponse = POSTransactionResponse()
-           failedResponse.accountType = response.accountType ?: "00"
-           failedResponse.responseCode = response.responseCode ?: "X01"
-           failedResponse.responseDescription = response.responseDescription ?: textMsg
-           failedResponse.rrn = response.rrn ?: "000000000000"
-           failedResponse.amount = amt
-           failedResponse.transRef = payref
+    private fun failedResponse(response: POSTransactionResponse, textMsg: String) {
+        try {
+            val amt = sharedPref.getString(WPConvars.previous_amount, "0")
+            val payref = sharedPref.getString(WPConvars.payment_ref, "0")
+            val textMessage = response.responseDescription ?: textMsg
+            val failedResponse = POSTransactionResponse()
+            failedResponse.accountType = response.accountType ?: "00"
+            failedResponse.responseCode = response.responseCode ?: "X01"
+            failedResponse.responseDescription = response.responseDescription ?: textMsg
+            failedResponse.rrn = response.rrn ?: "000000000000"
+            failedResponse.amount = amt
+            failedResponse.transRef = payref
 
-           //sendToWeb(failedResponse, textMessage!!,false)
-           //showMessage(textMessage!!)
-           showDialog(textMessage!!)
-           //updateUIWithMessage("0")
-           showSnack(biding.mainme, textMessage)
-       }catch (ex:Exception){}
+            //sendToWeb(failedResponse, textMessage!!,false)
+            //showMessage(textMessage!!)
+            showDialog(textMessage!!)
+            //updateUIWithMessage("0")
+            showSnack(biding.mainme, textMessage)
+        } catch (ex: Exception) {
+        }
     }
-    private fun sendToWeb(response: POSTransactionResponse?, msg:String, flag:Boolean){
+
+    private fun sendToWeb(response: POSTransactionResponse?, msg: String, flag: Boolean) {
         val webSocketManager = WebSocketManager.getInstance()
         //Send to web
-        if(webSocketManager.isWebSocketConnected()){
+        if (webSocketManager.isWebSocketConnected()) {
 
-                val deviceSN = repoMaster.sharedPreferencesManager.getStringSocket(WPConvars.device_serial,"")
-                val jsonMsgData= Gson().toJson(response)
-                val webSocketMessage = WebSocketMessage("join", deviceSN, jsonMsgData)
-                val jsonMessage = Gson().toJson(webSocketMessage)
-                webSocketManager.sendMessage(jsonMessage)
+            val deviceSN =
+                repoMaster.sharedPreferencesManager.getStringSocket(WPConvars.device_serial, "")
+            val jsonMsgData = Gson().toJson(response)
+            val webSocketMessage = WebSocketMessage("join", deviceSN, jsonMsgData)
+            val jsonMessage = Gson().toJson(webSocketMessage)
+            webSocketManager.sendMessage(jsonMessage)
 
-        }else{showSnack(biding.mainme, "Not connected to server.") }
+        } else {
+            showSnack(biding.mainme, "Not connected to server.")
+        }
     }
 
     private fun runOnUiThread(action: () -> Unit) {
@@ -319,13 +425,11 @@ class PurchaseActivity : AppCompatActivity() {
 
     override fun dispatchKeyEvent(event: KeyEvent?): Boolean {
         if (event?.keyCode == KeyEvent.KEYCODE_ENTER && event.action == KeyEvent.ACTION_UP) {
-           posViewModel.startPOSTransaction()
+            posViewModel.startPOSTransaction()
             return true
         }
         return super.dispatchKeyEvent(event)
     }
-
-
 
 
 }

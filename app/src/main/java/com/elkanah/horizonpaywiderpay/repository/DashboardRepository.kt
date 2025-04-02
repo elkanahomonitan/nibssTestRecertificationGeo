@@ -58,7 +58,6 @@ import javax.net.ssl.SSLException
 import kotlin.random.Random
 
 
-
 class DashboardRepository(private val context: Context) {
 
     var sharedPreferencesManager: SharedPreferencesManager = SharedPreferencesManager(context)
@@ -311,8 +310,10 @@ class DashboardRepository(private val context: Context) {
         return mresponse;
     }
 
-    suspend fun submitWiderpayTransferrequest(request: TransferModel?, api_token: String?): JsonResponse?
-    {
+    suspend fun submitWiderpayTransferrequest(
+        request: TransferModel?,
+        api_token: String?
+    ): JsonResponse? {
         var mresponse: JsonResponse? = null; request?.ipAddress = pri_mobile_mac
         val jsonbodyString: String = Gson().toJson(request)
         val encbody: String? = ETLPerform.encrypt(
@@ -339,12 +340,38 @@ class DashboardRepository(private val context: Context) {
                 }
             }
         } catch (e: IOException) {
-            when (e){
-                is SocketTimeoutException -> { mresponse = JsonResponse("P01", "Transaction timed out after 20 seconds.");}
-                is SSLException -> {mresponse = JsonResponse("P01", "(SSL Exception)Transaction timed out after 20 seconds.");}
-                is ConnectException -> {mresponse = JsonResponse("P01", "(Connection Exception)Transaction timed out after 20 seconds.");}
-                is UnknownHostException -> {mresponse = JsonResponse("P01", "(UnknownHostException Exception)Transaction timed out after 20 seconds.");}
-                else -> {mresponse = JsonResponse("P01", "(Other Network Exception)Transaction timed out after 20 seconds.");}
+            when (e) {
+                is SocketTimeoutException -> {
+                    mresponse = JsonResponse("P01", "Transaction timed out after 20 seconds.");
+                }
+
+                is SSLException -> {
+                    mresponse = JsonResponse(
+                        "P01",
+                        "(SSL Exception)Transaction timed out after 20 seconds."
+                    );
+                }
+
+                is ConnectException -> {
+                    mresponse = JsonResponse(
+                        "P01",
+                        "(Connection Exception)Transaction timed out after 20 seconds."
+                    );
+                }
+
+                is UnknownHostException -> {
+                    mresponse = JsonResponse(
+                        "P01",
+                        "(UnknownHostException Exception)Transaction timed out after 20 seconds."
+                    );
+                }
+
+                else -> {
+                    mresponse = JsonResponse(
+                        "P01",
+                        "(Other Network Exception)Transaction timed out after 20 seconds."
+                    );
+                }
             }
         } catch (e: Exception) {
             mresponse = JsonResponse("505", e.message)
@@ -352,7 +379,10 @@ class DashboardRepository(private val context: Context) {
         return mresponse
     }
 
-    suspend fun submitInstanceTransferrequest(request: TransferModel?, api_token: String?): JsonResponse? {
+    suspend fun submitInstanceTransferrequest(
+        request: TransferModel?,
+        api_token: String?
+    ): JsonResponse? {
         var mresponse: JsonResponse? = null; request?.ipAddress = pri_mobile_mac
         val jsonbodyString: String = Gson().toJson(request)
         val encbody: String? = ETLPerform.encrypt(
@@ -379,12 +409,38 @@ class DashboardRepository(private val context: Context) {
                 }
             }
         } catch (e: IOException) {
-            when (e){
-                is SocketTimeoutException -> { mresponse = JsonResponse("P01", "Transaction timed out after 20 seconds.");}
-                is SSLException -> {mresponse = JsonResponse("P01", "(SSL Exception)Transaction timed out after 20 seconds.");}
-                is ConnectException -> {mresponse = JsonResponse("P01", "(Connection Exception)Transaction timed out after 20 seconds.");}
-                is UnknownHostException -> {mresponse = JsonResponse("P01", "(UnknownHostException Exception)Transaction timed out after 20 seconds.");}
-                else -> {mresponse = JsonResponse("P01", "(Other Network Exception)Transaction timed out after 20 seconds.");}
+            when (e) {
+                is SocketTimeoutException -> {
+                    mresponse = JsonResponse("P01", "Transaction timed out after 20 seconds.");
+                }
+
+                is SSLException -> {
+                    mresponse = JsonResponse(
+                        "P01",
+                        "(SSL Exception)Transaction timed out after 20 seconds."
+                    );
+                }
+
+                is ConnectException -> {
+                    mresponse = JsonResponse(
+                        "P01",
+                        "(Connection Exception)Transaction timed out after 20 seconds."
+                    );
+                }
+
+                is UnknownHostException -> {
+                    mresponse = JsonResponse(
+                        "P01",
+                        "(UnknownHostException Exception)Transaction timed out after 20 seconds."
+                    );
+                }
+
+                else -> {
+                    mresponse = JsonResponse(
+                        "P01",
+                        "(Other Network Exception)Transaction timed out after 20 seconds."
+                    );
+                }
             }
         } catch (e: Exception) {
             mresponse = JsonResponse("505", e.message)
@@ -551,7 +607,11 @@ class DashboardRepository(private val context: Context) {
         return PosDeviceInitializationResult(false, Bundle())
     }
 
-    fun startPOSTransaction(viewModelEvent: SingleLiveEvent<VMEvent>, _emvData: EmvCardData, posInterface: EmvCallbackInterface) {
+    fun startPOSTransaction(
+        viewModelEvent: SingleLiveEvent<VMEvent>,
+        _emvData: EmvCardData,
+        posInterface: EmvCallbackInterface
+    ) {
         payProcessor = PayProcessor(mCardReader, mEmvL2, mPinPad);
         emvData = _emvData
         _viewModelEvent = viewModelEvent
@@ -688,9 +748,7 @@ class DashboardRepository(private val context: Context) {
                         _posInterface.emvReceivedFail(-1, "Transaction timeout or canceled")
                         stopEmvProcess()
                         return@launch
-                    }
-                    else if (creditCard?.pin.isNullOrEmpty() && creditCard?.offLinePIN.isNullOrBlank() )
-                    {
+                    } else if (creditCard?.pin.isNullOrEmpty() && creditCard?.offLinePIN.isNullOrBlank()) {
                         _viewModelEvent.value = VMEvent.STOP_PROGRESSDIALOG_DISPLAYERROMSG(
                             0,
                             "Transaction Canceled: PIN Not Entered."
@@ -698,8 +756,7 @@ class DashboardRepository(private val context: Context) {
                         _posInterface.emvReceivedFail(-1, "Transaction Canceled: PIN Not Entered.")
                         stopEmvProcess()
                         return@launch
-                    }
-                    else if (result == TransactionResultCode.DECLINED_BY_OFFLINE || result == TransactionResultCode.APPROVED_BY_ONLINE || result == TransactionResultCode.APPROVED_BY_OFFLINE) {
+                    } else if (result == TransactionResultCode.DECLINED_BY_OFFLINE || result == TransactionResultCode.APPROVED_BY_ONLINE || result == TransactionResultCode.APPROVED_BY_OFFLINE) {
                         if (creditCard != null) {
                             if (creditCard.magData != null) {
                                 emvData.track2 = creditCard.getMagData().getTrack2()
@@ -714,13 +771,15 @@ class DashboardRepository(private val context: Context) {
                             emvData.cardSequenceNo =
                                 creditCard.cardSequenceNumber.toString().padStart(3, '0')
 
-                            if (creditCard.holderName != null) emvData.cardHolderName = convertHexToString(creditCard.holderName)
+                            if (creditCard.holderName != null) emvData.cardHolderName =
+                                convertHexToString(creditCard.holderName)
                             emvData.cardExpiryDate = creditCard.expireDate
                             emvData.pindata = creditCard?.pin
                             emvData.ac = creditCard?.ac
                             emvData.tvr = creditCard?.tvr
                             emvData.aid = creditCard.aid
-                            if (creditCard.cardName != null) emvData.cardName = convertHexToString(creditCard.cardName)
+                            if (creditCard.cardName != null) emvData.cardName =
+                                convertHexToString(creditCard.cardName)
                             emvData.tsi = creditCard?.tsi
 
                             //emvData.pindata = payProcessor?.dukptDecryptPin(creditCard?.pin)
@@ -730,7 +789,10 @@ class DashboardRepository(private val context: Context) {
                         _posInterface.emvReceivedSucccessful(emvData)
 
                         stopEmvProcess()
-                        Log.d("PURCHASE_POS", "onCompleted MOVING TO ONLINE ${ETLPerform.getCurrentTime()}")
+                        Log.d(
+                            "PURCHASE_POS",
+                            "onCompleted MOVING TO ONLINE ${ETLPerform.getCurrentTime()}"
+                        )
                     } else if (result == TransactionResultCode.ERROR_UNKNOWN) {
                         _viewModelEvent.value = VMEvent.STOP_PROGRESSDIALOG_DISPLAYERROMSG(
                             0,
@@ -1254,14 +1316,21 @@ class DashboardRepository(private val context: Context) {
 
     fun generateTestBitmap(it: POSTransactionResponse, title: String): Bitmap? {
 
-        if(it.narration in listOf("NIP Transaction","Widerpay Transfer Account","VAS Transaction")){
+        if (it.narration in listOf(
+                "NIP Transaction",
+                "Widerpay Transfer Account",
+                "VAS Transaction"
+            )
+        ) {
             //NIP
             val jsonString =
                 sharedPreferencesManager.getString(WPConvars.intellifin_profile_setup_key, "")
             val setupProfile = Gson().fromJson(jsonString, SetupProfiled::class.java)
             //val merchantName = setupProfile?.merchantLocation.takeIf { it?.isNotBlank() == true } ?: it?.customerName.orEmpty()
             val merchantName = when {
-                !setupProfile?.merchantLocation.isNullOrBlank() -> setupProfile?.merchantLocation ?: ""
+                !setupProfile?.merchantLocation.isNullOrBlank() -> setupProfile?.merchantLocation
+                    ?: ""
+
                 !it?.customerName.isNullOrBlank() -> it?.customerName ?: ""
                 else -> it?.merchantName ?: ""
             }
@@ -1269,7 +1338,8 @@ class DashboardRepository(private val context: Context) {
             val combBitmap = CombBitmap()
             val mamount = it.amount?.let { "NGN $it" } ?: ""
             val transTime =
-                it.transTime?.takeIf { it.length > 8 }?.substring(0, it.transTime!!.length - 8) ?: ""
+                it.transTime?.takeIf { it.length > 8 }?.substring(0, it.transTime!!.length - 8)
+                    ?: ""
             val dateTime = if (it.transDate != null) {
                 it.transDate + " " + transTime
             } else {
@@ -1277,8 +1347,9 @@ class DashboardRepository(private val context: Context) {
             }
 
             //add token to receipt
-            val isTokenPresent = it?.batchno.toString() == GateWayValuesDefault.VasGatewayID.toString() ||
-                    (it?.authcode?.length ?: 0) > 10
+            val isTokenPresent =
+                it?.batchno.toString() == GateWayValuesDefault.VasGatewayID.toString() ||
+                        (it?.authcode?.length ?: 0) > 10
 
             //add token to receipt
 
@@ -1415,7 +1486,7 @@ class DashboardRepository(private val context: Context) {
                     false
                 )
             )
-            if(isTokenPresent){
+            if (isTokenPresent) {
                 combBitmap.addBitmap(
                     GenerateBitmap.str2Bitmap(
                         "Meter No",
@@ -1426,7 +1497,15 @@ class DashboardRepository(private val context: Context) {
                     )
                 )
 
-                combBitmap.addBitmap(GenerateBitmap.str2Bitmap("Token", 22,GenerateBitmap.AlignEnum.LEFT, true, false))
+                combBitmap.addBitmap(
+                    GenerateBitmap.str2Bitmap(
+                        "Token",
+                        22,
+                        GenerateBitmap.AlignEnum.LEFT,
+                        true,
+                        false
+                    )
+                )
                 combBitmap.addBitmap(
                     GenerateBitmap.str2Bitmap(
                         it.authcode ?: "",
@@ -1456,7 +1535,15 @@ class DashboardRepository(private val context: Context) {
                 )
             }
 
-            combBitmap.addBitmap(GenerateBitmap.str2Bitmap("NAME", 22,GenerateBitmap.AlignEnum.LEFT, true, false))
+            combBitmap.addBitmap(
+                GenerateBitmap.str2Bitmap(
+                    "NAME",
+                    22,
+                    GenerateBitmap.AlignEnum.LEFT,
+                    true,
+                    false
+                )
+            )
             combBitmap.addBitmap(
                 GenerateBitmap.str2Bitmap(
                     it.customerName ?: "",
@@ -1546,14 +1633,16 @@ class DashboardRepository(private val context: Context) {
             return combBitmap.getCombBitmap()
 
             //NIP
-        }else{
+        } else {
             //POS
             val jsonString =
                 sharedPreferencesManager.getString(WPConvars.intellifin_profile_setup_key, "")
             val setupProfile = Gson().fromJson(jsonString, SetupProfiled::class.java)
             //val merchantName = setupProfile?.merchantLocation.takeIf { it?.isNotBlank() == true } ?: it?.customerName.orEmpty()
             val merchantName = when {
-                !setupProfile?.merchantLocation.isNullOrBlank() -> setupProfile?.merchantLocation ?: ""
+                !setupProfile?.merchantLocation.isNullOrBlank() -> setupProfile?.merchantLocation
+                    ?: ""
+
                 !it?.customerName.isNullOrBlank() -> it?.customerName ?: ""
                 else -> it?.merchantName ?: ""
             }
@@ -1561,7 +1650,8 @@ class DashboardRepository(private val context: Context) {
             val combBitmap = CombBitmap()
             val mamount = it.amount?.let { "NGN $it" } ?: ""
             val transTime =
-                it.transTime?.takeIf { it.length > 8 }?.substring(0, it.transTime!!.length - 8) ?: ""
+                it.transTime?.takeIf { it.length > 8 }?.substring(0, it.transTime!!.length - 8)
+                    ?: ""
             val dateTime = if (it.transDate != null) {
                 it.transDate + " " + transTime
             } else {
@@ -2134,29 +2224,30 @@ class DashboardRepository(private val context: Context) {
     }
 
     private suspend fun fetchFromAPI(startDate: String, endDate: String): List<TransactionOnline>? {
-  /*      var mresponse: List<TransactionOnline>? = null
-        val request = PeriodicParameter(startDate, endDate)
-        val jsonbodyString:String = Gson().toJson(request)
-        val encbody: String? = ETLPerform.encrypt(jsonbodyString, "", api_key!!, "", "")
-        val mresult = mproxyRemote.getAllBanks(encbody!!)
-        if (mresult != null){
-            mresponse = if (mresult.isSuccessful) {
-                val mes = ETLPerform.decrypt(mresult.body().toString(), api_key!!)
-                val typeToken = object : TypeToken<List<Banks_entity>>() {}.type
-                Gson()?.fromJson<List<Banks_entity>>(mes, typeToken)
-            }else{
-                null
-            }
-        }
-        return  mresponse*/
+        /*      var mresponse: List<TransactionOnline>? = null
+              val request = PeriodicParameter(startDate, endDate)
+              val jsonbodyString:String = Gson().toJson(request)
+              val encbody: String? = ETLPerform.encrypt(jsonbodyString, "", api_key!!, "", "")
+              val mresult = mproxyRemote.getAllBanks(encbody!!)
+              if (mresult != null){
+                  mresponse = if (mresult.isSuccessful) {
+                      val mes = ETLPerform.decrypt(mresult.body().toString(), api_key!!)
+                      val typeToken = object : TypeToken<List<Banks_entity>>() {}.type
+                      Gson()?.fromJson<List<Banks_entity>>(mes, typeToken)
+                  }else{
+                      null
+                  }
+              }
+              return  mresponse*/
         return null
     }
+
     suspend fun getOnlineTransactions(
         request: PeriodicParameter,
         api_token: String?
     ): List<TransactionOnline>? {
-        var mresponse: List<TransactionOnline>? =  null
-        var mHistoryresponse: List<TransactionOnline>? =  null
+        var mresponse: List<TransactionOnline>? = null
+        var mHistoryresponse: List<TransactionOnline>? = null
         val jsonbodyString: String = Gson().toJson(request)
         val encbody: String? =
             ETLPerform.encrypt(jsonbodyString, pri_api_id, api_token!!, pri_mobile_mac, "")
@@ -2164,10 +2255,10 @@ class DashboardRepository(private val context: Context) {
             val mresul = mproxyRemote.getOnlineTransactions(encbody!!)
             if (mresul != null) {
                 mresponse = if (mresul.isSuccessful) {
-                  val mes = ETLPerform.decrypt(mresul.body().toString(), api_token!!)
-                  val typeToken = object : TypeToken<List<TransactionOnline>>() {}.type
-                  Gson()?.fromJson<List<TransactionOnline>>(mes, typeToken)
-                }else{
+                    val mes = ETLPerform.decrypt(mresul.body().toString(), api_token!!)
+                    val typeToken = object : TypeToken<List<TransactionOnline>>() {}.type
+                    Gson()?.fromJson<List<TransactionOnline>>(mes, typeToken)
+                } else {
                     null
                 }
             }
@@ -2322,7 +2413,8 @@ class DashboardRepository(private val context: Context) {
 
         var jsonbodyString: String = Gson().toJson(request)
         Log.d("PURCHASE_POS", "Sent Time Before decrpted ${ETLPerform.getCurrentTime()}")
-        var encbody: String? = ETLPerform.encrypt(jsonbodyString, username, api_key!!, mobile_mac, "")
+        var encbody: String? =
+            ETLPerform.encrypt(jsonbodyString, username, api_key!!, mobile_mac, "")
         if (request.realamount == "000") {
 
             encbody = ETLPerform.encrypt(jsonbodyString, username, api_key!!, mobile_mac, "")
@@ -2341,13 +2433,20 @@ class DashboardRepository(private val context: Context) {
                     val mes = ETLPerform.decrypt(mresult.body().toString(), api_key!!)
                     mCardresponse = Gson()?.fromJson(mes, CardBalance::class.java)
                     println("Card bal response:$mCardresponse")
-                    mresponse?.totalApprovedAmount = mCardresponse?.availableBalance?.toDoubleOrNull() ?: 0.0
-                    mresponse?.totalDeclinedAmount = mCardresponse?.currentBalance?.toDoubleOrNull() ?: 0.0
-                    mresponse?.pan = mCardresponse?.pan; mresponse?.responseDescription = mCardresponse?.responseDescription; mresponse?.responseCode = mCardresponse?.responseCode
+                    mresponse?.totalApprovedAmount =
+                        mCardresponse?.availableBalance?.toDoubleOrNull() ?: 0.0
+                    mresponse?.totalDeclinedAmount =
+                        mCardresponse?.currentBalance?.toDoubleOrNull() ?: 0.0
+                    mresponse?.pan = mCardresponse?.pan; mresponse?.responseDescription =
+                        mCardresponse?.responseDescription; mresponse?.responseCode =
+                        mCardresponse?.responseCode
                     return Triple("00", "Done", mresponse)
                     //transfer the reponse to interswitch resoponse yes
                 } else {
-                    Log.d("PURCHASE_POS", "Received Time before Descript ${ETLPerform.getCurrentTime()}")
+                    Log.d(
+                        "PURCHASE_POS",
+                        "Received Time before Descript ${ETLPerform.getCurrentTime()}"
+                    )
                     val mes = ETLPerform.decrypt(mresult.body().toString(), api_key!!)
                     mresponse = Gson()?.fromJson(mes, POSTransactionResponse::class.java)
                     Log.d("PURCHASE_POS", "Received Time ${ETLPerform.getCurrentTime()}")
@@ -2361,15 +2460,30 @@ class DashboardRepository(private val context: Context) {
             }
 
         } catch (e: IOException) {
-            when (e){
+            when (e) {
                 is SocketTimeoutException -> {
                     code = "P01";
                     msg = "Transaction timed out after 20 seconds.";
                 }
-                is SSLException -> {code = "P01"; msg = "(SSL Exception)Transaction timed out after 20 seconds.";}
-                is ConnectException -> {code = "P01"; msg = "(Connection Exception)Transaction timed out after 20 seconds.";}
-                is UnknownHostException -> {code = "P01"; msg = "(UnknownHostException Exception)Transaction timed out after 20 seconds.";}
-                else -> {code = "P01"; msg = "(Other Network Exception)Transaction timed out after 20 seconds.";}
+
+                is SSLException -> {
+                    code = "P01"; msg = "(SSL Exception)Transaction timed out after 20 seconds.";
+                }
+
+                is ConnectException -> {
+                    code = "P01"; msg =
+                        "(Connection Exception)Transaction timed out after 20 seconds.";
+                }
+
+                is UnknownHostException -> {
+                    code = "P01"; msg =
+                        "(UnknownHostException Exception)Transaction timed out after 20 seconds.";
+                }
+
+                else -> {
+                    code = "P01"; msg =
+                        "(Other Network Exception)Transaction timed out after 20 seconds.";
+                }
             }
 
         } catch (e: Exception) {
@@ -2570,12 +2684,14 @@ class DashboardRepository(private val context: Context) {
     suspend fun ProcessedToGetBillerByLocalOrRemote(
         billerID: Int,
         _viewModelEvent: SingleLiveEvent<VMEvent>,
-        p_productListSelectedByBillerID: MutableLiveData<List<VasProductFromBiller>?>
+        p_productListSelectedByBillerID: MutableLiveData<List<VasProductFromBiller>?>,
+        flag: Boolean
     ) {
+        var textData = "BottomSheetProducts"
         _viewModelEvent.value = VMEvent.PROGRESSDIALOG("Please wait..", 1)
         try {
             p_productListSelectedByBillerID.value = getVasProductList(billerID)
-            if (p_productListSelectedByBillerID.value != null && p_productListSelectedByBillerID.value?.size!! > 0) {
+            if (p_productListSelectedByBillerID.value != null && p_productListSelectedByBillerID.value?.size!! > 0 && flag) {
                 _viewModelEvent.value = VMEvent.NAVIGATETOACTIVITY("BottomSheetProducts", 2)
             } else {
                 val registration = getMerchantProfile()
@@ -2594,7 +2710,10 @@ class DashboardRepository(private val context: Context) {
                             )
                         }
                         LogVasProductFromBillerID(p_productListSelectedByBillerID.value!!)
-                        _viewModelEvent.value = VMEvent.NAVIGATETOACTIVITY("BottomSheetProducts", 2)
+                        if (!flag) {
+                            textData = "refreshList"
+                        }
+                        _viewModelEvent.value = VMEvent.NAVIGATETOACTIVITY(textData, 2)
                     } else {
                         _viewModelEvent.value =
                             VMEvent.TOASTDIALOG("Unable to download products due to internet connectivity")
@@ -2624,6 +2743,7 @@ class DashboardRepository(private val context: Context) {
     suspend fun LogVasProductFromBillerID(value: List<VasProductFromBiller>) {
         mproxyDAOR.addVasProductFromBiller(value)
     }
+
 
     suspend fun getProductListByBillerID(
         request: ParameterIDOnly,
@@ -3096,14 +3216,16 @@ class DashboardRepository(private val context: Context) {
         var mresponse: ResponseBody? = null
         var code = "505" // Default code for an
         var msg = "Unknown Error"
-        var merch = "" ; var terminalID = "TID"
+        var merch = "";
+        var terminalID = "TID"
         try {
             val setupProfile = retrievedProfileSetup()
-            if(setupProfile != null && setupProfile.terminalId?.isNotEmpty()!!){
+            if (setupProfile != null && setupProfile.terminalId?.isNotEmpty()!!) {
                 terminalID = setupProfile.terminalId!!
             }
-            merch = terminalID + "_" + getCurrentDate2() + "_ErrorCode: " + errorCode + "_Flag:" + printType
-            Log.d("DEE_FIREBASE",merch)
+            merch =
+                terminalID + "_" + getCurrentDate2() + "_ErrorCode: " + errorCode + "_Flag:" + printType
+            Log.d("DEE_FIREBASE", merch)
             var baseUrl = "https://widerpayhorizonpay-default-rtdb.firebaseio.com/$merch.json/"
             val jsonData = convertListToJson(request)
             //val baseurlAndAct = setupProfile?.requery?.let { parseUrl(it) }
@@ -3134,14 +3256,16 @@ class DashboardRepository(private val context: Context) {
         var mresponse: ResponseBody? = null
         var code = "505" // Default code for an
         var msg = "Unknown Error"
-        var merch = "" ; var terminalID = "cphoneno"
+        var merch = "";
+        var terminalID = "cphoneno"
         try {
             val setupProfile = getMerchantProfile()
-            if(!setupProfile?.cus_ID.isNullOrEmpty()){
+            if (!setupProfile?.cus_ID.isNullOrEmpty()) {
                 terminalID = setupProfile!!.cus_ID!!
             }
-            merch = terminalID + "_" + getCurrentDate2() + "_LogCode: " + logCode + "_Flag:" + logType
-            Log.d("DEE_FIREBASE",merch)
+            merch =
+                terminalID + "_" + getCurrentDate2() + "_LogCode: " + logCode + "_Flag:" + logType
+            Log.d("DEE_FIREBASE", merch)
             var baseUrl = "https://widerpayhorizonpay-default-rtdb.firebaseio.com/$merch.json/"
             val jsonData = Gson().toJson(request) //convertListToJson(request)
             //val baseurlAndAct = setupProfile?.requery?.let { parseUrl(it) }
@@ -3331,7 +3455,6 @@ class DashboardRepository(private val context: Context) {
         }
         return null // Return null if conditions are not met
     }
-
 
 
 }

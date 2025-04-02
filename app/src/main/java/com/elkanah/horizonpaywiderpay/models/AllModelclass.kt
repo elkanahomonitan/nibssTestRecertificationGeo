@@ -3,6 +3,7 @@ package com.elkanah.horizonpaywiderpay.models
 import android.os.Bundle
 import android.os.Parcelable
 import androidx.annotation.NonNull
+import androidx.room.ColumnInfo
 import androidx.room.Entity
 import androidx.room.ForeignKey
 import androidx.room.Index
@@ -93,6 +94,50 @@ data class VasProductFromBiller(@PrimaryKey @NonNull val productID:Int, val prod
 @Entity(tableName = "VasCustomerBase")
 data class VasCustomerBase(@PrimaryKey @NonNull val billerIDAndCusID:String, val billerID:Int, val customerID:String, val customerName: String, val address:String? = null, val phoneNumber: String? = null, val emailAddress:String? = null)
 
+@Entity(tableName = "InventoryProductCategory")
+data class InventoryProductCategory(@PrimaryKey @NonNull var productCategoryID:Long, var customerId : String, var categoryName: String)
+
+sealed class CategoryResult {
+    object Added : CategoryResult()
+    object AlreadyExists : CategoryResult()
+    object Failed : CategoryResult()
+}
+
+@Entity(
+    tableName = "InventoryProducts",
+    foreignKeys = [ForeignKey(
+        entity = InventoryProductCategory::class,
+        parentColumns = ["productCategoryID"],
+        childColumns = ["productCategoryID"],
+        onDelete = ForeignKey.CASCADE
+    )]
+)
+data class InventoryProducts(
+    @PrimaryKey @NonNull var productID: Long = 0,
+    var productRef: String = "",
+    var productCategoryID: Long = 0,
+    var customerID: String = "",
+    var productName: String = "", // Changed from nullable to non-null
+    var productCostPrice: Double = 0.0,
+    var productSellingPrice: Double = 0.0,
+    var productLowQuantity: Int = 0,
+    var productImage: String? = null,
+    @ColumnInfo(name = "productStatus") var productStatus: Boolean = true,
+    var productDateAdded: Long = System.currentTimeMillis(),
+    var productDateModified: Long = System.currentTimeMillis()
+)
+
+data class CartItem(
+    val id: String,
+    var customerID: String = "",
+    var productID: String = "",
+    val productCategoryID: String,
+    val productName: String,
+    val productPrice: Double,
+    var quantity: Int,
+    val productImage: String?,
+    var totalAmount: Double
+)
 
 //Vas model
 data class BillerGroupsModel(val id:Int, val name:String, val slug:String, val logoUrl:String)
@@ -147,7 +192,9 @@ enum class ProcessorType(val value: Int) {
     NIBSS_NUNS(0),
     NIBSS_POSVAS(1)
 }
-
+enum class TransactionType{
+    OTHERS, INVENTORY, POS
+}
 
 enum class TransferType(val ID: Int){
     NIP_TRANSFER(1), WIPERPAY_ACCOUNT(6), QRCODETRANSFER(7)
@@ -278,6 +325,10 @@ object  WPConvars {
     const val pin_menu_access_values:String = "pin_menu_access_values"
     const val accessCode:String = "accessCode"
     const val existingParameterDownload:String = "existingParameterDownload"
+    const val currentCartItems:String = "currentCartItems"
+    const val transactionType:String = "transactionType"
+    const val transactionData:String = "transactionData"
+    const val transactionDiscount:String = "transactionDiscount"
 
 }
 

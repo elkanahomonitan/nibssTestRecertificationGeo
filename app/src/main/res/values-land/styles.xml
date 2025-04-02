@@ -47,4 +47,11 @@
     <style name="AppModalStyle" parent="Widget.Design.BottomSheet.Modal">
         <item name="android:background">@drawable/curved_effects_three</item>
     </style>
+
+    <style name="RoundedImageView" parent="ShapeAppearance.MaterialComponents.LargeComponent">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSize">50%</item> <!-- Ensures full circle -->
+    </style>
+
+
 </resources>

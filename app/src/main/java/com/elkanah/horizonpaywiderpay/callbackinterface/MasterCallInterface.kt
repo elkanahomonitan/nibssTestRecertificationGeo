@@ -57,6 +57,9 @@ interface VasBillerCallBackInterface{
 interface VasBeneficiariesItemCallBackInterface {
     fun ItemClick(beneficiariesItem: VasCustomerBase?)
 }
+interface ProductCategoryItemCallBackInterface {
+    fun ItemClick(prodCategoryItem: InventoryProductCategory?)
+}
 interface EmvCallbackInterface {
     fun emvReceivedSucccessful(emvData: EmvCardData?)
     fun emvReceivedFail(responseCode:Int?, responseDescription: String?)

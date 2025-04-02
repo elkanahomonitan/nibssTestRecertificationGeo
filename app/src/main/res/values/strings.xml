@@ -62,6 +62,10 @@
     <string name="title_activity_utility">Utility Activity</string>
     <string name="transfer_widerpay">Transfer to Widerpay Account</string>
     <string name="check_connection">Check Connection</string>
+    <string name="inv_label">Inventory</string>
+    <string name="add_prod_label">Add Product</string>
+    <string name="maake_sale_label">Make Sale</string>
+    <string name="order_receipt_label">Order Receipt</string>
 
 
     <string name="msg_printing">Printing</string>
@@ -86,4 +90,12 @@
     <string name="hl">HL version:</string>
     <string name="sdkv">SDK Version:</string>
     <string name="demo_ver">Version:</string>
+    <string name="product_image">Product Image</string>
+    <string name="add_to_cart">Add + </string>
+
+    <string name="close">Close</string>
+    <string name="decrease_quantity">Decrease Quantity</string>
+    <string name="increase_quantity">Increase Quantity</string>
+    <string name="add_to_cart_with_price">Add %s</string>
+    <string name="remove_item">Remove Item</string>
 </resources>
