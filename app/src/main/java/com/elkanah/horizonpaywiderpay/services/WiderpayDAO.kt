@@ -134,6 +134,13 @@ interface WiderpayDAO {
     @Query("SELECT DISTINCT * FROM VasCustomerBase GROUP BY customerID")
     suspend fun getVasCustomerBaseAll(): List<VasCustomerBase>?
 
+    @Query("SELECT COUNT(*) FROM Stores WHERE ownerID = :customerId AND storeName = :storeName")
+    suspend fun isStoreExists(customerId: String, storeName: String): Int
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun addInventoryStore(productCategory: Stores):Long
+    @Query("SELECT * FROM Stores WHERE ownerID = :id ORDER BY storeName")
+    suspend fun getStoreList(id: String): List<Stores>?
+
     @Query("SELECT COUNT(*) FROM InventoryProductCategory WHERE customerId = :customerId AND categoryName = :categoryName")
     suspend fun isCategoryExists(customerId: String, categoryName: String): Int
     @Insert(onConflict = OnConflictStrategy.REPLACE)
@@ -147,8 +154,48 @@ interface WiderpayDAO {
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun addInventoryProduct(product: InventoryProducts):Long
 
+
     @Query("SELECT * FROM InventoryProducts WHERE customerID = :id ORDER BY productName")
     suspend fun getProductsList(id: String): List<InventoryProducts>?
+
+    @Query("SELECT * FROM InventoryProducts WHERE customerID = :id AND productID = :prodID ORDER BY productName")
+    suspend fun getProduct(id: String, prodID: String): InventoryProducts?
+
+    @Query("DELETE FROM InventoryProducts WHERE customerID = :id AND productID = :prodID")
+    suspend fun deleteProductByProductID(id: String, prodID: String): Int
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun addInventorySales(product: Sales):Long
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun addInventorySalesItem(product: List<SalesItem>): List<Long>
+
+    // Individual insert with bulk transaction
+    @Transaction
+    suspend fun insertAllIndividually(items: List<SalesItem>) {
+        items.forEach { insert(it) }
+    }
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun insert(item: SalesItem): Long
+
+
+    @Query("SELECT * FROM Sales WHERE customerID = :id ORDER BY saleDate DESC")
+    suspend fun getSalesList(id: String): List<Sales>?
+
+    @Query("SELECT * FROM SalesItem WHERE saleID = :id ORDER BY productName")
+    suspend fun getSalesItemList(id: String): List<SalesItem>?
+
+    @Query("""
+        SELECT SUM(SalesItem.quantity)
+        FROM SalesItem
+        INNER JOIN Sales ON SalesItem.saleID = Sales.saleID
+        WHERE Sales.customerID = :customerId
+    """)
+    suspend fun getTotalQuantityForCustomer(customerId: String): Int
+
+    @Transaction
+    @Query("DELETE FROM Sales")
+    suspend fun deleteAllSales(): Int
 
 
 

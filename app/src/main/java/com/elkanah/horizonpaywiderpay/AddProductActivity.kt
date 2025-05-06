@@ -8,21 +8,32 @@ import android.os.Build
 import android.os.Bundle
 import android.provider.MediaStore
 import android.util.Log
+import android.view.LayoutInflater
+import android.view.MenuItem
+import android.view.View
 import android.view.ViewOutlineProvider
+import android.view.WindowManager
+import android.widget.FrameLayout
 import android.widget.Toast
 import androidx.appcompat.app.AlertDialog
+import androidx.lifecycle.Observer
 import androidx.lifecycle.ViewModelProvider
 import com.elkanah.horizonpaywiderpay.adapters.ProductCategoryAdapter
 import com.elkanah.horizonpaywiderpay.callbackinterface.BottomSheetListener
 import com.elkanah.horizonpaywiderpay.callbackinterface.DialogBoxCallBackInterface
+import com.elkanah.horizonpaywiderpay.callbackinterface.DialogOkBoxCallBackInterface
 import com.elkanah.horizonpaywiderpay.callbackinterface.ProductCategoryItemCallBackInterface
 import com.elkanah.horizonpaywiderpay.databinding.ActivityAddProductBinding
+import com.elkanah.horizonpaywiderpay.databinding.DialogCreateStoreBinding
+import com.elkanah.horizonpaywiderpay.databinding.DialogStockInBinding
 import com.elkanah.horizonpaywiderpay.etlutil.CustomProgressDialog
 import com.elkanah.horizonpaywiderpay.factory.AddProductFactory
 import com.elkanah.horizonpaywiderpay.modalsheet.AddProductCategoryDialog
 import com.elkanah.horizonpaywiderpay.modalsheet.BottomSheetProductCategories
+import com.elkanah.horizonpaywiderpay.modalsheet.OkDialog
 import com.elkanah.horizonpaywiderpay.models.Banks_entity
 import com.elkanah.horizonpaywiderpay.models.InventoryProductCategory
+import com.elkanah.horizonpaywiderpay.models.InventoryProducts
 import com.elkanah.horizonpaywiderpay.repository.InventoryRepository
 import com.elkanah.horizonpaywiderpay.viewmodels.AddProductViewModel
 import com.elkanah.horizonpaywiderpay.viewmodels.viewModelEvent.VMEvent
@@ -51,6 +62,8 @@ class AddProductActivity : BaseActivity(), BottomSheetListener {
     private val MY_CAMERA_PERMISSION_CODE = 100
     private val CAMERA_REQUEST = 1888
     private var bitmap: Bitmap? = null
+    private var stockDialog: AlertDialog? = null
+
 
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -63,7 +76,7 @@ class AddProductActivity : BaseActivity(), BottomSheetListener {
         biding.vmAddProduct = addProductViewModel
         biding.lifecycleOwner = this
 
-
+            /*
         try {
             // Manual initialization
             FirebaseApp.initializeApp(this)
@@ -99,6 +112,20 @@ class AddProductActivity : BaseActivity(), BottomSheetListener {
             Log.d("FireDee", "Error: $e")
         }
 
+             */
+
+        // Enable the back button in the toolbar
+        supportActionBar?.setDisplayHomeAsUpEnabled(true)
+        supportActionBar?.setDisplayShowHomeEnabled(true)
+
+        biding.profileImage.setImageResource(android.R.drawable.ic_menu_camera)
+        val productID = intent.getLongExtra("productID", -1)
+        if (productID != -1L) {
+            title = "Edit Product"
+            biding.stockInOutArea.visibility = View.VISIBLE
+            addProductViewModel.getInvProductByID(productID.toString())
+        }
+
 
         initialisedActions()
 
@@ -111,6 +138,7 @@ class AddProductActivity : BaseActivity(), BottomSheetListener {
                 is VMEvent.TOASTDIALOG -> toastMessage(it.message)
                 is VMEvent.NAVIGATETOACTIVITY -> showNextScreen(it.activityName, it.flag)
                 is VMEvent.PROGRESSDIALOG -> showProgressBar(it.message, it.flag)
+                is VMEvent.PROCESSDONEDIALOG -> processDone(it.messageone, it.flag!!)
                 else -> {}
             }
         }
@@ -121,6 +149,24 @@ class AddProductActivity : BaseActivity(), BottomSheetListener {
             }
         }
 
+        addProductViewModel.showStockDialog.observe(this) { shouldShow ->
+            if (shouldShow) {
+                showStockDialog()
+            } else {
+                dismissStockDialog()
+            }
+        }
+
+        addProductViewModel.showDeleteConfirmation.observe(this) {
+            AlertDialog.Builder(this)
+                .setTitle("Delete Product")
+                .setMessage("Are you sure you want to delete this product?")
+                .setPositiveButton("Delete") { _, _ ->
+                    addProductViewModel.deleteInvProductByID()
+                }
+                .setNegativeButton("Cancel", null)
+                .show()
+        }
     }
 
 
@@ -361,6 +407,107 @@ class AddProductActivity : BaseActivity(), BottomSheetListener {
 
 
     }
+
+    override fun onOptionsItemSelected(item: MenuItem): Boolean {
+        // Handle the back button click
+        return when (item.itemId) {
+            android.R.id.home -> {
+                // Check if productID is present, if yes navigate to ProductsActivity
+                val productID = intent.getLongExtra("productID", -1)
+                if (productID != -1L) {
+                    val intent = Intent(this, ProductsActivity::class.java)
+                    startActivity(intent)
+                    finish()  // Optionally call finish() to remove the current activity from the back stack
+                } else {
+                    // If no productID, the normal back navigation behavior occurs
+                    super.onBackPressed()
+                }
+                true
+            }
+            else -> super.onOptionsItemSelected(item)
+        }
+    }
+
+    private fun showStockDialog() {
+        try {
+            if (stockDialog?.isShowing == true) return
+
+            val dialogBinding = DialogStockInBinding.inflate(LayoutInflater.from(this))
+            dialogBinding.vmAddProduct = addProductViewModel
+            dialogBinding.lifecycleOwner = this
+
+            val margin = (resources.displayMetrics.density * 16).toInt() // 16dp
+            val container = FrameLayout(this).apply {
+                setPadding(margin, 0, margin, 0)
+                addView(dialogBinding.root)
+            }
+
+            stockDialog = AlertDialog.Builder(this)
+                .setView(container)
+                .setCancelable(false)
+                .create().apply {
+                    window?.setBackgroundDrawableResource(android.R.color.transparent)
+                    show()
+                }
+        } catch (e: Exception) {
+            Log.e("StockDialog", "Error showing dialog", e)
+        }
+    }
+
+
+    private fun dismissStockDialog() {
+        stockDialog?.dismiss()
+        stockDialog = null
+    }
+
+    private fun processDone(message: String, messageFlag: Int) {
+        try {
+            if (progressDialog != null) {
+                progressDialog.stop()
+            }
+            if (!message.isNullOrBlank()) {
+                val alert = OkDialog()
+                val boxImage = R.drawable.information_icon
+                val titleColor = R.color.purple
+                val messageColor = R.color.black
+                val title = "Information"
+                alert.showDialog(
+                    this,
+                    boxImage,
+                    message,
+                    "",
+                    title,
+                    "OK",
+                    titleColor,
+                    messageColor,
+                    object :
+                        DialogOkBoxCallBackInterface {
+                        override fun onOkClick() {
+                            //showDashboard(activityName)
+                            finish()
+                        }
+
+                    })
+            }
+        } catch (ex: Exception) {}
+    }
+
+    override fun onDestroy() {
+        super.onDestroy()
+        dismissStockDialog()
+    }
+
+    override fun onBackPressed() {
+        val productID = intent.getLongExtra("productID", -1)
+        if (productID != -1L) {
+            val intent = Intent(this, ProductsActivity::class.java)
+            startActivity(intent)
+            finish()  // Optionally call finish() to remove AddProductActivity from the back stack
+        } else {
+            super.onBackPressed()  // If no productID, default back navigation happens
+        }
+    }
+
 
     override fun onBankItemClicked(bankItem: Banks_entity?) {
 

@@ -20,6 +20,69 @@
             android:layout_height="wrap_content"
             android:orientation="vertical">
 
+            <GridLayout
+                android:id="@+id/stock_in_out_area"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="-35dp"
+                android:alignmentMode="alignMargins"
+                android:visibility="gone"
+                android:columnCount="3"
+                android:rowCount="1"
+                android:orientation="horizontal"
+                android:padding="8dp"
+                android:useDefaultMargins="true">
+
+                <androidx.appcompat.widget.AppCompatButton
+                    android:id="@+id/stock_in_btn"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:background="@drawable/curved_effects_btn_one"
+                    android:backgroundTint="@color/greenyellow"
+                    android:textColor="@color/black"
+                    android:paddingTop="35dp"
+                    android:paddingBottom="10dp"
+                    android:paddingHorizontal="15dp"
+                    android:layout_marginRight="15dp"
+                    android:textStyle="bold"
+                    android:elevation="10sp"
+                    android:textSize="14sp"
+                    android:drawableStart="@drawable/copy"
+                    android:drawablePadding="10dp"
+                    android:text="Stock In"
+                    android:onClick="@{() -> vmAddProduct.showStockInDialog(true)}" />
+
+                <androidx.appcompat.widget.AppCompatButton
+                    android:id="@+id/stock_out_btn"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:backgroundTint="@color/red"
+                    android:background="@drawable/curved_effects_btn_one"
+                    android:textColor="@color/white"
+                    android:paddingTop="35dp"
+                    android:paddingBottom="10dp"
+                    android:paddingHorizontal="15dp"
+                    android:textStyle="bold"
+                    android:elevation="10sp"
+                    android:textSize="14sp"
+                    android:drawableStart="@drawable/copy"
+                    android:drawablePadding="10dp"
+                    android:text="Stock Out"
+                    android:onClick="@{() -> vmAddProduct.showStockInDialog(false)}"/>
+
+                <ImageView
+                    android:id="@+id/del_btn"
+                    android:layout_width="35dp"
+                    android:layout_height="35dp"
+                    android:layout_marginTop="35dp"
+                    android:layout_marginLeft="20dp"
+                    android:src="@drawable/delete_button"
+                    android:onClick="@{() -> vmAddProduct.onDeleteClicked()}"
+                    />
+
+            </GridLayout>
+
+
             <androidx.constraintlayout.widget.ConstraintLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -384,7 +447,7 @@
                             android:layout_height="match_parent"
                             android:scaleType="centerCrop"
                             android:adjustViewBounds="true"
-                            android:src="@android:drawable/ic_menu_camera"
+                            app:srcCompat="@{vmAddProduct.productImage}"
                             android:clipToOutline="true" />
 
                     </androidx.cardview.widget.CardView>

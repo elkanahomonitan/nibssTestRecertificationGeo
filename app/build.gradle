@@ -154,11 +154,13 @@ dependencies {
     annotationProcessor 'com.github.bumptech.glide:compiler:4.16.0'
 
     //Firebase
-    implementation platform('com.google.firebase:firebase-bom:33.0.0')
-    implementation 'com.google.firebase:firebase-firestore-ktx'
+    implementation platform('com.google.firebase:firebase-bom:33.13.0')
+    implementation 'com.google.firebase:firebase-firestore'
 
     //Shimmer
     implementation 'com.facebook.shimmer:shimmer:0.5.0'
+
+
 
 
 }

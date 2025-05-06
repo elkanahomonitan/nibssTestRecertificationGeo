@@ -286,37 +286,42 @@ public class GenerateBitmap {
         paint.setTextSize(textSize);
         paint.setAntiAlias(true);
 
-        Rect leftBounds = new Rect();
-        paint.getTextBounds(leftContent, 0, leftContent.length(), leftBounds);  //Get rector bounds
-
-        Rect centerBounds = new Rect();
-        paint.getTextBounds(centerContent, 0, centerContent.length(), centerBounds);
-
-        Rect rightBounds = new Rect();
-        paint.getTextBounds(rightContent, 0, rightContent.length(), rightBounds);
-
         if (dispInvert) {
             paint.setColor(Color.WHITE);
         } else {
             paint.setColor(Color.BLACK);
         }
-        //Get the required length
-        int height = Math.max(Math.max(leftBounds.height(), rightBounds.height()), centerBounds.height());
-        if (height <= 0) {
-            height = 30;
-        }
 
-        //generate canvas(background)
-        Bitmap bitmap = Bitmap.createBitmap(PAPER_WIDTH, (int) (height * 1.6), Bitmap.Config.ARGB_8888);
+        int padding = 10;
+        int paperWidth = PAPER_WIDTH;
+
+        // Multiline left content
+        TextPaint textPaint = new TextPaint(paint);
+        StaticLayout leftLayout = StaticLayout.Builder
+                .obtain(leftContent, 0, leftContent.length(), textPaint, (int)(paperWidth * 0.48))
+                .setAlignment(Layout.Alignment.ALIGN_NORMAL)
+                .setLineSpacing(0f, 1f)
+                .build();
+
+        // Center and right bounds for vertical alignment
+        Rect centerBounds = new Rect();
+        paint.getTextBounds(centerContent, 0, centerContent.length(), centerBounds);
+        Rect rightBounds = new Rect();
+        paint.getTextBounds(rightContent, 0, rightContent.length(), rightBounds);
+
+        int lineHeight = Math.max(leftLayout.getHeight(), Math.max(centerBounds.height(), rightBounds.height()));
+        Bitmap bitmap = Bitmap.createBitmap(paperWidth, (int) (lineHeight * 1.6), Bitmap.Config.ARGB_8888);
         Canvas canvas = new Canvas(bitmap);
 
         if (dispInvert) {
-            canvas.drawRGB(0, 0, 0);    //background :black
+            canvas.drawRGB(0, 0, 0); // black background
         }
 
-        // paint left string
-        paint.setTextAlign(Paint.Align.LEFT);
-        canvas.drawText(leftContent, 0, bitmap.getHeight() / 2 + leftBounds.height() / 2, paint);
+        // draw leftContent multiline
+        canvas.save();
+        canvas.translate(0, padding);  // Start top-left with some padding
+        leftLayout.draw(canvas);
+        canvas.restore();
 
         // paint CENTER string
         paint.setTextAlign(Paint.Align.CENTER);

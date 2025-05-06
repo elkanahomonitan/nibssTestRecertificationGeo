@@ -18,14 +18,18 @@ import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.lifecycleScope
 import com.elkanah.horizonpaywiderpay.databinding.ActivityPurchaseBinding
 import com.elkanah.horizonpaywiderpay.callbackinterface.DialogOkBoxCallBackInterface
+import com.elkanah.horizonpaywiderpay.etlutil.CartManager
 import com.elkanah.horizonpaywiderpay.etlutil.CustomProgressDialog
+import com.elkanah.horizonpaywiderpay.factory.SalesReceiptFactory
 import com.elkanah.horizonpaywiderpay.factory.SelectAccountFactory
 import com.elkanah.horizonpaywiderpay.modalsheet.OkDialog
 import com.elkanah.horizonpaywiderpay.models.*
 import com.elkanah.horizonpaywiderpay.repository.DashboardRepository
+import com.elkanah.horizonpaywiderpay.repository.InventoryRepository
 import com.elkanah.horizonpaywiderpay.services.BroadcastReceiverManager
 import com.elkanah.horizonpaywiderpay.services.WebSocketManager
 import com.elkanah.horizonpaywiderpay.viewmodels.MessageViewModel
+import com.elkanah.horizonpaywiderpay.viewmodels.SalesReceiptViewModel
 import com.elkanah.horizonpaywiderpay.viewmodels.SelectAccountViewModel
 import com.elkanah.horizonpaywiderpay.viewmodels.viewModelEvent.VMEvent
 import com.google.android.material.snackbar.Snackbar
@@ -54,6 +58,8 @@ class PurchaseActivity : AppCompatActivity() {
     private lateinit var sharedPref: SharedPreferences
     private var transactionType: String = ""
     private var  amount:String ="0"
+    private lateinit var salesRepoMaster: InventoryRepository
+    private lateinit var salesReceiptViewModel: SalesReceiptViewModel
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -68,6 +74,12 @@ class PurchaseActivity : AppCompatActivity() {
             this,
             SelectAccountFactory(repoMaster)
         ).get(SelectAccountViewModel::class.java)
+
+        salesRepoMaster = InventoryRepository(this)
+        salesReceiptViewModel = ViewModelProvider(
+            this,
+            SalesReceiptFactory(salesRepoMaster)
+        ).get(SalesReceiptViewModel::class.java)
 
         //textView = biding.fragmentOne.mainAmount
         biding.vmSelectAccount = posViewModel
@@ -330,6 +342,28 @@ class PurchaseActivity : AppCompatActivity() {
                 title = "Order Receipt"
             }
 
+            if(transactionType.isNotEmpty() && transactionType.equals(TransactionType.INVENTORY.name)) {
+                progressDialog.start("Processing...")
+                val cartItems = CartManager.getCart()
+                val discount = intent.getDoubleExtra(WPConvars.transactionDiscount, 0.0)
+                val transactionType = intent.getStringExtra(WPConvars.transactionType) ?: "Unknown"
+
+                //save to db if inventory
+                //salesReceiptViewModel.salesData.value?.paymentResponse = transactionData
+                //receiptViewModel.salesData.value?.totalAmount = tot_amount
+
+                val amt = intent.getStringExtra("amount") ?: "0"
+                val amountPaid = amt.toDoubleOrNull() ?: 0.0
+                salesReceiptViewModel.salesData.value?.amountPaid = amountPaid
+                salesReceiptViewModel.salesData.value?.discount = discount
+                salesReceiptViewModel.salesData.value?.paymentResponse = transactionData
+                salesReceiptViewModel.salesData.value?.paymentMethod = "POS"
+                salesReceiptViewModel.salesData.value?.paymentStatus = ""
+                salesReceiptViewModel.cartItem.value = cartItems
+
+                salesReceiptViewModel.addNewSales()
+
+            }
             alert.showDialog(
                 this,
                 boxImage,
@@ -355,6 +389,7 @@ class PurchaseActivity : AppCompatActivity() {
                             val discount = intent.getDoubleExtra(WPConvars.transactionDiscount, 0.0) // Pass discount if available
                             val intent = Intent(this@PurchaseActivity, OrderReceiptActivity::class.java).apply {
                                 putExtra("amount", amt)
+                                putExtra("saleData", Gson().toJson(salesReceiptViewModel.salesData.value))
                                 putExtra(WPConvars.transactionData, transactionData)
                                 putExtra(WPConvars.transactionDiscount, discount)
                                 putExtra(WPConvars.transactionType, TransactionType.POS.name)
@@ -374,6 +409,7 @@ class PurchaseActivity : AppCompatActivity() {
                     }
 
                 })
+
         } catch (ex: Exception) {
         }
 

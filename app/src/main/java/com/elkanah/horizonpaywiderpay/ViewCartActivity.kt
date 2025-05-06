@@ -1,6 +1,7 @@
 package com.elkanah.horizonpaywiderpay
 
 import android.app.Dialog
+import android.content.Context
 import android.content.Intent
 import androidx.appcompat.app.AppCompatActivity
 import android.os.Bundle
@@ -21,6 +22,7 @@ import com.elkanah.horizonpaywiderpay.adapters.CartAdapter
 import com.elkanah.horizonpaywiderpay.etlutil.CartManager
 import com.elkanah.horizonpaywiderpay.etlutil.FlatFile
 import com.elkanah.horizonpaywiderpay.models.CartItem
+import com.elkanah.horizonpaywiderpay.models.InventoryProducts
 import com.elkanah.horizonpaywiderpay.models.TransactionType
 import com.elkanah.horizonpaywiderpay.models.WPConvars
 import com.google.gson.Gson
@@ -258,4 +260,6 @@ class ViewCartActivity : AppCompatActivity() {
         }
         Log.d("ViewCartActivity", "Updated empty state, cart size: ${cartItems.size}")
     }
+
+
 }

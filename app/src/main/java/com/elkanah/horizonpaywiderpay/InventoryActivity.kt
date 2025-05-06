@@ -4,11 +4,16 @@ import android.content.Intent
 import android.graphics.Color
 import androidx.appcompat.app.AppCompatActivity
 import android.os.Bundle
+import android.util.Log
+import android.view.LayoutInflater
+import android.widget.FrameLayout
 import android.widget.Toast
+import androidx.appcompat.app.AlertDialog
 import androidx.lifecycle.ViewModelProvider
 import com.elkanah.horizonpaywiderpay.callbackinterface.BottomSheetListener
 import com.elkanah.horizonpaywiderpay.databinding.ActivityAddProductBinding
 import com.elkanah.horizonpaywiderpay.databinding.ActivityInventoryBinding
+import com.elkanah.horizonpaywiderpay.databinding.DialogCreateStoreBinding
 import com.elkanah.horizonpaywiderpay.etlutil.CustomProgressDialog
 import com.elkanah.horizonpaywiderpay.factory.AddProductFactory
 import com.elkanah.horizonpaywiderpay.factory.InventoryFactory
@@ -32,6 +37,7 @@ class InventoryActivity : BaseActivity(), BottomSheetListener {
     private var isDialogShowing: Boolean = false
     private var addProductCategoryDialog: AddProductCategoryDialog? = null
     private lateinit var salesChart:LineChart
+    private var storeDialog: AlertDialog? = null
 
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -64,6 +70,15 @@ class InventoryActivity : BaseActivity(), BottomSheetListener {
                 else -> {}
             }
         }
+
+        addProductViewModel.showStoreDialog.observe(this) { shouldShow ->
+            if (shouldShow) {
+                showStoreDialog()
+            } else {
+                //dismissStoreDialog()
+            }
+        }
+
     }
 
     private fun toastMessage(message: String) {
@@ -75,6 +90,9 @@ class InventoryActivity : BaseActivity(), BottomSheetListener {
             3 -> {  val intent = Intent(this, AddProductActivity::class.java)
                 startActivity(intent)}
             5 -> {  val intent = Intent(this, ProductsActivity::class.java)
+                startActivity(intent)}
+            6 -> dismissStoreDialog()
+            7 -> {  val intent = Intent(this, SalesActivity::class.java)
                 startActivity(intent)}
             else -> {}
 
@@ -88,6 +106,38 @@ class InventoryActivity : BaseActivity(), BottomSheetListener {
             0 -> {progressDialog.stop()}
             else -> {}
         }
+    }
+
+    private fun showStoreDialog() {
+        try {
+            if (storeDialog?.isShowing == true) return
+
+            val dialogBinding = DialogCreateStoreBinding.inflate(LayoutInflater.from(this))
+            dialogBinding.vmAddProduct = addProductViewModel
+            dialogBinding.lifecycleOwner = this
+
+            val margin = (resources.displayMetrics.density * 16).toInt() // 16dp
+            val container = FrameLayout(this).apply {
+                setPadding(margin, 0, margin, 0)
+                addView(dialogBinding.root)
+            }
+
+            storeDialog = AlertDialog.Builder(this)
+                .setView(container)
+                .setCancelable(false)
+                .create().apply {
+                    window?.setBackgroundDrawableResource(android.R.color.transparent)
+                    show()
+                }
+        } catch (e: Exception) {
+            Log.e("StoreDialog", "Error showing dialog", e)
+        }
+    }
+
+    private fun dismissStoreDialog() {
+        storeDialog?.dismiss()
+        storeDialog = null
+        finish()
     }
 
     override fun onBankItemClicked(bankItem: Banks_entity?) {

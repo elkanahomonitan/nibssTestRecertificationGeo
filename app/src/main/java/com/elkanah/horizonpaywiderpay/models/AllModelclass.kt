@@ -94,15 +94,36 @@ data class VasProductFromBiller(@PrimaryKey @NonNull val productID:Int, val prod
 @Entity(tableName = "VasCustomerBase")
 data class VasCustomerBase(@PrimaryKey @NonNull val billerIDAndCusID:String, val billerID:Int, val customerID:String, val customerName: String, val address:String? = null, val phoneNumber: String? = null, val emailAddress:String? = null)
 
+@Entity(
+    tableName = "Stores",
+    /*
+    foreignKeys = [ForeignKey(
+        entity = Registration::class,
+        parentColumns = ["cus_ID"],
+        childColumns = ["ownerID"],
+        onDelete = ForeignKey.NO_ACTION
+    )]
+     */
+)
+data class Stores(
+    @PrimaryKey var storeID: String,
+    var storeName: String,
+    var storeLocation: String,
+    var ownerID: String
+)
+
+
 @Entity(tableName = "InventoryProductCategory")
-data class InventoryProductCategory(@PrimaryKey @NonNull var productCategoryID:Long, var customerId : String, var categoryName: String)
+data class InventoryProductCategory(@PrimaryKey @NonNull var productCategoryID:Long, var storeID : String, var customerId : String, var categoryName: String)
 
 sealed class CategoryResult {
     object Added : CategoryResult()
+    object Updated : CategoryResult()
     object AlreadyExists : CategoryResult()
     object Failed : CategoryResult()
 }
 
+@Parcelize
 @Entity(
     tableName = "InventoryProducts",
     foreignKeys = [ForeignKey(
@@ -116,28 +137,72 @@ data class InventoryProducts(
     @PrimaryKey @NonNull var productID: Long = 0,
     var productRef: String = "",
     var productCategoryID: Long = 0,
+    var storeID : String = "",
     var customerID: String = "",
-    var productName: String = "", // Changed from nullable to non-null
+    var productName: String = "",
     var productCostPrice: Double = 0.0,
     var productSellingPrice: Double = 0.0,
+    var productQuantity: Int = 0,
     var productLowQuantity: Int = 0,
     var productImage: String? = null,
     @ColumnInfo(name = "productStatus") var productStatus: Boolean = true,
     var productDateAdded: Long = System.currentTimeMillis(),
     var productDateModified: Long = System.currentTimeMillis()
-)
+) : Parcelable
 
+@Parcelize
 data class CartItem(
-    val id: String,
+    var id: String,
+    var storeID : String = "",
     var customerID: String = "",
     var productID: String = "",
-    val productCategoryID: String,
-    val productName: String,
-    val productPrice: Double,
+    var productCategoryID: String,
+    var productName: String,
+    var productPrice: Double,
     var quantity: Int,
+    var stockQuantity: Int,
     val productImage: String?,
     var totalAmount: Double
+) : Parcelable
+
+
+@Entity
+data class Sales(
+    @PrimaryKey @NonNull var saleID: String,
+    var storeID : String = "",
+    var customerID: String = "",
+    var saleDate: Long = System.currentTimeMillis(),
+    var paymentMethod: String = "",
+    var paymentStatus: String = "",
+    var paymentResponse: String? = null,
+    var totalAmount: Double = 0.0,
+    var discount: Double = 0.0,
+    var vat: Double = 0.0,
+    var amountPaid: Double = 0.0,
+    var changeGiven: Double = 0.0,
+    var saleNote: String? = null
 )
+
+@Entity(
+    foreignKeys = [ForeignKey(
+        entity = Sales::class,
+        parentColumns = ["saleID"],
+        childColumns = ["saleID"],
+        onDelete = ForeignKey.CASCADE
+    )]
+)
+data class SalesItem(
+    @PrimaryKey(autoGenerate = true) var id: Long = 0,
+    var saleID: String,
+    var productID: String,
+    var productName: String,
+    var productPrice: Double,
+    var quantity: Int,
+    var totalAmount: Double,
+    var productImage: String?
+)
+
+
 
 //Vas model
 data class BillerGroupsModel(val id:Int, val name:String, val slug:String, val logoUrl:String)
@@ -254,6 +319,12 @@ enum class MenuOptions(val displayName: String) {
     SETTINGS("Settings");
 }
 
+data class User(
+    val id: String = "",
+    val name: String = "",
+    val email: String = ""
+)
+
 
 
 object  WPConvars {
@@ -329,6 +400,9 @@ object  WPConvars {
     const val transactionType:String = "transactionType"
     const val transactionData:String = "transactionData"
     const val transactionDiscount:String = "transactionDiscount"
+    const val defaultStoreData:String = "defaultStoreData"
+    const val saleID:String = "saleID"
+    const val isEditMode:String = "isEditMode"
 
 }
 

@@ -1909,6 +1909,182 @@ class DashboardRepository(private val context: Context) {
         }
     }
 
+    fun generateOrderBitmap(it: Sales, item: List<CartItem>): Bitmap? {
+        val combBitmap = CombBitmap()
+
+
+        var bitmap: Bitmap = getImageFromAssetsFile(context, "coral_app_icon.bmp")!!
+
+        combBitmap.addBitmap(GenerateBitmap.generateGap(10)) // print row gap
+        combBitmap.addBitmap(bitmap)
+
+
+        combBitmap.addBitmap(
+            GenerateBitmap.str2Bitmap(
+                "Order Receipt",
+                35,
+                GenerateBitmap.AlignEnum.CENTER,
+                true,
+                false
+            )
+        )
+        combBitmap.addBitmap(GenerateBitmap.generateGap(10))
+        combBitmap.addBitmap(
+            GenerateBitmap.str2Bitmap(
+                it.paymentResponse ?: "",
+                28,
+                GenerateBitmap.AlignEnum.CENTER,
+                true,
+                false
+            )
+        )
+        combBitmap.addBitmap(GenerateBitmap.generateGap(10))
+        combBitmap.addBitmap(
+            GenerateBitmap.str2Bitmap(
+                "Order ID:",
+                it.saleID ?: "",
+                24,
+                true,
+                false
+            )
+        )
+        combBitmap.addBitmap(
+            GenerateBitmap.str2Bitmap(
+                "Date:",
+                formatOrderDate(it.saleDate.toString()) ,
+                22,
+                true,
+                false
+            )
+        )
+        combBitmap.addBitmap(GenerateBitmap.generateGap(15))
+        combBitmap.addBitmap(
+            GenerateBitmap.str2Bitmap(
+                "ITEM",
+                "QTY",
+                "Amount",
+                21,
+                true,
+                false
+            )
+        )
+        for (transaction in item) {
+
+            if (!transaction.productID.isNullOrBlank()) {
+                val mamount = transaction.totalAmount?.let { "₦${currencyFormatter(it)}" }.orEmpty()
+
+                val formattedName = breakByWord(transaction.productName, 20)
+
+                combBitmap.addBitmap(
+                    GenerateBitmap.str2Bitmap(
+                        formattedName,
+                        "x"+transaction.quantity.toString(),
+                        mamount,
+                        21,
+                        true,
+                        false
+                    )
+                )
+                combBitmap.addBitmap(
+                    GenerateBitmap.str2Bitmap(
+                        "--------------------------------------",
+                        20,
+                        GenerateBitmap.AlignEnum.CENTER,
+                        true,
+                        false
+                    )
+                )
+                combBitmap.addBitmap(GenerateBitmap.generateGap(5))
+            }
+
+        }
+        combBitmap.addBitmap(GenerateBitmap.generateGap(10))
+        combBitmap.addBitmap(
+            GenerateBitmap.str2Bitmap(
+                "Subtotal:",
+                it.totalAmount?.let { "₦" + currencyFormatter(it) },
+                26,
+                true,
+                false
+            )
+        )
+        combBitmap.addBitmap(GenerateBitmap.generateGap(10))
+        combBitmap.addBitmap(
+            GenerateBitmap.str2Bitmap(
+                "Discount:",
+                it.discount?.let { "₦" + currencyFormatter(it) },
+                26,
+                true,
+                false
+            )
+        )
+        combBitmap.addBitmap(GenerateBitmap.generateGap(10))
+        combBitmap.addBitmap(
+            GenerateBitmap.str2Bitmap(
+                "Total:",
+                it.amountPaid?.let { "₦" + currencyFormatter(it) },
+                26,
+                true,
+                false
+            )
+        )
+        combBitmap.addBitmap(GenerateBitmap.generateGap(10))
+        combBitmap.addBitmap(
+            GenerateBitmap.str2Bitmap(
+                "Payment Method:",
+                it.paymentMethod ?: "",
+                26,
+                true,
+                false
+            )
+        )
+        combBitmap.addBitmap(GenerateBitmap.generateGap(5))
+        combBitmap.addBitmap(
+            GenerateBitmap.str2Bitmap(
+                "--------------------------------------",
+                20,
+                GenerateBitmap.AlignEnum.CENTER,
+                true,
+                false
+            )
+        )
+
+
+        combBitmap.addBitmap(GenerateBitmap.generateGap(10)) // print row gap
+        combBitmap.addBitmap(GenerateBitmap.generateLine(1)) // print one line
+        combBitmap.addBitmap(GenerateBitmap.generateGap(10)) // print row gap
+        combBitmap.addBitmap(
+            GenerateBitmap.str2Bitmap(
+                "Please Retain Receipt",
+                23,
+                GenerateBitmap.AlignEnum.CENTER,
+                true,
+                false
+            )
+        );
+        combBitmap.addBitmap(
+            GenerateBitmap.str2Bitmap(
+                "Thank You",
+                26,
+                GenerateBitmap.AlignEnum.CENTER,
+                true,
+                false
+            )
+        );
+        combBitmap.addBitmap(
+            GenerateBitmap.str2Bitmap(
+                "*** Widerpay v1.0*** ",
+                23,
+                GenerateBitmap.AlignEnum.CENTER,
+                true,
+                false
+            )
+        );
+        //combBitmap.addBitmap(GenerateBitmap.str2Bitmap("Copyright 2023, Widerpay.", 23, GenerateBitmap.AlignEnum.CENTER, true, false));
+        combBitmap.addBitmap(GenerateBitmap.generateGap(60)) // print row gap
+        return combBitmap.getCombBitmap()
+    }
+
     fun generateTestBitmapTransfer(it: POSTransactionResponse, title: String): Bitmap? {
         val jsonString =
             sharedPreferencesManager.getString(WPConvars.intellifin_profile_setup_key, "")
@@ -3455,6 +3631,41 @@ class DashboardRepository(private val context: Context) {
         }
         return null // Return null if conditions are not met
     }
+
+    fun formatOrderDate(saleDate: String?): String {
+        val dateFormat =
+            android.icu.text.SimpleDateFormat("MMMM dd, yyyy, hh:mm a", Locale.getDefault())
+        return try {
+            if (!saleDate.isNullOrBlank()) {
+                val parsedDate = dateFormat.parse(saleDate) ?: Date()
+                dateFormat.format(parsedDate)
+            } else {
+                dateFormat.format(Date())
+            }
+        } catch (e: Exception) {
+            dateFormat.format(Date()) // Fallback to current date on parsing error
+        }
+    }
+
+    fun breakByWord(text: String, maxLineLength: Int): String {
+        val words = text.split(" ")
+        val lines = mutableListOf<String>()
+        var currentLine = ""
+
+        for (word in words) {
+            if ((currentLine + word).length <= maxLineLength) {
+                currentLine += if (currentLine.isEmpty()) word else " $word"
+            } else {
+                lines.add(currentLine)
+                currentLine = word
+            }
+        }
+
+        if (currentLine.isNotEmpty()) lines.add(currentLine)
+
+        return lines.joinToString("\n")
+    }
+
 
 
 }

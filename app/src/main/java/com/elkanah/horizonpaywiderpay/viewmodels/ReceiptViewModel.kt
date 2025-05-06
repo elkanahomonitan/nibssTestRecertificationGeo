@@ -48,10 +48,6 @@ class ReceiptViewModel(private val mproxy: DashboardRepository): ViewModel() {
 
 
 
-
-
-
-
     init {
         unwantedControlCardPaymentFlag.value = true; unwantedControlPosTransactionFlag.value = true ; showStatus.value = false
         unwantedControlVasWithToken.value = false;
@@ -173,11 +169,6 @@ class ReceiptViewModel(private val mproxy: DashboardRepository): ViewModel() {
     fun requestReversal(){
         _viewModelEvent.value = VMEvent.NAVIGATETOACTIVITYREVERSAL(modelToshowReceipt.value!!, 2)
     }
-
-
-
-
-
 
 
 

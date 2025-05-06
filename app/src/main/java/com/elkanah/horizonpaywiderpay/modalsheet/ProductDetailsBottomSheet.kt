@@ -1,5 +1,6 @@
 package com.elkanah.horizonpaywiderpay.modalsheet
 
+import android.content.Context
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
@@ -15,6 +16,9 @@ import com.bumptech.glide.Glide
 import com.bumptech.glide.load.engine.DiskCacheStrategy
 import com.bumptech.glide.request.RequestOptions
 import com.elkanah.horizonpaywiderpay.R
+import com.elkanah.horizonpaywiderpay.adapters.currencyFormatter
+import com.elkanah.horizonpaywiderpay.callbackinterface.CartUpdateListener
+import com.elkanah.horizonpaywiderpay.etlutil.CartManager
 import com.elkanah.horizonpaywiderpay.factory.AddProductFactory
 import com.elkanah.horizonpaywiderpay.models.InventoryProducts
 import com.elkanah.horizonpaywiderpay.repository.InventoryRepository
@@ -42,6 +46,10 @@ class ProductDetailsBottomSheet : BottomSheetDialogFragment() {
     private var quantity: Int = 1
 
 
+    private var cartUpdateListener: CartUpdateListener? = null
+    fun setCartUpdateListener(listener: CartUpdateListener) {
+        this.cartUpdateListener = listener
+    }
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
@@ -90,7 +98,12 @@ class ProductDetailsBottomSheet : BottomSheetDialogFragment() {
         // Set product details
         productName.text = product?.productName
         productDescription.text = product?.productName // Adjust if you have a description field
-        productPrice.text = product?.productSellingPrice?.let { String.format("₦%,.0f", it) }
+        productPrice.text = "₦${currencyFormatter(product?.productSellingPrice!!)}" //product?.productSellingPrice?.let { String.format("₦%,.0f", it) }
+
+        if(product?.productQuantity!! <= 0){
+            addToCartButton.isEnabled = false
+            addToCartButton.alpha = 0.5f
+        }
 
         // Load image
         product?.productImage?.let { base64String ->
@@ -133,15 +146,29 @@ class ProductDetailsBottomSheet : BottomSheetDialogFragment() {
         }
 
         increaseButton.setOnClickListener {
-            quantity++
-            quantityText.text = quantity.toString()
-            updateAddButtonText(addToCartButton)
+            val context = requireContext()
+
+            if (isStockAvailable(context, product, quantity + 1)) {
+                quantity++
+                quantityText.text = quantity.toString()
+                updateAddButtonText(addToCartButton)
+            } else {
+                Toast.makeText(context, "Low item stock.", Toast.LENGTH_SHORT).show()
+            }
         }
 
+
+
         addToCartButton.setOnClickListener {
-            //Toast.makeText(context, "Added $quantity ${product?.productName} to cart", Toast.LENGTH_SHORT).show()
-            viewModel.addToCart(product!!, quantity, totalPrice)
-            dismiss()
+            val context = requireContext()
+            if (isStockAvailable(context, product, quantity)) {
+                //Toast.makeText(context, "Added $quantity ${product?.productName} to cart", Toast.LENGTH_SHORT).show()
+                viewModel.addToCart(product!!, quantity, totalPrice)
+                cartUpdateListener?.onCartUpdated()
+                dismiss()
+            } else {
+                Toast.makeText(context, "Low item stock.", Toast.LENGTH_SHORT).show()
+            }
         }
     }
 
@@ -150,6 +177,33 @@ class ProductDetailsBottomSheet : BottomSheetDialogFragment() {
         val formattedPrice = String.format("₦%,.0f", totalPrice)
         button.text = String.format(Locale.getDefault(), getString(R.string.add_to_cart_with_price), formattedPrice)
     }
+
+    fun isStockAvailable(
+        context: Context,
+        product: InventoryProducts?,
+        desiredQuantity: Int
+    ): Boolean {
+        val productID = product?.productID?.toString()
+        val availableStock = product?.productQuantity ?: 0
+
+        if (!productID.isNullOrEmpty() && availableStock > 0) {
+            val qtyInCart = CartManager.getCart()
+                .firstOrNull { it.productID == productID }?.quantity ?: 0
+
+            //val qtyLeft = availableStock - qtyInCart
+
+            return desiredQuantity + qtyInCart  <= availableStock
+        } else {
+            Toast.makeText(context, "Invalid or unavailable product data.", Toast.LENGTH_SHORT).show()
+            return false
+        }
+    }
+
+    override fun onDetach() {
+        super.onDetach()
+        cartUpdateListener = null
+    }
+
 
 
 }

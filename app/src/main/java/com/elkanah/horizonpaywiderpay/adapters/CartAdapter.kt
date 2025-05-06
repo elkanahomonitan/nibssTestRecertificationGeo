@@ -1,5 +1,6 @@
 package com.elkanah.horizonpaywiderpay.adapters
 
+import android.content.Context
 import android.graphics.BitmapFactory
 import android.util.Base64
 import android.util.Log
@@ -9,12 +10,15 @@ import android.view.ViewGroup
 import android.widget.ImageButton
 import android.widget.ImageView
 import android.widget.TextView
+import android.widget.Toast
 import androidx.recyclerview.widget.RecyclerView
 import com.bumptech.glide.Glide
 import com.bumptech.glide.load.engine.DiskCacheStrategy
 import com.bumptech.glide.request.RequestOptions
 import com.elkanah.horizonpaywiderpay.R
+import com.elkanah.horizonpaywiderpay.etlutil.CartManager
 import com.elkanah.horizonpaywiderpay.models.CartItem
+import com.elkanah.horizonpaywiderpay.models.InventoryProducts
 
 class CartAdapter(
     private val cartItems: MutableList<CartItem>,
@@ -91,11 +95,18 @@ class CartAdapter(
             }
 
             increaseButton.setOnClickListener {
-                cartItem.quantity++
-                cartItem.totalAmount = cartItem.productPrice * cartItem.quantity
-                quantityText.text = cartItem.quantity.toString()
-                onQuantityChanged(cartItem, position)
-                Log.d("CartAdapter", "Increased quantity for ${cartItem.productName}: ${cartItem.quantity}")
+                val context = itemView.context
+                val newQuantity = cartItem.quantity + 1
+                if (newQuantity <= cartItem.stockQuantity) {
+                    //cartItem.quantity++
+                    cartItem.quantity = newQuantity
+                    cartItem.totalAmount = cartItem.productPrice * cartItem.quantity
+                    quantityText.text = cartItem.quantity.toString()
+                    onQuantityChanged(cartItem, position)
+                    Log.d("CartAdapter", "Increased quantity for ${cartItem.productName}: ${cartItem.quantity}")
+                }else{
+                    Toast.makeText(context, "Low Stock", Toast.LENGTH_SHORT).show()
+                }
             }
 
             removeButton.setOnClickListener {
@@ -104,4 +115,26 @@ class CartAdapter(
             }
         }
     }
+
+    fun isStockAvailable(
+        context: Context,
+        product: CartItem?,
+        desiredQuantity: Int
+    ): Boolean {
+        val productID = product?.productID?.toString()
+        val availableStock = product?.stockQuantity ?: 0
+
+        if (!productID.isNullOrEmpty() && availableStock > 0) {
+            val qtyInCart = CartManager.getCart()
+                .firstOrNull { it.productID == productID }?.quantity ?: 0
+
+            //val qtyLeft = availableStock - qtyInCart
+
+            return desiredQuantity  <= availableStock
+        } else {
+            Toast.makeText(context, "Invalid or unavailable product data.", Toast.LENGTH_SHORT).show()
+            return false
+        }
+    }
+
 }

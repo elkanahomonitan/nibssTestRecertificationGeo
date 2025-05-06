@@ -1,5 +1,7 @@
 package com.elkanah.horizonpaywiderpay.adapters
 
+import android.app.Activity
+import android.content.Intent
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.util.Base64
@@ -9,12 +11,14 @@ import android.view.ViewGroup
 import android.widget.Button
 import android.widget.ImageView
 import android.widget.TextView
+import android.widget.Toast
 import androidx.fragment.app.FragmentActivity
 import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.RecyclerView
 import com.bumptech.glide.Glide
 import com.bumptech.glide.load.engine.DiskCacheStrategy
 import com.bumptech.glide.request.RequestOptions
+import com.elkanah.horizonpaywiderpay.AddProductActivity
 import com.elkanah.horizonpaywiderpay.R
 import com.elkanah.horizonpaywiderpay.modalsheet.ProductDetailsBottomSheet
 import com.elkanah.horizonpaywiderpay.models.InventoryProducts
@@ -48,6 +52,15 @@ class ProductsAdapter(
 
     override fun getItemViewType(position: Int): Int {
         return if (isGridView) VIEW_TYPE_GRID else VIEW_TYPE_LIST
+    }
+
+
+    private var isEditMode: Boolean = false  // 👈 define this at the top
+
+    // 👇 THIS is where you add the method:
+    fun setEditMode(enabled: Boolean) {
+        isEditMode = enabled
+        notifyDataSetChanged()
     }
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): ProductViewHolder {
@@ -109,14 +122,45 @@ class ProductsAdapter(
         private val productName: TextView = itemView.findViewById(R.id.productName)
         private val productPrice: TextView = itemView.findViewById(R.id.productPrice)
         private val addToCartButton: Button = itemView.findViewById(R.id.addToCartButton)
+        private val editIcon: ImageView = itemView.findViewById(R.id.editItem)
 
         fun bind(product: InventoryProducts) {
+
+
+            if(product.productQuantity <= 0){
+                addToCartButton.apply {
+                    text = "0 Qty"
+                    isEnabled = false
+                    alpha = 0.5f
+                }
+
+                productImage.apply {
+                    isClickable = false
+                    isFocusable = false
+                    alpha = 0.5f
+                }
+            }else{
+                addToCartButton.apply {
+                    text = "ADD +" //"Add to Cart"
+                    isEnabled = true
+                    alpha = 1.0f
+                }
+
+                productImage.apply {
+                    isClickable = true
+                    isFocusable = true
+                    alpha = 1.0f
+                }
+            }
+
+
+
             productName.text = if (product.productName.length > 17) {
                 product.productName.take(17) + "..."
             } else {
                 product.productName
             }
-            productPrice.text = String.format("₦%.2f", product.productSellingPrice)
+            productPrice.text = "₦${currencyFormatter(product.productSellingPrice)}"
 
             // Load image from cache or placeholder
             product.productImage?.let { base64String ->
@@ -189,8 +233,16 @@ class ProductsAdapter(
             }
 
             productImage.setOnClickListener {
-                showProductDetails(product)
+                if (isEditMode) goEditProduct(product) else showProductDetails(product)
             }
+
+            editIcon.visibility = if (isEditMode) View.VISIBLE else View.GONE
+            editIcon.setOnClickListener {
+                goEditProduct(product)
+            }
+
+
+
         }
 
         private fun showProductDetails(product: InventoryProducts) {
@@ -203,6 +255,22 @@ class ProductsAdapter(
                 )
             } ?: run {
                 onAddToCartClick(product)
+            }
+        }
+
+        private fun goEditProduct(product: InventoryProducts){
+            val activity = itemView.context as? FragmentActivity
+            //Toast.makeText(activity, "Edit ${product.productName}", Toast.LENGTH_SHORT).show()
+            val context = itemView.context
+            val intent = Intent(context, AddProductActivity::class.java).apply {
+                putExtra("productID", product.productID)
+                // These flags prevent stacking
+                flags = Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP
+            }
+            if (context is Activity) {
+                context.startActivityForResult(intent, 1001)
+                //context.overridePendingTransition(R.anim.slide_in_right, R.anim.slide_out_left)
+                context.finish()
             }
         }
     }
@@ -224,4 +292,5 @@ class ProductDiffCallback(
     override fun areContentsTheSame(oldItemPosition: Int, newItemPosition: Int): Boolean {
         return oldList[oldItemPosition] == newList[newItemPosition]
     }
+
 }

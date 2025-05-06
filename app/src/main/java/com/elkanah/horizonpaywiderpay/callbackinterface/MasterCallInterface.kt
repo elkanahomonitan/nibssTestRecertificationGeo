@@ -72,3 +72,7 @@ interface BottomSheetCallbackInterface {
 interface SelfieCallbackInterface {
     fun onSelfieDataReceived(data: Bitmap)
 }
+
+interface CartUpdateListener {
+    fun onCartUpdated()
+}

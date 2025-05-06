@@ -53,5 +53,18 @@
         <item name="cornerSize">50%</item> <!-- Ensures full circle -->
     </style>
 
+    <style name="StockButton" parent="Widget.AppCompat.Button">
+        <item name="android:layout_width">0dp</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:paddingTop">45dp</item>
+        <item name="android:paddingBottom">10dp</item>
+        <item name="android:drawableStart">@drawable/copy</item>
+        <item name="android:drawablePadding">10dp</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:textSize">14sp</item>
+        <item name="android:background">@drawable/curved_effects_btn_one</item>
+    </style>
+
+
 
 </resources>

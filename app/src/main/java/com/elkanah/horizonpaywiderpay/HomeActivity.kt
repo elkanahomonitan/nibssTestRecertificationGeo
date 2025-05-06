@@ -357,9 +357,9 @@ class HomeActivity : BaseActivity() {
 
             }
             19 -> {
-                showMessage("Feature coming soon.")
-                //val intent = Intent(this@HomeActivity, InventoryActivity::class.java)
-                //startActivity(intent)
+                //showMessage("Feature coming soon.")
+                val intent = Intent(this@HomeActivity, InventoryActivity::class.java)
+                startActivity(intent)
             }
             else -> {}
         }

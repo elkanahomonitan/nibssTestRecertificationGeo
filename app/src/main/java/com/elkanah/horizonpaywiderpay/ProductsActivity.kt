@@ -9,10 +9,12 @@ import android.util.Log
 import android.view.Menu
 import android.view.MenuItem
 import android.view.View
+import android.view.WindowManager
 import android.widget.EditText
 import android.widget.ImageView
 import android.widget.TextView
 import android.widget.Toast
+import androidx.appcompat.app.AlertDialog
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.recyclerview.widget.GridLayoutManager
@@ -21,11 +23,15 @@ import androidx.recyclerview.widget.LinearSmoothScroller
 import androidx.recyclerview.widget.RecyclerView
 import androidx.swiperefreshlayout.widget.SwipeRefreshLayout
 import com.elkanah.horizonpaywiderpay.adapters.ProductsAdapter
+import com.elkanah.horizonpaywiderpay.callbackinterface.CartUpdateListener
 import com.elkanah.horizonpaywiderpay.databinding.ActivityAddProductBinding
 import com.elkanah.horizonpaywiderpay.databinding.ActivityProductsBinding
+import com.elkanah.horizonpaywiderpay.databinding.DialogStockInBinding
+import com.elkanah.horizonpaywiderpay.etlutil.CartManager
 import com.elkanah.horizonpaywiderpay.etlutil.CustomProgressDialog
 import com.elkanah.horizonpaywiderpay.factory.AddProductFactory
 import com.elkanah.horizonpaywiderpay.modalsheet.AddProductCategoryDialog
+import com.elkanah.horizonpaywiderpay.modalsheet.ProductDetailsBottomSheet
 import com.elkanah.horizonpaywiderpay.models.CartItem
 import com.elkanah.horizonpaywiderpay.models.InventoryProductCategory
 import com.elkanah.horizonpaywiderpay.models.InventoryProducts
@@ -66,6 +72,20 @@ class ProductsActivity : BaseActivity() {
         binding.vmProducts = productsViewModel
         binding.lifecycleOwner = this
 
+
+        // Setup Toolbar
+        val toolbar = binding.toolbar
+        setSupportActionBar(toolbar)
+        supportActionBar?.setDisplayHomeAsUpEnabled(true)
+        toolbar.setNavigationOnClickListener { finish() }
+        for (i in 0 until toolbar.childCount) {
+            val view = toolbar.getChildAt(i)
+            if (view is TextView) {
+                view.textSize = 14f // set to your desired size in SP
+                break
+            }
+        }
+
         recyclerView = findViewById(R.id.productsRecyclerView)
         swipeRefreshLayout = findViewById(R.id.swipeRefreshLayout)
         toggleListButton = findViewById<ImageView>(R.id.toggle_list)
@@ -74,11 +94,26 @@ class ProductsActivity : BaseActivity() {
             addToCart(product)
         }
 
+
         // Optimize RecyclerView
         recyclerView.setHasFixedSize(true) // Improves performance if the size doesn't change
         recyclerView.setItemViewCacheSize(20) // Cache more views to reduce inflation
         recyclerView.adapter = productsAdapter
         updateLayoutManager()
+
+        val editModeSwitch = binding.switchEditMode
+        editModeSwitch.setOnCheckedChangeListener { _, isChecked ->
+            /*
+            Toast.makeText(this,
+                if (isChecked) "Edit Mode ON" else "Edit Mode OFF",
+                Toast.LENGTH_SHORT).show()
+             */
+            productsAdapter.setEditMode(isChecked)
+            repo.storeEditMode(isChecked)
+        }
+        repo.getEditMode()?.let { editModeSwitch.isChecked = it }
+
+
 
         // Setup SwipeRefreshLayout
         swipeRefreshLayout.setOnRefreshListener {
@@ -130,6 +165,15 @@ class ProductsActivity : BaseActivity() {
                 else -> {}
             }
         }
+
+        productsViewModel.cartUpdated.observe(this) { updated ->
+            if (updated) {
+                cartBadge()
+                //productsViewModel.cartUpdated.value = false // Reset
+            }
+        }
+
+
     }
 
     private fun toastMessage(message: String) {
@@ -165,7 +209,7 @@ class ProductsActivity : BaseActivity() {
     }
 
     private fun updateLayoutManager() {
-        val spanCount = if (resources.configuration.screenWidthDp > 600) 4 else 3
+        val spanCount = if (resources.configuration.screenWidthDp > 600) 3 else 2
         recyclerView.layoutManager = if (isGridView) {
             GridLayoutManager(this, spanCount).apply {
                 // Enable prefetching to load items before they are visible
@@ -223,5 +267,29 @@ class ProductsActivity : BaseActivity() {
             binding.emptyProductMessage.visibility = View.GONE
             //recyclerView.visibility = View.VISIBLE
         }
+    }
+
+
+    fun  cartBadge(){
+        val cartItems = CartManager.getCart().toMutableList()
+        if (!cartItems.isEmpty()) {
+            val totQty = cartItems.sumOf { it.quantity }
+            productsViewModel.cartItemCount.value = totQty
+            productsViewModel.showCartBadge.value = true
+        } else {
+            productsViewModel.cartItemCount.value = 0
+            productsViewModel.showCartBadge.value = false
+        }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        cartBadge()
+    }
+    override fun onStart() {
+        super.onStart()
+        cartBadge()
+        showShimmerEffect()
+        fetchProducts()
     }
 }

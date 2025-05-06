@@ -211,7 +211,7 @@
                             <TextView
                                 android:layout_width="match_parent"
                                 android:layout_height="wrap_content"
-                                android:text="Make Sales"
+                                android:text="Products"
                                 android:textColor="@color/teal_900"
                                 android:layout_gravity="center"
                                 android:paddingLeft="8sp"
@@ -236,6 +236,7 @@
                             android:layout_columnWeight="1"
                             android:paddingEnd="20dp"
                             android:elevation="10dp"
+                            android:onClick="@{() -> vmInventory.salesReport()}"
                             android:layout_marginTop="15dp">
 
                             <View

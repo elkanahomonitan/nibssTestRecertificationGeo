@@ -21,6 +21,7 @@ import com.elkanah.horizonpaywiderpay.databinding.ActivityMainBinding
 import com.elkanah.horizonpaywiderpay.dialog.AppSelectDialog
 import com.elkanah.horizonpaywiderpay.pay.*
 import com.elkanah.horizonpaywiderpay.services.MyForegroundService
+import com.google.firebase.FirebaseApp
 import com.horizonpay.smartpossdk.aidl.emv.CandidateAID
 import com.horizonpay.smartpossdk.aidl.emv.IAidlEmvL2
 import com.horizonpay.smartpossdk.aidl.pinpad.IAidlPinpad
@@ -39,6 +40,7 @@ class MainActivity : AppCompatActivity() {
     private var msg: String = ""
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+
 
         binding = ActivityMainBinding.inflate(layoutInflater)
         setContentView(binding.root)
