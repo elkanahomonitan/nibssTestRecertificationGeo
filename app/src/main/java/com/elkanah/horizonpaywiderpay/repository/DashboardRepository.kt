@@ -3026,14 +3026,13 @@ class DashboardRepository(private val context: Context) {
                 val pinKey = HexUtil.hexStringToByte("25986B80D38F31070D8FCD67E59B8F08")
                 val kcv =
                     HexUtil.hexStringToByte("00000000") // load PIN key "D0FB24EA73F599C1D0FB24EA73F599C1"
-                val result2 =
-                    mPinPad?.injectWorkKey(0, PinpadConst.PinPadKeyType.TPINK, pinKey, kcv)
+                val result2 = mPinPad?.injectWorkKey(0, PinpadConst.PinPadKeyType.TPINK, pinKey, kcv)
                 if (result2 != null && result2 == true) {
                     // mPinPad?.setKeyAlgorithm(PinpadConst.KeyAlgorithm.DES)
                     return true
                 }
             } else {
-
+                return false
             }
         } catch (e: Exception) {
             e.printStackTrace()

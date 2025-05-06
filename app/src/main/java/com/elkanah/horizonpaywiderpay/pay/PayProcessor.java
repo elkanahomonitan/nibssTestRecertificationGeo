@@ -582,6 +582,44 @@ public class PayProcessor {
         try {
             mPinPad.inputOnlinePin(bundle, new int[]{4, 4}, 10, sPAN, 0, PinpadConst.PinAlgorithmMode.ISO9564FMT1, new AidlPinPadInputListener.Stub() {
                 @Override
+                public void onConfirm(byte[] data, boolean noPin, String ksn) throws RemoteException {
+                    StringBuilder builder = new StringBuilder();
+                    builder.append("\ntime = " + (System.currentTimeMillis() - startTick) + "ms");
+                    builder.append("\nPIN input:" + (noPin == true ? "NO" : "Yes"));
+                    builder.append("\nPIN Block:" + HexUtil.bytesToHexString(data));
+                    builder.append("\nksn: " + ksn);
+                    AppLog.d(LOG_TAG, builder.toString());
+                    mEmvL2.requestPinResp(data, noPin);
+                    creditCard.setPIN(HexUtil.bytesToHexString(data));
+                }
+
+                @Override
+                public void onSendKey(int keyCode) throws RemoteException {
+
+                }
+
+                @Override
+                public void onCancel() throws RemoteException {
+                    mEmvL2.requestPinResp(null, false);
+                }
+
+                @Override
+                public void onError(int errorCode) throws RemoteException {
+                    mEmvL2.requestPinResp(null, false);
+                }
+
+                @Override
+                public void getPinPadKey(byte[] keys) throws RemoteException {
+
+                }
+
+                @Override
+                public void getPinNum(String num) throws RemoteException {
+
+                }
+            });
+           /* mPinPad.inputOnlinePin(bundle, new int[]{4, 4}, 10, sPAN, 0, PinpadConst.PinAlgorithmMode.ISO9564FMT1, new AidlPinPadInputListener.Stub() {
+                @Override
                 public void onConfirm(byte[] data, boolean noPin, String s) throws RemoteException {
 
                     AppLog.d(LOG_TAG, "PIN input:" + (noPin == true ? "NO" : "Yes"));
@@ -606,7 +644,7 @@ public class PayProcessor {
                     AppLog.e(LOG_TAG, "onError: code:" + errorCode);
                     mListener.onCompleted(ERROR_UNKNOWN, creditCard);
                 }
-            });
+            });*/
         } catch (RemoteException e) {
             e.printStackTrace();
         }
@@ -617,6 +655,44 @@ public class PayProcessor {
 
         try {
             mPinPad.inputOnlinePin(bundle, new int[]{4, 4}, 10, sPAN, 0, PinpadConst.PinAlgorithmMode.ISO9564FMT1, new AidlPinPadInputListener.Stub() {
+                @Override
+                public void onConfirm(byte[] data, boolean noPin, String ksn) throws RemoteException {
+                    StringBuilder builder = new StringBuilder();
+                    builder.append("\ntime = " + (System.currentTimeMillis() - startTick) + "ms");
+                    builder.append("\nPIN input:" + (noPin == true ? "NO" : "Yes"));
+                    builder.append("\nPIN Block:" + HexUtil.bytesToHexString(data));
+                    builder.append("\nksn: " + ksn);
+                    AppLog.d(LOG_TAG, builder.toString());
+                    mEmvL2.requestPinResp(data, noPin);
+                    creditCard.setPIN(HexUtil.bytesToHexString(data));
+                }
+
+                @Override
+                public void onSendKey(int keyCode) throws RemoteException {
+
+                }
+
+                @Override
+                public void onCancel() throws RemoteException {
+                    mEmvL2.requestPinResp(null, false);
+                }
+
+                @Override
+                public void onError(int errorCode) throws RemoteException {
+                    mEmvL2.requestPinResp(null, false);
+                }
+
+                @Override
+                public void getPinPadKey(byte[] keys) throws RemoteException {
+
+                }
+
+                @Override
+                public void getPinNum(String num) throws RemoteException {
+
+                }
+            });
+            /*mPinPad.inputOnlinePin(bundle, new int[]{4, 4}, 10, sPAN, 0, PinpadConst.PinAlgorithmMode.ISO9564FMT1, new AidlPinPadInputListener.Stub() {
                 @Override
                 public void onConfirm(byte[] data, boolean noPin, String s) throws RemoteException {
                     StringBuilder builder = new StringBuilder();
@@ -645,7 +721,7 @@ public class PayProcessor {
                     AppLog.d(LOG_TAG, "onError: code:" + errorCode);
                     mEmvL2.requestPinResp(null, false);
                 }
-            });
+            });*/
         } catch (RemoteException e) {
             e.printStackTrace();
         }
@@ -671,7 +747,44 @@ public class PayProcessor {
             bundle.putBoolean("COMMON_IS_PHYSICAL_KEYBOARD", true);
         }
         try {
-            mPinPad.inputOfflinePin(bundle, new int[]{4}, 10, new AidlPinPadInputListener.Stub() {
+            mPinPad.inputOfflinePin(bundle, new int[]{4, 4}, 10, new AidlPinPadInputListener.Stub() {
+                @Override
+                public void onConfirm(byte[] data, boolean noPin, String ksn) throws RemoteException {
+                    StringBuilder builder = new StringBuilder();
+                    builder.append("\ntime = " + (System.currentTimeMillis() - startTick) + "ms");
+                    builder.append("\nPIN input:" + (noPin == true ? "NO" : "Yes"));
+                    builder.append("\nPIN Block:" + HexUtil.bytesToHexString(data));
+                    builder.append("\nksn: " + ksn);
+                    mEmvL2.requestPinResp(data, noPin);
+                    creditCard.setOffLinePIN(ConvertUtils.bytes2HexString(data));
+                }
+
+                @Override
+                public void onSendKey(int keyCode) throws RemoteException {
+
+                }
+
+                @Override
+                public void onCancel() throws RemoteException {
+                    mEmvL2.requestPinResp(null, false);
+                }
+
+                @Override
+                public void onError(int errorCode) throws RemoteException {
+                    mEmvL2.requestPinResp(null, false);
+                }
+
+                @Override
+                public void getPinPadKey(byte[] keys) throws RemoteException {
+
+                }
+
+                @Override
+                public void getPinNum(String num) throws RemoteException {
+
+                }
+            });
+           /* mPinPad.inputOfflinePin(bundle, new int[]{4}, 10, new AidlPinPadInputListener.Stub()] {
                 @Override
                 public void onConfirm(byte[] data, boolean noPin, String s) throws RemoteException {
                     StringBuilder builder = new StringBuilder();
@@ -700,7 +813,7 @@ public class PayProcessor {
                     AppLog.e(LOG_TAG, "onError: code:" + errorCode);
                     mEmvL2.requestPinResp(null, false);
                 }
-            });
+            });*/
         } catch (RemoteException e) {
             e.printStackTrace();
         }

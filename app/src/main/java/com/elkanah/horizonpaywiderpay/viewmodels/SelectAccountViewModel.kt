@@ -794,8 +794,23 @@ class SelectAccountViewModel(private val mproxy: DashboardRepository): ViewModel
         }
     }
     fun downloadParameter(){
-        val mflagStatus:Boolean = mproxy.injectMasterkeyAndEpin();
-        _viewModelEvent.value = VMEvent.STOP_PROGRESSDIALOG_DISPLAYERROMSG(0, "Terminal downloaded parameters successfully.")
+
+        viewModelScope.launch {
+            _viewModelEvent.value = VMEvent.PROGRESSDIALOG("Please wait...", 1)
+            val result = mproxy.initializePosDevice()
+            if  (result?.isSupport == true){
+                val mflagStatus:Boolean = mproxy.injectMasterkeyAndEpin();
+                if (mflagStatus == true){
+                    _viewModelEvent.value = VMEvent.STOP_PROGRESSDIALOG_DISPLAYERROMSG(0, "The terminal has successfully downloaded the parameters.")
+                }
+                else{
+                    _viewModelEvent.value = VMEvent.STOP_PROGRESSDIALOG_DISPLAYERROMSG(0, "The terminal has not successfully downloaded the parameters.")
+                }
+            }
+
+
+        }
+
     }
     private fun downloadParameterOnline(payload: DownloadParameterModel, defaultprocessor: Int?) {
            _viewModelEvent.value = VMEvent.PROGRESSDIALOG("Please wait...", 1)
@@ -871,14 +886,12 @@ class SelectAccountViewModel(private val mproxy: DashboardRepository): ViewModel
                                     try {
                                         //getDefaultProcessorID() yes tes YES NERGED
                                         emvData?.studentdata?.client_id = posSerialNo.value
-                                        //remove this later
-                                        emvData?.ISWSwitchID = "ISWPB"
+
                                         val logHistory = LogTransaction(emvData)
                                         if (logHistory != null){
                                             //Log for reversal
                                             appendToSharedPref(emvData!!)
                                         if(setupProfile.value?.requery != null){
-
                                             var (code, msg, mresult) = mproxy.processPurchase(emvData)
                                             if (code == "00" ){
                                                 mresposne = prepPOSResponse(emvData, mresult)
