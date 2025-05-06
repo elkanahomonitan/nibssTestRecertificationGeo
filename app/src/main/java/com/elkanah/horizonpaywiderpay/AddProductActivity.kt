@@ -56,7 +56,7 @@ class AddProductActivity : BaseActivity(), BottomSheetListener {
 
     private lateinit var productCategories: List<InventoryProductCategory>
 
-    //lateinit var db: FirebaseFirestore
+    ///lateinit var db: FirebaseFirestore
     private lateinit var mFirestore: FirebaseFirestore
     private lateinit var mQuery: Query
     private val MY_CAMERA_PERMISSION_CODE = 100
