@@ -227,6 +227,7 @@ class HomeActivity : BaseActivity() {
             if(existingParameterDownload.isNullOrBlank()){
                 //download param
                 posViewModel.downloadParameter()
+
             }
         }
 
@@ -354,6 +355,11 @@ class HomeActivity : BaseActivity() {
                     adminLogin("Enter your PIN","Please enter your PIN then click Proceed or Close to dismiss.","Enter PIN", 2,5)
                 }
 
+            }
+            19 -> {
+                //showMessage("Feature coming soon.")
+                val intent = Intent(this@HomeActivity, InventoryActivity::class.java)
+                startActivity(intent)
             }
             else -> {}
         }

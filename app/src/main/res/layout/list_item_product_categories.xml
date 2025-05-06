@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="utf-8"?>
+<layout xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <data>
+
+        <variable
+            name="prodCategoriesModel"
+            type="com.elkanah.horizonpaywiderpay.models.InventoryProductCategory" />
+    </data>
+
+    <androidx.appcompat.widget.LinearLayoutCompat
+        android:id="@+id/linearLayout"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginHorizontal="10sp"
+        android:layout_marginTop="9sp"
+        android:background="@drawable/curved_effects_one"
+        android:orientation="horizontal"
+        android:padding="5sp">
+
+        <ImageButton
+            android:id="@+id/bank_icon"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_alignParentStart="true"
+            android:layout_alignParentLeft="true"
+            android:layout_centerVertical="true"
+            android:layout_gravity="center"
+            android:layout_marginStart="3sp"
+            android:layout_marginEnd="2sp"
+            android:background="@drawable/curved_effects_one"
+            android:contentDescription="Icon"
+            android:padding="8sp"
+            android:src="@drawable/ic_copy"
+            android:visibility="gone" />
+
+        <TextView
+            android:id="@+id/roundedTextView"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_alignParentStart="true"
+            android:layout_alignParentLeft="true"
+            android:layout_centerVertical="true"
+            android:background="@drawable/rounded_textview"
+            android:gravity="center"
+            android:minWidth="23dp"
+            android:minHeight="23dp"
+            android:text='@{prodCategoriesModel.categoryName != null &amp;&amp; prodCategoriesModel.categoryName.length() >= 2 ? prodCategoriesModel.categoryName.substring(0, 2).toUpperCase() : prodCategoriesModel.categoryName != null ? prodCategoriesModel.categoryName.substring(0, prodCategoriesModel.categoryName.length()).toUpperCase() : ""}'
+            android:textColor="#FFFFFF"
+            android:textSize="11sp"
+            android:textStyle="bold" />
+
+
+        <TextView
+            android:id="@+id/bank_name"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center"
+            android:paddingLeft="10sp"
+            android:text='@{prodCategoriesModel.categoryName + " (" + prodCategoriesModel.productCategoryID +")"}'
+            android:textAllCaps="true"
+            android:textColor="@color/teal_900"
+            android:textSize="14sp"
+            android:textStyle="bold" />
+
+        <View
+            android:layout_width="match_parent"
+            android:layout_height="1sp"
+            android:background="@color/gray" />
+
+
+    </androidx.appcompat.widget.LinearLayoutCompat>
+</layout>

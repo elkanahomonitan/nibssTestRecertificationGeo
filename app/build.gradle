@@ -4,7 +4,8 @@ plugins {
     id 'com.android.application'
     id 'org.jetbrains.kotlin.android'
     id 'kotlin-kapt'
-    id "kotlin-parcelize"
+    id 'kotlin-parcelize'
+    id 'com.google.gms.google-services'
 }
 
 def p = new Properties()
@@ -105,6 +106,7 @@ dependencies {
     implementation 'androidx.swiperefreshlayout:swiperefreshlayout:1.1.0'
 
 
+
     testImplementation 'junit:junit:4.13.2'
     androidTestImplementation 'androidx.test.ext:junit:1.1.5'
     androidTestImplementation 'androidx.test.espresso:espresso-core:3.5.1'
@@ -143,6 +145,24 @@ dependencies {
 
     implementation 'org.java-websocket:Java-WebSocket:1.4.0'
 
-    //Material
+    //Chart
+    implementation "com.github.PhilJay:MPAndroidChart:v3.1.0"
+
+    //Glide
+    implementation 'com.github.bumptech.glide:glide:4.16.0'
+    // Optional: If you want Glide's annotation processor for easier integration
+    annotationProcessor 'com.github.bumptech.glide:compiler:4.16.0'
+
+    //Firebase
+    implementation platform('com.google.firebase:firebase-bom:33.13.0')
+    implementation 'com.google.firebase:firebase-firestore'
+
+    //Shimmer
+    implementation 'com.facebook.shimmer:shimmer:0.5.0'
+
+
+
 
 }
+
+apply plugin: 'com.google.gms.google-services'

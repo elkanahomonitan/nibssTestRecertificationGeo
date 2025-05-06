@@ -26,7 +26,7 @@ public class AdminLoginDialog(private val activity: Activity) {
         binding.titleText.text = title
         binding.textMessage.text = message
         binding.rPassword.hint = hint_text
-        binding.password.hint = hint_text
+        //binding.password.hint = hint_text
         when(type){
             0 -> {binding.password.inputType = InputType.TYPE_TEXT_VARIATION_PASSWORD}
             1 -> {

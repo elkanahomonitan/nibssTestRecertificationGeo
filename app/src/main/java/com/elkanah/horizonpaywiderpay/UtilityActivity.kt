@@ -139,7 +139,7 @@ class UtilityActivity : BaseActivity() {
             val adapter = VasBillerFromGroupIDAdapter(utilityViewModel.vlistOfVasBillerFromGroup.value!!, object:
                 VasBillerCallBackInterface {
               override fun onItemClick(vasBiller: VasBillerFromGroup) {
-                  utilityViewModel.setVasBillerSelected(vasBiller)
+                  utilityViewModel.setVasBillerSelected(vasBiller,true)
                   if (bottomSheet != null && bottomSheet?.isHidden == false){
                       bottomSheet?.dismiss()
                   }
@@ -164,7 +164,7 @@ class UtilityActivity : BaseActivity() {
                 }
 
             })
-            bottomSheet = BottomSheetProduct(adapter, utilityViewModel.p_productListSelectedByBillerID.value!!)
+            bottomSheet = BottomSheetProduct(this,adapter, utilityViewModel.p_productListSelectedByBillerID.value!!)
             bottomSheet.isCancelable = false
             bottomSheet.show(supportFragmentManager, "ModalBottomSheet")
         }catch (ex:Exception){}

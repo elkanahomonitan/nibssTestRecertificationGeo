@@ -13,13 +13,17 @@
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
     <uses-permission android:name="android.permission.RECEIVE_RECOGNIZED_ACTIVITY" />
     <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
+    <uses-permission android:name="android.permission.CAMERA" />
+
+    <uses-feature android:name="android.hardware.camera" />
+    <uses-feature android:name="android.hardware.camera.autofocus" />
 
     <application
         android:name=".MyApplication"
         android:allowBackup="true"
         android:dataExtractionRules="@xml/data_extraction_rules"
         android:fullBackupContent="@xml/backup_rules"
-        android:hardwareAccelerated="false"
+        android:hardwareAccelerated="true"
         android:icon="@drawable/widerpay_app_icon"
         android:label="@string/app_name"
         android:roundIcon="@drawable/widerpay_app_icon"
@@ -27,11 +31,41 @@
         android:theme="@style/Theme.HorizonpayNewVOne"
         android:usesCleartextTraffic="true"
         tools:targetApi="31">
+
+
+        <activity
+            android:name=".SalesActivity"
+            android:exported="false"
+            android:label="@string/sales_report_label"
+            android:parentActivityName=".InventoryActivity" />
+        <activity
+            android:name=".OrderReceiptActivity"
+            android:exported="false"
+            android:label="@string/order_receipt_label"
+            android:parentActivityName=".ProductsActivity" />
+        <activity
+            android:name=".ViewCartActivity"
+            android:exported="false"
+            android:theme="@style/Theme.HorizonpayNewVOne.NoActionBar" />
+        <activity
+            android:name=".ProductsActivity"
+            android:exported="false"
+            android:theme="@style/Theme.HorizonpayNewVOne.NoActionBar" />
+        <activity
+            android:name=".AddProductActivity"
+            android:exported="false"
+            android:label="@string/add_prod_label"
+            android:parentActivityName=".InventoryActivity" />
+        <activity
+            android:name=".InventoryActivity"
+            android:exported="false"
+            android:label="@string/inv_label"
+            android:parentActivityName=".HomeActivity" />
         <activity
             android:name=".InternetCheckActivity"
             android:exported="true"
             android:label="@string/check_connection"
-            android:parentActivityName=".LoginActivity"/>
+            android:parentActivityName=".LoginActivity" />
         <activity
             android:name=".PaymentReceiptOnlineActivity"
             android:exported="false"

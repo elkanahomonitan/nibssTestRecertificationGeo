@@ -114,14 +114,14 @@ class UtilityViewModel(private val mproxy: DashboardRepository): ViewModel() {
         _viewModelEvent.value = VMEvent.NAVIGATETOACTIVITY("populate product", 2)
     }
 
-    fun setVasBillerSelected(vasBiller: VasBillerFromGroup) {
+    fun setVasBillerSelected(vasBiller: VasBillerFromGroup, flag:Boolean) {
         p_vasBillerSelected.value = vasBiller
         p_selectedBillerName.value = p_vasBillerSelected.value?.billername!!
-        proceedToGetProductFromBillerID(p_vasBillerSelected.value?.billerID!!)
+        proceedToGetProductFromBillerID(p_vasBillerSelected.value?.billerID!!, flag)
     }
-    private fun proceedToGetProductFromBillerID(billerID: Int) {
+    private fun proceedToGetProductFromBillerID(billerID: Int, flag:Boolean) {
         job = viewModelScope.launch {
-            mproxy.ProcessedToGetBillerByLocalOrRemote(billerID, _viewModelEvent, p_productListSelectedByBillerID)
+            mproxy.ProcessedToGetBillerByLocalOrRemote(billerID, _viewModelEvent, p_productListSelectedByBillerID,flag )
         }
     }
 

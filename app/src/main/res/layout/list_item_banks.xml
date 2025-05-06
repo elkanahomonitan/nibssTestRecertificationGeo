@@ -35,6 +35,7 @@
             android:contentDescription="Icon" />
 
         <ImageButton
+            android:visibility="gone"
             android:id="@+id/bank_icon"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
@@ -50,6 +51,24 @@
             android:contentDescription="Icon" />
 
         <TextView
+            android:id="@+id/roundedTextView"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_alignParentStart="true"
+            android:layout_alignParentLeft="true"
+            android:layout_centerVertical="true"
+            android:background="@drawable/rounded_textview"
+            android:gravity="center"
+            android:minWidth="25dp"
+            android:minHeight="25dp"
+            android:padding="5dp"
+            android:textAlignment="center"
+            android:text='@{bankModel.bankname != null &amp;&amp; bankModel.bankname.length() >= 2 ? bankModel.bankname.substring(0, 2).toUpperCase() : bankModel.bankname != null ? bankModel.bankname.substring(0, bankModel.bankname.length()).toUpperCase() : ""}'
+            android:textColor="#FFFFFF"
+            android:textSize="12sp"
+            android:textStyle="bold" />
+
+        <TextView
             android:id="@+id/bank_name"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -57,7 +76,7 @@
             android:textColor="@color/teal_900"
             android:textAllCaps="true"
             android:layout_gravity="center"
-            android:paddingLeft="5sp"
+            android:paddingLeft="10sp"
             android:textStyle="bold"
             android:textSize="16sp" />
 

@@ -1,0 +1,30 @@
+{
+  "project_info": {
+    "project_number": "478932019631",
+    "firebase_url": "https://widerpayhorizonpay-default-rtdb.firebaseio.com",
+    "project_id": "widerpayhorizonpay",
+    "storage_bucket": "widerpayhorizonpay.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:478932019631:android:50808d7b5c5a17db30675a",
+        "android_client_info": {
+          "package_name": "com.elkanah.horizonpaywiderpay"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCn2XfVX4N5USoevKNiNralCpX76zlqKqY"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

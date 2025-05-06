@@ -57,6 +57,9 @@ interface VasBillerCallBackInterface{
 interface VasBeneficiariesItemCallBackInterface {
     fun ItemClick(beneficiariesItem: VasCustomerBase?)
 }
+interface ProductCategoryItemCallBackInterface {
+    fun ItemClick(prodCategoryItem: InventoryProductCategory?)
+}
 interface EmvCallbackInterface {
     fun emvReceivedSucccessful(emvData: EmvCardData?)
     fun emvReceivedFail(responseCode:Int?, responseDescription: String?)
@@ -68,4 +71,8 @@ interface BottomSheetCallbackInterface {
 }
 interface SelfieCallbackInterface {
     fun onSelfieDataReceived(data: Bitmap)
+}
+
+interface CartUpdateListener {
+    fun onCartUpdated()
 }

@@ -1,5 +1,6 @@
 package com.elkanah.horizonpaywiderpay.modalsheet
 
+import android.app.Activity
 import android.content.Context
 import android.content.res.Resources
 import android.os.Bundle
@@ -11,23 +12,41 @@ import android.view.ViewGroup
 import android.widget.EditText
 import android.widget.ImageView
 import android.widget.Toast
+import androidx.appcompat.widget.AppCompatButton
 import androidx.coordinatorlayout.widget.CoordinatorLayout
+import androidx.lifecycle.ViewModelProvider
+import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.elkanah.horizonpaywiderpay.R
 import com.elkanah.horizonpaywiderpay.adapters.VasProductAdapter
+import com.elkanah.horizonpaywiderpay.callbackinterface.BottomSheetListener
+import com.elkanah.horizonpaywiderpay.etlutil.CustomProgressDialog
 import com.elkanah.horizonpaywiderpay.models.VasProductFromBiller
+import com.elkanah.horizonpaywiderpay.repository.DashboardRepository
+import com.elkanah.horizonpaywiderpay.repository.MasterRespository
+import com.elkanah.horizonpaywiderpay.viewmodels.TopupViewModel
 import com.google.android.material.bottomsheet.BottomSheetBehavior
 import com.google.android.material.bottomsheet.BottomSheetDialog
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment
+import kotlinx.coroutines.launch
 import java.util.*
 
 
-class BottomSheetProduct(private val adapter: VasProductAdapter, private val myListData: kotlin.collections.List<VasProductFromBiller>) : BottomSheetDialogFragment() {
+class BottomSheetProduct(private val contex:Context,private val adapter: VasProductAdapter, private val myListData: kotlin.collections.List<VasProductFromBiller>) : BottomSheetDialogFragment() {
     private var recyclerView: RecyclerView? = null
     var v: View? = null
     var bottomSheetInternal: View? = null
     var d: BottomSheetDialog? = null
+
+    private lateinit var repo: MasterRespository
+    private val progressDialog by lazy { CustomProgressDialog(contex) }
+    private lateinit var mproxy: DashboardRepository
+    private lateinit var bottomSheetBehavior: BottomSheetBehavior<View>
+
+    var listener: BottomSheetListener? = null
+    private lateinit var topupViewModel: TopupViewModel
+    val activity = contex as? Activity
     override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View? {
         v = inflater.inflate(R.layout.bottom_sheet_select_product, container, false )
         dialog!!.setOnShowListener { dialog ->
@@ -38,7 +57,11 @@ class BottomSheetProduct(private val adapter: VasProductAdapter, private val myL
             bottomSheetBehavior.isDraggable = false
         }
 
+        mproxy = DashboardRepository(v!!.context)
+        topupViewModel = ViewModelProvider(requireActivity())[TopupViewModel::class.java]
+
         val close_button = v!!.findViewById<ImageView>(R.id.close_icon)
+        val refreshList = v!!.findViewById<AppCompatButton>(R.id.refresh_list)
         recyclerView = v!!.findViewById(R.id.recyclerView)
         recyclerView?.setHasFixedSize(true)
         recyclerView?.layoutManager = LinearLayoutManager(v!!.context)
@@ -51,6 +74,24 @@ class BottomSheetProduct(private val adapter: VasProductAdapter, private val myL
                 filter(s.toString())
             }
         })
+        if (activity != null && activity.localClassName != "ui.UtilityActivity") {
+            refreshList.setOnClickListener(){ v ->
+                lifecycleScope.launch {
+                    try {
+                        topupViewModel.populateProductItems(false)
+                    } catch (e: Exception) {// An exception was thrown //Log.e(TAG, "Error refreshing banks: ${e.message}")
+                    } finally {}
+                }
+            }
+
+        }
+
+        // Observe LiveData from ViewModel
+        topupViewModel.isProductItemsUpdated.observe(viewLifecycleOwner) { isUpdated ->
+            if (isUpdated) {
+                //Toast.makeText(requireContext(), "List items refreshed.", Toast.LENGTH_SHORT).show()
+            }
+        }
 
         close_button.setOnClickListener { dismiss() }
 

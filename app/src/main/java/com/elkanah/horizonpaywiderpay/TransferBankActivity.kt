@@ -73,6 +73,7 @@ class TransferBankActivity : BaseActivity(), BottomSheetListener {
 
             val sData = transferBankViewModel.getRecordByClientTransId(trxData?.transRef!!)
             if(sData != null){
+                biding.transferBankLayoutOne.storedRef.visibility = View.VISIBLE
                 transferBankViewModel.storedEmvCardData.value = sData
                 transferBankViewModel.storedRef.value = transferBankViewModel.storedEmvCardData.value!!.studentdata!!.client_trans_id!!
             }else{

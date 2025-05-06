@@ -7,7 +7,6 @@ import android.app.Dialog
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
-import android.content.IntentFilter
 import android.content.pm.PackageInfo
 import android.content.pm.PackageManager
 import android.graphics.Color
@@ -16,7 +15,6 @@ import androidx.appcompat.app.AppCompatActivity
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
-import android.os.RemoteException
 import android.widget.Toast
 import androidx.lifecycle.ViewModelProvider
 import android.provider.Settings
@@ -24,7 +22,6 @@ import android.util.Log
 import android.view.View
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.content.ContextCompat
-import androidx.localbroadcastmanager.content.LocalBroadcastManager
 import com.elkanah.horizonpaywiderpay.callbackinterface.DialogBoxCallBackInterface
 import com.elkanah.horizonpaywiderpay.callbackinterface.DialogOkBoxCallBackInterface
 import com.elkanah.horizonpaywiderpay.databinding.ActivityLoginBinding
@@ -35,12 +32,23 @@ import com.elkanah.horizonpaywiderpay.etlutil.TextAnimationHelper
 import com.elkanah.horizonpaywiderpay.factory.LoginFactory
 import com.elkanah.horizonpaywiderpay.modalsheet.ChangeDeviceDialog
 import com.elkanah.horizonpaywiderpay.modalsheet.OkDialog
+import com.elkanah.horizonpaywiderpay.models.Stores
 import com.elkanah.horizonpaywiderpay.models.WPConvars
 import com.elkanah.horizonpaywiderpay.repository.LoginRepository
 import com.elkanah.horizonpaywiderpay.services.MyForegroundService
 import com.elkanah.horizonpaywiderpay.viewmodels.LoginViewModel
 import com.elkanah.horizonpaywiderpay.viewmodels.viewModelEvent.VMEvent
+import com.google.gson.Gson
+import com.google.gson.reflect.TypeToken
 import com.horizonpay.smartpossdk.aidl.printer.IAidlPrinter
+import okhttp3.Call
+import okhttp3.Callback
+import okhttp3.MediaType.Companion.toMediaType
+import okhttp3.OkHttpClient
+import okhttp3.Request
+import okhttp3.RequestBody.Companion.toRequestBody
+import okhttp3.Response
+import java.io.IOException
 import java.util.*
 
 class LoginActivity : AppCompatActivity() {
@@ -54,6 +62,11 @@ class LoginActivity : AppCompatActivity() {
     private lateinit var textAnimationHelper: TextAnimationHelper
     private lateinit var smoothTextTransitionHelper: SmoothTextTransitionHelper
 
+    private val projectId = "widerpayhorizonpay"
+    private val collectionName = "widerpayinv"
+
+    private val client = OkHttpClient()
+    private val gson = Gson()
 
     private val requestPermissionLauncher = registerForActivityResult(
         ActivityResultContracts.RequestPermission()
@@ -92,6 +105,7 @@ class LoginActivity : AppCompatActivity() {
 
 
         askNotificationPermission()
+
         initialisedActions()
 
         biding.textOne.setTextColor(Color.WHITE)
@@ -113,6 +127,29 @@ class LoginActivity : AppCompatActivity() {
         )
 
         smoothTextTransitionHelper.startAnimation()
+
+        // Example: Add document
+        //addDocument("delight_01", "20250401AFDH")
+        /*
+        val store = Stores(
+            storeID = "1234570",
+            storeName = "Delight Store 4",
+            storeLocation = "Kwara, Tanke, Ilorin",
+            ownerID = "delight",
+        )
+
+        val data: Map<String, Any> = gson.fromJson(
+            gson.toJson(store),
+            object : TypeToken<Map<String, Any>>() {}.type
+        )
+
+        addOrUpdateInventoryItem(
+            docId = "storeID_delight_1234570",
+            data = data
+        )
+         */
+
+
 
 
     }
@@ -137,6 +174,70 @@ class LoginActivity : AppCompatActivity() {
                 }
             }
         }catch (ex:Exception){ Log.i("widerpay_log_login", ex.toString())}
+    }
+
+    private fun addOrUpdateInventoryItem(docId: String, data: Map<String, Any>) {
+        val url = "https://firestore.googleapis.com/v1/projects/$projectId/databases/(default)/documents/widerpayinv/$docId"
+
+        val fields = data.mapValues { mapOf("stringValue" to it.value) }
+        val bodyMap = mapOf("fields" to fields)
+
+        val jsonBody = gson.toJson(bodyMap)
+        val requestBody = jsonBody.toRequestBody("application/json".toMediaType())
+
+        val request = Request.Builder()
+            .url(url)
+            .addHeader("Authorization", "Bearer ya29.c.c0ASRK0GYXvEYhtw0ExNOPCLQPQ1Z_Uc2lW2aEC50pwJaQxi28ZreZNFm-0xI6iWhdP8Jc3offHFXEERr6GvYiIIL7VcFbR6ipjxYFNqJYv1FqSlcvMTT7vlpW07jSDPAWTMKVg71RT7JUATyAee56-oA6d7iFiI4VkKM9542Tc_6D6pFZroqbNi2ySbZgt4sbGFkMjA2RPuT4DvV71Q2S2aXCv3NjvbIaqfwCtk-ml9pN6oxGJoWzZLaRKtWTynCiqekalvN1xur3dtEadgNUT1GYDmvNkfrvXm-ec0E3jfrvAn8-AzTowUQB0PGXLY6OlRh8sJ2ycO_2OT4uvdph26lWWQvV1ZWGbj1G11AIVYNgxBM3Y8AKBu9RH385PwQy862Uf-zqFoW3fpmcURXpij5xJiqye1uM-5fgfFt4cIR7MO4ZeXYaBMzFZpWJny-46uhZrlVej-hhfIB3pJqUsIrXsir6fFzgeu8BQgBp7uUtQYr-iruYM5fy6j1-BXb45MVkktzhkn0uF77S3u18betuFhRt92giQOmWdiambk_aVqihu2fc9uixR_m7FdYMXxvX2poh-9SrhUkkI7kvM-37wSJm9O6cdFr5eMQk3R8OY13Ovu50Ohyb1iepehoc4ffosi2tp6-sb75yfMlVysS-mddyZQvi4ruXYUpBOt6qwd6ohgRvlqhxmRr04uh8u7awRW561MxsBdjq91B7agl60_26z1vkJUQq2VRR_Bz5VhlXYrjUYqt_5zbBi8ZiQWaap6jWm-ws9bBXvk2a24VjVzot3j8pQp42VYznJjQuWq1jzvFSk4smpMol0RbcgS3rhUXs3Roexlqq8MFfXgn6xnQ5hb-it4YFUVnb__dI5nJVX73-9p140JUrpzdY7-9-Jt-ec6lU732cdryQYFjiRU6481mUnUu8aMw82YmhM13yJy69imaRX-WjUp7wM57_j2W-b1rSqb30Zjpqwm66JSyyqqk1U1p-wWQz5eO8ihZpYxh6aaa")
+            .patch(requestBody)
+            .build()
+
+        client.newCall(request).enqueue(object : Callback {
+            override fun onFailure(call: Call, e: IOException) {
+                e.printStackTrace()
+            }
+
+            override fun onResponse(call: Call, response: Response) {
+                val responseBody = response.body?.string()
+                println("Inventory Add/Update Response: $responseBody")
+            }
+        })
+    }
+
+    private fun addDocument(userID: String, data: String) {
+        val url = "https://firestore.googleapis.com/v1/projects/$projectId/databases/(default)/documents/$collectionName/$userID"
+
+        val bodyMap = mapOf(
+            "fields" to mapOf(
+                "category_ref" to mapOf(
+                    "stringValue" to data
+                ),
+                "category_name" to mapOf(
+                    "stringValue" to "Swallow"
+                )
+            )
+        )
+
+
+        val jsonBody = gson.toJson(bodyMap)
+
+        val requestBody = jsonBody.toRequestBody("application/json".toMediaType())
+
+        val request = Request.Builder()
+            .url(url)
+            //.addHeader("Authorization", "Bearer bc27d09ca36382932af49524e44eb036f44c07f0")
+            .patch(requestBody)
+            .build()
+
+        client.newCall(request).enqueue(object : Callback {
+            override fun onFailure(call: Call, e: IOException) {
+                e.printStackTrace()
+            }
+
+            override fun onResponse(call: Call, response: Response) {
+                val responseBody = response.body?.string()
+                println("Add/Update Response: $responseBody")
+            }
+        })
     }
 
     private fun showErrorToView(textViewName: String?, textMessage: String?) {
