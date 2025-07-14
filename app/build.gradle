@@ -96,7 +96,7 @@ dependencies {
 
     implementation 'com.jakewharton:butterknife:10.2.0'
 
-    implementation files('libs/horizonpay_smartpossdk_V1.9.211112.jar')
+    implementation files('libs/horizonpay_smartpossdk_V1.18.241216.jar')
     implementation files('libs/horizon_utils_V1.9.jar')
 
     //pin
