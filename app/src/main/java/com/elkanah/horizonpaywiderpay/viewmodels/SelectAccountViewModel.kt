@@ -1,12 +1,7 @@
 package com.elkanah.horizonpaywiderpay.viewmodels
 
-import android.content.ClipData
-import android.content.ClipboardManager
-import android.content.Context
-import android.os.Build
 import android.os.Bundle
 import android.os.RemoteException
-import android.widget.Toast
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
@@ -15,13 +10,11 @@ import com.elkanah.horizonpaywiderpay.DeviceHelper
 import com.elkanah.horizonpaywiderpay.UpdateInfo
 import com.elkanah.horizonpaywiderpay.adapters.currencyFormatter
 import com.elkanah.horizonpaywiderpay.callbackinterface.EmvCallbackInterface
-import com.elkanah.horizonpaywiderpay.etlutil.Counter
 import com.elkanah.horizonpaywiderpay.etlutil.ETLPerform
 import com.elkanah.horizonpaywiderpay.etlutil.FlatFile
 import com.elkanah.horizonpaywiderpay.etlutil.NoConnectivityException
 import com.elkanah.horizonpaywiderpay.models.*
 import com.elkanah.horizonpaywiderpay.repository.DashboardRepository
-import com.elkanah.horizonpaywiderpay.services.WiderpayService
 import com.elkanah.horizonpaywiderpay.viewmodels.viewModelEvent.SingleLiveEvent
 import com.elkanah.horizonpaywiderpay.viewmodels.viewModelEvent.VMEvent
 import com.google.gson.Gson
@@ -105,7 +98,7 @@ class SelectAccountViewModel(private val mproxy: DashboardRepository): ViewModel
     private val _list_of_board_messages = MutableLiveData<List<BoardMessage>?>()
     val ListOfBoardMessages: LiveData<List<BoardMessage>?>
         get() = _list_of_board_messages
-
+    val bunkasaNumber = MutableLiveData<String?>()
 
     var enable_pin_status = false;
     var versionCode = "V15"
@@ -273,6 +266,17 @@ class SelectAccountViewModel(private val mproxy: DashboardRepository): ViewModel
                     } else {
                         fullText
                     }
+
+                    val cusId = registration?.value?.cus_ID?.toString()
+                    val userId = registration?.value?.username?.toString()
+
+                    bunkasaNumber.value = if (!userId.isNullOrBlank() && userId.length >= 10) {
+                        val last10 = userId.takeLast(10)
+                        if (last10.all { it.isDigit() }) last10 else ""
+                    } else {
+                        ""
+                    }
+
 
                     //check pin/reset
                     var pinData = FlatFile.prefs.pull(WPConvars.biometric_flag_pay_pin, "")

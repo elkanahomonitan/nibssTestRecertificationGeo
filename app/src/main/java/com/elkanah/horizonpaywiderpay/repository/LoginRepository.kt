@@ -83,7 +83,9 @@ class LoginRepository(private val context: Context) {
         var mflag: Boolean = false
         if (registration != null && api_ID != null && api_key != null) {
             registration.id = 1
-            registration.cpin = null; registration.username = null; registration.user_password =
+            registration.cpin = null;
+            //registration.username = null;
+            registration.user_password =
                 null
             registration.api_token = api_Key
             val mresponse = mproxyDAOR.addRegistration(registration)
