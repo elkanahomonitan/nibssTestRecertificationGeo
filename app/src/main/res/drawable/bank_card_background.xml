@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <!-- Background blur layer (simulated) -->
+    <item>
+        <shape android:shape="rectangle">
+            <solid android:color="#280A5E"/>
+            <corners android:radius="16dp"/>
+        </shape>
+    </item>
+
+    <!-- Glass morph layer -->
+    <item>
+        <shape android:shape="rectangle">
+
+            <solid android:color="#28FFFFFF"/>
+            <stroke
+                android:width="0.5dp"
+                android:color="#80FFFFFF"/>
+            <corners android:radius="16dp"/>
+        </shape>
+    </item>
+
+    <!-- Gradient overlay -->
+    <item>
+        <shape android:shape="rectangle">
+            <gradient
+                android:startColor="#30E91E63"
+            android:endColor="#30280A5E"
+            android:angle="135"/>
+            <corners android:radius="16dp"/>
+        </shape>
+    </item>
+</layer-list>

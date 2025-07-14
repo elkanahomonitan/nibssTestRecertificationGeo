@@ -28,7 +28,7 @@ class LoginViewModel(private val mproxy: LoginRepository):ViewModel() {
         btnEnable.value = false; DefaultDetectFingerPrint()
 
         //userDetail.value!!.username = "delight"; userDetail.value!!.userpassword = "da"
-        userDetail.value!!.username = "Gbade"; userDetail.value!!.userpassword = "da"
+        //userDetail.value!!.username = "Gbade"; userDetail.value!!.userpassword = "da"
 
     }
     private fun DefaultDetectFingerPrint(){
@@ -77,7 +77,9 @@ class LoginViewModel(private val mproxy: LoginRepository):ViewModel() {
         }
     }
     private fun showerror(message: String?) {
-        viewModelEvent.value = VMEvent.TOASTDIALOG(message!!)
+        var msg = message
+        if(msg.isNullOrEmpty()){msg = "Something went wrong, please retry"}
+        viewModelEvent.value = VMEvent.TOASTDIALOG(msg!!)
         viewModelEvent.value = VMEvent.PROGRESSDIALOG("disabled", 0)
     }
 

@@ -185,7 +185,7 @@ class HomeActivity : BaseActivity() {
 
     // Calculate weights based on screen height
     val weightOne = if (screenHeight >= 1280) 2f else 3f
-    val weightTwo = if (screenHeight >= 1280) 4.2f else 5.8f
+    val weightTwo = if (screenHeight >= 1280) 5.2f else 5.8f
 
     // Get references to the layouts
     val homeLayoutOneParams = findViewById<View>(R.id.home_layout_one).layoutParams as LinearLayout.LayoutParams
