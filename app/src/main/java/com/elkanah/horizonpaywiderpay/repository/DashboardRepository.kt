@@ -2601,6 +2601,7 @@ class DashboardRepository(private val context: Context) {
             } else {
                 Log.d("PURCHASE_POS", "Sent Time ${ETLPerform.getCurrentTime()}")
                 mproxyRemote.submitPOSPurchasedDesktop(encbody!!)
+
             }
             if (mresult == null) return Triple(code, "Empty response", mresponse)
 
