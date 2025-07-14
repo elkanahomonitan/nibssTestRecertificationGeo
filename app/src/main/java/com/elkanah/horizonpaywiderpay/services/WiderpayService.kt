@@ -174,10 +174,10 @@ interface WiderpayService {
                 val retrofit = Retrofit.Builder()
                     //.baseUrl("https://staggingposwiderpay.widerpay.com/WiderpayFullJwt/")
                     ///*val mm = ash "yes Rem Commit again yrss" yesIOOIUPPPPP2*/
-                    .baseUrl("http://192.168.1.114/WiderpayAPIV3/WiderpayFullJwt/")
+                    //.baseUrl("http://192.168.1.114/WiderpayAPIV3/WiderpayFullJwt/")
                     //.baseUrl("https://widerpayv7.elkanahtech.com/WiderpayFullJwt/")
                     //.baseUrl("https://widerpaystaging.elkanahtech.com/WiderpayFullJwt/")
-                    //.baseUrl(baseUrl)
+                    .baseUrl(baseUrl)
                     .addConverterFactory(ScalarsConverterFactory.create())
                     .addConverterFactory(GsonConverterFactory.create()).client(okHttpClient)
                     .build()
