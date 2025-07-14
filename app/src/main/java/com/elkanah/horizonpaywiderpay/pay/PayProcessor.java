@@ -119,7 +119,7 @@ public class PayProcessor {
             mListener.onRetry(0);
             startTick = System.currentTimeMillis();
             creditCard = new CreditCard();
-            mCardReader.searchCard(true, true, true, 15, checkCardListener);
+            mCardReader.searchCard(true, true, true, 15, checkCardListener); //only change this
         } catch (RemoteException e) {
             mListener.onCompleted(ERROR_UNKNOWN, new CreditCard());
             e.printStackTrace();
