@@ -26,8 +26,10 @@ import com.elkanah.horizonpaywiderpay.models.CategoryResult
 import com.elkanah.horizonpaywiderpay.models.CustomerEnquiryResponseModel
 import com.elkanah.horizonpaywiderpay.models.InventoryProductCategory
 import com.elkanah.horizonpaywiderpay.models.InventoryProducts
+import com.elkanah.horizonpaywiderpay.models.JsonResponse
 import com.elkanah.horizonpaywiderpay.models.Registration
 import com.elkanah.horizonpaywiderpay.models.Sales
+import com.elkanah.horizonpaywiderpay.models.StoreEntity
 import com.elkanah.horizonpaywiderpay.models.Stores
 import com.elkanah.horizonpaywiderpay.models.VasCustomerBase
 import com.elkanah.horizonpaywiderpay.models.WPConvars
@@ -298,7 +300,8 @@ class AddProductViewModel(private val mproxy: InventoryRepository) : ViewModel()
             viewModelEvent.value = VMEvent.TOASTDIALOG("Enter a valid store name.")
             return
         }
-        addStore()
+        //addStore()
+        addNewStore()
         showStoreDialog.value = false
     }
 
@@ -307,7 +310,53 @@ class AddProductViewModel(private val mproxy: InventoryRepository) : ViewModel()
         _viewModelEvent.value = VMEvent.NAVIGATETOACTIVITY("closeStoreDialog", 6)
     }
 
+    private fun addNewStore() {
 
+        _viewModelEvent.value = VMEvent.PROGRESSDIALOG("Please wait...", 1)
+        viewModelScope.launch {
+            try {
+
+                val regP = mproxy.getRegistrationOnly()
+                if (regP != null && !storeName.value.isNullOrEmpty()) {
+                    //storeName?.value?.trim()!!
+                    val payload = StoreEntity(0, storeName?.value?.trim()!!, regP.username!!)
+                    val mresponse: JsonResponse? =
+                        mproxy.createStoreOnline(payload, regP.username!!)
+                    if (mresponse != null && mresponse.code?.contains("00") == true) {
+                        val responseString = mresponse.msg
+                        if (!responseString.toString().isNullOrBlank()) {
+                            _viewModelEvent.value =  VMEvent.TOASTDIALOG(responseString.toString())
+                            var resP =
+                                "OK"//Gson().fromJson(responseString, virtual_account::class.java)
+                            if (resP != null) {
+                                /*
+                                resP.mphone = reg.cus_ID!!
+                                virtualAccountData.value = virtualAcct
+                                FlatFile.prefs.push(
+                                    WPConvars.virtual_account_responseJsonData,
+                                    Gson().toJson(virtualAcct)
+                                )
+
+                                 */
+
+
+                            }
+                        }
+                        //
+                    }else {
+                        _viewModelEvent.value =  VMEvent.TOASTDIALOG("Failed to add store." + mresponse?.code)
+                    }
+                }else {
+                    _viewModelEvent.value =  VMEvent.TOASTDIALOG("Failed to add store. No ID Found.")
+                }
+            } catch (e: Exception) {
+                e.message
+            }
+            finally {
+                _viewModelEvent.value = VMEvent.PROGRESSDIALOG("Please wait...", 0)
+            }
+        }
+    }
     fun addStore() {
         _viewModelEvent.value = VMEvent.PROGRESSDIALOG("Please wait...", 1)
 

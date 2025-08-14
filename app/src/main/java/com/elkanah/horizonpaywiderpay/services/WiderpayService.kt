@@ -14,6 +14,7 @@ import retrofit2.converter.scalars.ScalarsConverterFactory
 import retrofit2.http.Body
 import retrofit2.http.GET
 import retrofit2.http.POST
+import retrofit2.http.Path
 import java.util.concurrent.TimeUnit
 
 interface WiderpayService {
@@ -147,7 +148,14 @@ interface WiderpayService {
     @POST("logPOSChargeBack")
     suspend fun submitReversalRequest(@Body encbody: String): Response<String?>
 
+    @POST("AddStore")
+    suspend fun addNewStore(@Body encbody: String): Response<String?>
 
+    @POST("ListStore/{merchantId}")
+    suspend fun getStores(
+        @Path("merchantId") merchantId: String,
+        @Body encBody: String
+    ): Response<String?>
 
 
 
@@ -160,6 +168,7 @@ interface WiderpayService {
             if(mFlag){baseUrl = BuildConfig.BASE_URL_MAIN_JWT}
             if(mFlag && oType == 1){baseUrl = BuildConfig.BASE_URL_UPDATE}
             if(mFlag && oType == 2){baseUrl = BuildConfig.BASE_URL_REQUERY}
+            if (mFlag && oType == 3) {baseUrl = BuildConfig.BASE_URL_INVENTORY }
             if (retrofitService == null || mFlag  || (!mFlag && baseUrl == BuildConfig.BASE_URL_MAIN)) {
 
                 val fallbackDnsServers = listOf("8.8.8.8", "1.1.1.1")

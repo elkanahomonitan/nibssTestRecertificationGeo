@@ -135,7 +135,7 @@
                                     android:drawablePadding="10sp"
                                     android:drawableRight="@drawable/reload"
                                     android:onClick="@{() -> vmReceipt.requertByRefOrRefAndID()}"
-                                    android:visibility='@{vmReceipt.modelToshowReceipt.responseCode.equals("P01") || vmReceipt.modelToshowReceipt.responseDescription.equals("Transfer Queued Successfully") ? View.VISIBLE : View.GONE}'
+                                    android:visibility='@{vmReceipt.modelToshowReceipt.responseCode.equals("P01") || vmReceipt.modelToshowReceipt.responseCode.equals("09") || vmReceipt.modelToshowReceipt.responseDescription.equals("Transfer Queued Successfully") ? View.VISIBLE : View.GONE}'
                                     android:background="@drawable/curved_effects_btn_one"
                                     android:text="Requery Transaction"/>
 
