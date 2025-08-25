@@ -28,6 +28,7 @@ import com.elkanah.horizonpaywiderpay.models.PhoneOnly
 import com.elkanah.horizonpaywiderpay.models.Registration
 import com.elkanah.horizonpaywiderpay.models.Sales
 import com.elkanah.horizonpaywiderpay.models.SalesItem
+import com.elkanah.horizonpaywiderpay.models.StoreEntity
 import com.elkanah.horizonpaywiderpay.models.Stores
 import com.elkanah.horizonpaywiderpay.models.UserAccount
 import com.elkanah.horizonpaywiderpay.models.VasCustomerBase
@@ -58,7 +59,46 @@ class InventoryRepository(private val context: Context) {
     private val projectId = "widerpayhorizonpay"
     private val collectionName = "widerpayinv"
 
+    private val api_token = "GpUD0/faGgI5sqKj0EACR7yyDKoyBybE"
+    //private  val pri_mobile_mac = FlatFile.prefs.pull<String>(WPConvars.mobile_mac)
 
+    private val defaultKey = api_token
+
+    private val pri_api_id: String by lazy {
+        try {
+            FlatFile.prefs.pull<String>(WPConvars.key_api_id) ?: defaultKey
+        } catch (e: Exception) {
+            e.printStackTrace() // Log the exception
+            defaultKey // Provide a default value
+        }
+    }
+
+
+
+    suspend fun createStoreOnline(request: StoreEntity, appID: String): JsonResponse? {
+        var mresponse: JsonResponse? = null
+        val jsonbodyString: String = Gson().toJson(request)
+        val encbody: String? =
+            ETLPerform.encrypt(jsonbodyString, appID, api_token!!, "", "")
+        try {
+            val requeryService = WiderpayService.getInstance(context, true, 3)
+            val mresul = requeryService.addNewStore(encbody!!)
+            if (mresul != null) {
+                Log.d("respDee_", mresul.body().toString())
+                mresponse = if (mresul.isSuccessful) {
+                    val mes = ETLPerform.decrypt(mresul.body().toString(), api_token!!)
+                    Gson().fromJson(mes, JsonResponse::class.java)
+                } else {
+                    null
+                }
+            }
+        } catch (e: SocketTimeoutException) {
+            mresponse = null
+        } catch (e: Exception) {
+            mresponse = null
+        }
+        return mresponse
+    }
 
     suspend fun addInvProductCategoryToDAOR(productCategory: InventoryProductCategory?): CategoryResult {
         return productCategory?.let {
@@ -86,6 +126,9 @@ class InventoryRepository(private val context: Context) {
                 if (rowId > 0) CategoryResult.Added else CategoryResult.Failed
             }
         } ?: CategoryResult.Failed
+    }
+    suspend fun getRegistrationOnly(): Registration? {
+        return mproxyDAOR.getOnlyRegister(1)
     }
 
     suspend fun getInvStore(cus_ID: String): List<Stores>? {

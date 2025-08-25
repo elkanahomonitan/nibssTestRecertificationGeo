@@ -24,8 +24,8 @@ android {
         applicationId "com.elkanah.horizonpaywiderpay"
         minSdkVersion 25
         targetSdk 33
-        versionCode 29
-        versionName "29.0"
+        versionCode 33
+        versionName "33.0"
 
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
 
@@ -40,6 +40,7 @@ android {
             buildConfigField "String", "BASE_URL_MAIN_REQUERY", "\"${p.getProperty('BASE_URL_MAIN_REQUERY') ?: ''}\""
             buildConfigField "String", "BASE_URL_UPDATE", "\"${p.getProperty('BASE_URL_UPDATE') ?: ''}\""
             buildConfigField "String", "BASE_URL_REQUERY", "\"${p.getProperty('BASE_URL_REQUERY') ?: ''}\""
+            buildConfigField "String", "BASE_URL_INVENTORY", "\"${p.getProperty('BASE_URL_INVENTORY') ?: ''}\""
 
             minifyEnabled true
             shrinkResources true
@@ -55,6 +56,7 @@ android {
             buildConfigField "String", "BASE_URL_MAIN_REQUERY", "\"${p.getProperty('BASE_URL_MAIN_REQUERY') ?: ''}\""
             buildConfigField "String", "BASE_URL_UPDATE", "\"${p.getProperty('BASE_URL_UPDATE') ?: ''}\""
             buildConfigField "String", "BASE_URL_REQUERY", "\"${p.getProperty('BASE_URL_REQUERY') ?: ''}\""
+            buildConfigField "String", "BASE_URL_INVENTORY", "\"${p.getProperty('BASE_URL_INVENTORY') ?: ''}\""
 
 
             minifyEnabled false
