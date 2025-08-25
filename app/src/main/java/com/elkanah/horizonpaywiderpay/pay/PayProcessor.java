@@ -164,7 +164,7 @@ public class PayProcessor {
         @Override
         public void onFindRFCard(int ctlsCardType) throws RemoteException {
             mCardReadMode = CardReadMode.CONTACTLESS;
-            AppLog.d(LOG_TAG, "onFindRFCard: ");
+            AppLog.d(LOG_TAG, "onFindRFCard : ");
             AppLog.i(LOG_TAG, "time = " + (System.currentTimeMillis() - startTick) + "ms");
             creditCard.setCardReadMode(CardReadMode.CONTACTLESS);
             mListener.onCardDetected(CardReadMode.CONTACTLESS, creditCard);
