@@ -164,7 +164,7 @@ public class PayProcessor {
         @Override
         public void onFindRFCard(int ctlsCardType) throws RemoteException {
             mCardReadMode = CardReadMode.CONTACTLESS;
-            AppLog.d(LOG_TAG, "onFindRFCard: ");
+            AppLog.d(LOG_TAG, "onFindRFCard : ");
             AppLog.i(LOG_TAG, "time = " + (System.currentTimeMillis() - startTick) + "ms");
             creditCard.setCardReadMode(CardReadMode.CONTACTLESS);
             mListener.onCardDetected(CardReadMode.CONTACTLESS, creditCard);
@@ -580,7 +580,7 @@ public class PayProcessor {
     public void magCardInputPIN(String sPAN) {
         Bundle bundle = setPinpadUI(true);
         try {
-            mPinPad.inputOnlinePin(bundle, new int[]{4, 4}, 20, sPAN, 0, PinpadConst.PinAlgorithmMode.ISO9564FMT1, new AidlPinPadInputListener.Stub() {
+            mPinPad.inputOnlinePin(bundle, new int[]{4, 4}, 30, sPAN, 0, PinpadConst.PinAlgorithmMode.ISO9564FMT1, new AidlPinPadInputListener.Stub() {
                 @Override
                 public void onConfirm(byte[] data, boolean noPin, String ksn) throws RemoteException {
                     StringBuilder builder = new StringBuilder();
@@ -654,7 +654,7 @@ public class PayProcessor {
         Bundle bundle = setPinpadUI(true);
 
         try {
-            mPinPad.inputOnlinePin(bundle, new int[]{4, 4}, 20, sPAN, 0, PinpadConst.PinAlgorithmMode.ISO9564FMT1, new AidlPinPadInputListener.Stub() {
+            mPinPad.inputOnlinePin(bundle, new int[]{4, 4}, 30, sPAN, 0, PinpadConst.PinAlgorithmMode.ISO9564FMT1, new AidlPinPadInputListener.Stub() {
                 @Override
                 public void onConfirm(byte[] data, boolean noPin, String ksn) throws RemoteException {
                     StringBuilder builder = new StringBuilder();
@@ -747,7 +747,7 @@ public class PayProcessor {
             bundle.putBoolean("COMMON_IS_PHYSICAL_KEYBOARD", true);
         }
         try {
-            mPinPad.inputOfflinePin(bundle, new int[]{4, 4}, 20, new AidlPinPadInputListener.Stub() {
+            mPinPad.inputOfflinePin(bundle, new int[]{4, 4}, 30, new AidlPinPadInputListener.Stub() {
                 @Override
                 public void onConfirm(byte[] data, boolean noPin, String ksn) throws RemoteException {
                     StringBuilder builder = new StringBuilder();
