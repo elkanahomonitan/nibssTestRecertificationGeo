@@ -62,6 +62,7 @@ class DashboardRepository(private val context: Context) {
 
     var sharedPreferencesManager: SharedPreferencesManager = SharedPreferencesManager(context)
     private val mproxyRemote = WiderpayService.getInstance(context, false, 0)
+    private val mproxyRemoteCardBalance = WiderpayService.getInstance(context, false, 0, true)
     private val mproxyRequery = RequeryService.getInstance(context)
     private val mproxyDAOR = WiderpayLocalDB.getInstance(context).widerpayDAO
     private val pri_api_key = "GpUD0/faGgI5sqKj0EACR7yyDKoyBybE" //BuildConfig.API_KEY
@@ -2597,7 +2598,7 @@ class DashboardRepository(private val context: Context) {
         }
         try {
             val mresult = if (request.realamount == "000") {
-                mproxyRemote.POSCheckBalance(encbody!!)
+                mproxyRemoteCardBalance.POSCheckBalance(encbody!!)
             } else {
                 Log.d("PURCHASE_POS", "Sent Time ${ETLPerform.getCurrentTime()}")
                 mproxyRemote.submitPOSPurchasedDesktop(encbody!!)

@@ -163,7 +163,7 @@ interface WiderpayService {
 
     companion object {
         var retrofitService: WiderpayService? = null
-        fun getInstance(context: Context, mFlag: Boolean, oType:Int) : WiderpayService {
+        fun getInstance(context: Context, mFlag: Boolean, oType:Int, isPosCheckBalance: Boolean = false) : WiderpayService {
             var baseUrl = BuildConfig.BASE_URL_MAIN
             if(mFlag){baseUrl = BuildConfig.BASE_URL_MAIN_JWT}
             if(mFlag && oType == 1){baseUrl = BuildConfig.BASE_URL_UPDATE}
@@ -180,7 +180,17 @@ interface WiderpayService {
                     .readTimeout(45, TimeUnit.SECONDS).addInterceptor(NetworkConnectionInterceptor(context))
                     .build()
 
+                // client for POSCheckBalance with extended timeout
+                val okHttpClientPosCheck = OkHttpClient.Builder()
+                    .retryOnConnectionFailure(true)
+                    .connectTimeout(2, TimeUnit.SECONDS)
+                    .writeTimeout(60, TimeUnit.SECONDS)
+                    .readTimeout(60, TimeUnit.SECONDS)
+                    .addInterceptor(NetworkConnectionInterceptor(context))
+                    .build()
+
                 val retrofit = Retrofit.Builder()
+                    //.baseUrl("https://eea0b2d3cbef.ngrok-free.app/WiderpayAPIV3/WiderpayFullJwt/")
                     //.baseUrl("https://staggingposwiderpay.widerpay.com/WiderpayFullJwt/")
                     ///*val mm = ash "yes Rem Commit again yrss" yesIOOIUPPPPP2*/
                     //.baseUrl("http://192.168.1.114/WiderpayAPIV3/WiderpayFullJwt/")
@@ -188,7 +198,8 @@ interface WiderpayService {
                     //.baseUrl("https://widerpaystaging.elkanahtech.com/WiderpayFullJwt/")
                     .baseUrl(baseUrl)
                     .addConverterFactory(ScalarsConverterFactory.create())
-                    .addConverterFactory(GsonConverterFactory.create()).client(okHttpClient)
+                    .addConverterFactory(GsonConverterFactory.create())
+                    .client(if (isPosCheckBalance) okHttpClientPosCheck else okHttpClient)
                     .build()
                 retrofitService = retrofit.create(WiderpayService::class.java)
             }

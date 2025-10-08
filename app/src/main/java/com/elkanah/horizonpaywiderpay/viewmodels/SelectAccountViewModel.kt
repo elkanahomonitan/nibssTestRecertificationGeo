@@ -101,7 +101,7 @@ class SelectAccountViewModel(private val mproxy: DashboardRepository): ViewModel
     val bunkasaNumber = MutableLiveData<String?>()
 
     var enable_pin_status = false;
-    var versionCode = "V18"
+    var versionCode = "V21"
 
     init {
         accountType.value = "00" ;  processorType.value = "00"
